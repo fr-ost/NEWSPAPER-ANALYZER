@@ -34,7 +34,7 @@
 |---|---|---|
 | One organised edition | Bengali notes, three quizzes, a PDF | Friday revision, and a monthly PDF on the 1st |
 
-> **Public or private, subscribers stay private.** The workflow commits `state/state.json` (what was read each day) and keeps subscribers' Telegram chat ids and first names **encrypted** in `state/state.private.enc`. No subscriber's chat id or name is committed in plain text (history from before the encryption was switched on, in December 2026, aside), and no credentials are ever committed. A **public** repository gets free Actions minutes, which the overnight wait behind reliable 08:00 delivery needs. See [Step 0](#step-0--public-or-private) and [Cost](#cost).
+> **Public or private, subscribers stay private.** The workflow commits `state/state.json` (what was read each day) and keeps subscribers' Telegram chat ids and first names **encrypted** in `state/state.private.enc`. No subscriber's chat id or name is committed in plain text (apart from history from before the encryption was switched on, in December 2026, and the owner's own chat id while it sits in `config/settings.toml`: the `TELE_OWNER_CHAT_ID` secret avoids that), and no credentials are ever committed. A **public** repository gets free Actions minutes, which the overnight wait behind reliable 08:00 delivery needs. See [Step 0](#step-0--public-or-private) and [Cost](#cost).
 
 **In this number**
 
@@ -401,7 +401,7 @@ The bot is public and sends the same edition to every subscriber. There is no fi
 
 From the next edition, every message, quiz, and PDF also goes to the channel, and the welcome message links to it. Private-chat delivery continues (`telegram.dm_subscribers = true`). Set that to `false` to post only to the channel. If posting fails (the bot is not an admin), subscribers still get their editions. The error is in the run log and the owner's report.
 
-**The owner.** Technical failure notices ("a run crashed") and a **weekly health report** (Fridays) go only to `telegram.owner_chat_id` (your chat; override with the `TELE_OWNER_CHAT_ID` repository variable), never to subscribers. The report lists the week's delivery times, GitHub's start delays, failed runs, estimated OpenAI cost, subscriber changes, failing sources, the last collection, static-GK coverage, the stories readers voted most useful, and quiz accuracy. If a whole edition cannot be built (all sources down, both AI providers out), subscribers still get the short "couldn't make today's briefing" notice.
+**The owner.** Technical failure notices ("a run crashed") and a **weekly health report** (Fridays) go only to `telegram.owner_chat_id` (your chat; better, the `TELE_OWNER_CHAT_ID` secret, which overrides it and keeps your id out of the public files and logs), never to subscribers. The report lists the week's delivery times, GitHub's start delays, failed runs, estimated OpenAI cost, subscriber changes, failing sources, the last collection, static-GK coverage, the stories readers voted most useful, and quiz accuracy. If a whole edition cannot be built (all sources down, both AI providers out), subscribers still get the short "couldn't make today's briefing" notice.
 
 **Delivery is tracked per subscriber.** If sending fails for one person, the others are unaffected. The next run sends that person only the messages they are missing. The edition is marked delivered once every active subscriber has it.
 
@@ -491,7 +491,7 @@ Allow about **20–30 minutes**. Do the steps in order. The cloud workflow does 
 
 ### Step 0 — Public or private?
 
-Both work. Subscribers' Telegram chat ids and first names are **never committed in plain text**: the workflow keeps them in `state/state.private.enc`, encrypted, and `state/state.json` (reading history, editions, schedule) holds no personal data. Credentials are never committed either way.
+Both work. Subscribers' Telegram chat ids and first names are **never committed in plain text**: the workflow keeps them in `state/state.private.enc`, encrypted, and `state/state.json` (reading history, editions, schedule) holds no personal data. Put your own chat id in the `TELE_OWNER_CHAT_ID` **secret** rather than in `config/settings.toml`, which is public. Credentials are never committed either way.
 
 - **Public** (recommended): GitHub Actions minutes are free, which the **overnight wait** that makes 08:00 delivery reliable depends on ([Step 7](#step-7)). Anyone can read the code and the news history.
 - **Private** (**Settings → General → Danger Zone → Change repository visibility**): the code and history stay hidden, but the free plan has 2,000 Actions minutes a month, so the overnight wait switches itself off and 08:00 depends on a tick landing near 08:00 or on the [external trigger](#exact-0800-with-a-free-external-trigger-recommended).
@@ -556,7 +556,8 @@ Repository → **Settings → Secrets and variables → Actions**.
 | `GEMINI_API_KEY` | Key from Step 2b (free fallback) |
 | `TELE_BOT_TOKEN` | Token from Step 3 |
 | `BOT_INVITE_CODE` | Only if you close the bot (Step 3). Ignored while it is public. |
-| `STATE_KEY` | Recommended. A long random value (20+ characters) used to encrypt the subscriber file. **Keep a copy outside GitHub**: secrets can't be read back, and without the key the list can't be opened. Without it the key is derived from `TELE_BOT_TOKEN`, and every run logs a warning: anyone who ever got the token could decrypt every committed copy. Comma-separated values are all tried; the first one encrypts, and the next run that saves re-encrypts the file with it. **Changing the bot token** needs no change here once `STATE_KEY` is set; while it isn't, first set `STATE_KEY` to `<new random value>,<old token>`, or the subscriber list can't be opened (an old token listed here only decrypts, never encrypts). **Changing `STATE_KEY`**: put the new value first and keep the old one after it; remove the old one only once a later run no longer logs "still encrypted with an older key". |
+| `TELE_OWNER_CHAT_ID` | Recommended: your own numeric Telegram chat id, for crash notices and the weekly owner report. As a secret it stays out of the public files and logs; once it is set, clear `telegram.owner_chat_id` in `config/settings.toml` (not before: with no owner chat at all, crash notices go to every subscriber). |
+| `STATE_KEY` | Recommended. A long random value (20+ characters) used to encrypt the subscriber file. **Keep a copy outside GitHub**: secrets can't be read back, and without the key the list can't be opened. Without it the key is derived from `TELE_BOT_TOKEN`, and every run logs a warning: anyone who ever got the token could decrypt every committed copy. Comma-separated values are all tried; the first one encrypts, and the next run that saves re-encrypts the file with it. **Changing the bot token**: first add the old token after the current value (`<your STATE_KEY>,<old token>`), or, while `STATE_KEY` isn't set, set it to `<new random value>,<old token>`; a value shaped like a bot token only ever decrypts, never encrypts. Otherwise the subscriber list can't be opened. **Changing `STATE_KEY`**: put the new value first and keep the old one after it. Remove an old value only once a later run that reads the subscriber list (`status`, `collect` or a briefing) no longer logs "still encrypted with an older key". |
 
 Optional, on the **Variables** tab:
 
@@ -565,7 +566,7 @@ Optional, on the **Variables** tab:
 | `OPENAI_MODEL` | `llm.openai_model` |
 | `GEMINI_MODEL` | `llm.gemini_model` |
 | `TELE_CHANNEL_ID` | Public channel that also receives every edition (`@name`) |
-| `TELE_OWNER_CHAT_ID` | Chat that receives crash notices and the weekly owner report |
+| `TELE_OWNER_CHAT_ID` | Also accepted as a variable, but variables show in the public logs: prefer the secret above |
 | `OVERNIGHT_WAIT` | `off` stops the overnight wait, `on` forces it on a private repository (see Step 7) |
 
 You can run with one AI key. Without `OPENAI_API_KEY` the app uses Gemini only (free). Without `GEMINI_API_KEY` it uses OpenAI only (no fallback).
@@ -697,7 +698,7 @@ Secrets and overrides come from the environment. Nothing secret belongs in `conf
 | `OLLAMA_MODEL` | Variable | Local model name. Default in config: `qwen2.5:7b-instruct`. |
 | `OLLAMA_BASE_URL` | Variable | Default `http://localhost:11434`. |
 | `TELE_CHANNEL_ID` | Variable | `@channel` that also receives the edition. |
-| `TELE_OWNER_CHAT_ID` | Variable | Owner chat for crash notices and the Friday report. |
+| `TELE_OWNER_CHAT_ID` | Secret (a variable also works) | Owner chat for crash notices and the Friday report. As a secret it stays out of the public logs; once it is set, clear `telegram.owner_chat_id` in `config/settings.toml` (not before: without any owner chat, crash notices go to every subscriber). |
 | `CHROME_PATH` | Variable | Browser binary for the PDF. |
 | `BCS_STATE_PATH` | Variable | Override the state file path. |
 | `BCS_OUTPUT_DIR` | Variable | Override the output directory. |
@@ -877,7 +878,7 @@ RUN_INTEGRATION=1 GEMINI_API_KEY=… TELE_BOT_TOKEN=… python -m pytest -m inte
 ## The legal notice · Security and privacy
 
 - **No secrets in the repository.** Credentials come only from environment variables and GitHub Secrets. `.env` is git-ignored. `.env.example` holds placeholders.
-- **Subscriber data** (chat ids, first names, delivery records) is kept in `state/state.private.enc`, encrypted with Fernet (AES-128 + HMAC-SHA256, the `cryptography` package) under a key from the `STATE_KEY` secret or, without it, derived from `TELE_BOT_TOKEN` (scrypt). `state/state.json` holds only counts. A state that refers to an encrypted file that is missing or can't be decrypted stops the run and is never overwritten, so a wrong key can't wipe the list. Code from before the encryption (after a revert, say) reads the public file as a state with no subscribers and leaves the encrypted file alone; once the encryption code is back, the records it wrote are merged into the encrypted list, the more recently changed record winning per person. It can't remove people it doesn't know, so anyone who subscribed earlier and sent /stop meanwhile has to send it again. Public Actions logs show subscribers masked (`R… #101`: first letter, last three digits) with their join date only. The bot is public, so anyone can subscribe. Their data is never shown to other subscribers. When an invite code is used, it is compared in constant time and redacted from logs like the other secrets.
+- **Subscriber data** (chat ids, first names, delivery records) is kept in `state/state.private.enc`, encrypted with Fernet (AES-128 + HMAC-SHA256, the `cryptography` package) under a key from the `STATE_KEY` secret or, without it, derived from `TELE_BOT_TOKEN` (scrypt). `state/state.json` holds only counts. A state that refers to an encrypted file that is missing or can't be decrypted stops the run and is never overwritten, so a wrong key can't wipe the list. Code from before the encryption (after a revert, say) reads the public file as a state with no subscribers and leaves the encrypted file alone; once the encryption code is back, the records it wrote are merged into the encrypted list, the more recently changed record winning per person. It can't remove people it doesn't know, so anyone who subscribed earlier and sent /stop meanwhile has to send it again. Never put an old `state.json` back next to `state.private.enc`: it would also bring back old editions and schedule records. Public Actions logs show subscribers masked (`R… #101`: first letter, last three digits) with their join date only. The bot is public, so anyone can subscribe. Their data is never shown to other subscribers. When an invite code is used, it is compared in constant time and redacted from logs like the other secrets.
 - **No secrets in logs.** The OpenAI and Gemini keys travel in headers, never URLs. A logging filter redacts credentials from every log line. urllib3 debug logging (which would print Telegram's token-bearing URL) is suppressed. The bot token is part of Telegram's request URL by their design, so it is never logged.
 - **Web content is untrusted.** Article text is wrapped in delimiters the article cannot forge. The model is told to treat it as data, and the model has no tools. Its output is parsed as JSON and validated. URLs are stripped from model text, all text is HTML-escaped, and links only ever come from our own feed records. A hostile article can at worst get itself rejected.
 - **Network hygiene.** Timeouts on every request, size caps (3 MB) on feeds and pages, `robots.txt` respected, honest user agent, no paywall or anti-bot bypass.
@@ -946,7 +947,7 @@ Edit and commit. Defaults below are the values in this repository.
 | `telegram.max_messages_per_second` | 25 | Overall sending rate. Telegram allows about 30. |
 | `telegram.channel_id` | `""` | Public channel. Or the `TELE_CHANNEL_ID` variable. |
 | `telegram.dm_subscribers` | true | Also send to subscribers' private chats. |
-| `telegram.owner_chat_id` | your chat | Crash notices and the weekly report. Or `TELE_OWNER_CHAT_ID`. |
+| `telegram.owner_chat_id` | your chat | Crash notices and the weekly report. Better: the `TELE_OWNER_CHAT_ID` secret (this file is public). |
 | `telegram.mcq_as_quiz` / `feedback_poll` | true / true | MCQs as quiz polls, and the "useful stories" poll. |
 | `state.retention_days` / `max_run_history` | 14 / 30 | Pruning window, and how many runs are kept. |
 | `output.dir` | `output` | Rendered editions. Git-ignored. Uploaded as a workflow artifact. |

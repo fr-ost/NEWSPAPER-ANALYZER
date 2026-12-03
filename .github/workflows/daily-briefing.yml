@@ -283,10 +283,11 @@ jobs:
           # Optional repository variable (Settings → Variables) to change model without a code change.
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
-          # Optional repository variables: a public channel that also gets every
-          # edition, and the owner's chat for technical notices.
+          # Optional: a public channel that also gets every edition (variable),
+          # and the owner's chat for technical notices (a secret keeps it out of
+          # the public logs; a variable still works).
           TELE_CHANNEL_ID: ${{ vars.TELE_CHANNEL_ID }}
-          TELE_OWNER_CHAT_ID: ${{ vars.TELE_OWNER_CHAT_ID }}
+          TELE_OWNER_CHAT_ID: ${{ secrets.TELE_OWNER_CHAT_ID || vars.TELE_OWNER_CHAT_ID }}
         run: |
           case "$MODE" in
             scheduled)      python -m app run --hold ;;   # build (07:15+), wait, send at 08:00; at once if later
@@ -316,7 +317,7 @@ jobs:
           TELE_BOT_TOKEN: ${{ secrets.TELE_BOT_TOKEN }}
           BCS_ENCRYPT_PRIVATE: "1"
           STATE_KEY: ${{ secrets.STATE_KEY }}
-          TELE_OWNER_CHAT_ID: ${{ vars.TELE_OWNER_CHAT_ID }}
+          TELE_OWNER_CHAT_ID: ${{ secrets.TELE_OWNER_CHAT_ID || vars.TELE_OWNER_CHAT_ID }}
         run: python -m app notify-failure
 
       - name: Count this run for the schedule gate

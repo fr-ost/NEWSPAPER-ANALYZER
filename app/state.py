@@ -317,7 +317,8 @@ class StateStore:
             # Only a later run can confirm that save was committed.
             log.warning(
                 "%s is still encrypted with an older key; a run that saves the state re-encrypts it. Keep the old value "
-                "in STATE_KEY until a later run no longer shows this warning.",
+                "in STATE_KEY until a later run that reads the subscriber list (status, collect or a briefing) no longer "
+                "shows this warning.",
                 self.private_path.name,
             )
             changed = True

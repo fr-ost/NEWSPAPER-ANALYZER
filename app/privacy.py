@@ -24,11 +24,13 @@ not encrypted with the first key is re-encrypted on the next run that saves
 the state (the log says so). So:
 
 - add STATE_KEY later: the next run that saves re-encrypts the file with it;
-- change the bot token: nothing to do once STATE_KEY is set; while it isn't,
-  set STATE_KEY to "<new long random value>,<OLD token>" first (a value shaped
-  like a bot token is only ever used to decrypt, never to encrypt);
+- change the bot token: first add the old token after the current STATE_KEY
+  ("<STATE_KEY>,<OLD token>"), or, while STATE_KEY isn't set, set it to
+  "<new long random value>,<OLD token>". A value shaped like a bot token is
+  only ever used to decrypt, never to encrypt;
 - change STATE_KEY: put the new value first and keep the old one after it
-  until a later run no longer warns "still encrypted with an older key".
+  until a later run that reads the subscriber list (status, collect or a
+  briefing) no longer warns "still encrypted with an older key".
 
 GitHub secrets can't be read back: keep a copy of STATE_KEY elsewhere, since
 without it the encrypted list can't be opened.
