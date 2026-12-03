@@ -98,7 +98,11 @@ reserve_subjects = ["science_technology", "bangladesh_affairs", "environment_cli
 # Weekly revision (local weekday, "" = off): the week's must-remember facts
 # and verified GK, plus extra MCQs, added to that day's edition.
 weekly_day = "Friday"
-weekly_stories = 15
+# Storylines in the weekly revision: a story reported on several days is one
+# entry, at most 2 per subject, with a slot kept for science, environment and
+# Bangladesh affairs when the week had a strong story on them (the 15 entries
+# of 2026-11-27 had five on one ICJ ruling and none on those three subjects).
+weekly_stories = 10
 weekly_mcqs = 10
 # On the 1st of each month the edition also brings a PDF of last month.
 monthly_pdf = true

@@ -50,6 +50,7 @@ from .privacy import masked
 from .questions import as_quiz_poll, asked_before, generate_mcqs, generate_mcqs_from_pool, recent_mcqs, record_mcqs
 from .render import PDF_CSS, bn_date, bn_month, esc, feedback_poll, render_edition, render_failure_notice, render_pdf_html
 from .revision import (
+    digest_links,
     digest_story,
     entries_between,
     gk_lookup,
@@ -954,6 +955,8 @@ class Pipeline:
             "title": arts[0]["title"],
             "hook": screening.get("exam_hook") or "",
             "priority": float(screening.get("priority") or 0),
+            # The weekly revision groups a follow-up with the story it follows.
+            "followup_of": screening.get("followup_of"),
         }
 
     def _event_signature(self, ev: dict) -> set[str]:
@@ -1248,7 +1251,7 @@ class Pipeline:
         entries += [(ed_date.isoformat(), digest_story(st)) for st in stories]
         if not entries:
             return None
-        top = top_entries(entries, rv.weekly_stories)
+        top = top_entries(entries, rv.weekly_stories, today=ed_date, lookup=gk_lookup(self.state), links=digest_links(self.state))
         mcqs: list[dict] = []
         if rv.weekly_mcqs > 0 and not self.llm_stop_reason and not self.llm.quota_exhausted and getattr(self.llm, "remaining_calls", 1) >= 1:
             pool = weekly_fact_pool(top, today=ed_date, lookup=gk_lookup(self.state))
