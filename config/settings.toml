@@ -10,7 +10,9 @@ delivery_time = "08:00"
 min_target_stories = 5
 max_stories = 8
 # Stories scoring below this (0-100) are never included, even on a thin day.
-min_story_score = 65
+# Raised from 65: in an audit of 12 editions all nine stories scoring 65-70
+# were weak or should not have been sent.
+min_story_score = 70
 # Only consider items published within this window (hours) of the run.
 freshness_hours = 36
 # Number of MCQs in a complete edition.
@@ -70,15 +72,24 @@ min_excerpt_chars_for_analysis = 220
 # Recalibrated after reviewing real editions (see config/syllabus.toml).
 # A story needs syllabus_relevance >= this (0-10) from the full analysis.
 min_syllabus_relevance = 7
-# "maybe" stories from screening are analysed only with priority >= this.
+# "maybe" stories from screening are analysed only with priority >= this
+# (>= 6 on sci_ and env_ topics).
 maybe_min_priority = 7
+# A story needs this screening priority (0-10) for a normal slot. A priority
+# 5-6 story can only come in as a reserved subject's story (below).
+min_priority_normal = 7
 # Diversity: at most this many stories per syllabus topic in one edition.
 max_stories_per_topic = 1
+# ...and at most this many per topic over the last 7 days, this edition
+# included (banking had 11 and world conflicts 10 in 12 editions). Stories of
+# screening priority 9 or more are exempt. 0 = no weekly cap.
+max_stories_per_topic_week = 4
 # ...at most this many per subject, and one slot kept for each reserved
-# subject when a story of it scores above min_story_score (science and
-# Bangladesh affairs were under-represented: 4 and 8 of 103 stories).
+# subject when a story of it scores above min_story_score (science,
+# Bangladesh affairs and environment were under-represented). Only sci_
+# topics fill the science slot (not bd_ict_digital).
 max_stories_per_subject = 3
-reserve_subjects = ["science_technology", "bangladesh_affairs"]
+reserve_subjects = ["science_technology", "bangladesh_affairs", "environment_climate"]
 
 [revision]
 # Weekly revision (local weekday, "" = off): the week's must-remember facts
@@ -106,6 +117,8 @@ exclude_url_paths = [
 exclude_title_patterns = [
   "আজ টিভিতে", "রাশিফল", "পাঠকের ছবি", "ছবিতে দেখুন", "^ভিডিও", "লাইভ স্কোর",
   "\\bhoroscope\\b", "\\bin pictures\\b", "\\bphoto ?story\\b",
+  # UN digests, NASA's picture of the day, BBC videos, holiday and sky-watching columns.
+  "^World News in Brief", "^APOD", "^Watch:", "Thanksgiving", "^What[’']s Up",
 ]
 
 [screening]
@@ -114,10 +127,15 @@ exclude_title_patterns = [
 max_candidates = 160
 # Candidates per screening request (smaller batches are judged more carefully).
 batch_size = 40
+# At most this many candidates per run (the newest) that come only from these
+# high-volume feeds, which bring mostly lab studies and explainers (screening
+# rejected 115 of their 142 items in state). The rest are never screened.
+max_candidates_per_source = { sciencedaily = 8, bbc_science = 8 }
 
 [analysis]
-# Maximum full-article analyses per run (each is one model call).
-max_analyses_per_run = 16
+# Maximum full-article analyses per run (each is one model call). One call
+# each is kept for the best science and the best environment item.
+max_analyses_per_run = 18
 # A story that fails analysis this many times is abandoned.
 max_attempts_per_story = 3
 
@@ -165,7 +183,7 @@ temperature = 0.2
 max_output_tokens = 8192
 request_timeout_seconds = 120
 # Budget per provider across the whole run, including retries: screening (4),
-# analyses (16), static GK + its check (2, a second round 2 more), MCQs (1,
+# analyses (18), static GK + its check (2, a second round 2 more), MCQs (1,
 # weekly 1) and some retries. Caps OpenAI spend and keeps Gemini well inside
 # free-tier daily request quotas.
 max_calls_per_run = 36

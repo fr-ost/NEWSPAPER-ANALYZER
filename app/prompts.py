@@ -69,7 +69,8 @@ ALWAYS REJECT (choose the matching story_type):
 - sports_entertainment, lifestyle, religion_culture_local, other_low_value.
 When unsure between select and reject, reject. A thin edition is better than a padded one.
 
-decision: "select" (clearly passes), "maybe" (passes but weaker; only analysed if priority >= 7), "reject".
+decision: "select" (clearly passes; dropped below priority 5), "maybe" (passes but weaker; only analysed if priority >= 7,
+or >= 6 for sci_ and env_ topics), "reject".
 priority (0-10): expected exam value. Be strict: a typical day's news is mostly 0-4.
   9-10: constitutional or legal change of national scope; the national budget or monetary policy; a treaty or agreement
         signed by Bangladesh; a state visit's outcomes; a new head of state/government in Bangladesh or a major country;
@@ -78,9 +79,17 @@ priority (0-10): expected exam value. Be strict: a typical day's news is mostly 
   7-8:  official national statistics (growth, inflation, revenue, reserves, remittance, exports); cabinet-approved laws
         and policies; mega-project milestones; flagship UN agency reports with global figures; national elections or
         government changes in major or neighbouring countries; major international decisions and summits; named major
-        disasters; heads of major institutions appointed.
-  5-6:  sectoral data, negotiations still in progress, regional developments of moderate importance.
-  0-4:  everything else.
+        disasters; heads of major institutions appointed; space-agency mission milestones (launch, orbit insertion,
+        landing, sample return, a country's first astronaut or satellite, record distance); WHO declarations, disease
+        elimination or outbreak emergencies; national ICT/AI/data laws; national firsts (first orange or sovereign bond,
+        first EV plant, UNESCO or GI recognition); BBS/DGHS/IEDCR survey results; reports quantifying Bangladesh's
+        climate losses.
+  5-6:  sectoral data, negotiations still in progress, regional developments of moderate importance; peer-reviewed
+        discoveries with a durable fact, reported by a major outlet.
+  0-4:  everything else, including: a single attack, strike, downing, casualty count, warning, threat or denial in an
+        ongoing war; sub-national elections; one-off fees; a single BB or ministry circular; may/plans/likely statements
+        by ministers or the governor; demands, recommendations and reactions; digests and live blogs without a decision;
+        lab or mouse studies, pop-science, image-of-the-day, agency internal programmes.
 same_event_as: other candidate ids reporting the SAME specific event (also across languages). Leave empty when unsure.
 """
 
@@ -91,6 +100,10 @@ decision, visit, report or data release, else "". Different outlets or languages
 still count as the same story. If it is the same story, set new_development to one short sentence naming what is
 genuinely new and exam-relevant (a decision taken, an agreement signed, a law passed, new official figures, an outcome);
 leave it "" if the candidate only repeats, recaps or adds colour. A repeat without a new development is never selected.
+Set development_kind to one of: decision, law_passed, agreement_signed, court_ruling, official_data, final_outcome,
+appointment, reaction, demand, negotiation_ongoing, analysis, recap. Reactions, criticism, calls to revoke, sector or
+owner/worker views, negotiations still in progress, explainers and trivia about an outcome already sent are NOT new
+developments.
 """
 
 
@@ -119,7 +132,7 @@ Return JSON exactly in this shape:
 {{"results": [{{"id": "c1", "story_type": "policy_decision", "topic": "bd_budget_fiscal", "decision": "select|maybe|reject",
   "categories": ["economy"], "exam_hook": "the fact or issue an exam could ask about, one short sentence",
   "rationale": "one short sentence", "exam_focus": "prelims|written|both|none", "priority": 0-10, "same_event_as": ["c7"],
-  "repeat_of": "", "new_development": ""}}]}}
+  "repeat_of": "", "new_development": "", "development_kind": ""}}]}}
 Include one result per candidate.
 
 Candidates:

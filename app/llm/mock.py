@@ -88,7 +88,8 @@ class MockProvider(LLMProvider):
             "written_points": ["[মক] লিখিত উত্তরের নমুনা পয়েন্ট এক।", "[মক] লিখিত উত্তরের নমুনা পয়েন্ট দুই।"],
             "background_context": "",
             "institutions": [],
-            "scores": {"syllabus_relevance": 7, "significance": 7, "factual_density": 6, "written_potential": 6, "novelty": 6},
+            # Weighted 71.5: just above edition.min_story_score (70), so offline runs still fill an edition.
+            "scores": {"syllabus_relevance": 8, "significance": 7, "factual_density": 7, "written_potential": 6, "novelty": 7},
             "evidence_sufficient": bool(facts),
         }
 

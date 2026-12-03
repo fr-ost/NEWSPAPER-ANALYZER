@@ -37,10 +37,10 @@ def screen_item(cid, **kw):
 
 def test_repeat_of_a_sent_story_is_rejected_unless_something_is_new(profile):
     shown, rmap = build_recent([{"event_id": "ev_old", "date": "2026-10-29", "headline": "এনবিআরের রাজস্ব ঘাটতি", "title": "NBR shortfall"}])
-    assert shown == [{"id": "r1", "sent": "2026-10-29", "headline": "এনবিআরের রাজস্ব ঘাটতি", "title": "NBR shortfall"}]
+    assert shown == [{"id": "r1", "sent": "2026-10-29", "headline": "এনবিআরের রাজস্ব ঘাটতি", "title": "NBR shortfall", "hook": ""}]
     raw = {"results": [
         screen_item("c1", repeat_of="r1", new_development=""),                                  # same story again
-        screen_item("c2", repeat_of="r1", new_development="সরকার রাজস্ব লক্ষ্য কমানোর সিদ্ধান্ত নিয়েছে"),  # real follow-up
+        screen_item("c2", repeat_of="r1", new_development="সরকার রাজস্ব লক্ষ্য কমানোর সিদ্ধান্ত নিয়েছে", development_kind="decision"),  # real follow-up
         screen_item("c3", repeat_of="r9", new_development=""),                                  # unknown id: ignored
     ]}
     out = validate_screening(raw, {"c1": "e1", "c2": "e2", "c3": "e3"}, profile, recent_map=rmap)
@@ -77,8 +77,15 @@ def test_pipeline_skips_a_story_already_sent_on_an_earlier_day(make_pipeline, se
     recent = pipe._recent_sent(NOW + timedelta(days=1))
     assert {r["event_id"] for r in recent} == {e["event_id"] for e in sent}
     assert pipe._repeat_of_sent(pipe.state["events"]["ev_clone"], recent)["event_id"] == sent[0]["event_id"]
-    # An accepted follow-up is never blocked by the safety net.
-    pipe.state["events"]["ev_clone"]["screening"]["followup_of"] = {"event_id": sent[0]["event_id"]}
+    # An accepted follow-up (a real development) is never blocked by the safety net.
+    screening = pipe.state["events"]["ev_clone"]["screening"]
+    screening.update(followup_of={"event_id": sent[0]["event_id"]}, development_kind="decision")
+    assert pipe._repeat_of_sent(pipe.state["events"]["ev_clone"], recent) is None
+    # A reaction to the story is not a development; a screening made before
+    # development_kind existed keeps the old exemption.
+    screening["development_kind"] = "reaction"
+    assert pipe._repeat_of_sent(pipe.state["events"]["ev_clone"], recent)["event_id"] == sent[0]["event_id"]
+    del screening["development_kind"]
     assert pipe._repeat_of_sent(pipe.state["events"]["ev_clone"], recent) is None
 
 

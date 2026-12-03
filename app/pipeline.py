@@ -22,6 +22,7 @@ import re
 import threading
 import time
 import uuid
+from collections import Counter
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
@@ -32,7 +33,7 @@ from urllib.parse import urlsplit
 from .analysis import AnalysisInput, AnalysisRejected, analyse
 from .collector import FeedItem, SourceReport, collect, load_fixture_items
 from .config import Settings
-from .deduplicator import assign_events, distinctive_numbers, merge_groups, same_story
+from .deduplicator import assign_events, distinctive_numbers, merge_groups, same_story, title_signature
 from .enrichment import enrich_static_gk
 from .extractor import FULL, Extraction, choose_analysis_input
 from .llm import (
@@ -58,14 +59,14 @@ from .revision import (
     top_entries,
     weekly_fact_pool,
 )
-from .scoring import rank_stories
-from .screening import screen_events
+from .scoring import EventMatcher, event_signature, rank_stories
+from .screening import NEW_DEVELOPMENTS, screen_events
 from .sources import Source
 from .state import StateStore
 from .syllabus import SyllabusProfile, load_syllabus
 from .subscribers import active_subscribers, deactivate, ensure_structures, sync_subscribers, welcome_text
 from .telegram_delivery import TelegramClient, TelegramError, chunk_sections
-from .util import get_tz, iso, normalize_text, parse_iso, sha256, utcnow
+from .util import get_tz, iso, jaccard, normalize_text, one_of, parse_iso, sha256, utcnow
 
 log = logging.getLogger(__name__)
 
@@ -82,9 +83,50 @@ SOURCE_FAILURE_ALERT = 3
 # of them are rejected (genuine follow-ups with a new development are kept).
 RECENT_DAYS = 7
 MAX_RECENT = 60
+# A story whose headline shares this much of its wording (Jaccard) with one
+# sent in the last RECENT_DAYS days is a repeat, whatever its syllabus topic.
+HEADLINE_REPEAT = 0.5
+# Analysis queue: a candidate that is the same event, on the same screening
+# topic, as a story analysed or sent within this many hours costs no analysis
+# call. A skipped analysis can never be sent, so the queue also wants the
+# topic to agree: across topics, shared rare words linked unrelated stories in
+# a replay of the November editions ("New Zealand PM Luxon loses majority" and
+# "PM orders third-party assessment of project costs").
+ANALYSED_RECENTLY_HOURS = 48
+# One analysis call each is kept for the best item on these topic families
+# (screening priority >= the minimum): they rank low on priority but are
+# full prelims subjects.
+RESERVED_ANALYSIS_TOPICS = ("sci_", "env_")
+RESERVED_ANALYSIS_MIN_PRIORITY = 5
+# Ranking points lost by a story that already competed in the last delivered
+# edition and lost (it would otherwise come back a day late).
+LOST_BEFORE_PENALTY = 6
 
 ArticleFetcher = Callable[[str], Extraction]
 PdfBuilder = Callable[[str], bytes]  # HTML -> PDF bytes
+
+
+def _timestamp(value: str | None) -> float:
+    """Seconds since the epoch for a stored ISO time (0 when missing)."""
+    dt = parse_iso(value)
+    return dt.timestamp() if dt else 0.0
+
+
+def _priority(ev: dict) -> float:
+    return (ev.get("screening") or {}).get("priority", 0)
+
+
+def _screen_topic(ev: dict) -> str:
+    return (ev.get("screening") or {}).get("topic") or ""
+
+
+def _accepted_followup(screening: dict) -> bool:
+    """Screening let it through as a follow-up with a real development
+    (NEW_DEVELOPMENTS); screenings made before development_kind existed keep
+    the old blanket exemption."""
+    if not screening.get("followup_of"):
+        return False
+    return "development_kind" not in screening or one_of(screening["development_kind"], NEW_DEVELOPMENTS)
 
 
 @dataclass
@@ -133,6 +175,9 @@ class Pipeline:
         self.pdf_builder = pdf_builder
         self.profile = profile or load_syllabus(settings.config_dir)
         self._title_filters = [re.compile(p, re.I) for p in settings.filters.exclude_title_patterns]
+        unknown = sorted(set(settings.screening.max_candidates_per_source) - set(self.sources_by_id))
+        if unknown:
+            log.warning("screening.max_candidates_per_source names unknown sources (ignored): %s", unknown)
         self.prefiltered = 0
         self.screen_stats: dict[str, int] = {}
         self._pdf_cache: dict[str, bytes | None] = {}
@@ -530,7 +575,7 @@ class Pipeline:
             if (ev["status"] == "new" or self._legacy_screening(ev)) and self._fresh(self._event_time(ev), now)
         ]
         events.sort(key=lambda ev: (self._event_time(ev) or "", ev["event_id"]), reverse=True)
-        events = events[: self.s.screening.max_candidates]
+        events = self._cap_per_source(events)[: self.s.screening.max_candidates]
         if not events:
             return
         payload = []
@@ -545,7 +590,7 @@ class Pipeline:
                     "published_at": primary.get("published_at"),
                 }
             )
-        recent = [{k: r[k] for k in ("event_id", "date", "headline", "title")} for r in self._recent_sent(now)]
+        recent = [{k: r[k] for k in ("event_id", "date", "headline", "title", "hook")} for r in self._recent_sent(now)]
         outcome = None
         try:
             outcome = screen_events(
@@ -584,6 +629,27 @@ class Pipeline:
             self.screen_stats[reason] = self.screen_stats.get(reason, 0) + 1
             ev["updated_at"] = iso(now)
 
+    def _cap_per_source(self, events: list[dict]) -> list[dict]:
+        """screening.max_candidates_per_source: of the events that come only
+        from a capped feed, keep the newest N (``events`` is newest first). The
+        rest stay "new" and cost no model call; an event another feed also
+        reported is never capped."""
+        caps = self.s.screening.max_candidates_per_source
+        if not caps:
+            return events
+        kept, taken = [], Counter()
+        for ev in events:
+            feeds = {a["source_id"] for a in self._articles_of(ev)}
+            feed = feeds.pop() if len(feeds) == 1 else None
+            if feed in caps:
+                if taken[feed] >= caps[feed]:
+                    continue
+                taken[feed] += 1
+            kept.append(ev)
+        if len(kept) < len(events):
+            log.info("Screening: %d candidates over per-source caps left out", len(events) - len(kept))
+        return kept
+
     def _recent_sent(self, now: datetime) -> list[dict]:
         """Stories delivered in the last RECENT_DAYS days, newest first."""
         tz = get_tz(self.s.edition.timezone)
@@ -606,6 +672,7 @@ class Pipeline:
                         "date": day,
                         "headline": note["headline_bn"],
                         "title": arts[0]["title"] if arts else "",
+                        "hook": (ev.get("screening") or {}).get("exam_hook") or "",
                         "topic": note.get("syllabus_topic"),
                         "numbers": distinctive_numbers([f["fact"] for f in note.get("key_facts", [])] + [note.get("what_happened", "")]),
                     }
@@ -619,6 +686,8 @@ class Pipeline:
 
     def _apply_merges(self, merges: list[tuple[str, str]], decided: dict[str, dict]) -> None:
         events = self.state["events"]
+        matcher = self._event_matcher()
+        merges = [(a, b) for a, b in merges if self._plausible_merge(a, b, decided, matcher)]
         groups = {
             eid: events[eid]["article_ids"]
             for pair in merges for eid in pair
@@ -643,16 +712,83 @@ class Pipeline:
                 del events[eid]
             log.info("Model grouped %s into %s", absorbed, root)
 
+    def _plausible_merge(self, a: str, b: str, decided: dict[str, dict], matcher: EventMatcher) -> bool:
+        """A model merge is applied only when both screenings chose the same
+        syllabus topic or the titles share a rare word: a court stay and a UK
+        toxic-waste report must never become one event."""
+        topic = (decided.get(a) or {}).get("topic")
+        if topic and topic == (decided.get(b) or {}).get("topic"):
+            return True
+        events = self.state["events"]
+        if a not in events or b not in events:
+            return False
+        words = [title_signature(" ".join(art["title"] for art in self._articles_of(events[e]))) for e in (a, b)]
+        if matcher.rare_shared(*words):
+            return True
+        log.info("Ignored the model's merge of %s and %s: different topics and no shared rare title word", a, b)
+        return False
+
     # ------------------------------------------------------------------ Stage D-F
     def _pending_analysis(self, now: datetime) -> list[dict]:
+        """Events still to analyse, in the order the per-run budget is spent."""
         maxa = self.s.analysis.max_attempts_per_story
         pending = [
             ev for ev in self.state["events"].values()
             if ev["status"] in ("selected", "maybe") and ev.get("attempts", 0) < maxa and self._fresh(self._event_time(ev), now)
         ]
-        # Highest expected exam value first; at equal priority, "select" before "maybe".
-        pending.sort(key=lambda ev: (-(ev.get("screening") or {}).get("priority", 0), ev["status"] != "selected", ev["event_id"]))
-        return pending
+        # Highest expected exam value first; at equal priority "select" before "maybe", then the newest.
+        pending.sort(key=lambda ev: (-_priority(ev), ev["status"] != "selected", -_timestamp(self._event_time(ev)), ev["event_id"]))
+        if not pending:
+            return pending
+        matcher = self._event_matcher()
+        seen = [(ev["event_id"], _screen_topic(ev), self._event_signature(ev)) for ev in self._recently_done(now)]
+        queue = []
+        for ev in pending:
+            topic, sig = _screen_topic(ev), self._event_signature(ev)
+            if not _accepted_followup(ev.get("screening") or {}) and any(
+                eid != ev["event_id"] and topic and topic == t and matcher.same(sig, other) for eid, t, other in seen
+            ):
+                continue  # same event as a story analysed or sent lately, or as a pending one ranked higher
+            queue.append(ev)
+            seen.append((ev["event_id"], topic, sig))
+        return self._reserve_analysis_calls(queue)
+
+    def _recently_done(self, now: datetime) -> list[dict]:
+        """Events analysed, or sent, in the last ANALYSED_RECENTLY_HOURS hours."""
+        since = now - timedelta(hours=ANALYSED_RECENTLY_HOURS)
+        sent = {
+            eid for ed in self.state["editions"].values()
+            if ed.get("status") == "delivered" and _timestamp(ed.get("delivered_at")) >= since.timestamp()
+            for eid in ed.get("story_event_ids") or []
+        }
+        return [
+            ev for ev in self.state["events"].values()
+            if ev["event_id"] in sent or (ev.get("analysis") and _timestamp(ev.get("analysed_at")) >= since.timestamp())
+        ]
+
+    def _reserve_analysis_calls(self, queue: list[dict]) -> list[dict]:
+        """Bring the best item of each RESERVED_ANALYSIS_TOPICS family (with
+        enough priority) inside the analysis budget when the budget would miss
+        it; the weakest other item in the budget makes way."""
+        budget = self.s.analysis.max_analyses_per_run
+        head, rest = queue[:budget], queue[budget:]
+        present = {f: next((ev for ev in head if _screen_topic(ev).startswith(f)), None) for f in RESERVED_ANALYSIS_TOPICS}
+        keep = {ev["event_id"] for ev in present.values() if ev}  # a family's own item never makes way
+        for family in RESERVED_ANALYSIS_TOPICS:
+            if present[family]:
+                continue
+            best = next(
+                (ev for ev in rest if _screen_topic(ev).startswith(family) and _priority(ev) >= RESERVED_ANALYSIS_MIN_PRIORITY), None
+            )
+            movable = [ev for ev in head if ev["event_id"] not in keep]
+            if best is None or not movable:
+                continue
+            head.remove(movable[-1])
+            rest.insert(0, movable[-1])
+            rest.remove(best)
+            head.append(best)
+            keep.add(best["event_id"])
+        return head + rest
 
     def _unprocessed_count(self, now: datetime) -> int:
         return sum(1 for ev in self._pending_analysis(now) if ev["status"] == "selected")
@@ -749,6 +885,7 @@ class Pipeline:
             if a["source_name"] not in names and len(links) < MAX_LINKS_PER_STORY:
                 names.append(a["source_name"])
                 links.append((a["source_name"], a["url"]))
+        screening = ev.get("screening") or {}
         return {
             "event_id": ev["event_id"],
             "analysis": ev["analysis"],
@@ -759,10 +896,47 @@ class Pipeline:
             "links": links,
             "primary_url": analysed["url"],
             "primary_source": analysed["source_name"],
+            # For ranking: the same-event test and the priority gates.
+            "title": arts[0]["title"],
+            "hook": screening.get("exam_hook") or "",
+            "priority": float(screening.get("priority") or 0),
         }
+
+    def _event_signature(self, ev: dict) -> set[str]:
+        arts = self._articles_of(ev)
+        return event_signature(arts[0]["title"] if arts else "", (ev.get("screening") or {}).get("exam_hook") or "")
+
+    def _event_matcher(self) -> EventMatcher:
+        """Same-event test, with word rarity measured over every event kept in
+        state (about two weeks of news)."""
+        return EventMatcher(self._event_signature(ev) for ev in self.state["events"].values())
+
+    def _last_delivered(self) -> dict | None:
+        done = [ed for ed in self.state["editions"].values() if ed.get("status") == "delivered" and ed.get("delivered_at")]
+        return max(done, key=lambda ed: _timestamp(ed["delivered_at"]), default=None)
+
+    @staticmethod
+    def _lost_before(ev: dict, last: dict | None) -> bool:
+        """Analysed in time for the last delivered edition (by the run that
+        built it, or earlier) but not sent in it: it competed and lost. Compared
+        with the edition's build time, which comes from the same run clock as
+        analysed_at; only the building run analyses between build and send."""
+        analysed = parse_iso(ev.get("analysed_at"))
+        if not last or analysed is None:
+            return False
+        built = parse_iso(last.get("created_at"))
+        if built is not None:
+            return analysed <= built
+        sent = parse_iso(last.get("delivered_at"))
+        return sent is not None and analysed < sent
 
     def _select(self, now: datetime) -> list[dict]:
         recent = self._recent_sent(now)
+        last = self._last_delivered()
+        last_topics = {
+            ((self.state["events"].get(eid) or {}).get("analysis") or {}).get("syllabus_topic")
+            for eid in (last or {}).get("story_event_ids") or []
+        }
         stories = []
         for ev in self.state["events"].values():
             if not (
@@ -776,24 +950,45 @@ class Pipeline:
                 ev["last_error"] = f"Repeat of a story already sent on {earlier['date']}: {earlier['headline'][:80]}"
                 log.info("Skipping repeat: %s (sent %s)", ev["analysis"]["headline_bn"][:80], earlier["date"])
                 continue
-            stories.append(self._story_for_event(ev))
+            story = self._story_for_event(ev)
+            if self._lost_before(ev, last):
+                # It lost in the last edition: sending it now would bring a
+                # superseded step or day-old data, so it must clearly win.
+                if ev["analysis"]["syllabus_topic"] in last_topics:
+                    log.info("Skipping %s: lost to a story on the same topic in %s", ev["analysis"]["headline_bn"][:80], last["date"])
+                    continue
+                story["score"] = round(story["score"] - LOST_BEFORE_PENALTY, 1)
+            stories.append(story)
         sel = self.s.selection
+        matcher = self._event_matcher()
+        words = {st["event_id"]: event_signature(st["title"], st["hook"]) for st in stories}
         return rank_stories(
             stories, self.s.edition.min_story_score, self.s.edition.max_stories, sel.max_stories_per_topic,
             sel.max_stories_per_subject, sel.reserve_subjects,
+            min_priority_normal=sel.min_priority_normal,
+            same_event=lambda a, b: matcher.same(words[a["event_id"]], words[b["event_id"]]),
+            week_counts=Counter(r["topic"] for r in recent if r["topic"]),
+            max_per_topic_week=sel.max_stories_per_topic_week,
         )
 
     @staticmethod
     def _repeat_of_sent(ev: dict, recent: list[dict]) -> dict | None:
-        """Safety net behind the screening model: same syllabus topic and the
-        same distinctive figures as a story already sent. Accepted follow-ups
-        (screening named a new development) are never blocked."""
-        if (ev.get("screening") or {}).get("followup_of"):
+        """Safety net behind the screening model: a story already sent with
+        the same syllabus topic and distinctive figures, or with nearly the
+        same headline on any topic. A follow-up is exempt only when screening
+        named a real development (NEW_DEVELOPMENTS); screenings made before
+        development_kind existed keep the old blanket exemption."""
+        if _accepted_followup(ev.get("screening") or {}):
             return None
         note = ev["analysis"]
         numbers = distinctive_numbers([f["fact"] for f in note.get("key_facts", [])] + [note.get("what_happened", "")])
+        headline = title_signature(note["headline_bn"])
         for r in recent:
-            if r["event_id"] != ev["event_id"] and r["topic"] == note.get("syllabus_topic") and same_story(numbers, note["headline_bn"], r["numbers"], r["headline"]):
+            if r["event_id"] == ev["event_id"]:
+                continue
+            if r["topic"] == note.get("syllabus_topic") and same_story(numbers, note["headline_bn"], r["numbers"], r["headline"]):
+                return r
+            if jaccard(headline, title_signature(r["headline"])) >= HEADLINE_REPEAT:
                 return r
         return None
 

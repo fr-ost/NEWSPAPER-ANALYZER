@@ -112,7 +112,7 @@ hint = "labour migration data and agreements, labour law, workplace safety polic
 [topic.env_climate]
 label = "জলবায়ু পরিবর্তন ও জলবায়ু কূটনীতি"
 subject = "environment_climate"
-hint = "adaptation/mitigation, climate finance, NDC, COP negotiations, loss and damage"
+hint = "adaptation/mitigation, climate finance, NDC, loss and damage; every COP/UNFCCC item goes here (not int_treaties_summits)"
 
 [topic.env_pollution_conservation]
 label = "পরিবেশ দূষণ, পরিবেশ আইন ও জীববৈচিত্র্য"
@@ -138,12 +138,12 @@ hint = "maritime boundary, Bay of Bengal geopolitics, deep-sea resources, ports"
 [topic.fp_bilateral]
 label = "বাংলাদেশের দ্বিপক্ষীয় সম্পর্ক, সফর ও চুক্তি"
 subject = "foreign_policy_geopolitics"
-hint = "state visits, MoUs/agreements, bilateral relations with India, China, USA, Japan, Myanmar, Gulf, EU etc."
+hint = "state visits, MoUs/agreements, bilateral relations with India, China, USA, Japan, Myanmar, Gulf, EU etc.; only when Bangladesh is a party (other countries' relations: int_major_powers)"
 
 [topic.fp_rohingya]
 label = "রোহিঙ্গা সংকট"
 subject = "foreign_policy_geopolitics"
-hint = "repatriation, funding, ICJ case, Myanmar situation affecting Bangladesh"
+hint = "repatriation, funding, Myanmar situation affecting Bangladesh; Rohingya items and the ICJ genocide case against Myanmar go only here (not int_un_system or int_conflicts)"
 
 [topic.fp_multilateral_bd]
 label = "আন্তর্জাতিক সংস্থায় বাংলাদেশ"
@@ -154,7 +154,7 @@ hint = "UN peacekeeping, Bangladesh at UN/SAARC/BIMSTEC/OIC/D-8/WTO, elections t
 [topic.int_un_system]
 label = "জাতিসংঘ ব্যবস্থা ও আন্তর্জাতিক আদালত"
 subject = "international_affairs"
-hint = "UNSC decisions, UN agencies, ICJ/ICC rulings, UN reform"
+hint = "UNSC decisions, UN agencies, ICJ/ICC rulings, UN reform (the Rohingya ICJ case: fp_rohingya; UN inquiries into a war: int_conflicts)"
 
 [topic.int_global_economy]
 label = "বৈশ্বিক অর্থনীতি ও আন্তর্জাতিক আর্থিক প্রতিষ্ঠান"
@@ -169,7 +169,7 @@ hint = "ASEAN, EU, NATO, GCC, AU, SCO, APEC, Quad, summits and membership change
 [topic.int_conflicts]
 label = "বিশ্বের প্রধান সংঘাত ও সংকট"
 subject = "foreign_policy_geopolitics"
-hint = "Palestine/Israel, Ukraine/Russia, Iran nuclear, Kashmir, South China Sea, Korea, Myanmar, Sudan (substantive developments)"
+hint = "only ceasefires, peace deals, UNSC/ICJ/ICC decisions, a new state entering a war, sanctions; UN inquiries into a war also go here"
 
 [topic.int_major_powers]
 label = "পরাশক্তির পররাষ্ট্রনীতি ও ভূ-রাজনীতি"
@@ -179,12 +179,12 @@ hint = "US, China, Russia, India, EU, Japan foreign policy shifts, alliances, sa
 [topic.int_leadership_elections]
 label = "গুরুত্বপূর্ণ দেশের সরকার পরিবর্তন ও জাতীয় নির্বাচন"
 subject = "international_affairs"
-hint = "new heads of state/government and national elections in major or neighbouring countries only"
+hint = "new heads of state/government and national elections in major or neighbouring countries only (never state, provincial or local elections)"
 
 [topic.int_treaties_summits]
 label = "আন্তর্জাতিক চুক্তি, সম্মেলন ও ঘোষণা"
 subject = "international_affairs"
-hint = "treaties, conventions, summits, declarations and who hosts/chairs them"
+hint = "treaties, conventions, summits, declarations and who hosts/chairs them (COP/UNFCCC: env_climate)"
 
 [topic.int_global_issues]
 label = "বৈশ্বিক সমস্যা: শরণার্থী, মানবাধিকার, মাদক ও ক্ষুধা"
@@ -270,6 +270,14 @@ bad_examples = [
   "Central bank lets one bank raise a single investor's stake cap (one bank's waiver)",
   "Technical glitch delays the PM's flight home (travel incident)",
   "Putin calls a tech billionaire a 'real genius' (celebrity remark)",
+  "Ukraine sinks Russian naval corvette in Libya (a single incident in an ongoing war)",
+  "Labor loses Victoria state election (sub-national election abroad)",
+  "BB may cut policy rate if inflation stays under control (speculation: nothing decided)",
+  "TIB calls to revoke magistrates' powers (reaction to a story already sent)",
+  "Embarkation fees raised by Tk 1,000 (one-off fee)",
+  "World News in Brief: ... (digest of unrelated items)",
+  "Rubio: risk of Ukraine war spreading (statement, no decision)",
+  "RMG owners, workers eye normalcy (recap of an outcome already sent)",
 ]
 good_examples = [
   "PM's state visit to Japan: agreements, investment and cooperation (bilateral relations)",
@@ -287,4 +295,13 @@ good_examples = [
   "Rooppur nuclear plant unit-1 cleared to generate power (mega-project milestone)",
   "WMO bulletin: greenhouse gas concentrations hit a record (UN agency flagship report)",
   "NBR revenue shortfall in the first quarter (official fiscal data)",
+  "Nuclear weapons ban treaty (TPNW) holds its first review conference (treaty milestone)",
+  "UNODC Global Report on Trafficking in Persons (UN report with global figures)",
+  "Duterte's ICC trial opens, the first for an Asian former head of state (international court, a first)",
+  "Spain's general election and its new government (national election in a major country)",
+  "Bangladesh's first orange bond; the country's first EV plant (national firsts)",
+  "UNESCO Intangible Cultural Heritage inscription (heritage recognition, prelims fact)",
+  "Voyager 1 reaches one light-day from Earth (space record)",
+  "BepiColombo enters Mercury orbit (space mission milestone)",
+  "Kim Jong Un's first state visit to China (a first in international relations)",
 ]
