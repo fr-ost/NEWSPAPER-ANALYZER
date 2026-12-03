@@ -1,18 +1,34 @@
 """Weekly revision: one entry per storyline (thread), subject quotas, facts
-cleaned when read, each GK line once. The fixture is modelled on the digests of
-2026-11-28..12-03 (the revision of Friday 2026-12-04)."""
+cleaned when read, each GK line and fact once. WEEK is modelled on the digests
+of 2026-11-28..12-03 (the revision of Friday 2026-12-04);
+fixtures/weekly_digests_2026-11-19_to_12-03.json holds the real digests of
+2026-11-19..12-03 (stories only: headline, topic, subject, score, facts, GK
+lines and thread keys) for the real windows of the revisions of 11-27 and
+12-04 and the windows between."""
 
 from __future__ import annotations
 
 import hashlib
+import json
+import re
+import unicodedata
+from collections import Counter
+from dataclasses import replace
 from datetime import date
+from pathlib import Path
 
+import pytest
+
+import app.pipeline
 from app.config import RevisionConfig, load_settings
 from app.render import render_pdf_html
 from app.revision import (
     PER_SUBJECT,
+    _figures,
+    _line_key,
     digest_links,
     digest_story,
+    record_digest,
     render_monthly_pdf_html,
     render_weekly,
     top_entries,
@@ -21,8 +37,10 @@ from app.revision import (
     weekly_threads,
 )
 from app.scoring import EventMatcher, event_signature
+from app.state import StateStore
 
 from .conftest import NOW, FakeTelegram
+from .test_engagement import make
 
 TODAY = date(2026, 12, 4)
 FIRST = date(2026, 11, 28)
@@ -366,3 +384,288 @@ def test_digests_without_thread_keys_still_work_everywhere():
     restored = top_entries(old, 10, today=TODAY, links=links)
     assert [s["thread"] for _d, s in restored] == [s["thread"] for _d, s in top_entries(WEEK, 10, today=TODAY)]
     assert all("eid" not in s for _d, s in old)  # the stored digests are not changed
+
+
+# ------------------------------------------------------------------ damaged input never stops the edition
+
+
+def test_digits_with_two_dots_are_a_date_clause_or_version_not_a_figure():
+    for text in ("আদেশটি ৩০.১১.২০২৬ তারিখে জারি করা হয়।", "Licensing Policy 2025-এর clause 7.2.10 উল্লেখ করেছে।", "SDG ৩.৮.১ সূচক",
+                 "বার্ড ফ্লুর clade 2.3.4.4b", "সংস্করণ 1.2.3"):
+        assert _figures(text) == set(), text
+    assert _figures("৬ লাখ ২৭ হাজার ৪০৪ কোটি") == {"6.27e+05"} and _figures("৩৩ দশমিক ৮০ শতাংশ") == {"33.8%"}
+    order = entry("2026-12-01", "নির্বাহী ম্যাজিস্ট্রেটকে গ্রেপ্তারের ক্ষমতা দিয়ে আদেশ", "judiciary", CG, 85.5,
+                  facts=["আদেশটি ৩০.১১.২০২৬ তারিখে জারি করা হয়।"])
+    meta = entry("2026-12-01", "বাংলাদেশে নিজস্ব নেটওয়ার্ক অবকাঠামো গড়তে চায় Meta", "ict", SCI, 76.0,
+                 facts=["Meta তার আবেদনে Telecommunications Network and Licensing Policy 2025-এর clause 7.2.10 উল্লেখ করেছে।"])
+    top = top_entries([order, meta], 10, today=TODAY)
+    assert [s["f"] for _d, s in top] == [["আদেশটি ৩০.১১.২০২৬ তারিখে জারি করা হয়।"], []]  # the English one is a leftover
+
+
+META = "বাংলাদেশে নিজস্ব নেটওয়ার্ক অবকাঠামো গড়তে চায় Meta"
+
+
+@pytest.fixture
+def friday(full_settings):
+    """Every feature on (the weekly revision goes out on Fridays), without the
+    channel and the owner's report."""
+    return replace(full_settings, telegram=replace(full_settings.telegram, owner_chat_id="", channel_id=""))
+
+
+def seed_meta_digest(settings, fact):
+    """The digest of a 2026-10-21 edition whose one story keeps ``fact``."""
+    settings.state_path.parent.mkdir(parents=True, exist_ok=True)
+    store = StateStore(settings.state_path)
+    state = store.load()
+    story = {"event_id": "old0", "primary_url": "https://example.com/0", "primary_source": "The Daily Star",
+             "analysis": {"headline_bn": META, "categories": [SCI], "score": 80, "syllabus_label": "তথ্যপ্রযুক্তি", "likely_question": "?",
+                          "key_facts": [{"fact": fact, "evidence": "x", "prelims": True}], "static_gk": []}}
+    record_digest(state, {"date": "2026-10-21", "edition_date": "2026-10-21"}, [story], 40)
+    store.save(state)
+
+
+@pytest.mark.parametrize("fact", ["Meta তার আবেদনে Telecommunications Network and Licensing Policy 2025-এর clause 7.2.10 উল্লেখ করেছে।",
+                                  "আদেশটি ৩০.১১.২০২৬ তারিখে জারি করা হয়।"])
+def test_a_dotted_number_in_the_week_does_not_stop_the_friday_edition(friday, fact):
+    seed_meta_digest(friday, fact)
+    assert json.loads(friday.state_path.read_text(encoding="utf-8"))["digest"]["2026-10-21"]["stories"][0]["f"] == [fact]
+    tg = FakeTelegram()
+    r = make(friday, tg).run(now=NOW)  # 2026-10-23 is a Friday
+    text = "\n".join(t for c, t in tg.sent_to if c == "101")
+    assert r.outcome == "delivered" and "সাপ্তাহিক রিভিশন" in text and META in text
+    assert not [e for e in r.errors if e.startswith("Weekly revision skipped")]
+
+
+def test_a_failing_weekly_revision_leaves_out_only_the_revision(friday, monkeypatch):
+    def broken(*args, **kwargs):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(app.pipeline, "top_entries", broken)
+    tg = FakeTelegram()
+    r = make(friday, tg).run(now=NOW)
+    text = "\n".join(t for c, t in tg.sent_to if c == "101")
+    assert r.outcome == "delivered" and r.stories and "সাপ্তাহিক রিভিশন" not in text
+    assert "Weekly revision skipped: RuntimeError: boom" in r.errors
+    edition = json.loads(friday.state_path.read_text(encoding="utf-8"))["editions"]["2026-10-23"]
+    assert edition["status"] == "delivered" and "weekly" not in edition
+
+
+def test_damaged_digests_neither_stop_nor_spoil_the_weekly():
+    damaged = [
+        ("2026-12-02", {"h": "ক্ষতিগ্রস্ত তথ্যের প্রথম খবর", "topic": "odd", "subject": [EC], "score": 99, "f": 5, "g": 5, "gq": 5}),
+        ("2026-12-02", {"h": "ক্ষতিগ্রস্ত রেকর্ডের দ্বিতীয় শিরোনাম", "topic": "odd2", "subject": None, "score": 98, "f": {"x": 1}, "g": "GK"}),
+        ("2026-12-02", {"topic": "odd", "subject": EC, "score": 97, "f": ["শিরোনাম ছাড়া একটি তথ্য।"]}),  # no headline: left out
+        ("2026-12-02", {"h": None, "subject": EC, "score": 96}),
+        ("2026-12-02", {"h": "  ", "subject": EC, "score": 95}),
+        ("2026-12-02", "not a digest"),
+    ]
+    top = top_entries([*WEEK, *damaged], 10, today=TODAY)
+    odd = [s for _d, s in top if s["h"].startswith("ক্ষতিগ্রস্ত")]
+    assert len(top) == 10 and len(odd) == 2 and all(s["h"].strip() for _d, s in top)
+    assert all(s["f"] == [] and s["g"] == [] and s["subject"] == "" for s in odd)  # unknown subjects share one bucket
+    assert render_weekly(top, FIRST, TODAY, []) and weekly_fact_pool(top, today=TODAY)
+    assert weekly_fact_pool(damaged[:2], today=TODAY) == []
+
+
+# ------------------------------------------------------------------ same-event test: real windows
+
+
+REAL = Path(__file__).parent / "fixtures" / "weekly_digests_2026-11-19_to_12-03.json"
+
+
+def real_window(first: str, last: str) -> tuple[list[tuple[str, dict]], dict]:
+    """The real digests of first..last, oldest first (as entries_between
+    reads them), and the links to their events' follow-up parents (the
+    parents digest_links finds in the state; the digests have their keys)."""
+    data = json.loads(REAL.read_text(encoding="utf-8"))
+    entries = [(d["date"], s) for _k, d in sorted(data["digest"].items()) if first <= d["date"] <= last for s in d["stories"]]
+    return entries, {"stories": {}, "parents": data["parents"]}
+
+
+def _nfc(text: str) -> str:
+    # The digests spell ড় and য় both ways.
+    return " ".join(unicodedata.normalize("NFC", text).split())
+
+
+def threads_with(threads, start):
+    """The threads of the stories whose headline starts with ``start``."""
+    found = {id(t): t for t in threads for _d, s, _p in t.members if _nfc(s["h"]).startswith(_nfc(start))}
+    assert found, start
+    return list(found.values())
+
+
+def story_thread(threads, start):
+    """The thread of the one story whose headline starts with ``start``."""
+    found = [t for t in threads for _d, s, _p in t.members if _nfc(s["h"]).startswith(_nfc(start))]
+    assert len(found) == 1, start
+    return found[0]
+
+
+def test_hook_words_alone_do_not_join_stories_on_different_topics():
+    order = entry("2026-12-01", "প্রকল্প ব্যয় যাচাইয়ে তৃতীয় পক্ষ নিয়োগের নির্দেশ", "planning", BD, 65.5,
+                  "The prime minister ordered a third-party review of project costs, the ruling party said.", eid="ev_order")
+    vote = entry("2026-12-02", "নিউজিল্যান্ডে জোট সরকার সংখ্যাগরিষ্ঠতা পায়নি", "govts", IA, 70.0,
+                 "New Zealand's prime minister fell short of a majority as his party lost seats.", eid="ev_vote")
+    # The hooks share three words rare in the week (prime, minister, party), the headlines none.
+    assert not together(weekly_threads([*WEEK, order, vote]), "প্রকল্প ব্যয়", "নিউজিল্যান্ডে")
+    # On one topic, hooks that share as much are still one event.
+    review = entry("2026-12-03", "পর্যালোচনায় খরচ কমানোর সুপারিশ", "planning", BD, 70.0,
+                   "A third-party review of project costs ordered by the prime minister recommended cuts.", eid="ev_review")
+    assert together(weekly_threads([*WEEK, order, review]), "প্রকল্প ব্যয়", "পর্যালোচনায়")
+
+
+# Joined before only by generic exam-hook words: a PM's order on project costs
+# and New Zealand's election (prime, minister, party), Gaza's lost development
+# and AIDS funding (that, warned, decades), US tariffs and the garment wage
+# (garment, sector, wage). The two policies on the six state banks share a
+# topic and two words on each side: apart here, but joined in the window
+# 11-25..12-01 (a known limit; requiring more splits real storylines).
+REAL_APART = [
+    ("2026-11-22", "2026-11-28", "প্রকল্প ব্যয়ের তৃতীয়", "নিউজিল্যান্ডে লাক্সনের"),
+    ("2026-11-19", "2026-11-25", "গাজা যুদ্ধে ৭৭", "এইডস নিয়ন্ত্রণের"),
+    ("2026-11-27", "2026-12-03", "যুক্তরাষ্ট্রের নতুন শুল্ক প্রস্তাবে", "গার্মেন্টস শ্রমিকদের ন্যূনতম মজুরি ১৭"),
+    ("2026-11-28", "2026-12-03", "ছয় রাষ্ট্রায়ত্ত ব্যাংকের খেলাপি", "ছয় রাষ্ট্রায়ত্ত ব্যাংকে রফতানি"),
+]
+
+
+@pytest.mark.parametrize("first, last, a, b", REAL_APART)
+def test_unrelated_stories_stay_apart_in_the_real_windows(first, last, a, b):
+    entries, links = real_window(first, last)
+    threads = weekly_threads(entries, links)
+    assert story_thread(threads, a) is not story_thread(threads, b)
+
+
+REAL_TOGETHER = [
+    ("2026-11-21", "2026-11-27", ["রোহিঙ্গা গণহত্যা নিয়ে UNSC", "রোহিঙ্গা গণহত্যা রায়ে আইসিজের", "মিয়ানমার আইসিজে-র", "রোহিঙ্গা গণহত্যা মামলায় ICJ"]),
+    ("2026-11-21", "2026-11-27", ["COP31-এ জীবাশ্ম", "COP31 জলবায়ু আলোচনায়", "COP31 জলবায়ু সম্মেলন চুক্তি", "কপ৩১ জলবায়ু চুক্তিতে", "কপ৩১ জলবায়ু সম্মেলনে"]),
+    ("2026-11-21", "2026-11-27", ["একক ঋণগ্রহীতা", "ব্যাংক খাতে খেলাপি ঋণ সোয়া", "রিলিফ সত্ত্বেও"]),
+    ("2026-11-21", "2026-11-27", ["হযরত শাহজালাল বিমানবন্দরের থার্ড", "শাহজালাল তৃতীয় টার্মিনাল"]),
+    ("2026-11-21", "2026-11-27", ["গার্মেন্টস শ্রমিকদের ন্যূনতম মজুরি ১৭"]),  # reported twice
+    ("2026-11-28", "2026-12-03", ["নির্বাহী ম্যাজিস্ট্রেটকে গ্রেপ্তারের", "নির্বাহী ম্যাজিস্ট্রেটদের অতিরিক্ত", "এক বছর নির্বাহী"]),
+    ("2026-11-28", "2026-12-03", ["ভিক্টোরিয়ায় লেবার", "ভিক্টোরিয়ায় লিবারেল"]),
+]
+
+
+@pytest.mark.parametrize("first, last, starts", REAL_TOGETHER)
+def test_one_storyline_stays_one_thread_in_the_real_windows(first, last, starts):
+    entries, links = real_window(first, last)
+    threads = weekly_threads(entries, links)
+    found = {id(t): t for start in starts for t in threads_with(threads, start)}
+    assert len(found) == 1
+    members = [s["h"] for _d, s, _p in next(iter(found.values())).members]
+    assert sum(_nfc(h).startswith(tuple(_nfc(x) for x in starts)) for h in members) >= 2
+
+
+# ------------------------------------------------------------------ facts of a merged storyline
+
+
+def test_an_older_storys_outlook_is_left_out_once_a_newer_story_reports():
+    # As in the revision of 11-20: an 11-18 preview said the ICJ "is about to rule", an 11-20 story reported the ruling.
+    preview = entry("2026-11-28", "রোহিঙ্গা গণহত্যা মামলায় আইসিজের রায়ের অপেক্ষায় রোহিঙ্গারা", "rohingya", FP, 80.0,
+                    facts=["আইসিজে মিয়ানমারের বিরুদ্ধে গাম্বিয়ার আনা মামলায় রায় দিতে যাচ্ছে।", "গাম্বিয়া ২০১৯ সালে মামলাটি দায়ের করে।"], eid="ev_wait")
+    ruling = entry("2026-11-30", "রোহিঙ্গা গণহত্যা মামলায় মিয়ানমারের বিরুদ্ধে আইসিজের রায়", "rohingya", FP, 88.0,
+                   facts=["আন্তর্জাতিক বিচার আদালত মিয়ানমারকে রোহিঙ্গা গণহত্যার জন্য দায়ী বলে রায় দিয়েছে।"], eid="ev_ruling", fu="ev_wait")
+    ((_d, s),) = top_entries([preview, ruling], 10, today=TODAY)
+    assert s["f"] == [ruling[1]["f"][0], "গাম্বিয়া ২০১৯ সালে মামলাটি দায়ের করে।"]
+    # The magistrates' order "takes effect at once" (12-01); the High Court stayed it on 12-03.
+    order = entry("2026-12-01", "নির্বাহী ম্যাজিস্ট্রেটকে গ্রেপ্তারের ক্ষমতা দিল সরকার", "judiciary", CG, 85.5,
+                  facts=["নোটিফিকেশনটি তাৎক্ষণিকভাবে কার্যকর হবে এবং এক বছর বলবৎ থাকবে।"], eid="ev_mag")
+    stay = entry("2026-12-03", "নির্বাহী ম্যাজিস্ট্রেটদের ক্ষমতা দেওয়ার আদেশে হাইকোর্টের স্থগিতাদেশ", "judiciary", CG, 82.0,
+                 facts=["হাইকোর্ট নির্বাহী ম্যাজিস্ট্রেটদের ক্ষমতা দেওয়ার আদেশটি স্থগিত করেছে।"], eid="ev_stay", fu="ev_mag")
+    ((_d, s),) = top_entries([order, stay], 10, today=TODAY)
+    assert s["f"] == stay[1]["f"]
+    # Nothing newer has overtaken a storyline's newest story: its outlook stays.
+    ((_d, s),) = top_entries([preview], 10, today=TODAY)
+    assert s["f"] == preview[1]["f"]
+
+
+def test_next_week_is_relative_time_a_masterplan_is_not():
+    dropped = ["আগামী সপ্তাহে চীনে অ্যাপেক সম্মেলনের ফাঁকে দুই নেতার বৈঠকের পরিকল্পনা রয়েছে।", "আগামী মাসে নতুন মুদ্রানীতি ঘোষণা করা হবে।",
+               "দুই নেতা next week বৈঠকে বসবেন।", "রিজার্ভ last month কমেছে।"]
+    kept = ["ঢাকার জন্য এই মাস্টারপ্ল্যান ২০৩৫ সাল পর্যন্ত কার্যকর থাকবে।"]
+    assert weekly_facts(dropped + kept) == kept
+
+
+def test_english_number_words_and_phrases_are_leftovers():
+    dropped = [
+        "বিশ্বে ৪১ million মানুষ এইচআইভি নিয়ে বেঁচে আছেন এবং ৪৪ million মানুষ এইডস-সম্পর্কিত অসুখে মারা গেছেন বলে উল্লেখ করা হয়েছে।",
+        "২০২৫ সালে প্রায় ১.২ million মানুষ এইচআইভিতে আক্রান্ত হয়েছে এবং ৫৭০,০০০ মানুষ এইডস-সম্পর্কিত অসুখে মারা গেছে।",
+        "জুন পর্যন্ত ব্যাংকিং খাতে মোট বকেয়া ঋণ ছিল Tk 18,505,95 কোটি এবং খেলাপি ঋণ ছিল 32.78 percent।",
+        "সেপ্টেম্বর শেষে খেলাপি ঋণ বেড়ে Tk 6,27,400 crore হয়েছে।", "দেশের বৈদেশিক মুদ্রার রিজার্ভ ৩২ billion ডলারে দাঁড়িয়েছে।",
+        "সেপ্টেম্বর শেষে খেলাপি ঋণের হার ৩৩.৮ per cent হয়েছে।", "একটি নতুন প্ল্যাটফর্ম শহরগুলোকে climate shocks থেকে সুরক্ষা দিতে চায়।",
+    ]
+    kept = ["পোশাকশ্রমিকদের ন্যূনতম মজুরি ১৭ হাজার টাকা (Tk 17,000) নির্ধারিত হয়েছে।", "আন্তর্জাতিক বিচার আদালত (ICJ) জাতিসংঘের প্রধান বিচারিক অঙ্গ।",
+            "COP31 সম্মেলন তুরস্কের আন্তালিয়ায় অনুষ্ঠিত হয়।", "নতুন করদাতাদের রিটার্ন জমার deadline ৩০ জুন ২০২৬ পর্যন্ত বাড়ানো হয়েছে।",
+            "সেপ্টেম্বর-ডিসেম্বর ২০২৬ লিন সিজনে বাংলাদেশে ১৮.১ মিলিয়ন মানুষ তীব্র খাদ্য অনিরাপত্তার মুখে পড়তে পারে।"]
+    assert weekly_facts(dropped + kept) == kept
+
+
+def test_a_fact_is_shown_once_in_the_whole_revision():
+    # The 11-27 revision said the ICJ ruled genocide in two storylines' entries.
+    comply = entry("2026-11-27", "মিয়ানমার আইসিজে-র গণহত্যা-সংক্রান্ত আদেশ মানবে না", "icj", IA, 85.5,
+                   facts=["আন্তর্জাতিক বিচার আদালত (ICJ) রায় দিয়েছে যে ২০১৭ সালে মিয়ানমারের নিরাপত্তা বাহিনী রোহিঙ্গাদের বিরুদ্ধে গণহত্যা করেছে।"])
+    visit = entry("2026-11-21", "শরণার্থীশিবিরে জাতিসংঘ সাধারণ পরিষদ সভাপতির সফর", "unga", FP, 83.5,
+                  facts=["জাতিসংঘ সাধারণ পরিষদের সভাপতি কক্সবাজারের রোহিঙ্গা শরণার্থীশিবিরে গেছেন।", "ICJ মিয়ানমারের বিরুদ্ধে রোহিঙ্গাদের ওপর গণহত্যার রায় দিয়েছে।"])
+    by_head = {s["h"]: s for _d, s in top_entries([visit, comply], 10, today=date(2026, 11, 27))}
+    assert len(by_head) == 2 and by_head[comply[1]["h"]]["f"] == comply[1]["f"]
+    assert by_head[visit[1]["h"]]["f"] == visit[1]["f"][:1]  # the better storyline already says it
+    # One wording, other figures: both facts stay; the same figures reworded go.
+    subsidy = entry("2026-12-01", "চলতি বছর জ্বালানি তেলে বিপিসির লোকসান ২৭ হাজার ৬৬৯ কোটি টাকা", "energy", EC, 80.0,
+                    facts=["২০২৫-২৬ অর্থবছরে বিদ্যুৎ খাতে সরকার ৪৩ হাজার ১৯৬ কোটি টাকা ভর্তুকি দিয়েছে।",
+                           "২০২৫-২৬ অর্থবছরে এলএনজি খাতে সরকার ১৪ হাজার ৬০০ কোটি টাকা ভর্তুকি দিয়েছে।",
+                           "সরকার ২০২৫-২৬ অর্থবছরে বিদ্যুৎ খাতে ৪৩ হাজার ১৯৬ কোটি টাকা ভর্তুকি দেয়।"])
+    ((_d, s),) = top_entries([subsidy], 10, today=TODAY)
+    assert s["f"] == subsidy[1]["f"][:2]
+
+
+def test_the_newest_story_with_a_fact_to_show_heads_the_entry():
+    # The 11-27 revision's top storyline: the newest story's facts were all English leftovers.
+    npl = entry("2026-11-24", "ব্যাংক খাতে খেলাপি ঋণ সোয়া ৬ লাখ কোটি টাকা ছাড়াল", "bank", EC, 88.0,
+                facts=["গত সেপ্টেম্বর শেষে ব্যাংক খাতের বিতরণ করা মোট ঋণের পরিমাণ ছিল ১৮ লাখ ৫৬ হাজার ১৬৯ কোটি টাকা।"], eid="ev_npl")
+    relief = entry("2026-11-25", "রিলিফ সত্ত্বেও খেলাপি ঋণ কমেনি; নতুন সীমা নির্ধারণের পরিকল্পনা", "bank", EC, 82.0,
+                   facts=["সেপ্টেম্বর শেষে খেলাপি ঋণ বেড়ে Tk 6,27,400 crore হয়েছে।"], eid="ev_relief", fu="ev_npl")
+    ((day, s),) = top_entries([npl, relief], 10, today=date(2026, 11, 27))
+    assert (s["h"], s["u"], s["f"]) == (npl[1]["h"], npl[1]["u"], npl[1]["f"])
+    assert (day, s["days"], s["since"], s["score"]) == ("2026-11-25", 2, "2026-11-24", 90.0)  # still the newest day
+    # With nothing to show, the newest story heads it.
+    ((day, s),) = top_entries([(d, {**x, "f": []}) for d, x in (npl, relief)], 10, today=date(2026, 11, 27))
+    assert (s["h"], s["f"]) == (relief[1]["h"], [])
+
+
+# ------------------------------------------------------------------ the real weeklies of 11-27 and 12-04
+
+
+def assert_sound(top):
+    """What every real weekly must be: 10 entries in date order, at most
+    PER_SUBJECT per subject, science, environment and Bangladesh affairs
+    present, no GK line or fact twice, no English number or currency word."""
+    subjects = Counter(s["subject"] for _d, s in top)
+    assert len(top) == 10 and max(subjects.values()) <= PER_SUBJECT and {SCI, ENV, BD} <= subjects.keys()
+    assert [d for d, _s in top] == sorted(d for d, _s in top)
+    gk = [_line_key(g) for _d, s in top for g in s["g"]]
+    facts = [_nfc(f) for _d, s in top for f in s["f"]]
+    assert len(gk) == len(set(gk)) and len(facts) == len(set(facts))
+    assert not [f for f in facts if re.search(r"(?<![A-Za-z])(?:Tk|crore|lakh|million|billion|percent)(?![A-Za-z])", f, re.I)]
+    return facts
+
+
+def test_the_real_weekly_of_2026_11_27():
+    entries, links = real_window("2026-11-21", "2026-11-27")
+    top = top_entries(entries, 10, today=date(2026, 11, 27), links=links)
+    facts = assert_sound(top)
+    assert sum(_nfc("রায় দিয়েছে") in f for f in facts) == 1  # the ICJ ruling, once
+    ((day, npl),) = [(d, s) for d, s in top if s["thread"] == "ev_b7fba6f688df"]
+    assert _nfc(npl["h"]) == _nfc("ব্যাংক খাতে খেলাপি ঋণ সোয়া ৬ লাখ কোটি টাকা ছাড়াল") and npl["f"]
+    assert (day, npl["days"], npl["score"]) == ("2026-11-25", 3, 92.0)
+
+
+def test_the_real_weekly_of_2026_12_04():
+    entries, links = real_window("2026-11-28", "2026-12-03")
+    top = top_entries(entries, 10, today=TODAY, links=links)
+    assert_sound(top)
+    by_thread = {s["thread"]: (d, s) for d, s in top}
+    _day, aids = by_thread["ev_c7ccbf03394c"]
+    assert _nfc(aids["h"]).startswith(_nfc("এইডস নির্মূলে")) and len(aids["f"]) == 1 and aids["g"]
+    day, mag = by_thread["ev_cb0894f78ead"]
+    assert (day, mag["days"], mag["since"], mag["score"]) == ("2026-12-03", 3, "2026-12-01", 89.5)
+    assert _nfc(mag["h"]).startswith(_nfc("এক বছর নির্বাহী")) and len(mag["f"]) == 3

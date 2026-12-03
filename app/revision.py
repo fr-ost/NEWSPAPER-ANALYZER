@@ -26,7 +26,8 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
-from .analysis import standalone
+# _LATIN_WORD: a lowercase English word, as analysis.prelims_ok counts them.
+from .analysis import _LATIN_WORD, standalone
 from .config import SUBJECTS
 from .deduplicator import UnionFind, title_signature
 from .enrichment import gk_problem
@@ -55,6 +56,10 @@ GK_PER_THREAD = 1
 # A fact from an older digest with more than this share of Latin letters
 # among its letters is an English leftover ("Tk 6,27,400 crore").
 MAX_LATIN_SHARE = 0.3
+# A fact is left out of the revision when at least this share of its words,
+# and every number of it, are in one fact already shown (by this entry or a
+# better one): the 11-27 revision said the ICJ ruled genocide in two entries.
+SAME_FACT_SHARE = 0.75
 # A figure links two stories on one topic only with at least FIGURE_DIGITS
 # significant digits ("627404" does, "17,000" doesn't), a percentage written
 # with decimals also with PERCENT_DIGITS ("7.3%"). Whole percentages are too
@@ -65,18 +70,36 @@ FIGURE_DIGITS = 3
 PERCENT_DIGITS = 2
 
 _BN = "ঀ-৿"
+
+
+def _nfc_rx(pattern: str, flags: int = 0) -> re.Pattern:
+    # Letters such as ড় and য় have two Unicode spellings: patterns and text in NFC.
+    return re.compile(unicodedata.normalize("NFC", pattern), flags)
+
+
 # Relative time as whole words (and আজকের, গতকালের ...): wrong a few days
 # later (the 11-27 revision said the Security Council meets "আজ" two days
 # after it met). standalone() catches other forms, but not all of these.
 # "This month" too: a week's window often spans two months (a 11-29 fact
-# said "এই মাসে" in the revision of 12-04).
-_RELATIVE_WORD = re.compile(
-    rf"(?<![{_BN}])(?:আজ(?:কের|কে)?|গতকাল(?:ের|কের|কে)?|আগামীকাল(?:ের|কের|কে)?|(?:এই|এ|চলতি)\s+(?:সপ্তাহ|মাস)[{_BN}]*)(?![{_BN}])"
-    r"|\b(?:today|yesterday|tomorrow|tonight|this\s+(?:week|month))\b",
+# said "এই মাসে" in the revision of 12-04); and "next week" (an 11-15 APEC
+# preview in the revision of 11-20). Only the endings of সপ্তাহ/মাস, so
+# "এই মাস্টারপ্ল্যান" stays.
+_PERIOD = r"(?:সপ্তাহ|মাস)(?:ে|ের|েই|েরই|টি|টিতে|জুড়ে|ব্যাপী)?"
+_RELATIVE_WORD = _nfc_rx(
+    rf"(?<![{_BN}])(?:আজ(?:কের|কে)?|গতকাল(?:ের|কের|কে)?|আগামীকাল(?:ের|কের|কে)?|(?:এই|এ|চলতি|আগামী)\s+{_PERIOD})(?![{_BN}])"
+    r"|\b(?:today|yesterday|tomorrow|tonight|(?:this|next|last)\s+(?:week|month))\b",
     re.I,
 )
 # Casualty counts: not exam facts, and outdated by the next report.
 _CASUALTY = re.compile(rf"(?<![{_BN}])(?:নিহত|আহত)|\b(?:killed|injured|dead)\b", re.I)
+# English number and currency words outside brackets: leftovers of older
+# digests that the Latin share alone lets through ("৪১ million মানুষ ...",
+# "... Tk 18,505,95 কোটি এবং খেলাপি ঋণ ছিল 32.78 percent").
+_ENGLISH_UNIT = re.compile(r"(?<![A-Za-z])(?:Tk|crore|lakh|million|billion|trillion|percent|per\s?cent)(?![A-Za-z])", re.I)
+# How a report says something is still to come ("রায় দিতে যাচ্ছে", "কার্যকর
+# হবে", "বাড়তে পারে"): from an older story of a thread it is out of date
+# once a newer one says what happened (the ICJ's ruling, the High Court's stay).
+_PROSPECTIVE = _nfc_rx(rf"(?:[{_BN}]বেন?|যাচ্ছেন?|হচ্ছে|পারেন?)\s*[।.!]?\s*$")
 _ASIDE = re.compile(r"\([^)]*\)|\[[^\]]*\]")
 # A figure and the percent sign or word after it (in util.fold_number_words
 # output, where Bengali digits are ASCII and place-value words are folded).
@@ -84,10 +107,11 @@ _FIGURE = re.compile(r"(\d+(?:[.,]\d+)*)(\s*(?:%|percent\b|per\s+cent\b|শত�
 _ACRONYM = re.compile(r"(?<![A-Za-z0-9])[A-Z][A-Z0-9]{2,}(?![A-Za-z0-9])")
 
 
-def _standalone(facts: list[str]) -> list[str]:
+def _standalone(facts: object) -> list[str]:
     """Facts that still read correctly a week later ("আজ", "তিনি" don't).
-    Applied when reading too, so digests saved before this check are cleaned."""
-    return [f for f in facts if isinstance(f, str) and standalone(f)]
+    Applied when reading too, so digests saved before this check are cleaned.
+    Anything but a list (a damaged digest) has none."""
+    return [f for f in facts if isinstance(f, str) and standalone(f)] if isinstance(facts, list) else []
 
 
 def _text(value: object) -> str:
@@ -202,7 +226,7 @@ def gk_items(s: dict, lookup: dict | None = None) -> list[tuple[str, str, str, s
     question is empty when neither the digest nor an event still has it."""
     gq = s.get("gq") if isinstance(s.get("gq"), list) else []
     out = []
-    for i, statement in enumerate(s.get("g") or []):
+    for i, statement in enumerate(s.get("g") if isinstance(s.get("g"), list) else []):
         if not isinstance(statement, str):
             continue
         qa = gq[i] if i < len(gq) and isinstance(gq[i], list) and len(gq[i]) == 3 else (lookup or {}).get(normalize_text(statement), ("", "", ""))
@@ -257,20 +281,45 @@ def _latin_share(text: str) -> float:
     return sum(c.isascii() for c in letters) / len(letters) if letters else 0.0
 
 
+def _english_leftover(text: str) -> bool:
+    """An older digest's fact left (partly) in English: more than
+    MAX_LATIN_SHARE of its letters Latin, or, outside brackets, an English
+    number or currency word (Tk, crore, million, percent ...) or two
+    lowercase English words (the rule analysis.prelims_ok applies to new
+    facts). Acronyms and names (ICJ, COP31, Meta) and a bracketed English
+    aside are fine."""
+    bare = _ASIDE.sub(" ", text)
+    return _latin_share(text) > MAX_LATIN_SHARE or bool(_ENGLISH_UNIT.search(bare)) or len(_LATIN_WORD.findall(bare)) >= 2
+
+
 def weekly_facts(facts: object) -> list[str]:
     """A digest's facts as the weekly revision may show them, checked when
     read (stored digests are not changed): standalone (analysis.standalone),
-    no relative time (আজ, গতকাল, আগামীকাল, এই সপ্তাহ/মাস, today, yesterday,
-    tomorrow, tonight, this week/month), no casualty count (নিহত, আহত,
-    killed, injured, dead) and not an English leftover of an older digest
-    (more than MAX_LATIN_SHARE of the letters Latin)."""
+    no relative time (আজ, গতকাল, আগামীকাল, এই/আগামী সপ্তাহ/মাস, today,
+    yesterday, tomorrow, tonight, this/next/last week/month), no casualty
+    count (নিহত, আহত, killed, injured, dead) and not an English leftover of
+    an older digest (:func:`_english_leftover`)."""
     out = []
-    for fact in _standalone(facts if isinstance(facts, list) else []):
+    for fact in _standalone(facts):
         text = unicodedata.normalize("NFC", fact)
-        if _RELATIVE_WORD.search(text) or _CASUALTY.search(text) or _latin_share(text) > MAX_LATIN_SHARE:
+        if _RELATIVE_WORD.search(text) or _CASUALTY.search(text) or _english_leftover(text):
             continue
         out.append(fact)
     return out
+
+
+def _fact_words(text: str) -> set[str]:
+    """A fact's words, a bracketed aside included ("আদালত (ICJ)")."""
+    return set(tokens(text))
+
+
+def _repeats(words: set[str], shown: list[set[str]]) -> bool:
+    """A fact (its words) says what one already shown says: at least
+    SAME_FACT_SHARE of its words, and every number of it, are in that fact
+    (one wording serves many facts: "২০২৫-২৬ অর্থবছরে এলএনজি খাতে সরকার ১৪
+    হাজার ৬০০ কোটি টাকা ভর্তুকি দিয়েছে" and the same of the power sector)."""
+    numbers = {w for w in words if any(c.isdigit() for c in w)}
+    return any(numbers <= other and len(words & other) >= SAME_FACT_SHARE * len(words) for other in shown)
 
 
 def _line_key(text: str) -> str:
@@ -307,10 +356,14 @@ def _figures(text: str) -> set[str]:
     দশমিক ৮০" matches "33.8"). Years (1900-2100 without a separator) and
     figures with fewer than FIGURE_DIGITS significant digits are left out,
     except percentages with decimals from PERCENT_DIGITS on ("7.3%", not
-    "91%"); a percentage only matches a percentage."""
+    "91%"); a percentage only matches a percentage. Digits with two or more
+    dots are a date, clause or version ("৩০.১১.২০২৬", "clause 7.2.10"), not
+    a figure."""
     out = set()
     for m in _FIGURE.finditer(fold_number_words(text or "")):
         raw = m.group(1).replace(",", "")
+        if raw.count(".") > 1:
+            continue
         if "." in raw:
             raw = raw.rstrip("0").rstrip(".")
         digits = raw.replace(".", "").lstrip("0")
@@ -330,7 +383,8 @@ def _marks(s: dict) -> tuple[set[str], set[str], set[str]]:
     acronyms in its headline."""
     figures: set[str] = set()
     acronyms: set[str] = set()
-    for text in [_text(s.get("h"))] + [f for f in s.get("f") or [] if isinstance(f, str)]:
+    facts = s.get("f") if isinstance(s.get("f"), list) else []
+    for text in [_text(s.get("h"))] + [f for f in facts if isinstance(f, str)]:
         figures |= _figures(text)
         acronyms |= set(_ACRONYM.findall(text))
     return figures, acronyms, set(_ACRONYM.findall(_text(s.get("h"))))
@@ -346,7 +400,8 @@ def _shared_marks(a: tuple[set[str], set[str], set[str]], b: tuple[set[str], set
 
 def _subject(s: dict) -> str:
     """A digest's subject; unknown subjects share one bucket ("")."""
-    return s.get("subject") if s.get("subject") in SUBJECTS else ""
+    subject = s.get("subject")
+    return subject if isinstance(subject, str) and subject in SUBJECTS else ""
 
 
 def _entry_id(day: str, s: dict) -> str:
@@ -398,13 +453,23 @@ def _same_event_test(stories: list[dict]):
     counts twice, and in a replay of the 11-28..12-03 digests that joined
     remittances with exports, a metro line with an airport fee and US tariffs
     with measles. So headlines and hooks are matched apart: one event when
-    either shares SAME_EVENT_SHARED rare words, or each shares one fewer."""
+    either shares SAME_EVENT_SHARED rare words, or each shares one fewer.
+    Stories on different syllabus topics also need a rare headline word in
+    common: over one week's digests, generic hook words count as rare, and
+    hooks alone joined a PM's order on project costs with New Zealand's
+    election (prime, minister, party), Gaza's lost development with AIDS
+    funding (that, warned, decades) and US tariffs with the garment wage
+    (garment, sector, wage)."""
     heads = [title_signature(_text(s.get("h"))) for s in stories]
     hooks = [title_signature(_text(s.get("hook"))) for s in stories]
     by_head, by_hook = EventMatcher(heads), EventMatcher(h for h in hooks if h)
 
     def test(a: int, b: int) -> bool:
-        shared = sorted((len(by_head.rare_shared(heads[a], heads[b])), len(by_hook.rare_shared(hooks[a], hooks[b]))))
+        head = len(by_head.rare_shared(heads[a], heads[b]))
+        topic = stories[a].get("topic")
+        if not head and not (topic and topic == stories[b].get("topic")):
+            return False
+        shared = sorted((head, len(by_hook.rare_shared(hooks[a], hooks[b]))))
         return shared[1] >= SAME_EVENT_SHARED or shared[0] >= SAME_EVENT_SHARED - 1
 
     return test
@@ -420,7 +485,8 @@ def weekly_threads(entries: list[tuple[str, dict]], links: dict | None = None) -
     window's headlines and exam hooks). Union-find makes threads transitive.
     Digests without thread keys get them from ``links`` (digest_links) while
     their events are kept; without either they group by the last two rules."""
-    items = [(day, _with_links(day, s, links), i) for i, (day, s) in enumerate(entries) if isinstance(s, dict)]
+    # A damaged digest without a headline can't be shown: left out.
+    items = [(day, _with_links(day, s, links), i) for i, (day, s) in enumerate(entries) if isinstance(s, dict) and _text(s.get("h")).strip()]
     nodes = [f"s{i:05d}" for i in range(len(items))]
     uf = UnionFind()
     parents = (links or {}).get("parents") or {}
@@ -484,27 +550,52 @@ def _pick_threads(threads: list[Thread], n: int) -> list[tuple[Thread, str]]:
     return sorted(picked.values(), key=lambda pick: _rank(pick[0]))
 
 
-def _merge_thread(t: Thread, subject: str, today: date, lookup: dict | None, used_gk: list[tuple]) -> tuple[str, dict, int]:
-    """A thread as one weekly entry of ``subject``: the newest story's
-    headline, date and link; facts newest first, cleaned (weekly_facts), each
-    once, at most FACTS_PER_STORY; GK_PER_THREAD checked GK item not already
-    in ``used_gk`` (the GK shown by better threads)."""
+def _merge_thread(
+    t: Thread, subject: str, today: date, lookup: dict | None, used_gk: list[tuple], shown: list[set[str]] | None = None
+) -> tuple[str, dict, int]:
+    """A thread as one weekly entry of ``subject``, dated its newest day.
+
+    Facts are cleaned (weekly_facts); an older story's facts that something
+    is still to come (_PROSPECTIVE) are left out, and so is a fact that
+    repeats one already shown (_repeats; ``shown`` holds the words of the
+    facts better threads show). The headline, link and first facts are the
+    newest story's that still has a fact to show (the newest story's if none
+    has: the 11-27 revision's top storyline was headed by a story whose
+    facts were all English leftovers); then come the other stories' facts,
+    newest first, at most FACTS_PER_STORY in all. GK: GK_PER_THREAD checked item
+    not already in ``used_gk`` (the GK shown by better threads)."""
+    shown = [] if shown is None else shown
     members = t.newest_first()
-    day, head, position = members[0]
+    day, _newest, position = members[0]
+
+    def offered(member: tuple[str, dict, int]) -> list[tuple[str, set[str]]]:
+        out = []
+        for fact in weekly_facts(member[1].get("f")):
+            if member[0] < day and _PROSPECTIVE.search(unicodedata.normalize("NFC", fact)):
+                continue
+            words = _fact_words(fact)
+            if words and not _repeats(words, shown):
+                out.append((fact, words))
+        return out
+
+    offers = [(m, offered(m)) for m in members]
+    lead = next((m for m, facts in offers if facts), members[0])
+    offers.sort(key=lambda o: o[0] is not lead)  # stable: the rest stay newest first
     facts: list[str] = []
-    seen: set[str] = set()
-    for _d, s, _p in members:
-        for fact in weekly_facts(s.get("f")):
-            key = _line_key(fact)
-            if key and key not in seen and len(facts) < FACTS_PER_STORY:
-                seen.add(key)
+    picked: list[set[str]] = []
+    for _m, candidates in offers:
+        for fact, words in candidates:
+            if len(facts) < FACTS_PER_STORY and not _repeats(words, picked):
                 facts.append(fact)
+                picked.append(words)
+    shown.extend(picked)
     gk: list[tuple] = []
-    for _d, s, _p in members:
-        for item in checked_gk(s, today, lookup):
+    for m, _candidates in offers:
+        for item in checked_gk(m[1], today, lookup):
             if len(gk) < GK_PER_THREAD and not any(_same_gk(item, u) for u in used_gk + gk):
                 gk.append(item)
     used_gk.extend(gk)
+    head = lead[1]
     entry = {
         "h": head["h"],
         "topic": head.get("topic", ""),
@@ -529,12 +620,14 @@ def top_entries(
     """The week's most important storylines, one entry per thread
     (:func:`weekly_threads`, :func:`_merge_thread`), picked with subject
     quotas (:func:`_pick_threads`) and shown in date order. Stored GK is
-    re-checked as of ``today`` (default: the newest entry's date); a GK line
-    goes out once in the whole revision."""
+    re-checked as of ``today`` (default: the newest entry's date); a GK line,
+    and a fact, goes out once in the whole revision (better threads first)."""
     if today is None:
         today = max((date.fromisoformat(day) for day, _s in entries), default=date.today())
     used_gk: list[tuple] = []
-    merged = [_merge_thread(t, subject, today, lookup, used_gk) for t, subject in _pick_threads(weekly_threads(entries, links), n)]
+    shown: list[set[str]] = []
+    picks = _pick_threads(weekly_threads(entries, links), n)
+    merged = [_merge_thread(t, subject, today, lookup, used_gk, shown) for t, subject in picks]
     return [(day, entry) for day, entry, _p in sorted(merged, key=lambda m: (m[0], m[2]))]
 
 
@@ -581,7 +674,7 @@ def weekly_fact_pool(
         for day, s in entries:
             base = {
                 "story": s["h"],
-                "subject": s.get("subject") if s.get("subject") in SUBJECTS else "bangladesh_affairs",
+                "subject": _subject(s) or "bangladesh_affairs",
                 "event_id": _text(s.get("thread")) or _entry_id(day, s),
                 "url": s.get("u", ""),
                 "source_name": s.get("src", ""),

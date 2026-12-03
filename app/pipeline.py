@@ -1251,7 +1251,11 @@ class Pipeline:
         entries += [(ed_date.isoformat(), digest_story(st)) for st in stories]
         if not entries:
             return None
-        top = top_entries(entries, rv.weekly_stories, today=ed_date, lookup=gk_lookup(self.state), links=digest_links(self.state))
+        try:
+            top = top_entries(entries, rv.weekly_stories, today=ed_date, lookup=gk_lookup(self.state), links=digest_links(self.state))
+        except Exception as exc:  # optional: the edition still goes out, without its weekly revision
+            self._error(f"Weekly revision skipped: {type(exc).__name__}: {exc}")
+            return None
         mcqs: list[dict] = []
         if rv.weekly_mcqs > 0 and not self.llm_stop_reason and not self.llm.quota_exhausted and getattr(self.llm, "remaining_calls", 1) >= 1:
             pool = weekly_fact_pool(top, today=ed_date, lookup=gk_lookup(self.state))
