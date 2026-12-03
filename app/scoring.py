@@ -6,7 +6,38 @@ questions. The score supports selection; it never replaces evidence checks.
 
 from __future__ import annotations
 
+from collections import Counter
+from collections.abc import Callable, Iterable
+
 from .config import SCORE_CRITERIA
+from .deduplicator import title_signature
+from .util import parse_iso
+
+# Same-event test (ranking, the lost-before rule and model merges; the
+# analysis queue adds a title condition): two stories report one event when
+# they share SAME_EVENT_SHARED words that are rare across the retained events,
+# i.e. found in at most max(RARE_MIN_DF, RARE_SHARE * events) of them. Subject
+# words ("bank", "gaza") are too common to count; names, places and figures of
+# one event are not. Three, not two: with the exam hook in the signature, two
+# rare words matched unrelated stories in a replay of the November editions
+# ("Exports rise nearly 3%" and "Remittances hit three-month high in November"
+# share "billion" and "november"); the real duplicates there shared three or more.
+SAME_EVENT_SHARED = 3
+RARE_MIN_DF = 3
+RARE_SHARE = 0.015
+# Skipping an analysis needs stronger evidence, because a skipped story can
+# never be sent: this many of the rare words must also be in both titles.
+# Exam hooks repeat a storyline's background ("the ICJ ruling that Myanmar
+# committed genocide against the Rohingya") and generic verbs ("planning"); in
+# a replay of the late-November runs, hook words alone tied the
+# Gabtoli-Narayanganj metro line to the Narayanganj-Joydebpur electric train,
+# and Myanmar's refusal to comply with the ICJ to Malaysia's migrant returns.
+TITLE_SHARED_TO_SKIP = 2
+# A topic that reached the weekly cap still takes a story this important.
+WEEK_CAP_EXEMPT_PRIORITY = 9
+# Reserved slots go to the subject's core topics only: bd_ict_digital is a
+# science_technology topic, but not the general science the slot is kept for.
+RESERVE_TOPIC_PREFIX = {"science_technology": "sci_"}
 
 
 class ScoreError(ValueError):
@@ -34,9 +65,58 @@ def weighted_score(criteria: dict[str, float], weights: dict[str, float]) -> flo
     return round(total * 10, 1)
 
 
+def event_signature(title: str, hook: str = "") -> set[str]:
+    """Words that identify an event: its title plus the screening exam hook
+    (English for every source, so it also links Bengali and English reports)."""
+    return title_signature(f"{title} {hook}")
+
+
+class EventMatcher:
+    """Same-event test with word rarity measured over ``docs``, the event
+    signatures of every retained event."""
+
+    def __init__(self, docs: Iterable[set[str]]):
+        docs = list(docs)
+        self.df = Counter(t for doc in docs for t in doc)
+        # A word in half the events or more is never rare: on a tiny state (a
+        # fresh start, the offline sample) the floor of 3 would cover most words.
+        self.limit = min(max(RARE_MIN_DF, RARE_SHARE * len(docs)), (len(docs) - 1) / 2)
+
+    def rare_shared(self, a: set[str], b: set[str]) -> set[str]:
+        return {t for t in a & b if self.df.get(t, 0) <= self.limit}
+
+    def same(self, a: set[str], b: set[str]) -> bool:
+        return len(self.rare_shared(a, b)) >= SAME_EVENT_SHARED
+
+    def same_by_titles(self, a: set[str], b: set[str], title_a: set[str], title_b: set[str]) -> bool:
+        """``same``, with at least TITLE_SHARED_TO_SKIP of the rare words in
+        both titles (``title_a``/``title_b`` are the title signatures)."""
+        rare = self.rare_shared(a, b)
+        return len(rare) >= SAME_EVENT_SHARED and len(rare & title_a & title_b) >= TITLE_SHARED_TO_SKIP
+
+
+def can_fill_reserve(topic: str, subject: str | None, reserve_subjects: Iterable[str]) -> bool:
+    """A story on syllabus ``topic`` (of ``subject``) can take a reserved slot."""
+    return subject in reserve_subjects and topic.startswith(RESERVE_TOPIC_PREFIX.get(subject, ""))
+
+
 def _subject(story: dict) -> str | None:
     cats = (story.get("analysis") or {}).get("categories") or []
     return cats[0] if cats else None  # the syllabus topic's subject comes first
+
+
+def _topic(story: dict) -> str | None:
+    return (story.get("analysis") or {}).get("syllabus_topic")
+
+
+def _rank_key(story: dict) -> tuple:
+    # Ties go to the higher screening priority, then to the newer report.
+    published = parse_iso(story.get("published_at"))
+    return (-story["score"], -story.get("priority", 0), -(published.timestamp() if published else 0), story["event_id"])
+
+
+def _fills_reserve(story: dict, subject: str) -> bool:
+    return can_fill_reserve(_topic(story) or "", _subject(story), (subject,))
 
 
 def rank_stories(
@@ -46,6 +126,11 @@ def rank_stories(
     max_per_topic: int | None = None,
     max_per_subject: int | None = None,
     reserve_subjects: tuple[str, ...] = (),
+    *,
+    min_priority_normal: float = 0,
+    same_event: Callable[[dict, dict], bool] | None = None,
+    week_counts: dict[str, int] | None = None,
+    max_per_topic_week: int = 0,
 ) -> list[dict]:
     """Pick the best stories. Never pads: only those meeting ``min_score``.
 
@@ -55,21 +140,37 @@ def rank_stories(
     affairs, ...). For each subject in ``reserve_subjects`` that would
     otherwise be missing, its best eligible story takes a slot (the
     lowest-scoring pick of a subject that has more than one story makes way).
+
+    A story needs screening ``priority`` >= ``min_priority_normal`` for a
+    normal slot; a weaker one can only come in as a reserved subject's story.
+    ``same_event(a, b)`` keeps a second report of a picked event out.
+    ``week_counts`` are stories per topic already sent in the last 7 days
+    (today and the 6 days before): a topic that has ``max_per_topic_week``
+    with them and this edition's picks gets no more unless the story's
+    priority is at least WEEK_CAP_EXEMPT_PRIORITY.
     """
     eligible = [s for s in stories if s.get("score", 0) >= min_score]
-    eligible.sort(key=lambda s: (-s["score"], s.get("published_at") or "", s["event_id"]))
+    eligible.sort(key=_rank_key)
     picked: list[dict] = []
     per_topic: dict[str, int] = {}
     per_subject: dict[str, int] = {}
+    week = week_counts or {}
 
     def fits(story: dict) -> bool:
-        topic, subject = (story.get("analysis") or {}).get("syllabus_topic"), _subject(story)
+        topic, subject = _topic(story), _subject(story)
         if max_per_topic and topic and per_topic.get(topic, 0) >= max_per_topic:
             return False
-        return not (max_per_subject and subject and per_subject.get(subject, 0) >= max_per_subject)
+        if max_per_subject and subject and per_subject.get(subject, 0) >= max_per_subject:
+            return False
+        if (
+            max_per_topic_week and topic and week.get(topic, 0) + per_topic.get(topic, 0) >= max_per_topic_week
+            and story.get("priority", 0) < WEEK_CAP_EXEMPT_PRIORITY
+        ):
+            return False
+        return not (same_event and any(same_event(story, p) for p in picked))
 
     def take(story: dict) -> None:
-        topic, subject = (story.get("analysis") or {}).get("syllabus_topic"), _subject(story)
+        topic, subject = _topic(story), _subject(story)
         picked.append(story)
         if topic:
             per_topic[topic] = per_topic.get(topic, 0) + 1
@@ -79,13 +180,13 @@ def rank_stories(
     for story in eligible:
         if len(picked) >= max_stories:
             break
-        if fits(story):
+        if story.get("priority", 0) >= min_priority_normal and fits(story):
             take(story)
 
     for reserved in reserve_subjects:
-        if per_subject.get(reserved):
+        if any(_fills_reserve(s, reserved) for s in picked):
             continue
-        candidate = next((s for s in eligible if s not in picked and _subject(s) == reserved and fits(s)), None)
+        candidate = next((s for s in eligible if s not in picked and _fills_reserve(s, reserved) and fits(s)), None)
         if candidate is None:
             continue
         if len(picked) >= max_stories:
@@ -94,11 +195,11 @@ def rank_stories(
                 continue
             out = min(removable, key=lambda s: (s["score"], s["event_id"]))
             picked.remove(out)
-            o_topic, o_subject = (out.get("analysis") or {}).get("syllabus_topic"), _subject(out)
+            o_topic, o_subject = _topic(out), _subject(out)
             if o_topic:
                 per_topic[o_topic] -= 1
             if o_subject:
                 per_subject[o_subject] -= 1
         take(candidate)
-    picked.sort(key=lambda s: (-s["score"], s.get("published_at") or "", s["event_id"]))
+    picked.sort(key=_rank_key)
     return picked

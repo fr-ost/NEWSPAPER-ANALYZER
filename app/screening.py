@@ -21,6 +21,25 @@ log = logging.getLogger(__name__)
 DECISIONS = {"select", "maybe", "reject"}
 EXAM_FOCUS = {"prelims", "written", "both", "none"}
 MAX_EXCERPT_FOR_SCREENING = 500
+# What a candidate adds to a story already sent (see RECENT_RULES). Only the
+# first group is a new development; reactions, demands and recaps are not.
+# "milestone" is a project or mission reaching its next stage (a test,
+# commissioning, opening, launch or landing), which the priority anchors rate
+# 7-8: without it Rooppur's second grid test after its first grid supply had
+# no fitting kind and was rejected as a repeat.
+NEW_DEVELOPMENTS = frozenset(
+    {"decision", "law_passed", "agreement_signed", "court_ruling", "official_data", "final_outcome", "appointment", "milestone"}
+)
+DEVELOPMENT_KINDS = NEW_DEVELOPMENTS | {"reaction", "demand", "negotiation_ongoing", "analysis", "recap"}
+# A repeat this important that code rejects is logged, so a mislabelled
+# development_kind shows in the run log.
+LOG_REPEAT_FROM_PRIORITY = 8
+# A "select" below this priority is not worth an analysis call.
+SELECT_MIN_PRIORITY = 5
+# Science and environment news rarely gets the priority of policy news, so a
+# "maybe" on those topics is analysed from this priority.
+SCI_ENV_TOPICS = ("sci_", "env_")
+SCI_ENV_MAYBE_MIN_PRIORITY = 6
 
 
 @dataclass
@@ -55,7 +74,9 @@ def build_recent(recent: list[dict]) -> tuple[list[dict], dict[str, dict]]:
     for i, r in enumerate(recent, start=1):
         rid = f"r{i}"
         rmap[rid] = r
-        shown.append({"id": rid, "sent": r.get("date", ""), "headline": r.get("headline", ""), "title": r.get("title", "")})
+        shown.append(
+            {"id": rid, "sent": r.get("date", ""), "headline": r.get("headline", ""), "title": r.get("title", ""), "hook": r.get("hook", "")}
+        )
     return shown, rmap
 
 
@@ -67,11 +88,13 @@ def validate_screening(
     recent_map: dict[str, dict] | None = None,
 ) -> ScreeningOutcome:
     """Validate model output. With a syllabus ``profile``, code enforces the
-    selection policy: rejected story types, missing/unknown syllabus topics and
-    low-priority "maybe" items are rejected whatever the model decided.
+    selection policy: rejected story types, missing/unknown syllabus topics,
+    "select" below SELECT_MIN_PRIORITY and low-priority "maybe" items are
+    rejected whatever the model decided.
     With ``recent_map`` (already-sent stories by short id), a candidate the
     model marks as a repeat of one of them is rejected unless it names a new
-    development; a genuine follow-up records what it follows up."""
+    development of a kind in NEW_DEVELOPMENTS; a genuine follow-up records
+    what it follows up."""
     if isinstance(raw, list):
         raw = {"results": raw}
     if not isinstance(raw, dict) or not isinstance(raw.get("results"), list):
@@ -107,23 +130,38 @@ def validate_screening(
         if profile is not None:
             story_type = item.get("story_type") if one_of(item.get("story_type"), profile.story_types) else "other_low_value"
             topic = item.get("topic") if one_of(item.get("topic"), profile.topics) else None
-            record.update(story_type=story_type, topic=topic, exam_hook=clean_model_text(item.get("exam_hook"), 200))
+            # Always stored ("" when missing or invalid): a screening without the
+            # key predates the field and keeps the old follow-up exemption.
+            kind = item.get("development_kind") if one_of(item.get("development_kind"), DEVELOPMENT_KINDS) else ""
+            record.update(
+                story_type=story_type, topic=topic, exam_hook=clean_model_text(item.get("exam_hook"), 200), development_kind=kind
+            )
             forced = None
             repeat = (recent_map or {}).get(item.get("repeat_of")) if isinstance(item.get("repeat_of"), str) else None
             new_dev = clean_model_text(item.get("new_development"), 200)
-            if repeat is not None and new_dev:
+            developed = bool(new_dev) and kind in NEW_DEVELOPMENTS
+            sci_env = (topic or "").startswith(SCI_ENV_TOPICS)
+            maybe_floor = min(maybe_min_priority, SCI_ENV_MAYBE_MIN_PRIORITY) if sci_env else maybe_min_priority
+            if repeat is not None and developed:
                 record.update(followup_of={k: repeat.get(k) for k in ("event_id", "date", "headline")}, new_development=new_dev)
-            if repeat is not None and not new_dev:
+            if repeat is not None and not developed:
                 forced = f"repeat of a story sent on {repeat.get('date', '?')}"
+                if new_dev:
+                    forced += f" ({kind or 'unnamed'} is not a new development)"
             elif story_type in profile.rejected_types:
                 forced = f"story type {story_type}"
             elif topic is None:
                 forced = "no syllabus topic"
-            elif decision == "maybe" and priority < maybe_min_priority:
+            elif decision == "select" and priority < SELECT_MIN_PRIORITY:
+                forced = f"weak select (priority {priority:g})"
+            elif decision == "maybe" and priority < maybe_floor:
                 forced = f"weak maybe (priority {priority:g})"
             if forced and decision != "reject":
                 record["decision"] = "reject"
                 record["forced_reject"] = forced
+                if repeat is not None and priority >= LOG_REPEAT_FROM_PRIORITY:
+                    log.info("Screening rejected a priority-%g story as a %s: %s | development named: %s",
+                             priority, forced, record["exam_hook"] or id_map[cid], new_dev or "none")
         out.decisions[id_map[cid]] = record
         for other in item.get("same_event_as") or []:
             if isinstance(other, str) and other in id_map and other != cid:

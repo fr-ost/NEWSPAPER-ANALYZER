@@ -107,7 +107,14 @@ class ExtractionConfig:
 class SelectionConfig:
     min_syllabus_relevance: float = 7
     maybe_min_priority: float = 7
+    # Screening priority (0-10) a story needs for a normal slot; weaker ones
+    # can only fill a reserved subject's slot (and get an analysis call only
+    # on a topic that can fill one).
+    min_priority_normal: float = 7
     max_stories_per_topic: int = 1
+    # At most this many stories per topic over the last 7 days, this edition
+    # included (0 = no cap); stories of priority 9 or more are exempt.
+    max_stories_per_topic_week: int = 4
     # Balance: at most this many stories per subject (0 = no cap), and one
     # slot kept for each reserved subject when a good story exists.
     max_stories_per_subject: int = 3
@@ -137,6 +144,9 @@ class FilterConfig:
 class ScreeningConfig:
     max_candidates: int = 60
     batch_size: int = 60
+    # Source id -> most candidates per run that come only from that feed (the
+    # newest), so a high-volume feed cannot crowd out the others.
+    max_candidates_per_source: dict[str, int] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -293,6 +303,14 @@ def _filters(data: dict) -> FilterConfig:
     )
 
 
+def _number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _whole(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
 def validate_weights(weights: dict[str, float]) -> dict[str, float]:
     if set(weights) != set(SCORE_CRITERIA):
         raise ConfigError(
@@ -397,6 +415,14 @@ def load_settings(config_dir: Path | None = None, env: dict[str, str] | None = N
     unknown = [x for x in selection.reserve_subjects if x not in SUBJECTS]
     if unknown or selection.max_stories_per_subject < 0:
         raise ConfigError(f"selection.reserve_subjects must be subjects from {sorted(SUBJECTS)}; got {unknown}")
+    if not _number(selection.min_priority_normal) or not 0 <= selection.min_priority_normal <= 10:
+        raise ConfigError("selection.min_priority_normal must be a screening priority from 0 to 10")
+    if not _whole(selection.max_stories_per_topic_week) or selection.max_stories_per_topic_week < 0:
+        raise ConfigError("selection.max_stories_per_topic_week must be a whole number >= 0 (0 = no weekly cap)")
+    screening = _section(ScreeningConfig, data, "screening")
+    caps = screening.max_candidates_per_source
+    if not isinstance(caps, dict) or not all(_whole(v) and v >= 1 for v in caps.values()):
+        raise ConfigError("screening.max_candidates_per_source must map source ids to whole numbers >= 1")
     revision = _section(RevisionConfig, data, "revision")
     if revision.weekly_day not in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", ""):
         raise ConfigError("revision.weekly_day must be a weekday name in English, or empty to turn it off")
@@ -415,7 +441,7 @@ def load_settings(config_dir: Path | None = None, env: dict[str, str] | None = N
         selection=selection,
         revision=revision,
         filters=_filters(data),
-        screening=_section(ScreeningConfig, data, "screening"),
+        screening=screening,
         analysis=_section(AnalysisConfig, data, "analysis"),
         weights=validate_weights(data.get("scoring", {}).get("weights", {})),
         llm=_section(LLMConfig, data, "llm"),

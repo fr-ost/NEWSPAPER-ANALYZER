@@ -898,13 +898,15 @@ Edit and commit. Defaults below are the values in this repository.
 | Key | Default | Meaning |
 |---|---|---|
 | `edition.max_stories` / `min_target_stories` | 8 / 5 | Target range. A ceiling, not a quota. |
-| `edition.min_story_score` | 65 | Stories below this (0–100) are never included. |
+| `edition.min_story_score` | 70 | Stories below this (0–100) are never included. |
 | `edition.timezone` / `delivery_time` | `Asia/Dhaka` / `08:00` | When the held edition is released. |
 | `selection.min_syllabus_relevance` | 7 | Minimum syllabus relevance (0–10) from the full analysis. |
-| `selection.maybe_min_priority` | 7 | "Maybe" items below this screening priority are dropped. |
+| `selection.maybe_min_priority` | 7 | "Maybe" items below this screening priority are dropped (6 on `sci_*`/`env_*` topics). |
+| `selection.min_priority_normal` | 7 | Screening priority (0–10) a story needs for a normal slot. Priority 5–6 only fills a reserved subject's slot, and is analysed only on a topic that can fill one. |
 | `selection.max_stories_per_topic` | 1 | Stories per syllabus topic per edition. |
+| `selection.max_stories_per_topic_week` | 4 | Stories per syllabus topic over the last 7 days, this edition included. Priority ≥ 9 is exempt. `0` = no cap. |
 | `selection.max_stories_per_subject` | 3 | Stories per subject per edition. `0` = no cap. |
-| `selection.reserve_subjects` | science_technology, bangladesh_affairs | One slot kept for each when a story of it scores ≥ `min_story_score`. |
+| `selection.reserve_subjects` | science_technology, bangladesh_affairs, environment_climate | One slot kept for each when a story of it scores ≥ `min_story_score`. Only `sci_*` topics fill the science slot. |
 | `revision.weekly_day` | Friday | Weekly revision day (local). `""` = off. |
 | `revision.weekly_stories` / `weekly_mcqs` | 15 / 10 | Size of the weekly revision. |
 | `revision.monthly_pdf` | true | Previous month's PDF on the 1st. |
@@ -926,7 +928,8 @@ Edit and commit. Defaults below are the values in this repository.
 | `extraction.max_article_chars` | 12000 | Text sent to the model is truncated here. |
 | `extraction.min_excerpt_chars_for_analysis` | 220 | Below this, an excerpt-only story is skipped. |
 | `screening.max_candidates` / `batch_size` | 160 / 40 | Candidates screened per run / per call. |
-| `analysis.max_analyses_per_run` | 16 | Model calls for analysis per run. |
+| `screening.max_candidates_per_source` | sciencedaily 8, bbc_science 8 | Newest candidates screened per run from these feeds alone. |
+| `analysis.max_analyses_per_run` | 18 | Model calls for analysis per run. One each is kept for the best science and environment item. |
 | `analysis.max_attempts_per_story` | 3 | Then the story is abandoned. |
 | `scoring.weights.*` | 0.30 / 0.25 / 0.20 / 0.15 / 0.10 | Rubric weights. Must sum to 1. |
 | `llm.provider` | `openai` | Primary: `openai`, `gemini`, `ollama`, or `mock`. |

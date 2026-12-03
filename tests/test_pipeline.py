@@ -2,7 +2,7 @@
 
 import json
 from dataclasses import replace
-from datetime import date
+from datetime import date, timedelta
 
 from app.http import FetchError
 from app.llm import InvalidResponseError, QuotaExhaustedError
@@ -98,7 +98,8 @@ def test_quota_exhaustion_gives_partial_edition_without_fabrication(make_pipelin
     included = [eid for eid, ev in state["events"].items() if ev["status"] == "included"]
     prov2 = Programmable()
     tg2 = FakeTelegram()
-    later = make_pipeline(provider=prov2, telegram=tg2).run(now=NOW, edition_date=date(2026, 10, 24))
+    # An hour later: a story analysed by the run that built the delivered edition counts as having lost in it.
+    later = make_pipeline(provider=prov2, telegram=tg2).run(now=NOW + timedelta(hours=1), edition_date=date(2026, 10, 24))
     assert later.outcome == "delivered"
     assert "screening" not in prov2.tasks
     # Each pending story is tried at most once; one has no usable evidence and needs no model call.
