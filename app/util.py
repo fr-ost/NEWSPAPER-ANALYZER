@@ -333,17 +333,29 @@ def _bn_digits(text: str) -> str:
 # '১,২০০,০০০': half the six-digit figures in the November digests), is grouped
 # the Bangladeshi way ('২,৩০,০০০', '১২,০০,০০০'); 4-5 digit figures read the same
 # either way, and Bengali groups ('৬,২৭,৪০০') never match.
+# A list written without spaces is left as it is ("দণ্ডবিধির ৩০২,৩০৭ ও ৩৪
+# ধারায়", "অনুচ্ছেদ ১০২,১০৩", "ISBN: 978,...").
 _WESTERN_GROUPS = re.compile(r"(?<![০-৯,.])[০-৯]{1,3}(?:,[০-৯]{3})+(?![০-৯]|,[০-৯])")
+_LIST_GOES_ON = re.compile(r"\s*(?:ও|এবং|বা|and|or)\s*[০-৯0-9]{1,3}(?![০-৯0-9,])")
+_LABELLED = re.compile(r"(?:ধারা|অনুচ্ছেদ|নম্বর|নং|ISBN|No\.?)\S{0,3}[\s:]*$", re.I)
 
 
 def _bangladeshi_groups(m: re.Match) -> str:
     digits = m.group().replace(",", "")
-    if len(digits) < 6:
+    if len(digits) < 6 or _LIST_GOES_ON.match(m.string, m.end()) or _LABELLED.search(m.string, max(0, m.start() - 16), m.start()):
         return m.group()
     head, groups = digits[:-3], [digits[-3:]]
     while len(head) > 2:
         head, groups = head[:-2], [head[-2:], *groups]
     return ",".join([head, *groups])
+
+
+def group_figures(text: str) -> str:
+    """Only the regrouping bengalify ends with (Western thousands groups to
+    Bangladeshi ones): for text it does not process, or wrote before it did
+    (digests stored before 12-04, GK statements, quiz stems), so one edition
+    shows one grouping."""
+    return _WESTERN_GROUPS.sub(_bangladeshi_groups, text) if text else ""
 
 
 def bengalify(text: str) -> str:
@@ -363,4 +375,4 @@ def bengalify(text: str) -> str:
     text = _BARE_UNIT.sub(lambda m: f"{m.group('n')} {_unit_bn(m.group('en'))}", text)
     for rx, word in _MEASURES:
         text = rx.sub(lambda m, w=word: f"{m.group('n')} {w}{_MEASURE_CASE.get(m.group('hgen') or '', '')}", text)
-    return _WESTERN_GROUPS.sub(_bangladeshi_groups, _bn_digits(text))
+    return group_figures(_bn_digits(text))

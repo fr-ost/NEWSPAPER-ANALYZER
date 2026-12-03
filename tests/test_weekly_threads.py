@@ -617,6 +617,47 @@ def test_an_older_storys_outlook_is_left_out_once_a_newer_story_reports():
     assert s["f"] == preview[1]["f"]
 
 
+def test_a_reserved_subject_keeps_its_slot_when_its_only_storyline_has_no_fact_to_show():
+    """The week's one environment storyline (COP31) with no fact to show:
+    leaving bare storylines out dropped environment from the revision; ranked
+    after the others, it still takes environment's slot (review of the late fixes)."""
+    entries, links = real_window("2026-11-28", "2026-12-03")
+    entries = [(d, {**s, "f": ["এই অনুদান আগামী মাসে ছাড় হবে।"]} if s.get("subject") == ENV else s) for d, s in entries]
+    top = top_entries(entries, 10, today=date(2026, 12, 4), links=links)
+    (env,) = [s for _d, s in top if s["subject"] == ENV]
+    assert env["f"] == [] and "কপ৩১" in env["h"] and sum(1 for _d, s in top if s["f"]) == 9
+
+
+def test_bare_storylines_only_fill_the_slots_storylines_with_facts_leave():
+    """Quotas left the storylines with facts two slots short, and every bare
+    storyline competed again: three scoring 90 pushed out three with facts."""
+    from app.revision import Thread, _pick_threads
+
+    def thread(i, subject, score):
+        return Thread(f"t{i}", [("2026-12-01", {"h": f"শিরোনাম {i}", "subject": subject, "score": score}, i)])
+
+    rich = [thread(i, subject, 75 + i % 4) for i, subject in enumerate([EC] * 4 + [IA] * 4 + [CG] * 4 + [AW] * 4)]
+    bare = [thread(100, EC, 90), thread(101, IA, 90), thread(102, FP, 90), thread(103, ENV, 75), thread(104, BD, 72)]
+    picks = {t.id for t, _subject in _pick_threads(rich + bare, 10, {t.id for t in rich})}
+    assert len(picks) == 10 and picks - {t.id for t in rich} == {"t103", "t104"}  # the reserved subjects' slots
+
+
+def test_a_fact_restated_in_the_other_digit_grouping_is_shown_once():
+    """A follow-up written after 12-04 groups '২,৩০,০০০' where its parent's
+    stored fact says '২৩০,০০০': the repeat went unseen and pushed out a fact."""
+    old = entry("2026-12-01", "বন্যায় উত্তরাঞ্চলের কৃষকের ব্যাপক ক্ষতি", "flood", ENV, 80.0,
+                facts=["বন্যায় বাংলাদেশে প্রায় ২৩০,০০০ কৃষক পরিবার ক্ষতিগ্রস্ত হয়েছে।", "বন্যায় প্রায় ৮০ হাজার হেক্টর জমির ফসল নষ্ট হয়েছে।"],
+                eid="ev_flood")
+    new = entry("2026-12-03", "বন্যার্ত কৃষকদের জন্য সরকারের প্রণোদনা ঘোষণা", "flood", ENV, 78.0,
+                facts=["বন্যায় বাংলাদেশে প্রায় ২,৩০,০০০ কৃষক পরিবার ক্ষতিগ্রস্ত হয়েছে।", "সরকার কৃষকদের জন্য ৫০০ কোটি টাকার প্রণোদনা ঘোষণা করেছে।"],
+                eid="ev_aid", fu="ev_flood")
+    ((_d, s),) = top_entries([old, new], 10, today=TODAY)
+    assert sum("কৃষক পরিবার" in f for f in s["f"]) == 1 and any("হেক্টর" in f for f in s["f"])
+    # Shown in one grouping, stored digests too.
+    ((_d, _s, facts, _gk),) = weekly_items([old], TODAY)
+    assert facts[0] == "বন্যায় বাংলাদেশে প্রায় ২,৩০,০০০ কৃষক পরিবার ক্ষতিগ্রস্ত হয়েছে।"
+
+
 def test_next_week_is_relative_time_a_masterplan_is_not():
     dropped = ["আগামী সপ্তাহে চীনে অ্যাপেক সম্মেলনের ফাঁকে দুই নেতার বৈঠকের পরিকল্পনা রয়েছে।", "আগামী মাসে নতুন মুদ্রানীতি ঘোষণা করা হবে।",
                "দুই নেতা next week বৈঠকে বসবেন।", "রিজার্ভ last month কমেছে।",

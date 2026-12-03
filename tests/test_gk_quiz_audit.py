@@ -28,6 +28,7 @@ from app.questions import (
     as_quiz_poll,
     asked_before,
     build_fact_pool,
+    check_mcqs,
     explanation_with_source,
     fact_key,
     generate_mcqs_from_pool,
@@ -1024,6 +1025,34 @@ def test_spares_never_leave_a_story_out_and_the_final_pick_finds_a_full_quiz():
     chosen, _ = _largest_pick(kept, 3, 1, 2, 1)
     assert [c["label"] for c in chosen] == ["A.gk", "B.news", "C.gk"]
     assert [c["label"] for c in _largest_pick(kept[:2], 3, 1, 2, 1)[0]] == ["A.gk"]  # one story: one question
+
+
+def test_a_short_one_per_story_quiz_takes_a_storys_second_question(settings):
+    """Three storylines for three questions leave no slack: the check rejected
+    one storyline's only question and the quiz went out a question short,
+    though another story had a second question (review of the late fixes)."""
+    facts = [fact("f1", NAME_FACTS[0]["fact"], eid="eA"), fact("f2", NAME_FACTS[1]["fact"], eid="eA"),
+             fact("f3", NAME_FACTS[2]["fact"], eid="eB"), fact("f4", NAME_FACTS[3]["fact"], eid="eC")]
+
+    def check(request):
+        answers = []
+        for i, it in enumerate(request.payload["items"], start=1):
+            idx = it["options"].index(next(q["options"][0] for q in NAME_MCQS["questions"] if q["question"] == it["question"]))
+            answers.append(_key_ok(i, (idx + 1) % 4 if "বিচারপতি" in it["question"] else idx))  # disputes eC's only question
+        return {"answers": answers}
+
+    out = generate_mcqs_from_pool(build_client(settings, ScriptedProvider([NAME_MCQS, check]), sleep=no_sleep), facts, 3)
+    assert sorted(q["fact_id"] for q in out.questions) == ["f1", "f2", "f3"]
+
+
+def test_stems_and_explanations_group_figures_as_the_options_do():
+    from app.questions import _explanation
+
+    food = fact("f8", "২০২৬ সালের বন্যায় প্রায় ২৩০,০০০ কৃষক পরিবার ক্ষতিগ্রস্ত হয়েছে।")
+    assert _explanation({"explanation": ""}, food) == "২০২৬ সালের বন্যায় প্রায় ২,৩০,০০০ কৃষক পরিবার ক্ষতিগ্রস্ত হয়েছে।"
+    valid, _ = check_mcqs({"questions": [mcq("f8", "২০২৬ সালের বন্যায় প্রায় ২৩০,০০০ পরিবার কোন পেশার?", ["কৃষক", "জেলে", "তাঁতি", "কামার"], 0)]},
+                          [food])
+    assert valid and "২,৩০,০০০" in valid[0]["question"]
 
 
 def test_the_shortlist_starts_with_a_quiz_the_real_caps_allow():

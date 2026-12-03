@@ -34,7 +34,7 @@ from .enrichment import MAX_PER_STORY, gk_problem
 from .questions import explanation_with_source, quizzable
 from .render import GK_NOTE, OPTION_LABELS, bn_date, bn_month, bn_num, esc, link
 from .scoring import SAME_EVENT_SHARED, EventMatcher
-from .util import dhaka_time, fold_number_words, normalize_text, tokens
+from .util import dhaka_time, fold_number_words, group_figures, normalize_text, tokens
 
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 FACTS_PER_STORY = 3
@@ -370,9 +370,15 @@ def weekly_facts(facts: object) -> list[str]:
     return out
 
 
+# A separator inside a figure: "২৩০,০০০" (stored before 12-04) and "২,৩০,০০০"
+# (util.bengalify since) are one word.
+_DIGIT_GROUP = re.compile(r"(?<=[0-9০-৯]),(?=[0-9০-৯])")
+
+
 def _fact_words(text: str) -> set[str]:
-    """A fact's words, a bracketed aside included ("আদালত (ICJ)")."""
-    return set(tokens(text))
+    """A fact's words, a bracketed aside included ("আদালত (ICJ)"), a figure
+    as one word whatever its grouping."""
+    return set(tokens(_DIGIT_GROUP.sub("", text)))
 
 
 def _repeats(words: set[str], shown: list[set[str]]) -> bool:
@@ -386,9 +392,9 @@ def _repeats(words: set[str], shown: list[set[str]]) -> bool:
 
 def _line_key(text: str) -> str:
     """Normalised wording for spotting a repeated line: asides in brackets,
-    punctuation and digit forms ignored ("আদালত (ICJ) জাতিসংঘের ..." and
-    "আদালত জাতিসংঘের ..." are one line)."""
-    return " ".join(tokens(_ASIDE.sub(" ", text or "")))
+    punctuation, digit forms and grouping ignored ("আদালত (ICJ) জাতিসংঘের ..."
+    and "আদালত জাতিসংঘের ..." are one line)."""
+    return " ".join(tokens(_ASIDE.sub(" ", _DIGIT_GROUP.sub("", text or ""))))
 
 
 def _same_gk(a: tuple, b: tuple) -> bool:
@@ -584,13 +590,14 @@ def _rank(t: Thread) -> tuple:
     return (-t.score, -t.priority, -date.fromisoformat(t.days[-1]).toordinal(), t.id)
 
 
-def _pick_threads(threads: list[Thread], n: int) -> list[tuple[Thread, str]]:
+def _pick_threads(threads: list[Thread], n: int, first: set[str] | frozenset = frozenset()) -> list[tuple[Thread, str]]:
     """Up to ``n`` threads, best first, each with the subject it counts as:
     first a slot for each RESERVED_SUBJECTS subject the picks don't cover yet,
     taken by the best thread with a story on it when that thread scores at
     least RESERVE_MIN_SCORE (it then counts as that subject), then the rest
-    by score as their own subject; at most PER_SUBJECT per subject."""
-    ranked = sorted(threads, key=_rank)
+    by score as their own subject; at most PER_SUBJECT per subject. Threads
+    whose id is in ``first`` come before all others throughout ("best")."""
+    ranked = sorted(threads, key=lambda t: (bool(first) and t.id not in first, _rank(t)))
     picked: dict[str, tuple[Thread, str]] = {}
     per_subject: Counter = Counter()
 
@@ -695,13 +702,13 @@ def top_entries(
     used_gk: list[tuple] = []
     shown: list[set[str]] = []
     threads = weekly_threads(entries, links)
-    # A storyline none of whose stories has a fact to show would be a bare
-    # headline with at most one GK line (three of the four November-December
-    # revisions had one, picked over 27-45 storylines with facts): it is left
-    # out while the storylines with facts still fill the revision.
-    picks = _pick_threads([t for t in threads if any(weekly_facts(s.get("f")) for _d, s, _p in t.members)], n)
-    if len(picks) < n:
-        picks = _pick_threads(threads, n)
+    # A storyline none of whose stories has a fact to show is a bare headline
+    # with at most one GK line (three of the four November-December revisions
+    # had one, picked over 27-45 storylines with facts): it comes after every
+    # storyline with facts, for a reserved subject's slot too, and fills only
+    # the slots they leave.
+    with_facts = {t.id for t in threads if any(weekly_facts(s.get("f")) for _d, s, _p in t.members)}
+    picks = _pick_threads(threads, n, with_facts)
     merged = [_merge_thread(t, subject, today, lookup, used_gk, shown) for t, subject in picks]
     return [(day, entry) for day, entry, _p in sorted(merged, key=lambda m: (m[0], m[2]))]
 
@@ -727,8 +734,8 @@ def weekly_items(entries: list[tuple[str, dict]], last: date, lookup: dict | Non
         for item in checked_gk(s, last, lookup):
             if not any(_same_gk(item, u) for u in shown):
                 shown.append(item)
-                gk.append(item[0])
-        out.append((day, s, weekly_facts(s.get("f")), gk))
+                gk.append(group_figures(item[0]))
+        out.append((day, s, [group_figures(f) for f in weekly_facts(s.get("f"))], gk))
     return out
 
 
@@ -831,8 +838,8 @@ def render_monthly_pdf_html(
     for subject in order:
         body.append(f'<h2 class="section-title">{esc(SUBJECTS.get(subject, "অন্যান্য"))}</h2>')
         for day, s in by_subject[subject]:
-            gk = "".join(f"<li>📚 {esc(g[0])}</li>" for g in checked_gk(s, today, lookup))
-            items = "".join(f"<li>{esc(f)}</li>" for f in weekly_facts(s.get("f", []))) + gk
+            gk = "".join(f"<li>📚 {esc(group_figures(g[0]))}</li>" for g in checked_gk(s, today, lookup))
+            items = "".join(f"<li>{esc(group_figures(f))}</li>" for f in weekly_facts(s.get("f", []))) + gk
             source = f' · {link(_text(s.get("u")), _text(s.get("src")) or "সূত্র")}' if _text(s.get("u")) else ""
             body.append(
                 f'<section class="story"><h3>{esc(_text(s.get("h")))}</h3>'

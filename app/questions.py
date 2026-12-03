@@ -27,7 +27,9 @@ from .enrichment import answer_key, same_subject
 from .grounding import clean_model_text
 from .llm import InvalidResponseError, LLMClient, LLMError, LLMRequest, calls_fit
 from .prompts import MCQ_SYSTEM, MCQ_VERIFY_SYSTEM, mcq_prompt, mcq_verify_prompt
-from .util import bengalify, dhaka_time, extract_numbers, fold_number_words, normalize_digits, normalize_text, one_of, tokens
+from .util import (
+    bengalify, dhaka_time, extract_numbers, fold_number_words, group_figures, normalize_digits, normalize_text, one_of, tokens,
+)
 
 log = logging.getLogger(__name__)
 
@@ -428,8 +430,8 @@ def _explanation(item: dict, fact: dict) -> str:
     fact itself. A GK item always shows the verified statement."""
     text = clean_model_text(item.get("explanation"), 300)
     if fact.get("basis") == "gk" or not text or not extract_numbers(text) <= _support(fact, text) or _RELATIVE.search(_nfc(text)):
-        return fact["fact"]
-    return text
+        return group_figures(fact["fact"])
+    return group_figures(text)
 
 
 def _source_note(q: dict) -> str:
@@ -473,9 +475,9 @@ def _check_candidate(item: object, by_id: dict[str, dict]) -> tuple[dict | None,
     if not isinstance(item, dict):
         return None, "not an object"
     fact = by_id.get(item.get("fact_id")) if isinstance(item.get("fact_id"), str) else None
-    question = clean_model_text(item.get("question"), 300)
+    question = group_figures(clean_model_text(item.get("question"), 300))  # grouped as the options are (bengalify)
     if fact is not None and fact.get("basis") == "gk":
-        question = clean_model_text(fact.get("gk_question"), 300)  # the exact question the check verified
+        question = group_figures(clean_model_text(fact.get("gk_question"), 300))  # the exact question the check verified
     options = item.get("options")
     idx = item.get("answer_index")
     if not question:
@@ -914,6 +916,12 @@ def generate_mcqs_from_pool(
                         checked_by or "?", len(shortlist), "; ".join(sorted(set(failed))))
     pick = _largest_pick if checked is not None else select_mcqs  # the search only over the check's few survivors
     chosen, skipped = pick(valid, count, cap, max_gk, max_figures)
+    if cap == 1 and len(chosen) < count:
+        # One question per story came up short (ten storylines for ten weekly
+        # questions leave no slack): a story's second question fills the gap.
+        more, more_skipped = select_mcqs(chosen + [c for c in valid if all(c is not x for x in chosen)], count, 2, max_gk, max_figures)
+        if len(more) > len(chosen):
+            chosen, skipped = more, more_skipped
     reasons += skipped
     outcome = McqOutcome(questions=_public(chosen), rejected=len(reasons), reasons=reasons, checked_by=checked_by,
                          check_rejected_all=rejected_all)
