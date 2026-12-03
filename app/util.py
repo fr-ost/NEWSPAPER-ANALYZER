@@ -329,6 +329,23 @@ def _bn_digits(text: str) -> str:
     return "".join(out)
 
 
+# A whole number in Western thousands groups, in Bengali digits ('২৩০,০০০',
+# '১,২০০,০০০': half the six-digit figures in the November digests), is grouped
+# the Bangladeshi way ('২,৩০,০০০', '১২,০০,০০০'); 4-5 digit figures read the same
+# either way, and Bengali groups ('৬,২৭,৪০০') never match.
+_WESTERN_GROUPS = re.compile(r"(?<![০-৯,.])[০-৯]{1,3}(?:,[০-৯]{3})+(?![০-৯]|,[০-৯])")
+
+
+def _bangladeshi_groups(m: re.Match) -> str:
+    digits = m.group().replace(",", "")
+    if len(digits) < 6:
+        return m.group()
+    head, groups = digits[:-3], [digits[-3:]]
+    while len(head) > 2:
+        head, groups = head[:-2], [head[-2:], *groups]
+    return ",".join([head, *groups])
+
+
 def bengalify(text: str) -> str:
     """Deterministic clean-up of model-written Bengali: money, units and fiscal
     years in Bengali words ('Tk 22,213 crore' -> '২২,২১৩ কোটি টাকা', '$2.1
@@ -346,4 +363,4 @@ def bengalify(text: str) -> str:
     text = _BARE_UNIT.sub(lambda m: f"{m.group('n')} {_unit_bn(m.group('en'))}", text)
     for rx, word in _MEASURES:
         text = rx.sub(lambda m, w=word: f"{m.group('n')} {w}{_MEASURE_CASE.get(m.group('hgen') or '', '')}", text)
-    return _bn_digits(text)
+    return _WESTERN_GROUPS.sub(_bangladeshi_groups, _bn_digits(text))
