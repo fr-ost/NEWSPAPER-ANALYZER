@@ -243,6 +243,18 @@ def test_headline_figures_must_be_grounded(profile):
     assert grounded["headline_bn"] == "রপ্তানি বেড়ে ৪ বিলিয়ন ডলার"
 
 
+def test_the_headline_is_cleaned_up_once(profile):
+    """The fallback headline is the first fact as readers see it, not cleaned up a
+    second time ('৫০-৬০ টাকা টাকা', review of 12-03)."""
+    source = SOURCE + " Onion prices rose to Tk 140-Tk 150 per kg in Dhaka."
+    onion = fact("ঢাকায় পেঁয়াজের কেজি Tk 140-Tk 150", "Onion prices rose to Tk 140-Tk 150 per kg")
+    invented = validate(raw_note([onion, EXPORTS], headline_bn="পেঁয়াজের কেজি ২০০ টাকা"), profile, source=source)
+    assert invented["key_facts"][0]["fact"] == "ঢাকায় পেঁয়াজের কেজি ১৪০-১৫০ টাকা"
+    assert invented["headline_bn"] == "ঢাকায় পেঁয়াজের কেজি ১৪০-১৫০ টাকা"
+    model = validate(raw_note([onion, EXPORTS], headline_bn="পেঁয়াজের কেজি Tk 140-Tk 150"), profile, source=source)
+    assert model["headline_bn"] == "পেঁয়াজের কেজি ১৪০-১৫০ টাকা"
+
+
 def test_no_meta_text_or_topic_ids_reach_readers(profile):
     raw = raw_note(
         [EXPORTS],
@@ -285,7 +297,28 @@ def test_no_meta_text_or_topic_ids_reach_readers(profile):
     ("$২০ বিলিয়নে পৌঁছেছে", "২০ বিলিয়ন ডলারে পৌঁছেছে"),
     ("$4 বিলিয়নের রপ্তানি", "৪ বিলিয়ন ডলারের রপ্তানি"),
     ("Tk 500 crores", "৫০০ কোটি টাকা"),
+    # A case ending after a hyphen moves to the currency word, and a rejected
+    # 'lakh crore' or range is never retried as 'lakh' or its first figure (review of 12-03).
+    ("প্রকল্পের ব্যয় Tk 1.39 lakh crore-এ পৌঁছেছে।", "প্রকল্পের ব্যয় ১.৩৯ লাখ কোটি টাকায় পৌঁছেছে।"),
+    ("ঋণ $113.43 বিলিয়ন-এ পৌঁছেছে", "ঋণ ১১৩.৪৩ বিলিয়ন ডলারে পৌঁছেছে"),
+    ("Tk 500-600 crore-এর প্রকল্প", "৫০০-৬০০ কোটি টাকার প্রকল্প"),
+    ("$4-5 billion-এর রপ্তানি", "৪-৫ বিলিয়ন ডলারের রপ্তানি"),
+    ("Tk 500 crore-এরও বেশি", "৫০০ কোটি টাকারও বেশি"),
+    ("$400m-এর ঋণ", "৪০০ মিলিয়ন ডলারের ঋণ"),
+    ("Tk 5,000-এর বেশি", "৫,০০০ টাকার বেশি"),
+    ("Tk 1.39 lakhs crore", "১.৩৯ লাখ কোটি টাকা"),
+    ("Tk 1.39 লাখ কোটির", "১.৩৯ লাখ কোটি টাকার"),
+    # A repeated currency is one range; a currency word already there is not doubled.
+    ("কেজি Tk 140-Tk 150 দরে", "কেজি ১৪০-১৫০ টাকা দরে"),
+    ("$4-$5 billion", "৪-৫ বিলিয়ন ডলার"),
+    ("Tk ১.৩৯ লাখ কোটি টাকার বাজেট", "১.৩৯ লাখ কোটি টাকার বাজেট"),
+    ("$5 billion মার্কিন ডলার", "৫ বিলিয়ন মার্কিন ডলার"),
+    ("$1-এর বিপরীতে Tk 122", "১ ডলারের বিপরীতে ১২২ টাকা"),
     # Left as they are when the amount does not end cleanly: the figure never changes.
+    ("Tk 1.39 lakh crore-এমন", "Tk ১.৩৯ লাখ কোটি-এমন"),
+    ("Tk 500-600 crore-এমন", "Tk ৫০০-৬০০ কোটি-এমন"),
+    ("Tk 1.39 লাখ-কোটি", "Tk ১.৩৯ লাখ-কোটি"),
+    ("Tk 5-6th", "Tk ৫-6th"),
     ("যথাক্রমে Tk 500 ও 600 কোটি", "যথাক্রমে Tk ৫০০ ও ৬০০ কোটি"),
     ("$4 থেকে $5 billion", "$৪ থেকে ৫ বিলিয়ন ডলার"),
     ("Tk 10-lakh", "Tk ১০-lakh"),
@@ -298,6 +331,7 @@ def test_no_meta_text_or_topic_ids_reach_readers(profile):
 def test_bengalify(text, expected):
     assert bengalify(text) == expected
     assert extract_numbers(bengalify(text)) >= extract_numbers(text)
+    assert bengalify(expected) == expected  # a second pass changes nothing
 
 
 @pytest.mark.parametrize("bengali, english", [

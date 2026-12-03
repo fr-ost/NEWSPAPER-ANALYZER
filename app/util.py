@@ -190,12 +190,18 @@ _ASCII_TO_BN = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
 _ONE = r"[0-9০-৯](?:[0-9০-৯,.]*[0-9০-৯])?(?![0-9০-৯]|[.,][0-9০-৯])"
 _NUM = rf"{_ONE}(?:\s?[-–]\s?{_ONE})?"  # a figure or a range (500-600)
 _UNIT_BN = {
-    "lakh crore": "লাখ কোটি", "crore": "কোটি", "cr": "কোটি", "lakh": "লাখ", "lac": "লাখ", "thousand": "হাজার",
+    "lakh crore": "লাখ কোটি", "lac crore": "লাখ কোটি", "crore": "কোটি", "cr": "কোটি", "lakh": "লাখ", "lac": "লাখ",
+    "thousand": "হাজার",
     "trillion": "ট্রিলিয়ন", "tn": "ট্রিলিয়ন", "billion": "বিলিয়ন", "bn": "বিলিয়ন", "b": "বিলিয়ন",
     "million": "মিলিয়ন", "mn": "মিলিয়ন", "m": "মিলিয়ন",
 }
-_EN_UNITS = r"lakh\s+crores?|crores?|lakhs?|lacs?|thousand|trillions?|billions?|millions?|bn|mn|tn|cr"
-_BN_UNITS = "লাখ কোটি|কোটি|লাখ|হাজার|ট্রিলিয়ন|বিলিয়ন|মিলিয়ন"
+# 'lakh' is never the unit of 'lakh crore': a rejected 'lakh crore' must not be
+# retried as 'lakh' ('Tk 1.39 lakh crore-...' read as Tk 1.39 lakh).
+_EN_UNITS = (
+    r"la(?:kh|c)s?\s+crores?|crores?|lakhs?(?!\s+crore)|lacs?(?!\s+crore)|thousand|trillions?|billions?"
+    r"|millions?|bn|mn|tn|cr"
+)
+_BN_UNITS = r"লাখ\s*কোটি|কোটি|লাখ(?!\s*কোটি)|হাজার|ট্রিলিয়ন|বিলিয়ন|মিলিয়ন"
 # English unit words end at a non-letter ('$400m' and '$7.25b' only when
 # attached; not 'Tk17k', whose figure would read 17000 after the change); a
 # Bengali one may carry a case ending, which moves to the
@@ -211,14 +217,29 @@ _UNIT = (
 # a range whose unit comes after the second figure ('Tk 500 ও 600 কোটি')
 # leaves the text as it is, so the amount readers see never changes.
 _END = r"(?![A-Za-z\u0980-\u09FF])(?![-–][A-Za-z\u0980-\u09FF])"
-_UNITLESS_END = (
-    rf"{_END}(?!\s*(?:{_EN_UNITS}|{_BN_UNITS}|hundred))"
+# No unit: not the first figure of a range ('Tk 500-600 crore'), nor a figure
+# whose unit follows.
+_NO_UNIT = (
+    r"(?!\s?[-–]\s?[0-9০-৯])"
+    rf"(?!\s*(?:{_EN_UNITS}|{_BN_UNITS}|hundred))"
     r"(?!\s+(?:ও|এবং|থেকে|বা|and|to|or)\s+(?:(?:Tk|Taka|BDT)\.?|US\s?\$|\$|USD)?\s*[0-9০-৯])"
 )
-_MONEY_TAIL = rf"(?:{_UNIT}{_END}|{_UNITLESS_END})"
-_TAKA = re.compile(rf"\b(?:Tk|Taka|BDT)\.?\s*(?P<n>{_NUM}){_MONEY_TAIL}", re.I)
-# Not 'R$' or 'A$' (other dollars and the real).
-_DOLLAR = re.compile(rf"(?:\bUS\s?\$|(?<![A-Za-z])\$|\bUSD)\s*(?P<n>{_NUM}){_MONEY_TAIL}", re.I)
+# A case ending after a hyphen ('crore-এর', 'বিলিয়ন-এ', 'Tk 50-এর') moves to
+# the currency word as well, unless the unit already carries one.
+_HYPHEN_CASE = r"(?(gen)|(?:[-–](?P<hgen>এরও|এর|এ|তে|রও|র)(?![\u0980-\u09FF]))?)"
+_HGEN = {"এরও": "েরও", "এর": "ের", "এ": "ে", "তে": "তে", "রও": "রও", "র": "র"}
+_MONEY_TAIL = rf"(?:{_UNIT}|{_NO_UNIT}){_HYPHEN_CASE}{_END}"
+_TK = r"(?:Tk|Taka|BDT)\.?"
+_USD = r"(?:\bUS\s?\$|(?<![A-Za-z])\$|\bUSD)"  # not 'R$' or 'A$' (other dollars and the real)
+_TAKA = re.compile(rf"\b{_TK}\s*(?P<n>{_NUM}){_MONEY_TAIL}", re.I)
+_DOLLAR = re.compile(rf"{_USD}\s*(?P<n>{_NUM}){_MONEY_TAIL}", re.I)
+# 'Tk 140-Tk 150' is the range 'Tk 140-150'.
+_REPEATED_CURRENCY = [
+    re.compile(rf"(\b{_TK}\s*{_ONE}\s?[-–]\s?){_TK}\s*(?=[0-9০-৯])", re.I),
+    re.compile(rf"({_USD}\s*{_ONE}\s?[-–]\s?)(?:US\s?\$|\$|USD)\s*(?=[0-9০-৯])", re.I),
+]
+# The currency word may already follow the amount ('Tk 500 কোটি টাকা').
+_SAYS = {"টাকা": re.compile(r"\s*টাকা"), "ডলার": re.compile(r"\s*(?:মার্কিন\s*)?ডলার")}
 # A figure never starts inside another (no retrying along a long digit run).
 _INSIDE_NUMBER = r"(?<![0-9০-৯])(?<![0-9০-৯][.,])"
 _BARE_UNIT = re.compile(rf"{_INSIDE_NUMBER}(?P<n>{_NUM})\s*(?P<en>{_EN_UNITS})(?![A-Za-z])", re.I)
@@ -253,8 +274,8 @@ def _fy(m: re.Match) -> str:
 
 def _unit_bn(unit: str) -> str:
     key = re.sub(r"\s+", " ", unit.lower())
-    if key not in _UNIT_BN and key.endswith("s"):  # crores, lakhs, billions
-        key = key[:-1]
+    if key not in _UNIT_BN:  # crores, lakhs, billions, lakhs crore
+        key = re.sub(r"s(?= |$)", "", key)
     return _UNIT_BN.get(key, unit)
 
 
@@ -267,9 +288,11 @@ _CASE = {
 
 def _money(m: re.Match, currency: str) -> str:
     unit = m.group("en") or m.group("abbr") or m.group("bn")
-    if not unit:
-        return f"{m.group('n')} {currency}"
-    return f"{m.group('n')} {_unit_bn(unit)} {currency}{_CASE[currency].get(m.group('gen') or '', '')}"
+    amount = f"{m.group('n')} {_unit_bn(unit)}" if unit else m.group("n")
+    case = m.group("gen") or _HGEN.get(m.group("hgen") or "", "")
+    if not case and _SAYS[currency].match(m.string, m.end()):
+        return amount
+    return f"{amount} {currency}{_CASE[currency].get(case, '')}"
 
 
 def _latin(c: str) -> bool:
@@ -304,6 +327,8 @@ def bengalify(text: str) -> str:
     if not text:
         return text or ""
     text = _FY.sub(_fy, text)
+    for rx in _REPEATED_CURRENCY:
+        text = rx.sub(r"\1", text)
     text = _TAKA.sub(lambda m: _money(m, "টাকা"), text)
     text = _DOLLAR.sub(lambda m: _money(m, "ডলার"), text)
     text = _BARE_UNIT.sub(lambda m: f"{m.group('n')} {_unit_bn(m.group('en'))}", text)

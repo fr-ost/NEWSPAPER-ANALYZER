@@ -413,12 +413,14 @@ def validate_analysis(
     headline_bn = _TOPIC_ID.sub("", clean_model_text(raw.get("headline_bn"), 200)).strip()
     if headline_bn and not numbers_supported(headline_bn, allowed | implied_years(headline_bn, published_at)):
         log.info("Headline figure not in the source, using the first fact: %s", headline_bn[:80])
-        headline_bn = clean_model_text(facts[0]["fact"].rstrip("। "), 200)
-    elif headline_bn and distinctive_numbers([headline_bn]) - extract_numbers(" ".join(f["fact"] for f in facts)):
-        log.info("headline_fact_missing: %s", headline_bn[:80])
+        headline_bn = clean_model_text(facts[0]["fact"].rstrip("। "), 200)  # already cleaned up
+    elif headline_bn:
+        if distinctive_numbers([headline_bn]) - extract_numbers(" ".join(f["fact"] for f in facts)):
+            log.info("headline_fact_missing: %s", headline_bn[:80])
+        headline_bn = bengalify(headline_bn)
 
     return {
-        "headline_bn": bengalify(headline_bn) if headline_bn else headline,
+        "headline_bn": headline_bn or headline,
         "categories": categories,
         "syllabus_topic": topic,
         "likely_question": _likely_question(raw.get("likely_question")),
