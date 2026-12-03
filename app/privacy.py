@@ -29,8 +29,8 @@ the state (the log says so). So:
   "<new long random value>,<OLD token>". A value shaped like a bot token is
   only ever used to decrypt, never to encrypt;
 - change STATE_KEY: put the new value first and keep the old one after it
-  until a later run that reads the subscriber list (status, collect or a
-  briefing) no longer warns "still encrypted with an older key".
+  until a ``status`` run, started after a run that saved the state, reports
+  the file as "encrypted with the current key".
 
 GitHub secrets can't be read back: keep a copy of STATE_KEY elsewhere, since
 without it the encrypted list can't be opened.
@@ -50,9 +50,9 @@ import re
 FORMAT_VERSION = 1
 SCRYPT = {"n": 2**14, "r": 8, "p": 1}
 MIN_STATE_KEY_LENGTH = 20
-# What a Telegram bot token looks like ("123456789:AA..."), to recognise an old
-# token listed in STATE_KEY.
-_BOT_TOKEN = re.compile(r"\d{5,}:[A-Za-z0-9_-]{20,}")
+# What a Telegram bot token looks like (the bot's id, a colon, 35 characters),
+# to recognise an old token listed in STATE_KEY.
+_BOT_TOKEN = re.compile(r"\d{6,12}:[A-Za-z0-9_-]{35}")
 
 
 class PrivacyError(Exception):
@@ -71,12 +71,17 @@ class Cipher:
         from cryptography.fernet import Fernet, MultiFernet
 
         # Commas or new lines only: a passphrase with spaces stays one key.
-        values = [v.strip() for v in re.split(r"[,\n]+", state_key or "") if v.strip()]
+        listed = [v.strip() for v in re.split(r"[,\n]+", state_key or "") if v.strip()]
         # An old bot token listed in STATE_KEY (to open a file written before a
         # token change) only ever decrypts: a token may have been changed
         # because it leaked, so it must never become the encrypting key.
-        old_tokens = [v for v in values if _BOT_TOKEN.fullmatch(v)]
-        values = [v for v in values if v not in old_tokens]
+        old_tokens = [v for v in listed if _BOT_TOKEN.fullmatch(v)]
+        values = [v for v in listed if v not in old_tokens]
+        if old_tokens and not values and not bot_token:
+            raise PrivacyError(
+                "STATE_KEY lists only old bot tokens and TELE_BOT_TOKEN is not set, so there is no key to encrypt the "
+                "subscriber file with. Put a long random value first in STATE_KEY."
+            )
         keys: list[bytes] = []
         for value in values:
             keys += [_derive("state-key", value), _derive("bot-token", value)]
@@ -90,12 +95,16 @@ class Cipher:
         self._primary = Fernet(keys[0])
         self._fernet = MultiFernet([Fernet(k) for k in keys])
         self.key_source = "STATE_KEY" if values else "TELE_BOT_TOKEN"
-        self.warnings: list[str] = []
+        self.warnings: list[str] = [
+            f"STATE_KEY value {i} looks like a bot token, so it is only used to decrypt older files, never to encrypt."
+            for i, v in enumerate(listed, start=1) if v in old_tokens
+        ]
         if not values:
-            lead = "STATE_KEY only lists an old bot token (used to decrypt only)" if old_tokens else "STATE_KEY is not set"
+            lead = "STATE_KEY lists only old bot tokens" if old_tokens else "STATE_KEY is not set"
             self.warnings.append(
                 f"{lead}, so the subscriber file is encrypted with a key derived from the bot token: anyone "
-                "who ever gets the token could decrypt every committed copy. Add a STATE_KEY secret (a long random value)."
+                "who ever gets the token could decrypt every committed copy, and changing the token later needs it "
+                "listed in STATE_KEY. Put a long random value first in STATE_KEY."
             )
         elif len(values[0]) < MIN_STATE_KEY_LENGTH:
             self.warnings.append(f"STATE_KEY is shorter than {MIN_STATE_KEY_LENGTH} characters; use a long random value.")
@@ -121,8 +130,9 @@ class Cipher:
         except InvalidToken as exc:
             raise PrivacyError(
                 "The encrypted subscriber file can't be decrypted with the configured keys. If TELE_BOT_TOKEN "
-                "or STATE_KEY was changed, add the previous value to the STATE_KEY secret (several values may "
-                "be listed, separated by commas). Nothing was overwritten."
+                "or STATE_KEY was changed, set the STATE_KEY secret to a new long random value followed by the "
+                "previous token or key, separated by a comma ('<new random value>,<previous value>'). Nothing "
+                "was overwritten."
             ) from exc
 
 

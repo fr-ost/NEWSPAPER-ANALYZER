@@ -79,9 +79,10 @@ PARALLEL_FROM = 10
 CHECKPOINT_EVERY = 25
 # A feed problem is mentioned in the edition after this many failed reads in a
 # row that also span this many hours: the overnight wait reads the feeds every
-# couple of hours, so a count alone would flag a short outage.
+# couple of hours, so a count alone would flag a short outage. A day, less a
+# margin because the daily build's start time varies by a few minutes.
 SOURCE_FAILURE_ALERT = 3
-SOURCE_FAILURE_ALERT_HOURS = 24
+SOURCE_FAILURE_ALERT_HOURS = 23
 # Stories delivered within this many days are shown to screening so repeats
 # of them are rejected (genuine follow-ups with a new development are kept).
 RECENT_DAYS = 7
@@ -519,8 +520,12 @@ class Pipeline:
             else:
                 if not h.get("consecutive_failures"):
                     h["failing_since"] = iso(now)
-                elif not h.get("failing_since"):
-                    h["failing_since"] = h.get("last_success")  # failing since before this field existed
+                else:
+                    since, worked = parse_iso(h.get("failing_since")), parse_iso(h.get("last_success"))
+                    if since is None or (worked is not None and worked > since):
+                        # Missing (failing since before this field existed) or
+                        # stale (left by older code): the last success bounds it.
+                        h["failing_since"] = h.get("last_success")
                 h.update(last_failure=iso(now), last_error=self.s.secrets.redact(str(r.error))[:300])
                 h["consecutive_failures"] = int(h.get("consecutive_failures", 0)) + 1
 

@@ -226,14 +226,33 @@ def _done(record: object) -> bool:
     return isinstance(record, dict) and record.get("status") == "done"
 
 
+def _merged_progress(encrypted: dict, plain: dict) -> dict:
+    """Two unfinished delivery records for one chat: the plain one's status,
+    and every message either side already sent (never sent again)."""
+    out = {**encrypted, **plain}
+    out["sent"] = {**(encrypted.get("sent") if isinstance(encrypted.get("sent"), dict) else {}),
+                   **(plain.get("sent") if isinstance(plain.get("sent"), dict) else {})}
+    for key in ("pdf_message_id", "monthly_pdf_message_id"):
+        if not out.get(key) and encrypted.get(key):
+            out[key] = encrypted[key]
+    attempts = [r.get("attempts") for r in (encrypted, plain) if isinstance(r.get("attempts"), int)]
+    if attempts:
+        out["attempts"] = max(attempts)
+    return out
+
+
 def _merged_deliveries(encrypted: dict, plain: dict) -> dict:
     """One edition's delivery records from both sides. A finished delivery is
-    never replaced by an unfinished one (that would send it again); otherwise
-    the plain record wins."""
+    never replaced by an unfinished one, and two unfinished ones keep all
+    their progress, so nothing is sent twice; otherwise the plain one wins."""
     out = dict(encrypted)
     for cid, record in plain.items():
-        if _done(record) or not _done(out.get(cid)):
-            out[cid] = record
+        old = out.get(cid)
+        if _done(old) and not _done(record):
+            continue
+        if isinstance(old, dict) and isinstance(record, dict) and not _done(record):
+            record = _merged_progress(old, record)
+        out[cid] = record
     return out
 
 
@@ -250,6 +269,9 @@ class StateStore:
         self._private_cache: tuple[bytes, bytes] | None = None
         # The encrypted file was read with an older key: log the re-encryption.
         self._stale_key = False
+        # After a load: True/False when the encrypted file is/isn't under the
+        # current key (shown by `status`), None for a plain state.
+        self.key_current: bool | None = None
 
     @property
     def backup_path(self) -> Path:
@@ -311,14 +333,15 @@ class StateStore:
             log.warning("Plain subscriber records found next to %s; merged them into the encrypted list", self.private_path.name)
             merged.setdefault("notes", []).append(f"{iso(utcnow())}: merged plain subscriber records into the encrypted list")
         self._stale_key = not self.cipher.is_current(token)
+        self.key_current = not self._stale_key
         if self._stale_key:
             # Encrypted with an older key (STATE_KEY added or rotated): the next
             # save re-encrypts it with the current one even if nothing changed.
             # Only a later run can confirm that save was committed.
             log.warning(
                 "%s is still encrypted with an older key; a run that saves the state re-encrypts it. Keep the old value "
-                "in STATE_KEY until a later run that reads the subscriber list (status, collect or a briefing) no longer "
-                "shows this warning.",
+                "in STATE_KEY until a status run, started after a run that saved the state, reports the file as "
+                "encrypted with the current key.",
                 self.private_path.name,
             )
             changed = True

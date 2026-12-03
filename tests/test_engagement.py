@@ -281,3 +281,13 @@ def test_a_feed_problem_is_mentioned_only_after_about_a_day(make_pipeline):
     pipe._update_source_health([SourceReport(src.id, ok=False, error="timeout")], NOW)
     assert pipe.state["source_health"][src.id]["failing_since"] == iso(NOW - timedelta(days=3))
     assert pipe._source_notices(NOW)
+    # A failing_since older than the last success (left by older code) is stale.
+    pipe.state["source_health"][src.id] = {
+        "consecutive_failures": 2, "failing_since": iso(NOW - timedelta(days=3)), "last_success": iso(NOW - timedelta(hours=6)),
+    }
+    pipe._update_source_health([SourceReport(src.id, ok=False, error="timeout")], NOW)
+    assert pipe.state["source_health"][src.id]["failing_since"] == iso(NOW - timedelta(hours=6))
+    assert pipe._source_notices(NOW) == []
+    # The daily build starts a few minutes earlier or later: 23 h 55 min counts.
+    pipe.state["source_health"][src.id] = {"consecutive_failures": 8, "failing_since": iso(NOW - timedelta(hours=23, minutes=55))}
+    assert pipe._source_notices(NOW)

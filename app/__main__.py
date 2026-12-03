@@ -390,7 +390,8 @@ def cmd_check_model(settings: Settings, args) -> int:
 
 
 def cmd_status(settings: Settings, args) -> int:
-    state = production_store(settings).load()
+    store = production_store(settings)
+    state = store.load()
     by_status: dict[str, int] = {}
     for ev in state["events"].values():
         by_status[ev["status"]] = by_status.get(ev["status"], 0) + 1
@@ -407,6 +408,12 @@ def cmd_status(settings: Settings, args) -> int:
         # Scheduled runs per day and how late GitHub started them (minutes).
         "schedule_days": dict(sorted(((state.get("schedule") or {}).get("days") or {}).items())[-5:]),
         "active_subscribers": len(active_subscribers(state)),
+        # The check before removing an old STATE_KEY value (README, Step 4).
+        "subscriber_file": {
+            True: "encrypted with the current key",
+            False: "still encrypted with an older key: keep the old STATE_KEY value",
+            None: "not encrypted (plain state)",
+        }[store.key_current],
         "last_run": state["runs"][-1] if state["runs"] else None,
     }
     print(json.dumps(summary, ensure_ascii=False, indent=1))

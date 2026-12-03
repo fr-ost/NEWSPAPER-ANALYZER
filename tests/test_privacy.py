@@ -284,7 +284,8 @@ def test_dry_runs_and_local_runs_keep_one_plain_file(settings):
 def test_an_old_bot_token_in_state_key_never_encrypts():
     """After a (possibly leaked) token is changed, listing it in STATE_KEY opens
     the old file, but new files are encrypted with another key."""
-    old, new = "123456:old-token-abcdefghijklmnopqrstuvwxyz", "123456:new-token-abcdefghijklmnopqrstuvwxyz"
+    old = "123456789:" + "A" * 35  # the real shape: bot id, colon, 35 characters
+    new = "987654321:" + "B" * 35
     before = Cipher("", old).encrypt(b"x")
     after_change = Cipher(old, new)
     assert after_change.decrypt(before) == b"x"
@@ -292,11 +293,48 @@ def test_an_old_bot_token_in_state_key_never_encrypts():
     with pytest.raises(PrivacyError):
         Cipher(old, "").decrypt(token)  # the leaked token can't open new files
     assert Cipher("", new).decrypt(token) == b"y"
-    assert after_change.warnings  # still no independent STATE_KEY
+    assert any("value 1 looks like a bot token" in w for w in after_change.warnings)
+    assert any("lists only old bot tokens" in w for w in after_change.warnings)
     # With a random value first, that value encrypts.
     token = Cipher("a-long-random-state-key-1234," + old, new).encrypt(b"z")
     assert Cipher("a-long-random-state-key-1234", "").decrypt(token) == b"z"
+    # Nothing else to encrypt with: refuse rather than use the old token.
+    with pytest.raises(PrivacyError, match="only old bot tokens"):
+        Cipher(old, "")
 
+
+def test_a_passphrase_with_a_colon_is_not_taken_for_a_bot_token():
+    old_key = "a-long-random-state-key-1234"
+    file = Cipher(old_key, "").encrypt(b"x")
+    rotating = Cipher("20261203:my-new-subscriber-list-key," + old_key, "")
+    assert rotating.decrypt(file) == b"x" and not rotating.warnings
+    assert Cipher("20261203:my-new-subscriber-list-key", "").decrypt(rotating.encrypt(b"y")) == b"y"
+
+
+def test_unfinished_delivery_records_keep_all_progress(tmp_path):
+    path = tmp_path / "state.json"
+    a, b = IDS
+    encrypted, plain = people_state(), people_state()
+    encrypted["editions"]["2026-12-01"]["deliveries"] = {a: {"status": "pending", "sent": {"0": 1001}, "attempts": 1, "pdf_message_id": 7}}
+    plain["editions"]["2026-12-01"]["deliveries"] = {a: {"status": "pending", "sent": {"1": 1002}, "attempts": 0}}
+    _plain_next_to_encrypted(path, encrypted, plain)
+    record = StateStore(path, cipher=Cipher("", TOKEN)).load()["editions"]["2026-12-01"]["deliveries"][a]
+    assert record == {"status": "pending", "sent": {"0": 1001, "1": 1002}, "attempts": 1, "pdf_message_id": 7}
+
+
+def test_status_shows_whether_the_file_is_under_the_current_key(tmp_path):
+    path = tmp_path / "state.json"
+    StateStore(path, cipher=Cipher("", TOKEN)).save(people_state())
+    store = StateStore(path, cipher=Cipher("", TOKEN))
+    store.load()
+    assert store.key_current is True
+    store = StateStore(path, cipher=Cipher("a-long-random-state-key-1234", TOKEN))
+    store.load()
+    assert store.key_current is False
+    plain = StateStore(tmp_path / "plain.json")
+    plain.save(people_state())
+    plain.load()
+    assert plain.key_current is None
 
 def _plain_next_to_encrypted(path, encrypted: dict, plain: dict) -> None:
     StateStore(path, cipher=Cipher("", TOKEN)).save(encrypted)
@@ -356,3 +394,13 @@ def test_the_older_key_warning_lasts_until_a_saved_run(tmp_path, caplog):
     with caplog.at_level(logging.INFO, logger="app.state"):
         StateStore(path, cipher=rotated).load()
     assert "older key" not in caplog.text
+
+
+def test_status_reports_the_subscriber_file_key(settings, capsys):
+    s = replace(settings, secrets=replace(settings.secrets, encrypt_private=True))
+    StateStore(s.state_path, cipher=cli.state_cipher(s)).save(people_state())
+    capsys.readouterr()
+    assert cli.cmd_status(s, None) == 0
+    out = capsys.readouterr().out
+    assert '"subscriber_file": "encrypted with the current key"' in out and '"active_subscribers": 2' in out
+    assert all(value not in out for value in IDS + NAMES)
