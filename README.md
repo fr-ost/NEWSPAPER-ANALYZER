@@ -556,7 +556,7 @@ Repository → **Settings → Secrets and variables → Actions**.
 | `GEMINI_API_KEY` | Key from Step 2b (free fallback) |
 | `TELE_BOT_TOKEN` | Token from Step 3 |
 | `BOT_INVITE_CODE` | Only if you close the bot (Step 3). Ignored while it is public. |
-| `STATE_KEY` | Recommended. A long random value (20+ characters) used to encrypt the subscriber file. Without it the key is derived from `TELE_BOT_TOKEN`, and every run logs a warning: anyone who ever got the token could decrypt every committed copy. Comma-separated values are all tried; the first one encrypts, and the next run re-encrypts the file with it. **If you change the bot token**, set `STATE_KEY` to `<new random value>,<old token>` first, or the subscriber list can't be opened. Never delete a value before a run has re-encrypted the file (the log says "re-encrypted with the current one"). |
+| `STATE_KEY` | Recommended. A long random value (20+ characters) used to encrypt the subscriber file. Without it the key is derived from `TELE_BOT_TOKEN`, and every run logs a warning: anyone who ever got the token could decrypt every committed copy. Comma-separated values are all tried; the first one encrypts, and the next run re-encrypts the file with it. **If you change the bot token**, set `STATE_KEY` to `<new random value>,<old token>` first, or the subscriber list can't be opened (an old token listed there only decrypts, never encrypts). Never delete a value before a run has re-encrypted the file (the log says "re-encrypted with the current one"). |
 
 Optional, on the **Variables** tab:
 

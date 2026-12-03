@@ -24,7 +24,9 @@ not encrypted with the first key is re-encrypted on the next run that saves
 the state (the log says so). So:
 
 - add STATE_KEY later: the next run re-encrypts the file with it;
-- change the bot token: set STATE_KEY to "<new long random value>,<OLD token>";
+- change the bot token: set STATE_KEY to "<new long random value>,<OLD token>"
+  (a value shaped like a bot token is only ever used to decrypt, never to
+  encrypt, so listing just the old token is safe too);
 - change STATE_KEY: put the new value first, keep the old one after it until
   a run has re-encrypted the file, then remove it.
 
@@ -43,6 +45,9 @@ import re
 FORMAT_VERSION = 1
 SCRYPT = {"n": 2**14, "r": 8, "p": 1}
 MIN_STATE_KEY_LENGTH = 20
+# What a Telegram bot token looks like ("123456789:AA..."), to recognise an old
+# token listed in STATE_KEY.
+_BOT_TOKEN = re.compile(r"\d{5,}:[A-Za-z0-9_-]{20,}")
 
 
 class PrivacyError(Exception):
@@ -62,11 +67,18 @@ class Cipher:
 
         # Commas or new lines only: a passphrase with spaces stays one key.
         values = [v.strip() for v in re.split(r"[,\n]+", state_key or "") if v.strip()]
+        # An old bot token listed in STATE_KEY (to open a file written before a
+        # token change) only ever decrypts: a token may have been changed
+        # because it leaked, so it must never become the encrypting key.
+        old_tokens = [v for v in values if _BOT_TOKEN.fullmatch(v)]
+        values = [v for v in values if v not in old_tokens]
         keys: list[bytes] = []
         for value in values:
             keys += [_derive("state-key", value), _derive("bot-token", value)]
         if bot_token:
             keys.append(_derive("bot-token", bot_token))
+        for value in old_tokens:
+            keys += [_derive("bot-token", value), _derive("state-key", value)]
         keys = list(dict.fromkeys(keys))
         if not keys:
             raise PrivacyError("No key for the encrypted subscriber file: set the STATE_KEY secret (or TELE_BOT_TOKEN).")
@@ -75,8 +87,9 @@ class Cipher:
         self.key_source = "STATE_KEY" if values else "TELE_BOT_TOKEN"
         self.warnings: list[str] = []
         if not values:
+            lead = "STATE_KEY only lists an old bot token (used to decrypt only)" if old_tokens else "STATE_KEY is not set"
             self.warnings.append(
-                "STATE_KEY is not set, so the subscriber file is encrypted with a key derived from the bot token: anyone "
+                f"{lead}, so the subscriber file is encrypted with a key derived from the bot token: anyone "
                 "who ever gets the token could decrypt every committed copy. Add a STATE_KEY secret (a long random value)."
             )
         elif len(values[0]) < MIN_STATE_KEY_LENGTH:

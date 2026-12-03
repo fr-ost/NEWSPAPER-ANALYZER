@@ -277,3 +277,20 @@ def test_delivery_with_encryption_leaves_no_personal_data(make_pipeline, setting
 
 def test_dry_runs_and_local_runs_keep_one_plain_file(settings):
     assert cli.state_cipher(settings) is None
+
+
+def test_an_old_bot_token_in_state_key_never_encrypts():
+    """After a (possibly leaked) token is changed, listing it in STATE_KEY opens
+    the old file, but new files are encrypted with another key."""
+    old, new = "123456:old-token-abcdefghijklmnopqrstuvwxyz", "123456:new-token-abcdefghijklmnopqrstuvwxyz"
+    before = Cipher("", old).encrypt(b"x")
+    after_change = Cipher(old, new)
+    assert after_change.decrypt(before) == b"x"
+    token = after_change.encrypt(b"y")
+    with pytest.raises(PrivacyError):
+        Cipher(old, "").decrypt(token)  # the leaked token can't open new files
+    assert Cipher("", new).decrypt(token) == b"y"
+    assert after_change.warnings  # still no independent STATE_KEY
+    # With a random value first, that value encrypts.
+    token = Cipher("a-long-random-state-key-1234," + old, new).encrypt(b"z")
+    assert Cipher("a-long-random-state-key-1234", "").decrypt(token) == b"z"
