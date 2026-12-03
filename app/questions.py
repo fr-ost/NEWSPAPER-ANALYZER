@@ -95,7 +95,8 @@ _RELATIVE = _rx(
 )
 # (Not the Long March rocket or the July Charter: analysis.MARCH, analysis.JULY.)
 _MONTH_NAMES = rf"জানুয়ারি|ফেব্রুয়ারি|{MARCH}|এপ্রিল|(?<![ঀ-৿])মে(?![ঀ-৿])|জুন|{JULY}|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর"
-_PERIOD = _rx(rf"{_MONTH_NAMES}|প্রান্তিক")
+_QUARTER = _rx(r"প্রান্তিক|ত্রৈমাসিক")
+_PERIOD = _rx(rf"{_MONTH_NAMES}|প্রান্তিক|ত্রৈমাসিক")
 # A date answer ('১ ডিসেম্বর') is not a figure: its options are other dates.
 _MONTH = _rx(_MONTH_NAMES)
 _QUALIFIERS = tuple(_nfc(q) for q in ("প্রায়", "পর্যন্ত", "অন্তত", "সর্বোচ্চ", "মাত্র"))
@@ -130,13 +131,16 @@ class McqOutcome:
 def quizzable(fact: str, published: str | None = None) -> bool:
     """An article fact a question may rest on: standalone, settled (not a
     proposal, claim, estimate or plan), not about a meeting, no relative time,
-    and no month whose year is unknown: a stem needs the year, and only the
-    publication month and the month before have a certain one
+    and no month or quarter whose year is unknown: a stem needs the year, and
+    only the publication month and the month before have a certain one
     (``analysis.implied_years``)."""
     text = _nfc(fact)
     if not standalone(text) or _TENTATIVE.search(text) or _RELATIVE.search(text):
         return False
-    return bool(_YEAR.search(normalize_digits(text)) or not months_named(text) or implied_years(text, published))
+    if _YEAR.search(normalize_digits(text)):
+        return True
+    # A quarter's year is never certain: October-December is reported in January.
+    return not _QUARTER.search(text) and (not months_named(text) or bool(implied_years(text, published)))
 
 
 def fact_key(fact: dict) -> dict:
@@ -352,25 +356,29 @@ def _published(fact: dict) -> str:
     return str(fact.get("published") or fact.get("year") or "")
 
 
-def _support(fact: dict) -> set[str]:
+def _support(fact: dict, question: str = "") -> set[str]:
     """Numbers a question may state: the fact, its evidence, the story's
-    headline, and the year the story leaves implied (``analysis.implied_years``:
-    the publication year, or for a month named without its year, that month's
-    year when it is the publication month or the month before; December
-    figures come out in January). No year is implied for any other month:
-    "from January" in a December story may be next year."""
+    headline, and the year the story leaves implied (``analysis.implied_years``
+    of the fact and the question together: the publication year, or for a
+    month named without its year, that month's year when it is the
+    publication month or the month before; December figures come out in
+    January). No year is implied for any other month ("from January" in a
+    December story may be next year), nor for a quarter."""
     found = extract_numbers(fact["fact"]) | extract_numbers(fact["evidence"]) | extract_numbers(fact.get("story", ""))
+    text = f"{fact['fact']} {question}"
+    if _QUARTER.search(_nfc(text)):
+        return found
     if fact.get("published"):
-        return found | implied_years(fact["fact"], str(fact["published"]))
+        return found | implied_years(text, str(fact["published"]))
     year = str(fact.get("year") or "")
-    return found | ({year} if year.isdigit() and not months_named(fact["fact"]) else set())
+    return found | ({year} if year.isdigit() and not months_named(text) else set())
 
 
 def stem_problem(question: str, options: list[str], fact: dict) -> str | None:
     """Rules for the question text: it states only what the fact states, in
     absolute time, and asks something exact."""
     text = _nfc(question)
-    if not extract_numbers(text) <= _support(fact):
+    if not extract_numbers(text) <= _support(fact, text):
         return "stem states a number or year the fact does not"
     if _RELATIVE.search(text):
         return "stem uses relative time"

@@ -34,7 +34,7 @@ from .enrichment import MAX_PER_STORY, gk_problem
 from .questions import explanation_with_source, quizzable
 from .render import GK_NOTE, OPTION_LABELS, bn_date, bn_month, bn_num, esc, link
 from .scoring import SAME_EVENT_SHARED, EventMatcher
-from .util import fold_number_words, normalize_text, tokens
+from .util import dhaka_time, fold_number_words, normalize_text, tokens
 
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 FACTS_PER_STORY = 3
@@ -156,6 +156,17 @@ def _thread_keys(event_id: object, followup_of: object, priority: object, hook: 
     return out
 
 
+def _bd_date(published_at: object) -> str:
+    local = dhaka_time(published_at) if isinstance(published_at, str) else None
+    return local.date().isoformat() if local else ""
+
+
+def _published_day(s: dict, day: str) -> str:
+    """A digest's story date (Bangladesh time), else its edition date."""
+    p = s.get("p")
+    return p if isinstance(p, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", p) else day
+
+
 def digest_story(story: dict) -> dict:
     note = story["analysis"]
     key_facts = [f for f in note.get("key_facts", []) if standalone(f["fact"])]
@@ -174,6 +185,9 @@ def digest_story(story: dict) -> dict:
         "q": note.get("likely_question", ""),
         "u": story.get("primary_url", ""),
         "src": story.get("primary_source", ""),
+        # The story's Bangladesh date: the weekly quiz counts months and years
+        # from it (an edition on 1 January carries stories of 31 December).
+        **({"p": _bd_date(story.get("published_at"))} if _bd_date(story.get("published_at")) else {}),
         # The weekly revision's thread keys; digests saved before them have
         # none (see digest_links).
         **_thread_keys(
@@ -684,16 +698,17 @@ def weekly_fact_pool(
     pool: list[dict] = []
     for depth in range(max(FACTS_PER_STORY, GK_PER_STORY)):
         for day, s in entries:
+            published = _published_day(s, day)
             base = {
                 "story": s["h"],
                 "subject": _subject(s) or "bangladesh_affairs",
                 "event_id": _text(s.get("thread")) or _entry_id(day, s),
                 "url": s.get("u", ""),
                 "source_name": s.get("src", ""),
-                "year": day[:4],
-                "published": day,
+                "year": published[:4],
+                "published": published,
             }
-            article = [{"fact": f, "evidence": f, "basis": "article"} for f in weekly_facts(s.get("f")) if quizzable(f, day)]
+            article = [{"fact": f, "evidence": f, "basis": "article"} for f in weekly_facts(s.get("f")) if quizzable(f, published)]
             gk = [
                 {"fact": g, "evidence": g, "basis": "gk", "gk_question": q, "gk_answers": [a, a_en]}
                 for g, q, a, a_en in checked_gk(s, today, lookup) if q and a

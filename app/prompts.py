@@ -309,7 +309,8 @@ RULES:
 - STEM: names its subject and period and stands alone. A month the fact gives without its year gets one only when it
   is the month of the fact's "published" date or the month before it: that month's year ("২০২৬ সালের নভেম্বরে" in a
   December 2026 story; December in a January story is the year before). Do not ask about any other month whose year
-  the fact does not state. Write a quarter as its months ("২০২৬ সালের জুলাই-সেপ্টেম্বরে"). Write no other year or date the fact does not state. Never "আজ", "চলতি বছর",
+  the fact does not state. A quarter keeps the year the fact gives it, written as its months if you like ("২০২৬ সালের
+  জুলাই-সেপ্টেম্বরে"); never add a year to a quarter. Write no other year or date the fact does not state. Never "আজ", "চলতি বছর",
   "সর্বশেষ", "প্রতিবেদন অনুযায়ী" or "এই খবরে"; ask exactly ("কোন সালে প্রতিষ্ঠিত হয়?"), never "X সম্পর্কে কোনটি
   সঠিক?"; never ask for an abbreviation whose full name is in the stem (ask the full form instead). Do not reveal the
   answer, and never ask something its own wording answers.
@@ -350,7 +351,7 @@ RULES:
   anything (a year, period, place or name) that neither states. A month the fact gives without a year may be written
   with a year only when it is the month of "published" or the month before it, and only with that month's year
   (December in a January story is the year before); any other year for it is unsupported. A quarter may be written as
-  its months.
+  its months, with the year the fact gives it; a year the fact does not give a quarter is unsupported.
 - An item without a "fact" is answered from standard Bangladeshi general-knowledge books; supported=true unless the
   question itself is unsound.
 - answer_index: the option you would mark correct (0-3).

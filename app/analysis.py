@@ -85,7 +85,11 @@ _OUTLET = _rx(r"বিবিসি|\bbbc\b|প্রথম আলো|ডেই�
 # Names that are not months: the Long March rockets, "মার্চ টু ঢাকা", and the
 # 2024 July uprising's charter, declaration and movement.
 MARCH = r"(?<!লং )(?<!লং-)মার্চ(?!েন্ট)(?!\s*টু(?![\u0980-\u09FF]))"
-JULY = r"জুলাই(?!\s*(?:জাতীয়\s*)?সনদ|\s*ঘোষণাপত্র|\s*চার্টার|\s*(?:গণ)?-?অভ্যুত্থান|\s*আন্দোলন|\s*বিপ্লব|\s*যোদ্ধা|\s*শহীদ|\s*স্মৃতি)"
+# After a day number it is the month again ("১৬ জুলাই শহীদ হন").
+JULY = (
+    r"(?:(?<=[০-৯\d]\s)|(?<=[০-৯\d]ই\s)|(?<=[০-৯\d](?:লা|রা|ঠা)\s))জুলাই"
+    r"|জুলাই(?!\s*(?:জাতীয়\s*)?সনদ|\s*ঘোষণাপত্র|\s*চার্টার|\s*(?:গণ)?-?অভ্যুত্থান|\s*আন্দোলন|\s*বিপ্লব|\s*যোদ্ধা|\s*শহীদ|\s*স্মৃতি)"
+)
 # Gregorian months as written in Bengali, with the English forms an evidence quote may use.
 _MONTHS = [
     (1, r"জানুয়ার[িী]", ("january", "jan")),
@@ -122,9 +126,9 @@ _MONTHS = [(n, _rx(rf"(?<![{_BN}])(?:{bn})"), _en_month(en)) for n, bn, en in _M
 
 
 def months_named(text: str) -> set[int]:
-    """The Gregorian months a Bengali text names (1-12)."""
+    """The Gregorian months a text names (1-12), in Bengali or English."""
     text = _nfc(text)
-    return {n for n, bn, _ in _MONTHS if bn.search(text)}
+    return {n for n, bn, en in _MONTHS if bn.search(text) or en.search(text)}
 
 
 def month_years(published_at: str | None) -> tuple[int, dict[int, int]] | None:
@@ -144,7 +148,7 @@ def implied_years(text: str, published_at: str | None) -> frozenset[str]:
     """Years ``text`` may state that its source leaves out: the publication
     year for a text that names no month; for one that names months, the years
     of those months when each is the publication month or the month before,
-    and none otherwise."""
+    and none otherwise (nor when those months' years differ)."""
     known = month_years(published_at)
     if not known:
         return frozenset()
@@ -152,9 +156,10 @@ def implied_years(text: str, published_at: str | None) -> frozenset[str]:
     named = months_named(text)
     if not named:
         return frozenset({str(year)})
-    if named <= by_month.keys():
-        return frozenset(str(by_month[m]) for m in named)
-    return frozenset()
+    # Every month must be in the window and share one year: in a January story
+    # naming December and January, either year could go on either month.
+    years = {by_month[m] for m in named} if named <= by_month.keys() else set()
+    return frozenset({str(years.pop())}) if len(years) == 1 else frozenset()
 
 
 # A year the quote gives in words, counted from Published ("at the end of
@@ -205,7 +210,7 @@ def _months_supported(fact: str, evidence: str, published_at: str | None) -> boo
     exempt = set(known[1]) if known else set()
     text, ev = _nfc(fact), _nfc(evidence)
     for n, bn, en in _MONTHS:
-        if n not in exempt and bn.search(text) and not (bn.search(ev) or en.search(ev)):
+        if n not in exempt and (bn.search(text) or en.search(text)) and not (bn.search(ev) or en.search(ev)):
             return False
     return True
 
@@ -260,10 +265,13 @@ class AnalysisInput:
 
 
 def allowed_numbers_for(source_text: str, headline: str, published_at: str | None) -> set[str]:
+    """Numbers the notes may use: the source's, and the publication day and
+    month. The publication year is added per sentence (implied_years), so
+    "২০২৬ সালের ১ জানুয়ারি" in a December 2026 story is not let through."""
     allowed = extract_numbers(source_text) | extract_numbers(headline)
     dt = dhaka_time(published_at)
     if dt:
-        allowed |= {str(dt.year), str(dt.day), f"{dt.day:02d}", str(dt.month)}
+        allowed |= {str(dt.day), f"{dt.day:02d}", str(dt.month)}
     return allowed
 
 
@@ -301,6 +309,10 @@ def validate_analysis(
         raise AnalysisRejected(f"Syllabus relevance {criteria['syllabus_relevance']:g} below {min_syllabus_relevance:g}")
 
     allowed = allowed_numbers_for(source_text, headline, published_at)
+
+    def years_for(sentence: str) -> frozenset[str]:
+        return implied_years(sentence, published_at)
+
     dropped = 0
     earlier_facts = [f for f in (followup or {}).get("facts") or [] if isinstance(f, str)]
 
@@ -365,7 +377,7 @@ def validate_analysis(
     for key, limit in (("what_happened", 700), ("why_it_matters", 500), ("whats_new", 300), ("background_context", 400)):
         # The summary is factual reporting; meta text is policed in the analysis fields.
         banned = None if key == "what_happened" else _META
-        text, n = filter_unsupported_sentences(_TOPIC_ID.sub("", clean_model_text(raw.get(key), limit)), allowed, banned)
+        text, n = filter_unsupported_sentences(_TOPIC_ID.sub("", clean_model_text(raw.get(key), limit)), allowed, banned, years_for)
         sections[key] = bengalify(text)
         dropped += n
     if not followup:
@@ -373,7 +385,7 @@ def validate_analysis(
     points = []
     raw_points = raw.get("written_points") if isinstance(raw.get("written_points"), list) else []
     for point in raw_points[: MAX_WRITTEN_POINTS * 2]:
-        text, n = filter_unsupported_sentences(_TOPIC_ID.sub("", clean_model_text(point, 260)), allowed, _META)
+        text, n = filter_unsupported_sentences(_TOPIC_ID.sub("", clean_model_text(point, 260)), allowed, _META, years_for)
         dropped += n
         if text and len(points) < MAX_WRITTEN_POINTS:
             points.append(bengalify(text))

@@ -304,7 +304,9 @@ def _fact(fid, eid, text, basis="article", **kw):
 
 
 def test_news_figure_questions_are_limited_while_alternatives_exist():
-    facts = [_fact("f1", "e1", "রেমিট্যান্স ২.৪১ বিলিয়ন ডলার"), _fact("f2", "e2", "রপ্তানি ৫.২ বিলিয়ন ডলার"),
+    # Stories of early October: September (the month before) gets the story's year in a stem.
+    facts = [_fact("f1", "e1", "রেমিট্যান্স ২.৪১ বিলিয়ন ডলার", published="2026-10-05"),
+             _fact("f2", "e2", "রপ্তানি ৫.২ বিলিয়ন ডলার", published="2026-10-05"),
              _fact("f3", "e3", "ডব্লিউএমও প্রতিষ্ঠিত ১৯৫০ সালে", "gk", **WMO_GK), _fact("f4", "e4", "সদর দপ্তর জেনেভা")]
     raw = [
         mcq("f1", ("২.৪১ বিলিয়ন ডলার", "১.৯১ বিলিয়ন ডলার", "২.৮১ বিলিয়ন ডলার", "৩.২১ বিলিয়ন ডলার"), 0, "২০২৬ সালের সেপ্টেম্বরে রেমিট্যান্স কত এসেছে?"),

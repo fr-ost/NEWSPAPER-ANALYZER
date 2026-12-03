@@ -61,16 +61,20 @@ def numbers_supported(text: str, allowed: set[str]) -> bool:
     return extract_numbers(text) <= allowed
 
 
-def filter_unsupported_sentences(text: str, allowed_numbers: set[str], banned: re.Pattern | None = None) -> tuple[str, int]:
+def filter_unsupported_sentences(
+    text: str, allowed_numbers: set[str], banned: re.Pattern | None = None, years_for=None,
+) -> tuple[str, int]:
     """Drop sentences that contain numbers not present in the allowed set (or
-    that match ``banned``, e.g. meta text about the syllabus or the article)."""
+    that match ``banned``, e.g. meta text about the syllabus or the article).
+    ``years_for(sentence)`` adds the years that sentence may state unquoted."""
     if not text:
         return "", 0
     kept, dropped = [], 0
     for sentence in _SENTENCE_SPLIT.split(text):
         if not sentence.strip():
             continue
-        if numbers_supported(sentence, allowed_numbers) and not (banned and banned.search(sentence)):
+        allowed = allowed_numbers | years_for(sentence) if years_for else allowed_numbers
+        if numbers_supported(sentence, allowed) and not (banned and banned.search(sentence)):
             kept.append(sentence.strip())
         else:
             dropped += 1

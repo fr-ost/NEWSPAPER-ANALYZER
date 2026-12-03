@@ -88,6 +88,9 @@ def test_the_publication_year_may_be_named_without_being_quoted():
     # Bangladesh time: 00:30 on 1 December in Dhaka is 30 November in UTC.
     ("২০২৬ সালের ডিসেম্বরে রপ্তানি", "2026-11-30T18:30:00+00:00", {"2026"}),
     ("রপ্তানি বেড়েছে", None, set()),
+    # December and January in a January story: either year could go on either month.
+    ("ডিসেম্বরে ঘোষিত নীতি সুদহার জানুয়ারি থেকে কার্যকর", "2027-01-10T05:00:00+00:00", set()),
+    ("নভেম্বর ও ডিসেম্বরে রপ্তানি", "2026-12-10T05:00:00+00:00", {"2026"}),
 ])
 def test_implied_years_only_for_the_publication_month_and_the_month_before(text, published, expected):
     assert implied_years(text, published) == expected
@@ -363,6 +366,10 @@ def test_story_dates_are_bangladesh_dates():
     ("জুলাই-আগস্টে রপ্তানি", {7, 8}),
     ("৫ মার্চ থেকে কার্যকর", {3}),
     ("মে মাসে মূল্যস্ফীতি", {5}),
+    # After a day number জুলাই is the month again; English month names count too.
+    ("আবু সাঈদ ১৬ জুলাই শহীদ হন", {7}),
+    ("১৬ই জুলাই আন্দোলনকারীরা", {7}),
+    ("নিউজিল্যান্ডে October 10 সাধারণ নির্বাচন", {10}),
 ])
 def test_month_words_inside_names_are_not_months(text, expected):
     from app.analysis import months_named
@@ -391,3 +398,53 @@ def test_a_may_figure_keeps_its_month_in_the_quiz_stem():
     assert stem_problem("মূল্যস্ফীতি কত শতাংশে নেমেছে?", options, may) == "stem leaves out the month or quarter its fact states"
     assert stem_problem("মে মাসে মূল্যস্ফীতি কত শতাংশে নেমেছে?", options, may) == "stem names a month or quarter without its year"
     assert stem_problem("২০২৬ সালের মে মাসে মূল্যস্ফীতি কত শতাংশে নেমেছে?", options, may) is None
+
+
+def test_the_summary_and_headline_get_the_publication_year_only_where_it_is_certain(profile):
+    """'From January 1' in a December story is next January: the summary
+    sentence and headline that call it 2026 go (review of 12-03)."""
+    from app.analysis import allowed_numbers_for
+    from app.grounding import filter_unsupported_sentences
+
+    vat = "The new VAT rates will take effect from January 1 on 15 essential goods, the NBR said."
+    assert "2026" not in allowed_numbers_for(vat, "VAT", PUBLISHED)
+    years = lambda sentence: implied_years(sentence, PUBLISHED)  # noqa: E731
+    text, dropped = filter_unsupported_sentences(
+        "২০২৬ সালের ১ জানুয়ারি থেকে ১৫টি পণ্যে নতুন ভ্যাট হার কার্যকর হবে। ২০২৬ সালে এনবিআর ১৫টি পণ্যের ভ্যাট বদলেছে।",
+        allowed_numbers_for(vat, "VAT", PUBLISHED), None, years)
+    assert dropped == 1 and text == "২০২৬ সালে এনবিআর ১৫টি পণ্যের ভ্যাট বদলেছে।"
+    note = validate(raw_note([fact("১ জানুয়ারি থেকে ১৫টি নিত্যপণ্যে নতুন ভ্যাট হার কার্যকর হবে", "take effect from January 1 on 15 essential goods")],
+                             headline_bn="২০২৬ সালের ১ জানুয়ারি থেকে ১৫ পণ্যে নতুন ভ্যাট হার",
+                             what_happened="১৫টি নিত্যপণ্যে নতুন ভ্যাট হার কার্যকর হবে।"), profile, source=vat)
+    assert "২০২৬" not in note["headline_bn"]
+
+
+def test_a_quarter_without_its_year_is_not_quizzed_and_a_stem_cannot_add_a_month():
+    from app.questions import quizzable, stem_problem
+
+    q4 = "গোল্ডম্যান স্যাকস চতুর্থ প্রান্তিকের জিডিপি প্রবৃদ্ধির অনুমান ২.২ শতাংশ করেছে।"
+    assert not quizzable(q4, "2027-01-28")  # October-December is reported in January
+    assert quizzable("২০২৬ সালের চতুর্থ প্রান্তিকে জিডিপি প্রবৃদ্ধি ২.২ শতাংশ।", "2027-01-28")
+    vat = {"fact": "১৫টি নিত্যপণ্যে নতুন ভ্যাট হার কার্যকর হবে।", "evidence": "x", "basis": "article", "story": "",
+           "published": "2026-12-03", "year": "2026"}
+    options = ["১০টি", "১৫টি", "২০টি", "২৫টি"]
+    # The stem's own January is next year's: the publication year may not go on it.
+    assert stem_problem("২০২৬ সালের জানুয়ারি থেকে কতটি নিত্যপণ্যে নতুন ভ্যাট হার কার্যকর হবে?", options, vat) == \
+        "stem states a number or year the fact does not"
+
+
+def test_the_weekly_quiz_dates_a_fact_by_its_story_not_the_edition():
+    from datetime import date
+
+    from app.revision import digest_story, weekly_fact_pool
+
+    story = {"event_id": "e1", "primary_url": "https://example.com/a", "primary_source": "X",
+             "published_at": "2026-12-31T09:00:00+00:00",  # 15:00 on 31 December in Dhaka
+             "analysis": {"headline_bn": "নীতি সুদহার অপরিবর্তিত", "categories": ["economy"], "static_gk": [], "key_facts": [
+                 {"fact": "বাংলাদেশ ব্যাংক নীতি সুদহার ১০ শতাংশে অপরিবর্তিত রেখেছে।", "evidence": "e", "prelims": True}]}}
+    digest = digest_story(story)
+    assert digest["p"] == "2026-12-31"
+    (entry,) = weekly_fact_pool([("2027-01-01", digest)], today=date(2027, 1, 1))  # the Friday 1 January edition
+    assert (entry["published"], entry["year"]) == ("2026-12-31", "2026")
+    old = {k: v for k, v in digest.items() if k != "p"}  # digests saved before "p": the edition date, as before
+    assert weekly_fact_pool([("2027-01-01", old)], today=date(2027, 1, 1))[0]["published"] == "2027-01-01"
