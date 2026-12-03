@@ -322,6 +322,18 @@ def test_no_meta_text_or_topic_ids_reach_readers(profile):
     ("$1 billion 200 million", "$১ বিলিয়ন ২০০ মিলিয়ন"),
     ("6 lakh 27 thousand", "৬ লাখ ২৭ হাজার"),
     ("Tk 500 crore ২০২৫-২৬ অর্থবছরে", "৫০০ কোটি টাকা ২০২৫-২৬ অর্থবছরে"),
+    # A case ending after a measure joins its word; a figure written in Latin
+    # stays in one script (review of 12-03).
+    ("শুল্ক ১৭%-এ নামানো হয়েছে", "শুল্ক ১৭ শতাংশে নামানো হয়েছে"),
+    ("অনুপাত 45.2 percent-এর বেশি", "অনুপাত ৪৫.২ শতাংশের বেশি"),
+    ("৭.৩%-তে সীমিত", "৭.৩ শতাংশে সীমিত"),
+    ("5 percentage points-এ", "৫ শতাংশ পয়েন্টে"),
+    ("সীমান্তের ১৫০ yards-এর মধ্যে", "সীমান্তের ১৫০ গজের মধ্যে"),
+    ("হার ১৭%-এখন", "হার ১৭ শতাংশ-এখন"),
+    ("PM2.5 মাত্রা", "PM2.5 মাত্রা"),
+    ("3.5G নেটওয়ার্ক", "3.5G নেটওয়ার্ক"),
+    ("food aid for 7.3m people", "food aid for 7.3m people"),
+    ("০৩.12.2026 তারিখে", "০৩.১২.২০২৬ তারিখে"),
     # A repeated currency is one range; a currency word already there is not doubled.
     ("কেজি Tk 140-Tk 150 দরে", "কেজি ১৪০-১৫০ টাকা দরে"),
     ("$4-$5 billion", "৪-৫ বিলিয়ন ডলার"),

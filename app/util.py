@@ -250,13 +250,17 @@ _SAYS = {"টাকা": re.compile(r"\s*টাকা"), "ডলার": re.comp
 _INSIDE_NUMBER = r"(?<![0-9০-৯])(?<![0-9০-৯][.,])"
 _BARE_UNIT = re.compile(rf"{_INSIDE_NUMBER}(?P<n>{_NUM})\s*(?P<en>{_EN_UNITS})(?![A-Za-z])", re.I)
 _AMOUNT = rf"{_INSIDE_NUMBER}(?P<n>{_NUM}(?:\s*(?:{_BN_UNITS}))?)"  # "2.5 মিলিয়ন tonnes" after the unit pass
+# A case ending after a hyphen ('১৭%-এ', '45 percent-এর') joins the unit word,
+# which ends in a consonant in every measure below: '১৭ শতাংশে', '৪৫ শতাংশের'.
+_MEASURE_TAIL = r"(?:[-–](?P<hgen>এরও|এর|এ|তে|রও|র)(?![\u0980-\u09FF]))?"
+_MEASURE_CASE = {"এরও": "েরও", "এর": "ের", "এ": "ে", "তে": "ে", "রও": "েরও", "র": "ের"}
 _MEASURES = [
-    (re.compile(rf"{_AMOUNT}\s*percentage points?(?![A-Za-z])", re.I), "শতাংশ পয়েন্ট"),
-    (re.compile(rf"{_AMOUNT}\s*(?:%|percent(?![A-Za-z])|per cent(?![A-Za-z]))", re.I), "শতাংশ"),
-    (re.compile(rf"{_AMOUNT}\s*yards?(?![A-Za-z])", re.I), "গজ"),
-    (re.compile(rf"{_AMOUNT}\s*(?:km|kilomet(?:re|er)s?)(?![A-Za-z])", re.I), "কিলোমিটার"),
-    (re.compile(rf"{_AMOUNT}\s*(?:tonnes?|tons?)(?![A-Za-z])", re.I), "টন"),
-    (re.compile(rf"{_AMOUNT}\s*(?:MW|megawatts?)(?![A-Za-z])"), "মেগাওয়াট"),
+    (re.compile(rf"{_AMOUNT}\s*percentage points?(?![A-Za-z]){_MEASURE_TAIL}", re.I), "শতাংশ পয়েন্ট"),
+    (re.compile(rf"{_AMOUNT}\s*(?:%|percent(?![A-Za-z])|per cent(?![A-Za-z])){_MEASURE_TAIL}", re.I), "শতাংশ"),
+    (re.compile(rf"{_AMOUNT}\s*yards?(?![A-Za-z]){_MEASURE_TAIL}", re.I), "গজ"),
+    (re.compile(rf"{_AMOUNT}\s*(?:km|kilomet(?:re|er)s?)(?![A-Za-z]){_MEASURE_TAIL}", re.I), "কিলোমিটার"),
+    (re.compile(rf"{_AMOUNT}\s*(?:tonnes?|tons?)(?![A-Za-z]){_MEASURE_TAIL}", re.I), "টন"),
+    (re.compile(rf"{_AMOUNT}\s*(?:MW|megawatts?)(?![A-Za-z]){_MEASURE_TAIL}"), "মেগাওয়াট"),
 ]
 # Bangladesh's fiscal year runs July-June: FY26 is 2025-26.
 _FY = re.compile(
@@ -264,7 +268,7 @@ _FY = re.compile(
     r"(\s*অর্থবছর|[-\s]?(?:এর|এ)(?![\u0980-\u09FF]))?"
 )
 _FY_SUFFIX = {"এর": " অর্থবছরের", "এ": " অর্থবছরে"}
-_ASCII_RUN = re.compile(r"[0-9]+")
+_ASCII_RUN = re.compile(r"[0-9]+(?:[.,][0-9]+)*")  # one figure: 'PM2.5' and '3.5G' stay whole
 
 
 def _fy(m: re.Match) -> str:
@@ -339,5 +343,5 @@ def bengalify(text: str) -> str:
     text = _DOLLAR.sub(lambda m: _money(m, "ডলার"), text)
     text = _BARE_UNIT.sub(lambda m: f"{m.group('n')} {_unit_bn(m.group('en'))}", text)
     for rx, word in _MEASURES:
-        text = rx.sub(lambda m, w=word: f"{m.group('n')} {w}", text)
+        text = rx.sub(lambda m, w=word: f"{m.group('n')} {w}{_MEASURE_CASE.get(m.group('hgen') or '', '')}", text)
     return _bn_digits(text)
