@@ -255,3 +255,29 @@ def test_disabled_sources_leave_source_health(make_pipeline, settings):
     pipe.state["source_health"]["dhakatribune"] = {"consecutive_failures": 2}
     pipe._update_source_health([], NOW)
     assert "dhakatribune" not in pipe.state["source_health"]
+
+
+def test_a_feed_problem_is_mentioned_only_after_about_a_day(make_pipeline):
+    """The overnight wait reads the feeds every couple of hours, so three failed
+    reads in a row can be a short outage: the edition mentions a feed only once
+    it has also been failing for a day."""
+    from app.collector import SourceReport
+    from app.util import iso
+
+    pipe = make_pipeline(telegram=FakeTelegram())
+    pipe.state = pipe.store.load()
+    src = next(s for s in pipe.sources if s.collectable)
+    for hours in (0, 2, 4):
+        pipe._update_source_health([SourceReport(src.id, ok=False, error="timeout")], NOW + timedelta(hours=hours))
+    h = pipe.state["source_health"][src.id]
+    assert h["consecutive_failures"] == 3 and h["failing_since"] == iso(NOW)
+    assert pipe._source_notices(NOW + timedelta(hours=4)) == []
+    assert src.name in pipe._source_notices(NOW + timedelta(hours=24))[0]
+    pipe._update_source_health([SourceReport(src.id, ok=True, item_count=5)], NOW + timedelta(hours=25))
+    assert "failing_since" not in pipe.state["source_health"][src.id]
+    assert pipe._source_notices(NOW + timedelta(hours=26)) == []
+    # Records from before failing_since existed: the last success stands in.
+    pipe.state["source_health"][src.id] = {"consecutive_failures": 4, "last_success": iso(NOW - timedelta(days=3))}
+    pipe._update_source_health([SourceReport(src.id, ok=False, error="timeout")], NOW)
+    assert pipe.state["source_health"][src.id]["failing_since"] == iso(NOW - timedelta(days=3))
+    assert pipe._source_notices(NOW)

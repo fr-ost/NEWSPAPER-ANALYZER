@@ -109,7 +109,8 @@ def test_plain_state_is_encrypted_on_the_first_save(tmp_path):
 def test_plain_records_next_to_the_encrypted_file_are_merged_never_lost(tmp_path):
     """Plain subscribers next to the encrypted file come from older code (e.g.
     after a revert: an empty list, plus whoever pressed Start meanwhile) or a
-    hand edit. Nothing is dropped; the plain entry wins per chat id."""
+    hand edit. Nothing is dropped; per chat id the more recently changed
+    record wins."""
     path = tmp_path / "state.json"
     NEW_ID = "900000555"  # long enough never to appear by chance in the stub's hash
     StateStore(path, cipher=Cipher("", TOKEN)).save(people_state())
@@ -117,7 +118,8 @@ def test_plain_records_next_to_the_encrypted_file_are_merged_never_lost(tmp_path
     assert raw["subscribers"] == {}  # older code reads "no subscribers", not "corrupt"
     raw["subscribers"] = {
         NEW_ID: {"chat_id": NEW_ID, "name": "New", "type": "private", "status": "active", "joined_at": "x"},
-        IDS[0]: {"chat_id": IDS[0], "name": NAMES[0], "type": "private", "status": "inactive", "joined_at": "x"},
+        IDS[0]: {"chat_id": IDS[0], "name": NAMES[0], "type": "private", "status": "inactive",
+                 "joined_at": "2026-11-01T00:00:00+00:00", "left_at": "2026-12-02T00:00:00+00:00"},
     }
     raw["editions"]["2026-12-01"]["deliveries"] = {NEW_ID: {"status": "done"}}
     path.write_text(json.dumps(raw))
@@ -294,3 +296,63 @@ def test_an_old_bot_token_in_state_key_never_encrypts():
     # With a random value first, that value encrypts.
     token = Cipher("a-long-random-state-key-1234," + old, new).encrypt(b"z")
     assert Cipher("a-long-random-state-key-1234", "").decrypt(token) == b"z"
+
+
+def _plain_next_to_encrypted(path, encrypted: dict, plain: dict) -> None:
+    StateStore(path, cipher=Cipher("", TOKEN)).save(encrypted)
+    StateStore(path).save(plain)  # e.g. an old state.json restored next to the encrypted file
+
+
+def test_a_stale_plain_list_never_brings_back_someone_who_left(tmp_path):
+    """Per chat id the record changed last wins, whichever side it is on."""
+    path = tmp_path / "state.json"
+    a, b = IDS
+    current = people_state()
+    current["subscribers"][a].update(status="inactive", left_at="2026-12-06T00:00:00+00:00", left_reason="/stop")
+    stale = people_state()  # a snapshot from before A left...
+    stale["subscribers"][b].update(status="inactive", left_at="2026-12-07T00:00:00+00:00", left_reason="/stop")  # ...but B left later
+    _plain_next_to_encrypted(path, current, stale)
+    subs = StateStore(path, cipher=Cipher("", TOKEN)).load()["subscribers"]
+    assert subs[a]["status"] == "inactive" and subs[a]["left_at"].startswith("2026-12-06")
+    assert subs[b]["status"] == "inactive"
+    # Joining again counts as a change too.
+    rejoined = people_state()
+    rejoined["subscribers"][a].update(joined_at="2026-12-08T00:00:00+00:00")
+    _plain_next_to_encrypted(path, current, rejoined)
+    assert StateStore(path, cipher=Cipher("", TOKEN)).load()["subscribers"][a]["status"] == "active"
+
+
+def test_merged_delivery_records_never_resend(tmp_path):
+    path = tmp_path / "state.json"
+    a, b = IDS
+    encrypted, plain = people_state(), people_state()
+    encrypted["editions"]["2026-12-01"]["deliveries"] = {a: {"status": "done"}, b: {"status": "pending"}}
+    plain["editions"]["2026-12-01"]["deliveries"] = {a: {"status": "pending"}, b: {"status": "done"}}
+    _plain_next_to_encrypted(path, encrypted, plain)
+    deliveries = StateStore(path, cipher=Cipher("", TOKEN)).load()["editions"]["2026-12-01"]["deliveries"]
+    assert deliveries == {a: {"status": "done"}, b: {"status": "done"}}
+
+
+def test_the_older_key_warning_lasts_until_a_saved_run(tmp_path, caplog):
+    """The load-time warning says the file is still under the old key; only a
+    save re-encrypts it (and says so). A run that never saves (status) leaves
+    it as it was, so the warning stays until a later run."""
+    import logging
+
+    path = tmp_path / "state.json"
+    StateStore(path, cipher=Cipher("", TOKEN)).save(people_state())
+    before = (tmp_path / "state.private.enc").read_bytes()
+    rotated = Cipher("a-long-random-state-key-1234", TOKEN)
+    with caplog.at_level(logging.INFO, logger="app.state"):
+        StateStore(path, cipher=rotated).load()  # e.g. a status run
+    assert "still encrypted with an older key" in caplog.text and "re-encrypted" not in caplog.text
+    assert (tmp_path / "state.private.enc").read_bytes() == before
+    caplog.clear()
+    with caplog.at_level(logging.INFO, logger="app.state"):
+        store = StateStore(path, cipher=rotated)
+        store.save(store.load())
+    assert "re-encrypted with the current key" in caplog.text
+    caplog.clear()
+    with caplog.at_level(logging.INFO, logger="app.state"):
+        StateStore(path, cipher=rotated).load()
+    assert "older key" not in caplog.text

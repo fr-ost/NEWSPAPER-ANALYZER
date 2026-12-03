@@ -23,12 +23,15 @@ bot token) plus the current bot token is tried for decrypting. A file that was
 not encrypted with the first key is re-encrypted on the next run that saves
 the state (the log says so). So:
 
-- add STATE_KEY later: the next run re-encrypts the file with it;
-- change the bot token: set STATE_KEY to "<new long random value>,<OLD token>"
-  (a value shaped like a bot token is only ever used to decrypt, never to
-  encrypt, so listing just the old token is safe too);
-- change STATE_KEY: put the new value first, keep the old one after it until
-  a run has re-encrypted the file, then remove it.
+- add STATE_KEY later: the next run that saves re-encrypts the file with it;
+- change the bot token: nothing to do once STATE_KEY is set; while it isn't,
+  set STATE_KEY to "<new long random value>,<OLD token>" first (a value shaped
+  like a bot token is only ever used to decrypt, never to encrypt);
+- change STATE_KEY: put the new value first and keep the old one after it
+  until a later run no longer warns "still encrypted with an older key".
+
+GitHub secrets can't be read back: keep a copy of STATE_KEY elsewhere, since
+without it the encrypted list can't be opened.
 
 Keys are stretched with scrypt, so a short STATE_KEY can't be guessed quickly
 from the public file; still, use a long random value (the log warns below 20

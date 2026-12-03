@@ -20,7 +20,7 @@ import logging
 import os
 import shutil
 import tempfile
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .util import iso, parse_iso, utcnow
@@ -201,6 +201,42 @@ def validate(data: object) -> dict:
     return data
 
 
+_LONG_AGO = datetime.min.replace(tzinfo=timezone.utc)
+
+
+def _changed_at(record: object) -> datetime:
+    """When a subscriber record last changed: joining and leaving both stamp it."""
+    if not isinstance(record, dict):
+        return _LONG_AGO
+    return max(parse_iso(record.get("joined_at")) or _LONG_AGO, parse_iso(record.get("left_at")) or _LONG_AGO)
+
+
+def _newer_records(encrypted: dict, plain: dict) -> dict:
+    """Subscribers from both lists. For a chat id in both, the record that
+    changed last wins (the plain one on a tie), so a stale plain list can't
+    bring back someone who has left, nor drop someone who joined again."""
+    out = dict(encrypted)
+    for cid, record in plain.items():
+        if cid not in out or _changed_at(record) >= _changed_at(out[cid]):
+            out[cid] = record
+    return out
+
+
+def _done(record: object) -> bool:
+    return isinstance(record, dict) and record.get("status") == "done"
+
+
+def _merged_deliveries(encrypted: dict, plain: dict) -> dict:
+    """One edition's delivery records from both sides. A finished delivery is
+    never replaced by an unfinished one (that would send it again); otherwise
+    the plain record wins."""
+    out = dict(encrypted)
+    for cid, record in plain.items():
+        if _done(record) or not _done(out.get(cid)):
+            out[cid] = record
+    return out
+
+
 class StateStore:
     def __init__(self, path: Path, retention_days: int = 14, max_run_history: int = 30, cipher=None):
         self.path = Path(path)
@@ -212,6 +248,8 @@ class StateStore:
         # (canonical private part, its ciphertext) as last read or written, so
         # an unchanged subscriber list doesn't produce a new file every run.
         self._private_cache: tuple[bytes, bytes] | None = None
+        # The encrypted file was read with an older key: log the re-encryption.
+        self._stale_key = False
 
     @property
     def backup_path(self) -> Path:
@@ -254,27 +292,34 @@ class StateStore:
         except (PrivacyError, UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise StateLockedError(f"{exc}" if isinstance(exc, PrivacyError) else f"{self.private_path.name} is unreadable after decryption ({type(exc).__name__}); nothing was overwritten") from exc
         # Plain entries next to the encrypted file come from older code (e.g.
-        # after a revert, people who pressed Start meanwhile) or a hand edit.
-        # Keep both: the plain entry wins per chat id, nothing is dropped, and
-        # the next save moves them into the encrypted file.
+        # after a revert, people who pressed Start or Stop meanwhile), a hand
+        # edit, or an old state.json restored from history. Keep both: per chat
+        # id the record changed last wins (plain on a tie), nothing is dropped,
+        # and the next save moves them into the encrypted file.
         changed = False
         plain = raw.get("subscribers") if isinstance(raw.get("subscribers"), dict) else {}
         if plain:
-            merged["subscribers"] = {**merged["subscribers"], **plain}
+            merged["subscribers"] = _newer_records(merged["subscribers"], plain)
             changed = True
         private_deliveries = private.get("deliveries") if isinstance(private.get("deliveries"), dict) else {}
         for key, ed in (raw.get("editions") or {}).items():
             plain_d = ed.get("deliveries") if isinstance(ed, dict) else None
             if isinstance(plain_d, dict) and plain_d and isinstance(private_deliveries.get(key), dict):
-                merged["editions"][key]["deliveries"] = {**private_deliveries[key], **plain_d}
+                merged["editions"][key]["deliveries"] = _merged_deliveries(private_deliveries[key], plain_d)
                 changed = True
         if changed:
             log.warning("Plain subscriber records found next to %s; merged them into the encrypted list", self.private_path.name)
             merged.setdefault("notes", []).append(f"{iso(utcnow())}: merged plain subscriber records into the encrypted list")
-        if not self.cipher.is_current(token):
+        self._stale_key = not self.cipher.is_current(token)
+        if self._stale_key:
             # Encrypted with an older key (STATE_KEY added or rotated): the next
             # save re-encrypts it with the current one even if nothing changed.
-            log.warning("%s was encrypted with an older key; it is re-encrypted with the current one on save", self.private_path.name)
+            # Only a later run can confirm that save was committed.
+            log.warning(
+                "%s is still encrypted with an older key; a run that saves the state re-encrypts it. Keep the old value "
+                "in STATE_KEY until a later run no longer shows this warning.",
+                self.private_path.name,
+            )
             changed = True
         self._private_cache = None if changed else (canonical(private), token)
         return merged
@@ -344,6 +389,9 @@ class StateStore:
                 token = self.cipher.encrypt(blob)
                 _write_atomic(self.private_path, token)
                 self._private_cache = (blob, token)
+                if self._stale_key:
+                    self._stale_key = False
+                    log.info("%s re-encrypted with the current key (in effect once this run's state is committed)", self.private_path.name)
             public["private"] = stub(private, token, self.private_path.name)
             # An empty list, not none: code from before the encryption (e.g.
             # after a revert) then reads this file as a state with no

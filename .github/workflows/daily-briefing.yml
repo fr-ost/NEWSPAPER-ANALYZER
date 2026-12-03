@@ -241,7 +241,7 @@ jobs:
           visibility="$(gh api "repos/${GITHUB_REPOSITORY}" --jq .visibility 2>/dev/null || echo unknown)"
           echo "Repository visibility: ${visibility}"
           if [ "$visibility" = "public" ]; then
-            echo "::notice title=Public repository::Subscribers' Telegram chat ids and names are kept encrypted in state/state.private.enc (key: the STATE_KEY secret, else derived from TELE_BOT_TOKEN); state/state.json holds no personal data. Commits from before December 2026 still contain the old plain-text list in the repository history."
+            echo "::notice title=Public repository::Subscribers' Telegram chat ids and names are kept encrypted in state/state.private.enc (key: the STATE_KEY secret, else derived from TELE_BOT_TOKEN); state/state.json holds no personal data. Commits from before the encryption was switched on (December 2026) still contain the old plain-text list in the repository history."
           fi
 
       - name: Set up Python
