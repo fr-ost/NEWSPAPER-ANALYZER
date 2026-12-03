@@ -99,6 +99,8 @@ def test_bengali_figures_and_dated_facts_survive_validation(profile):
     ("বাংলাদেশের জনসংখ্যার ২৮ শতাংশ ১০-২৪ বছর বয়সী", "number", True),  # an age group is data
     ("৪৫ বছর বয়সী এক ব্যক্তি গ্রেপ্তার", "other", False),  # one person's age is not
     ("গ্রহাণু প্রতিরক্ষা [planetary defence] মিশনের প্রথম পর্যায় শেষ", "other", True),
+    ("নভেম্বরে পণ্য রপ্তানি ৪ বিলিয়ন ডলার", "number", False),  # a month without its year
+    ("২০২৬ সালের নভেম্বরে পণ্য রপ্তানি ৪ বিলিয়ন ডলার", "number", True),
 ])
 def test_prelims_flag_only_for_durable_standalone_facts(text, kind, ok):
     assert prelims_ok(text, kind) is ok
@@ -194,8 +196,14 @@ def test_no_meta_text_or_topic_ids_reach_readers(profile):
     assert note["why_it_matters"] == "রপ্তানি বহুমুখীকরণ বোঝার জন্য জরুরি।"
     assert note["written_points"] == ["রপ্তানি আয় রিজার্ভকে শক্তিশালী করে।"]
     assert note["likely_question"] == "বাংলাদেশের রপ্তানি খাতের চ্যালেঞ্জ বিশ্লেষণ করুন।"
-    for q in ("বিবিসির বিশ্লেষণ ও তার তাৎপর্য আলোচনা করুন।", "loan restructuring policy আলোচনা করুন।"):
+    for q in ("বিবিসির বিশ্লেষণ ও তার তাৎপর্য আলোচনা করুন।", "loan restructuring policy আলোচনা করুন।",
+              "মানব উন্নয়ন সূচকের উপাদান এবং প্রতিবেদনটির প্রধান প্রবণতাগুলো আলোচনা করুন।"):
         assert validate(raw_note([EXPORTS], likely_question=q), profile)["likely_question"] == ""
+    # A named report is a fair basis for a BPSC question; only "this news/report" is cut.
+    named = "খাদ্য উৎপাদন বাড়ার পরও ক্ষুধা কেন রয়ে গেছে? FAO-এর প্রতিবেদনের আলোকে আলোচনা করুন।"
+    assert validate(raw_note([EXPORTS], likely_question=named), profile)["likely_question"] == named
+    mid = "রপ্তানি খাতের চ্যালেঞ্জ, সংবাদটির আলোকে, বিশ্লেষণ করুন।"
+    assert validate(raw_note([EXPORTS], likely_question=mid), profile)["likely_question"] == "রপ্তানি খাতের চ্যালেঞ্জ বিশ্লেষণ করুন।"
 
 
 @pytest.mark.parametrize("text, expected", [

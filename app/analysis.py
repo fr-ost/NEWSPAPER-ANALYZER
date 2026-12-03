@@ -63,7 +63,9 @@ _META = _rx(
     r"সিলেবাস|শিরোনামে|লেখাটিতে|খবরটিতে|খবরটির|প্রতিবেদনটিতে|সংবাদটির|সংবাদটিতে|বিএসসি|প্রশ্ন আসতে পারে"
     r"|দেখানো যায়|ব্যাখ্যা করা যায়|তুলে ধরা যায়"
 )
-_ARTICLE_LENS = _rx(r"\s*[—,]?\s*(?:সংবাদটির|প্রতিবেদনের|প্রতিবেদনটির|খবরটির)\s*আলোকে")
+# "In the light of this news/report": the question must be about the issue. Only the
+# demonstrative forms (-টির) are cut; "FAO-এর প্রতিবেদনের আলোকে" names a real report and stays.
+_ARTICLE_LENS = _rx(r"\s*[—,]?\s*(?:সংবাদটির|প্রতিবেদনটির|খবরটির|লেখাটির)\s*আলোকে\s*[,—]?")
 _OUTLET = _rx(r"বিবিসি|\bbbc\b|প্রথম আলো|ডেইলি স্টার|daily star|রয়টার্স|reuters|এএফপি|\bafp\b|আল জাজিরা|সংবাদটি|প্রতিবেদনটি|খবরটি")
 
 # Gregorian months as written in Bengali, with the English forms an evidence quote may use.
@@ -110,7 +112,9 @@ def prelims_ok(fact: str, kind: str = "other") -> bool:
     text = _nfc(fact)
     if not standalone(text) or _NOT_DURABLE.search(text):
         return False
-    if kind == "date" and not _YEAR_ANY.search(normalize_digits(text)):
+    # A date, or a month, without its year is ambiguous a year later (a yearless "নভেম্বরে ...
+    # ৪ বিলিয়ন ডলার" once became a quiz about the wrong November).
+    if not _YEAR_ANY.search(normalize_digits(text)) and (kind == "date" or any(bn.search(text) for _, bn, _ in _MONTHS)):
         return False
     return len(_LATIN_WORD.findall(_BRACKETS.sub(" ", text))) < 2
 
@@ -334,7 +338,7 @@ def validate_analysis(
 def _likely_question(value: object) -> str:
     """An issue-based written question: never "in the light of this report"
     or an outlet, never English prose."""
-    question = _ARTICLE_LENS.sub("", _TOPIC_ID.sub("", clean_model_text(value, 300))).strip()
+    question = re.sub(r"\s+", " ", _ARTICLE_LENS.sub(" ", _nfc(_TOPIC_ID.sub("", clean_model_text(value, 300))))).strip()
     if not question or _OUTLET.search(_nfc(question)) or _LATIN_WORD.search(_BRACKETS.sub(" ", question)):
         return ""
     return bengalify(question)
