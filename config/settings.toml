@@ -76,7 +76,8 @@ min_syllabus_relevance = 7
 # (>= 6 on sci_ and env_ topics).
 maybe_min_priority = 7
 # A story needs this screening priority (0-10) for a normal slot. A priority
-# 5-6 story can only come in as a reserved subject's story (below).
+# 5-6 story can only come in as a reserved subject's story (below), so it is
+# analysed only on a topic that can fill a reserved slot.
 min_priority_normal = 7
 # Diversity: at most this many stories per syllabus topic in one edition.
 max_stories_per_topic = 1

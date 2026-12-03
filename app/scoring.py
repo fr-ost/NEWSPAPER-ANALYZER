@@ -13,18 +13,26 @@ from .config import SCORE_CRITERIA
 from .deduplicator import title_signature
 from .util import parse_iso
 
-# Same-event test (ranking and the analysis queue; model merges use the
-# rarity alone): two stories report one event when they share
-# SAME_EVENT_SHARED words that are rare across the retained events, i.e. found
-# in at most max(RARE_MIN_DF, RARE_SHARE * events) of them. Subject words
-# ("bank", "gaza") are too common to count; names, places and figures of one
-# event are not. Three, not two: with the exam hook in the signature, two rare
-# words matched unrelated stories in a replay of the November editions
+# Same-event test (ranking, the lost-before rule and model merges; the
+# analysis queue adds a title condition): two stories report one event when
+# they share SAME_EVENT_SHARED words that are rare across the retained events,
+# i.e. found in at most max(RARE_MIN_DF, RARE_SHARE * events) of them. Subject
+# words ("bank", "gaza") are too common to count; names, places and figures of
+# one event are not. Three, not two: with the exam hook in the signature, two
+# rare words matched unrelated stories in a replay of the November editions
 # ("Exports rise nearly 3%" and "Remittances hit three-month high in November"
 # share "billion" and "november"); the real duplicates there shared three or more.
 SAME_EVENT_SHARED = 3
 RARE_MIN_DF = 3
 RARE_SHARE = 0.015
+# Skipping an analysis needs stronger evidence, because a skipped story can
+# never be sent: this many of the rare words must also be in both titles.
+# Exam hooks repeat a storyline's background ("the ICJ ruling that Myanmar
+# committed genocide against the Rohingya") and generic verbs ("planning"); in
+# a replay of the late-November runs, hook words alone tied the
+# Gabtoli-Narayanganj metro line to the Narayanganj-Joydebpur electric train,
+# and Myanmar's refusal to comply with the ICJ to Malaysia's migrant returns.
+TITLE_SHARED_TO_SKIP = 2
 # A topic that reached the weekly cap still takes a story this important.
 WEEK_CAP_EXEMPT_PRIORITY = 9
 # Reserved slots go to the subject's core topics only: bd_ict_digital is a
@@ -80,6 +88,17 @@ class EventMatcher:
     def same(self, a: set[str], b: set[str]) -> bool:
         return len(self.rare_shared(a, b)) >= SAME_EVENT_SHARED
 
+    def same_by_titles(self, a: set[str], b: set[str], title_a: set[str], title_b: set[str]) -> bool:
+        """``same``, with at least TITLE_SHARED_TO_SKIP of the rare words in
+        both titles (``title_a``/``title_b`` are the title signatures)."""
+        rare = self.rare_shared(a, b)
+        return len(rare) >= SAME_EVENT_SHARED and len(rare & title_a & title_b) >= TITLE_SHARED_TO_SKIP
+
+
+def can_fill_reserve(topic: str, subject: str | None, reserve_subjects: Iterable[str]) -> bool:
+    """A story on syllabus ``topic`` (of ``subject``) can take a reserved slot."""
+    return subject in reserve_subjects and topic.startswith(RESERVE_TOPIC_PREFIX.get(subject, ""))
+
 
 def _subject(story: dict) -> str | None:
     cats = (story.get("analysis") or {}).get("categories") or []
@@ -97,7 +116,7 @@ def _rank_key(story: dict) -> tuple:
 
 
 def _fills_reserve(story: dict, subject: str) -> bool:
-    return _subject(story) == subject and (_topic(story) or "").startswith(RESERVE_TOPIC_PREFIX.get(subject, ""))
+    return can_fill_reserve(_topic(story) or "", _subject(story), (subject,))
 
 
 def rank_stories(
@@ -125,9 +144,10 @@ def rank_stories(
     A story needs screening ``priority`` >= ``min_priority_normal`` for a
     normal slot; a weaker one can only come in as a reserved subject's story.
     ``same_event(a, b)`` keeps a second report of a picked event out.
-    ``week_counts`` are stories per topic already sent in the last 7 days: a
-    topic that has ``max_per_topic_week`` with them gets no more unless the
-    story's priority is at least WEEK_CAP_EXEMPT_PRIORITY.
+    ``week_counts`` are stories per topic already sent in the last 7 days
+    (today and the 6 days before): a topic that has ``max_per_topic_week``
+    with them and this edition's picks gets no more unless the story's
+    priority is at least WEEK_CAP_EXEMPT_PRIORITY.
     """
     eligible = [s for s in stories if s.get("score", 0) >= min_score]
     eligible.sort(key=_rank_key)

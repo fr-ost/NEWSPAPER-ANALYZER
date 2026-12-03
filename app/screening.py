@@ -23,10 +23,17 @@ EXAM_FOCUS = {"prelims", "written", "both", "none"}
 MAX_EXCERPT_FOR_SCREENING = 500
 # What a candidate adds to a story already sent (see RECENT_RULES). Only the
 # first group is a new development; reactions, demands and recaps are not.
+# "milestone" is a project or mission reaching its next stage (a test,
+# commissioning, opening, launch or landing), which the priority anchors rate
+# 7-8: without it Rooppur's second grid test after its first grid supply had
+# no fitting kind and was rejected as a repeat.
 NEW_DEVELOPMENTS = frozenset(
-    {"decision", "law_passed", "agreement_signed", "court_ruling", "official_data", "final_outcome", "appointment"}
+    {"decision", "law_passed", "agreement_signed", "court_ruling", "official_data", "final_outcome", "appointment", "milestone"}
 )
 DEVELOPMENT_KINDS = NEW_DEVELOPMENTS | {"reaction", "demand", "negotiation_ongoing", "analysis", "recap"}
+# A repeat this important that code rejects is logged, so a mislabelled
+# development_kind shows in the run log.
+LOG_REPEAT_FROM_PRIORITY = 8
 # A "select" below this priority is not worth an analysis call.
 SELECT_MIN_PRIORITY = 5
 # Science and environment news rarely gets the priority of policy news, so a
@@ -152,6 +159,9 @@ def validate_screening(
             if forced and decision != "reject":
                 record["decision"] = "reject"
                 record["forced_reject"] = forced
+                if repeat is not None and priority >= LOG_REPEAT_FROM_PRIORITY:
+                    log.info("Screening rejected a priority-%g story as a %s: %s | development named: %s",
+                             priority, forced, record["exam_hook"] or id_map[cid], new_dev or "none")
         out.decisions[id_map[cid]] = record
         for other in item.get("same_event_as") or []:
             if isinstance(other, str) and other in id_map and other != cid:

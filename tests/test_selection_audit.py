@@ -2,6 +2,7 @@
 priority gates, tie-break, the weekly topic cap, the lost-before penalty,
 per-source screening caps, the analysis queue and the model-merge check."""
 
+import logging
 import re
 import shutil
 import tomllib
@@ -12,7 +13,8 @@ import pytest
 
 from app.collector import FeedItem
 from app.config import ConfigError, load_settings
-from app.pipeline import Pipeline
+from app.pipeline import MAX_RECENT, Pipeline
+from app.prompts import RECENT_RULES
 from app.scoring import EventMatcher, event_signature, rank_stories
 from app.screening import build_recent, validate_screening
 from app.sources import load_sources
@@ -157,6 +159,33 @@ def test_only_a_new_development_kind_makes_a_repeat_a_follow_up(profile):
     assert d["e7"]["decision"] == "select" and d["e7"]["development_kind"] == ""
 
 
+def test_a_project_milestone_is_a_new_development(profile, caplog):
+    # Rooppur's second grid test after its first grid supply (11-18) had no fitting kind and was rejected as a repeat.
+    _, rmap = build_recent([{"event_id": "ev_grid", "date": "2026-11-18", "headline": "রূপপুরের প্রথম ইউনিট জাতীয় গ্রিডে বিদ্যুৎ দিল",
+                             "title": "Rooppur unit-1 supplies power to the grid", "hook": "Rooppur unit-1 grid supply"}])
+    dev = "Rooppur Unit-1 began a second grid connection test."
+    raw = {"results": [
+        screen_item("c1", topic="bd_energy_power", repeat_of="r1", new_development=dev, development_kind="milestone"),
+        screen_item("c2", topic="bd_energy_power", repeat_of="r1", new_development=dev, development_kind="testing"),  # off the list
+        screen_item("c3", topic="bd_energy_power", repeat_of="r1", new_development=dev, development_kind="reaction", priority=7),
+    ]}
+    with caplog.at_level(logging.INFO, logger="app.screening"):
+        d = validate_screening(raw, {"c1": "e1", "c2": "e2", "c3": "e3"}, profile, recent_map=rmap).decisions
+    assert d["e1"]["decision"] == "select" and d["e1"]["followup_of"]["event_id"] == "ev_grid"
+    assert d["e2"]["decision"] == "reject" and d["e3"]["decision"] == "reject"
+    # A forced repeat of priority 8 or more is logged, so a mislabelled kind shows in the run log.
+    logged = [r.getMessage() for r in caplog.records if "as a repeat of" in r.getMessage()]
+    assert len(logged) == 1 and "priority-8" in logged[0] and "(unnamed is not a new development)" in logged[0] and dev in logged[0]
+    assert "milestone (a project or mission reaches a new stage" in RECENT_RULES
+    # The selection-time repeat check accepts the follow-up too.
+    ev = {"event_id": "new", "screening": {"followup_of": {"event_id": "ev_grid"}, "development_kind": "milestone"},
+          "analysis": {"headline_bn": "রূপপুরের প্রথম ইউনিট জাতীয় গ্রিডে বিদ্যুৎ দিল", "syllabus_topic": "bd_energy_power",
+                       "key_facts": [], "what_happened": ""}}
+    recent = [{"event_id": "ev_grid", "date": "2026-11-18", "headline": "রূপপুরের প্রথম ইউনিট জাতীয় গ্রিডে বিদ্যুৎ দিল",
+               "topic": "bd_energy_power", "numbers": set()}]
+    assert Pipeline._repeat_of_sent(ev, recent) is None
+
+
 def test_near_identical_headline_is_a_repeat_on_any_topic():
     ev = {"event_id": "new", "screening": {"development_kind": ""},
           "analysis": {"headline_bn": "ঢাকায় মেট্রোরেলের নতুন লাইন চালু", "syllabus_topic": "bd_infrastructure", "key_facts": [], "what_happened": ""}}
@@ -237,33 +266,72 @@ def test_select_counts_the_week_from_sent_stories(pipe):
     assert ids(pipe._select(NOW)) == ["bank", "trade"]
 
 
+def send(pipe, eid, days_ago, topic="bd_banking_monetary"):
+    """A story delivered in the edition of ``days_ago`` days before NOW."""
+    when = NOW - timedelta(days=days_ago)
+    add_event(pipe.state, eid, f"Sent story {eid}", status="included", topic=topic, published=when, analysed_at=when)
+    day = when.date().isoformat()
+    edition = pipe.state["editions"].setdefault(day, {"date": day, "edition_date": day, "status": "delivered", "story_event_ids": [],
+                                                     "created_at": iso(when), "delivered_at": iso(when)})
+    edition["story_event_ids"].append(eid)
+
+
+def test_weekly_cap_counts_seven_days_this_edition_included(pipe):
+    for i, days in enumerate((7, 5, 3, 1)):
+        send(pipe, f"b{i}", days)
+    add_event(pipe.state, "bank", "Bank merger deadline extended", topic="bd_banking_monetary", score=90)
+    add_event(pipe.state, "trade", "Exports grow in October", topic="bd_trade", score=80)
+    assert ids(pipe._select(NOW)) == ["bank", "trade"]
+    assert pipe._week_topic_counts(NOW)["bd_banking_monetary"] == 3  # the edition 7 days back is outside the week
+    send(pipe, "b4", 6)
+    assert ids(pipe._select(NOW)) == ["trade"]
+
+
+def test_weekly_cap_counts_every_story_of_the_week(pipe):
+    # More than MAX_RECENT stories in the week: the oldest edition's still count.
+    for i in range(4):
+        send(pipe, f"b{i}", 6)
+    for i in range(MAX_RECENT):
+        send(pipe, f"o{i}", 1 + i % 5, topic=f"t{i}")
+    add_event(pipe.state, "bank", "Bank merger deadline extended", topic="bd_banking_monetary", score=90)
+    assert "bank" not in ids(pipe._select(NOW))
+    assert len(pipe._recent_sent(NOW)) == MAX_RECENT and pipe._week_topic_counts(NOW)["bd_banking_monetary"] == 4
+
+
 # ------------------------------------------------------------------ lost before
 def lost_state(pipe):
     pipe.state["editions"]["2026-10-22"] = {
-        "date": "2026-10-22", "edition_date": "2026-10-22", "status": "delivered", "story_event_ids": ["sent"],
+        "date": "2026-10-22", "edition_date": "2026-10-22", "status": "delivered", "story_event_ids": ["sent_bn", "sent_bank"],
         "created_at": iso(T0), "delivered_at": iso(T0 + timedelta(minutes=45)),
     }
     old = NOW - timedelta(hours=26)
-    add_event(pipe.state, "sent", "Policy rate raised", status="included", topic="bd_banking_monetary", published=old, analysed_at=T0)
-    add_event(pipe.state, "lost_same", "Banks told to cut lending rates", topic="bd_banking_monetary", published=old, analysed_at=T0)
+    add_event(pipe.state, "sent_bn", "রূপপুর পারমাণবিক বিদ্যুৎকেন্দ্রের প্রথম ইউনিট চালুর অনুমতি", status="included", topic="bd_energy_power",
+              hook="Rooppur nuclear plant unit-1 operating licence", published=old, analysed_at=T0)
+    add_event(pipe.state, "sent_bank", "Policy rate raised", status="included", topic="bd_banking_monetary", published=old, analysed_at=T0)
+    # The English report of the licence, held out of that edition as a second report; it is on another topic and
+    # would otherwise fill the reserved science slot.
+    add_event(pipe.state, "lost_twin", "Rooppur unit-1 gets licence to generate power", topic="sci_discovery", subject="science_technology",
+              hook="Rooppur nuclear power plant licence", published=old, analysed_at=T0)
+    # A different banking decision that lost the topic's one slot ("Big changes coming to bank boards", 11-22).
+    add_event(pipe.state, "lost_same_topic", "Banks told to cut lending rates", topic="bd_banking_monetary", published=old, analysed_at=T0)
     add_event(pipe.state, "lost_other", "Export earnings data released", topic="bd_trade", published=old, analysed_at=T0 - timedelta(hours=1))
     add_event(pipe.state, "new", "Climate fund approves adaptation projects", topic="env_climate", subject="environment_climate")
 
 
 def test_a_story_that_lost_in_the_last_edition_must_clearly_win(pipe):
     lost_state(pipe)
-    scores = {s["event_id"]: s["score"] for s in pipe._select(NOW)}
-    assert scores == {"new": 80.0, "lost_other": 74.0}  # lost_same: same topic as a story it lost to
+    expected = {"new": 80.0, "lost_same_topic": 74.0, "lost_other": 74.0}  # lost_twin: the same event as a story sent there
+    assert {s["event_id"]: s["score"] for s in pipe._select(NOW)} == expected
     assert pipe.state["events"]["lost_other"]["analysis"]["score"] == 80.0  # only the ranking score changes
     # Editions saved before created_at existed: compared with the delivery time.
     del pipe.state["editions"]["2026-10-22"]["created_at"]
-    assert {s["event_id"]: s["score"] for s in pipe._select(NOW)} == {"new": 80.0, "lost_other": 74.0}
+    assert {s["event_id"]: s["score"] for s in pipe._select(NOW)} == expected
 
 
 def test_lost_before_penalty_can_drop_a_story_below_the_floor(pipe):
     lost_state(pipe)
     pipe.state["events"]["lost_other"]["analysis"]["score"] = 74.0
-    assert ids(pipe._select(NOW)) == ["new"]
+    assert ids(pipe._select(NOW)) == ["new", "lost_same_topic"]
     assert not Pipeline._lost_before(pipe.state["events"]["new"], pipe._last_delivered())
     assert not Pipeline._lost_before(pipe.state["events"]["new"], None)  # nothing delivered yet
 
@@ -345,31 +413,79 @@ def test_new_settings_are_validated(env_vars, tmp_path, key, value, message):
 
 
 # ------------------------------------------------------------------ analysis queue
-def test_analysis_queue_skips_second_reports_and_recent_events(pipe):
-    add_event(pipe.state, "p1", "Duterte pleads not guilty at start of ICC trial", status="selected", priority=8,
-              hook="ICC trial of former Philippine president Duterte")
-    add_event(pipe.state, "p2", "ICC opens trial of Philippines' Duterte", status="selected", priority=7,
+TRAIN = ("মেট্রোরেলের পর নারায়ণগঞ্জ-জয়দেবপুরে বৈদ্যুতিক ট্রেনের প্রকল্প, পরে চট্টগ্রাম পর্যন্ত",
+         "Bangladesh is planning electric trains for the railway system, starting with the Narayanganj-Joydebpur route.")
+METRO = ("গাবতলী–নারায়ণগঞ্জ নতুন মেট্রোরেলে খরচ ৬১ হাজার কোটি টাকা, ঋণদাতা খুঁজছে সরকার",
+         "The government is planning a new metro rail project from Gabtoli to Narayanganj costing Tk 61,000 crore and seeking a lender.")
+
+
+def test_analysis_queue_skips_a_recent_event_only_on_title_evidence(pipe):
+    # Analysed or sent in the last 48 hours.
+    add_event(pipe.state, "icc_done", "Duterte pleads not guilty at start of ICC trial", topic="int_un_system",
+              hook="ICC trial of former Philippine president Duterte", analysed_at=NOW - timedelta(hours=10))
+    add_event(pipe.state, "train", TRAIN[0], status="included", topic="bd_infrastructure", hook=TRAIN[1], analysed_at=NOW - timedelta(hours=26))
+    add_event(pipe.state, "malaysia", "Malaysia set to repatriate thousands more Myanmar migrants: PM", topic="fp_rohingya",
+              analysed_at=NOW - timedelta(hours=20), hook="Malaysia says it will repatriate thousands more Myanmar migrants "
+              "after the ICJ ruled Myanmar committed genocide against the Rohingya.")
+    # Waiting for analysis.
+    add_event(pipe.state, "icc_new", "ICC opens trial of Philippines' Duterte", status="selected", priority=9, topic="int_un_system",
               hook="Duterte ICC trial opens in The Hague")
-    add_event(pipe.state, "done", "Rooppur unit-1 gets licence to generate power", analysed_at=NOW - timedelta(hours=10),
+    add_event(pipe.state, "metro", METRO[0], status="selected", priority=8, topic="bd_infrastructure", hook=METRO[1])
+    add_event(pipe.state, "comply", "Myanmar won't comply with ICJ genocide orders", status="selected", priority=7, topic="fp_rohingya",
+              hook="Myanmar said it will not comply with all measures ordered by the ICJ in the Rohingya genocide case.")
+    # The Duterte trial's titles share its rare words: a second report, skipped.
+    assert ids(pipe._pending_analysis(NOW)) == ["metro", "comply"]
+    # Hook words alone tie the other two to different events (another rail project, Malaysia's migrant returns):
+    # the same-event test the ranking uses would have skipped them, and a skipped story can never be sent.
+    events, matcher = pipe.state["events"], pipe._event_matcher()
+    for new, done in (("metro", "train"), ("comply", "malaysia")):
+        assert matcher.same(pipe._event_signature(events[new]), pipe._event_signature(events[done]))
+
+
+def test_analysis_queue_analyses_both_reports_of_one_run_and_real_follow_ups(pipe):
+    # Two reports waiting together are both analysed: the queue order cannot tell the UN Security Council meeting
+    # from 14 countries' statement, the ranking keeps the better-scored one.
+    ruling = "the ICJ ruling that Myanmar committed genocide against the Rohingya"
+    add_event(pipe.state, "unsc", "Rohingya genocide: UNSC meets today to discuss ICJ ruling", status="selected", topic="int_un_system",
+              hook=f"The UN Security Council will meet to discuss {ruling}.")
+    add_event(pipe.state, "c14", "14 countries 'acknowledge' ICJ ruling on Rohingya 'genocide'", status="selected", topic="int_un_system",
+              hook=f"Fourteen countries acknowledged {ruling}.")
+    assert ids(pipe._pending_analysis(NOW)) == ["c14", "unsc"]
+    add_event(pipe.state, "done", "Rooppur unit-1 gets licence to generate power", topic="bd_energy_power", analysed_at=NOW - timedelta(hours=10),
               hook="Rooppur nuclear power plant licence")
-    add_event(pipe.state, "p3", "রূপপুর পারমাণবিক বিদ্যুৎকেন্দ্রের প্রথম ইউনিট চালুর অনুমতি", status="maybe", priority=9,
-              hook="Rooppur nuclear plant unit-1 operating licence")
-    add_event(pipe.state, "p4", "Bangladesh Bank cuts policy rate", status="maybe", priority=7)
-    assert ids(pipe._pending_analysis(NOW)) == ["p1", "p4"]
+    add_event(pipe.state, "again", "Rooppur unit-1 licence: plant to generate power", status="maybe", priority=9, topic="bd_energy_power",
+              hook="Rooppur nuclear power plant licence issued")
+    # A Bengali report shares no title word with the English one, so it costs a call (the ranking keeps one of
+    # the two when both compete; screening's "Recently sent" block is the check once one was sent).
+    add_event(pipe.state, "bn", "রূপপুর পারমাণবিক বিদ্যুৎকেন্দ্রের প্রথম ইউনিট চালুর অনুমতি", status="selected", priority=7,
+              topic="bd_energy_power", hook="Rooppur nuclear plant unit-1 operating licence")
+    assert ids(pipe._pending_analysis(NOW)) == ["c14", "unsc", "bn"]
     # A follow-up screening accepted (a real development) is analysed; a reaction is not.
-    p3 = pipe.state["events"]["p3"]["screening"]
-    p3.update(followup_of={"event_id": "done"}, development_kind="reaction")
-    assert ids(pipe._pending_analysis(NOW)) == ["p1", "p4"]
-    p3["development_kind"] = "decision"
-    assert ids(pipe._pending_analysis(NOW)) == ["p3", "p1", "p4"]
+    again = pipe.state["events"]["again"]["screening"]
+    again.update(followup_of={"event_id": "done"}, development_kind="reaction")
+    assert "again" not in ids(pipe._pending_analysis(NOW))
+    again["development_kind"] = "milestone"
+    assert ids(pipe._pending_analysis(NOW))[0] == "again"
     # Another screening topic: not taken for a second report of the same event.
-    del p3["followup_of"]
-    p3["topic"] = "bd_infrastructure"
-    assert ids(pipe._pending_analysis(NOW)) == ["p3", "p1", "p4"]
-    p3["topic"] = "bd_trade"
+    del again["followup_of"]
+    again["topic"] = "sci_discovery"
+    assert ids(pipe._pending_analysis(NOW))[0] == "again"
+    again["topic"] = "bd_energy_power"
+    assert "again" not in ids(pipe._pending_analysis(NOW))
     # Analysed more than 48 hours ago: no longer blocks a new report.
     pipe.state["events"]["done"]["analysed_at"] = iso(NOW - timedelta(hours=49))
-    assert ids(pipe._pending_analysis(NOW)) == ["p3", "p1", "p4"]
+    assert ids(pipe._pending_analysis(NOW))[0] == "again"
+
+
+def test_analysis_queue_spends_no_call_on_a_story_the_ranking_cannot_pick(pipe, settings):
+    # Below selection.min_priority_normal (7) a story can only take a reserved subject's slot.
+    for eid, topic, priority in [("eco6", "bd_banking_monetary", 6), ("eco7", "bd_banking_monetary", 7), ("infra6", "bd_infrastructure", 6),
+                                 ("sci6", "sci_space", 6), ("ict6", "bd_ict_digital", 6), ("env6", "env_climate", 6)]:
+        add_event(pipe.state, eid, f"Pending story {eid}", status="selected", priority=priority, topic=topic)
+    assert ids(pipe._pending_analysis(NOW)) == ["eco7", "env6", "infra6", "sci6"]
+    assert pipe._unprocessed_count(NOW) == 4
+    pipe.s = replace(settings, selection=replace(settings.selection, reserve_subjects=("science_technology",)))
+    assert ids(pipe._pending_analysis(NOW)) == ["eco7", "sci6"]
 
 
 def test_analysis_queue_order_and_reserved_calls(pipe, settings):
@@ -408,6 +524,27 @@ def test_model_merges_need_a_shared_topic_or_a_rare_title_word(pipe):
     assert "stay" in events and "waste" in events  # different topics, nothing rare in common
     assert ("icc1" in events) != ("icc2" in events)  # "duterte" is rare: merged
     assert ("gaza1" in events) != ("gaza2" in events)  # same topic: merged
+
+
+def test_a_cross_language_model_merge_can_rest_on_the_exam_hooks(pipe):
+    # A Bengali and an English report share no title word and were screened on different topics.
+    add_event(pipe.state, "bn", "নির্বাহী ম্যাজিস্ট্রেটদের বাড়তি ক্ষমতা দেওয়ার প্রজ্ঞাপন", status="new")
+    add_event(pipe.state, "en", "HC stays govt order empowering executive magistrates", status="new")
+    add_event(pipe.state, "stay", "High Court stays verdict on ship recycling yard", status="new")
+    add_event(pipe.state, "waste", "UK report finds toxic waste in imported goods", status="new")
+    decided = {
+        eid: {"decision": "select", "priority": 8.0, "categories": ["constitution_governance"], "topic": topic, "exam_hook": hook}
+        for eid, topic, hook in [
+            ("bn", "bd_admin_reform", "A government notification gave executive magistrates arrest and cognisance powers."),
+            ("en", "bd_judiciary", "The High Court stayed the government order giving executive magistrates arrest and cognisance powers."),
+            ("stay", "bd_judiciary", "The High Court stayed a verdict on a ship recycling yard."),
+            ("waste", "env_pollution_conservation", "A UK documentary found toxic waste in imported goods."),
+        ]
+    }
+    pipe._apply_merges([("bn", "en"), ("stay", "waste")], decided)
+    events = pipe.state["events"]
+    assert ("bn" in events) != ("en" in events)  # the English hooks name the same magistrates' powers
+    assert "stay" in events and "waste" in events
 
 
 # ------------------------------------------------------------------ thin day

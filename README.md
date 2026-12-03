@@ -900,7 +900,7 @@ Edit and commit. Defaults below are the values in this repository.
 | `edition.timezone` / `delivery_time` | `Asia/Dhaka` / `08:00` | When the held edition is released. |
 | `selection.min_syllabus_relevance` | 7 | Minimum syllabus relevance (0–10) from the full analysis. |
 | `selection.maybe_min_priority` | 7 | "Maybe" items below this screening priority are dropped (6 on `sci_*`/`env_*` topics). |
-| `selection.min_priority_normal` | 7 | Screening priority (0–10) a story needs for a normal slot. Priority 5–6 only fills a reserved subject's slot. |
+| `selection.min_priority_normal` | 7 | Screening priority (0–10) a story needs for a normal slot. Priority 5–6 only fills a reserved subject's slot, and is analysed only on a topic that can fill one. |
 | `selection.max_stories_per_topic` | 1 | Stories per syllabus topic per edition. |
 | `selection.max_stories_per_topic_week` | 4 | Stories per syllabus topic over the last 7 days, this edition included. Priority ≥ 9 is exempt. `0` = no cap. |
 | `selection.max_stories_per_subject` | 3 | Stories per subject per edition. `0` = no cap. |

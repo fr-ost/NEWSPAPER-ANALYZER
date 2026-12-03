@@ -98,12 +98,13 @@ RECENT_RULES = """ALREADY SENT: the reader already received the stories listed u
 For every candidate set repeat_of to the id (r1, r2, ...) of a recently sent story about the SAME specific event,
 decision, visit, report or data release, else "". Different outlets or languages reporting it later, or a reaction to it,
 still count as the same story. If it is the same story, set new_development to one short sentence naming what is
-genuinely new and exam-relevant (a decision taken, an agreement signed, a law passed, new official figures, an outcome);
-leave it "" if the candidate only repeats, recaps or adds colour. A repeat without a new development is never selected.
+genuinely new and exam-relevant (a decision taken, an agreement signed, a law passed, new official figures, an outcome,
+a project or mission reaching its next stage); leave it "" if the candidate only repeats, recaps or adds colour. A
+repeat without a new development is never selected.
 Set development_kind to one of: decision, law_passed, agreement_signed, court_ruling, official_data, final_outcome,
-appointment, reaction, demand, negotiation_ongoing, analysis, recap. Reactions, criticism, calls to revoke, sector or
-owner/worker views, negotiations still in progress, explainers and trivia about an outcome already sent are NOT new
-developments.
+appointment, milestone (a project or mission reaches a new stage: a test, commissioning, opening, launch or landing),
+reaction, demand, negotiation_ongoing, analysis, recap. Reactions, criticism, calls to revoke, sector or owner/worker
+views, negotiations still in progress, explainers and trivia about an outcome already sent are NOT new developments.
 """
 
 

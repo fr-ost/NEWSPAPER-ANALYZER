@@ -59,7 +59,7 @@ from .revision import (
     top_entries,
     weekly_fact_pool,
 )
-from .scoring import EventMatcher, event_signature, rank_stories
+from .scoring import EventMatcher, can_fill_reserve, event_signature, rank_stories
 from .screening import NEW_DEVELOPMENTS, screen_events
 from .sources import Source
 from .state import StateStore
@@ -86,12 +86,20 @@ MAX_RECENT = 60
 # A story whose headline shares this much of its wording (Jaccard) with one
 # sent in the last RECENT_DAYS days is a repeat, whatever its syllabus topic.
 HEADLINE_REPEAT = 0.5
+# selection.max_stories_per_topic_week counts the editions of this many days,
+# the edition's own date included.
+TOPIC_WEEK_DAYS = 7
 # Analysis queue: a candidate that is the same event, on the same screening
 # topic, as a story analysed or sent within this many hours costs no analysis
-# call. A skipped analysis can never be sent, so the queue also wants the
-# topic to agree: across topics, shared rare words linked unrelated stories in
-# a replay of the November editions ("New Zealand PM Luxon loses majority" and
-# "PM orders third-party assessment of project costs").
+# call. A skipped story can never be sent, so the queue wants more than the
+# ranking does: the shared rare words must include title words
+# (scoring.TITLE_SHARED_TO_SKIP) and the topic must agree (across topics,
+# shared rare words linked "New Zealand PM Luxon loses majority" to "PM orders
+# third-party assessment of project costs"). Two reports waiting in the same
+# run are both analysed: the ranking keeps the better-scored one, and the
+# lost-before rule keeps the other out the next day. A Bengali and an English
+# report share no title word, so a late second report in the other language
+# costs one call; screening's "Recently sent" block is the check against it.
 ANALYSED_RECENTLY_HOURS = 48
 # One analysis call each is kept for the best item on these topic families
 # (screening priority >= the minimum): they rank low on priority but are
@@ -99,7 +107,8 @@ ANALYSED_RECENTLY_HOURS = 48
 RESERVED_ANALYSIS_TOPICS = ("sci_", "env_")
 RESERVED_ANALYSIS_MIN_PRIORITY = 5
 # Ranking points lost by a story that already competed in the last delivered
-# edition and lost (it would otherwise come back a day late).
+# edition and lost (it would otherwise come back a day late). One that is the
+# same event as a story sent there is dropped instead.
 LOST_BEFORE_PENALTY = 6
 
 ArticleFetcher = Callable[[str], Extraction]
@@ -714,7 +723,9 @@ class Pipeline:
 
     def _plausible_merge(self, a: str, b: str, decided: dict[str, dict], matcher: EventMatcher) -> bool:
         """A model merge is applied only when both screenings chose the same
-        syllabus topic or the titles share a rare word: a court stay and a UK
+        syllabus topic, the titles share a rare word, or titles and exam hooks
+        pass the same-event test (a Bengali and an English report share no
+        title word, but their English hooks do): a court stay and a UK
         toxic-waste report must never become one event."""
         topic = (decided.get(a) or {}).get("topic")
         if topic and topic == (decided.get(b) or {}).get("topic"):
@@ -722,10 +733,13 @@ class Pipeline:
         events = self.state["events"]
         if a not in events or b not in events:
             return False
-        words = [title_signature(" ".join(art["title"] for art in self._articles_of(events[e]))) for e in (a, b)]
-        if matcher.rare_shared(*words):
+        titles = [" ".join(art["title"] for art in self._articles_of(events[e])) for e in (a, b)]
+        if matcher.rare_shared(title_signature(titles[0]), title_signature(titles[1])):
             return True
-        log.info("Ignored the model's merge of %s and %s: different topics and no shared rare title word", a, b)
+        hooks = [(decided.get(e) or {}).get("exam_hook") or "" for e in (a, b)]
+        if matcher.same(event_signature(titles[0], hooks[0]), event_signature(titles[1], hooks[1])):
+            return True
+        log.info("Ignored the model's merge of %s and %s: different topics and too little in common", a, b)
         return False
 
     # ------------------------------------------------------------------ Stage D-F
@@ -735,23 +749,34 @@ class Pipeline:
         pending = [
             ev for ev in self.state["events"].values()
             if ev["status"] in ("selected", "maybe") and ev.get("attempts", 0) < maxa and self._fresh(self._event_time(ev), now)
+            and self._could_be_picked(ev)
         ]
         # Highest expected exam value first; at equal priority "select" before "maybe", then the newest.
         pending.sort(key=lambda ev: (-_priority(ev), ev["status"] != "selected", -_timestamp(self._event_time(ev)), ev["event_id"]))
         if not pending:
             return pending
         matcher = self._event_matcher()
-        seen = [(ev["event_id"], _screen_topic(ev), self._event_signature(ev)) for ev in self._recently_done(now)]
+        done = [(ev["event_id"], _screen_topic(ev), self._event_signature(ev), self._title_words(ev)) for ev in self._recently_done(now)]
         queue = []
         for ev in pending:
-            topic, sig = _screen_topic(ev), self._event_signature(ev)
-            if not _accepted_followup(ev.get("screening") or {}) and any(
-                eid != ev["event_id"] and topic and topic == t and matcher.same(sig, other) for eid, t, other in seen
+            topic, sig, words = _screen_topic(ev), self._event_signature(ev), self._title_words(ev)
+            if topic and not _accepted_followup(ev.get("screening") or {}) and any(
+                eid != ev["event_id"] and topic == t and matcher.same_by_titles(sig, other, words, other_words)
+                for eid, t, other, other_words in done
             ):
-                continue  # same event as a story analysed or sent lately, or as a pending one ranked higher
+                continue  # a second report of an event analysed or sent lately
             queue.append(ev)
-            seen.append((ev["event_id"], topic, sig))
         return self._reserve_analysis_calls(queue)
+
+    def _could_be_picked(self, ev: dict) -> bool:
+        """Ranking gives a normal slot only from selection.min_priority_normal;
+        below it a story can only take a reserved subject's slot, so it gets an
+        analysis call only when its screening topic can fill one."""
+        sel = self.s.selection
+        if _priority(ev) >= sel.min_priority_normal:
+            return True
+        topic = self.profile.topics.get(_screen_topic(ev))
+        return topic is not None and can_fill_reserve(topic.id, topic.subject, sel.reserve_subjects)
 
     def _recently_done(self, now: datetime) -> list[dict]:
         """Events analysed, or sent, in the last ANALYSED_RECENTLY_HOURS hours."""
@@ -906,6 +931,10 @@ class Pipeline:
         arts = self._articles_of(ev)
         return event_signature(arts[0]["title"] if arts else "", (ev.get("screening") or {}).get("exam_hook") or "")
 
+    def _title_words(self, ev: dict) -> set[str]:
+        arts = self._articles_of(ev)
+        return title_signature(arts[0]["title"]) if arts else set()
+
     def _event_matcher(self) -> EventMatcher:
         """Same-event test, with word rarity measured over every event kept in
         state (about two weeks of news)."""
@@ -930,13 +959,26 @@ class Pipeline:
         sent = parse_iso(last.get("delivered_at"))
         return sent is not None and analysed < sent
 
+    def _week_topic_counts(self, now: datetime) -> Counter:
+        """Stories per syllabus topic in the editions delivered over the last
+        TOPIC_WEEK_DAYS days, today's included (all of them: no MAX_RECENT cut)."""
+        first = (now.astimezone(get_tz(self.s.edition.timezone)).date() - timedelta(days=TOPIC_WEEK_DAYS - 1)).isoformat()
+        counts: Counter = Counter()
+        for ed in self.state["editions"].values():
+            if ed.get("status") != "delivered" or (ed.get("edition_date") or ed["date"][:10]) < first:
+                continue
+            for eid in ed.get("story_event_ids") or []:
+                topic = ((self.state["events"].get(eid) or {}).get("analysis") or {}).get("syllabus_topic")
+                if topic:
+                    counts[topic] += 1
+        return counts
+
     def _select(self, now: datetime) -> list[dict]:
         recent = self._recent_sent(now)
         last = self._last_delivered()
-        last_topics = {
-            ((self.state["events"].get(eid) or {}).get("analysis") or {}).get("syllabus_topic")
-            for eid in (last or {}).get("story_event_ids") or []
-        }
+        matcher = self._event_matcher()
+        last_ids = (last or {}).get("story_event_ids") or []
+        last_sent = [self._event_signature(self.state["events"][eid]) for eid in last_ids if eid in self.state["events"]]
         stories = []
         for ev in self.state["events"].values():
             if not (
@@ -952,22 +994,22 @@ class Pipeline:
                 continue
             story = self._story_for_event(ev)
             if self._lost_before(ev, last):
-                # It lost in the last edition: sending it now would bring a
-                # superseded step or day-old data, so it must clearly win.
-                if ev["analysis"]["syllabus_topic"] in last_topics:
-                    log.info("Skipping %s: lost to a story on the same topic in %s", ev["analysis"]["headline_bn"][:80], last["date"])
+                # It lost in the last edition. A second report of an event sent
+                # there stays out (the ranking held it out as one, whatever its
+                # topic); anything else brings day-old news, so it must clearly win.
+                if any(matcher.same(self._event_signature(ev), sig) for sig in last_sent):
+                    log.info("Skipping %s: same event as a story sent in %s", ev["analysis"]["headline_bn"][:80], last["date"])
                     continue
                 story["score"] = round(story["score"] - LOST_BEFORE_PENALTY, 1)
             stories.append(story)
         sel = self.s.selection
-        matcher = self._event_matcher()
         words = {st["event_id"]: event_signature(st["title"], st["hook"]) for st in stories}
         return rank_stories(
             stories, self.s.edition.min_story_score, self.s.edition.max_stories, sel.max_stories_per_topic,
             sel.max_stories_per_subject, sel.reserve_subjects,
             min_priority_normal=sel.min_priority_normal,
             same_event=lambda a, b: matcher.same(words[a["event_id"]], words[b["event_id"]]),
-            week_counts=Counter(r["topic"] for r in recent if r["topic"]),
+            week_counts=self._week_topic_counts(now),
             max_per_topic_week=sel.max_stories_per_topic_week,
         )
 

@@ -107,7 +107,8 @@ class SelectionConfig:
     min_syllabus_relevance: float = 7
     maybe_min_priority: float = 7
     # Screening priority (0-10) a story needs for a normal slot; weaker ones
-    # can only fill a reserved subject's slot.
+    # can only fill a reserved subject's slot (and get an analysis call only
+    # on a topic that can fill one).
     min_priority_normal: float = 7
     max_stories_per_topic: int = 1
     # At most this many stories per topic over the last 7 days, this edition
