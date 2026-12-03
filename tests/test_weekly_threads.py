@@ -24,6 +24,7 @@ from app.config import RevisionConfig, load_settings
 from app.render import render_pdf_html
 from app.revision import (
     PER_SUBJECT,
+    entries_between,
     _figures,
     _line_key,
     digest_links,
@@ -599,9 +600,32 @@ def test_an_older_storys_outlook_is_left_out_once_a_newer_story_reports():
 
 def test_next_week_is_relative_time_a_masterplan_is_not():
     dropped = ["আগামী সপ্তাহে চীনে অ্যাপেক সম্মেলনের ফাঁকে দুই নেতার বৈঠকের পরিকল্পনা রয়েছে।", "আগামী মাসে নতুন মুদ্রানীতি ঘোষণা করা হবে।",
-               "দুই নেতা next week বৈঠকে বসবেন।", "রিজার্ভ last month কমেছে।"]
-    kept = ["ঢাকার জন্য এই মাস্টারপ্ল্যান ২০৩৫ সাল পর্যন্ত কার্যকর থাকবে।"]
+               "দুই নেতা next week বৈঠকে বসবেন।", "রিজার্ভ last month কমেছে।",
+               # This year and next <month> are wrong once the year or month turns (review of 12-03).
+               "রপ্তানি আয় এই বছর ১০ শতাংশ বেড়েছে।", "সরকার আশা করছে আইএমএফের সঙ্গে আলোচনা আগামী জানুয়ারির মধ্যে শেষ হবে।",
+               "নির্বাচন আগামী ফেব্রুয়ারিতে হবে।", "নির্বাচন পাঁচ ধাপে আগামী জানুয়ারি থেকে মে পর্যন্ত করার পরিকল্পনা আছে"]
+    kept = ["ঢাকার জন্য এই মাস্টারপ্ল্যান ২০৩৫ সাল পর্যন্ত কার্যকর থাকবে।", "আগামী মেয়াদে নতুন সরকার দায়িত্ব নেবে।"]
     assert weekly_facts(dropped + kept) == kept
+
+
+def test_the_monthly_pdf_shows_facts_as_the_weekly_does():
+    """The December monthly goes out on 1 January: an "এই মাসের মধ্যেই" fact
+    the weekly drops was still printed there (review of 12-03)."""
+    stale = "চূড়ান্ত অনুমোদনের পর এই মাসের মধ্যেই চুক্তি স্বাক্ষর হবে বলে বেবিচক জানিয়েছে।"
+    good = "বাংলাদেশ বিমান ও বোয়িংয়ের মধ্যে ১০টি উড়োজাহাজ কেনার চুক্তি হয়েছে।"
+    entries = [entry("2026-11-09", "বোয়িংয়ের সঙ্গে উড়োজাহাজ কেনার চুক্তি", "bd_trade_industry", EC, 80.0, facts=[stale, good])]
+    html = render_monthly_pdf_html("2026-11", entries, "", today=date(2026, 12, 1))
+    assert good in html and "এই মাসের মধ্যেই" not in html
+
+
+def test_a_damaged_digest_record_is_skipped_not_fatal():
+    """Read before the guarded weekly code (GK memory, the monthly PDF): one bad
+    record stopped every edition (review of 12-03)."""
+    good = {"date": "2026-12-02", "stories": [entry("2026-12-02", "ভালো খবর", "bd_trade_industry", EC, 80.0)[1]]}
+    state = {"digest": {"a": good, "b": "x", "c": {"date": "2026-12-01", "stories": None},
+                        "d": {"date": "2026-12-01", "stories": ["x", None]}, "e": {"stories": []}}}
+    assert [s["h"] for _d, s in entries_between(state, date(2026, 11, 1), date(2026, 12, 3))] == ["ভালো খবর"]
+    assert entries_between({"digest": None}, date(2026, 11, 1), date(2026, 12, 3)) == []
 
 
 def test_english_number_words_and_phrases_are_leftovers():

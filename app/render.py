@@ -14,7 +14,7 @@ from pathlib import Path
 
 from .config import SUBJECTS
 from .sources import Source
-from .util import is_valid_http_url, parse_iso, tokens
+from .util import dhaka_time, is_valid_http_url, tokens
 
 BN_DIGITS = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
 BN_MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"]
@@ -76,7 +76,7 @@ def _story_section(n: int, story: dict, official_refs: list[tuple[str, str]]) ->
     cats = " · ".join(SUBJECTS[c] for c in note["categories"] if c in SUBJECTS) or "সাধারণ"
     focus = FOCUS_LABELS.get(note.get("exam_focus"), "প্রিলি")
     lines.append(f"🏷 {esc(cats)} | {focus} | স্কোর {bn_num(int(round(note['score'])))}/১০০")
-    published = parse_iso(story.get("published_at"))
+    published = dhaka_time(story.get("published_at"))  # the date Bangladesh readers saw it
     when = bn_date(published.date()) if published and story.get("date_status") == "ok" else "প্রকাশের তারিখ যাচাই করা যায়নি"
     lines.append(f"📰 {esc(', '.join(story['source_names']))} · {when}")
     if note.get("mode") == "excerpt_only":
@@ -303,7 +303,7 @@ def _pdf_story(n: int, story: dict, sources: list[Source]) -> str:
     note = story["analysis"]
     cats = "".join(f'<span class="chip">{esc(SUBJECTS[c])}</span>' for c in note["categories"] if c in SUBJECTS)
     focus = FOCUS_LABELS.get(note.get("exam_focus"), "প্রিলি")
-    published = parse_iso(story.get("published_at"))
+    published = dhaka_time(story.get("published_at"))  # the date Bangladesh readers saw it
     when = bn_date(published.date()) if published and story.get("date_status") == "ok" else "প্রকাশের তারিখ যাচাই করা যায়নি"
     parts = [
         '<section class="story">',

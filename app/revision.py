@@ -85,10 +85,16 @@ def _nfc_rx(pattern: str, flags: int = 0) -> re.Pattern:
 # said "এই মাসে" in the revision of 12-04); and "next week" (an 11-15 APEC
 # preview in the revision of 11-20). Only the endings of সপ্তাহ/মাস, so
 # "এই মাস্টারপ্ল্যান" stays.
-_PERIOD = r"(?:সপ্তাহ|মাস)(?:ে|ের|েই|েরই|টি|টিতে|জুড়ে|ব্যাপী)?"
+# "This/next/last year" and "next <month>" too: wrong once the year or month
+# turns (the December monthly goes out on 1 January; "আগামী জানুয়ারি" in a
+# December story is then this month, or a year away).
+_PERIOD = r"(?:সপ্তাহ|মাস|বছর)(?:ে|ের|েই|েরই|টি|টিতে|জুড়ে|ব্যাপী)?"
+_NEXT_MONTH = (r"আগামী\s+(?:জানুয়ারি|ফেব্রুয়ারি|মার্চ|এপ্রিল|মে|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর)"
+               r"(?:ে|ের|র|েই|রই|তে)?")
 _RELATIVE_WORD = _nfc_rx(
-    rf"(?<![{_BN}])(?:আজ(?:কের|কে)?|গতকাল(?:ের|কের|কে)?|আগামীকাল(?:ের|কের|কে)?|(?:এই|এ|চলতি|আগামী)\s+{_PERIOD})(?![{_BN}])"
-    r"|\b(?:today|yesterday|tomorrow|tonight|(?:this|next|last)\s+(?:week|month))\b",
+    rf"(?<![{_BN}])(?:আজ(?:কের|কে)?|গতকাল(?:ের|কের|কে)?|আগামীকাল(?:ের|কের|কে)?|(?:এই|এ|চলতি|আগামী|গত)\s+{_PERIOD}"
+    rf"|{_NEXT_MONTH})(?![{_BN}])"
+    r"|\b(?:today|yesterday|tomorrow|tonight|(?:this|next|last)\s+(?:week|month|year))\b",
     re.I,
 )
 # Casualty counts: not exam facts, and outdated by the next report.
@@ -286,12 +292,17 @@ def record_digest(state: dict, edition: dict, stories: list[dict], keep_days: in
 
 
 def entries_between(state: dict, first: date, last: date) -> list[tuple[str, dict]]:
-    """(date, story digest) for editions dated first..last, oldest first."""
+    """(date, story digest) for editions dated first..last, oldest first. A
+    damaged record is skipped: it is read before the guarded weekly code (GK
+    memory, the monthly PDF), so it would otherwise stop every edition."""
+    digests = state.get("digest") if isinstance(state.get("digest"), dict) else {}
+    records = [(key, d) for key, d in digests.items() if isinstance(d, dict) and isinstance(d.get("date"), str)]
     out = []
-    for _key, d in sorted((state.get("digest") or {}).items(), key=lambda kv: (kv[1].get("date", ""), kv[0])):
-        day = d.get("date", "")
+    for _key, d in sorted(records, key=lambda kv: (kv[1]["date"], str(kv[0]))):
+        day = d["date"]
         if first.isoformat() <= day <= last.isoformat():
-            out.extend((day, s) for s in d.get("stories", []))
+            stories = d.get("stories")
+            out.extend((day, s) for s in (stories if isinstance(stories, list) else []) if isinstance(s, dict))
     return out
 
 
@@ -321,8 +332,9 @@ def _english_leftover(text: str) -> bool:
 def weekly_facts(facts: object) -> list[str]:
     """A digest's facts as the weekly revision may show them, checked when
     read (stored digests are not changed): standalone (analysis.standalone),
-    no relative time (আজ, গতকাল, আগামীকাল, এই/আগামী সপ্তাহ/মাস, today,
-    yesterday, tomorrow, tonight, this/next/last week/month), no casualty
+    no relative time (আজ, গতকাল, আগামীকাল, এই/চলতি/আগামী/গত সপ্তাহ/মাস/বছর,
+    আগামী জানুয়ারি ..., today, yesterday, tomorrow, tonight, this/next/last
+    week/month/year), no casualty
     count (নিহত, আহত, killed, injured, dead) and not an English leftover of
     an older digest (:func:`_english_leftover`)."""
     out = []
@@ -776,7 +788,7 @@ def render_monthly_pdf_html(
         body.append(f'<h2 class="section-title">{esc(SUBJECTS.get(subject, "অন্যান্য"))}</h2>')
         for day, s in by_subject[subject]:
             gk = "".join(f"<li>📚 {esc(g[0])}</li>" for g in checked_gk(s, today, lookup))
-            items = "".join(f"<li>{esc(f)}</li>" for f in _standalone(s.get("f", []))) + gk
+            items = "".join(f"<li>{esc(f)}</li>" for f in weekly_facts(s.get("f", []))) + gk
             source = f' · {link(s["u"], s.get("src") or "সূত্র")}' if s.get("u") else ""
             body.append(
                 f'<section class="story"><h3>{esc(s["h"])}</h3>'

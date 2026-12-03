@@ -190,6 +190,25 @@ def test_pdf_html_is_escaped_and_locked_down(make_pipeline, settings, sources):
     assert html.index("প্রশ্ন ১.") < html.index('class="answers"')  # answers after questions, on a new page
 
 
+def test_a_story_is_dated_as_bangladesh_readers_saw_it(sources):
+    """Daily Star print stories are stamped 00:00 in Dhaka (18:00 UTC the day
+    before): half the stories showed the previous day (review of 12-03)."""
+    from app.render import render_edition
+
+    story = {
+        "event_id": "e1",
+        "analysis": {"headline_bn": "শিরোনাম", "categories": ["economy"], "exam_focus": "both", "score": 70, "what_happened": "ঘটনা",
+                     "why_it_matters": "", "key_facts": [{"fact": "তথ্য ১", "evidence": "x", "prelims": True}],
+                     "attributed_claims": [], "institutions": []},
+        "published_at": "2026-11-30T18:00:00+00:00", "date_status": "ok", "source_names": ["X"],
+        "links": [("X", "https://example.com/a")], "primary_url": "https://example.com/a", "primary_source": "X",
+    }
+    text = "\n".join(render_edition(date(2026, 12, 1), [story], [], [], 0, sources, 3))
+    html = render_pdf_html(date(2026, 12, 1), [story], [], [], sources)
+    for out in (text, html):
+        assert "১ ডিসেম্বর ২০২৬" in out and "৩০ নভেম্বর ২০২৬" not in out
+
+
 def test_find_browser_respects_chrome_path(tmp_path):
     fake = tmp_path / "chrome"
     fake.write_text("")
