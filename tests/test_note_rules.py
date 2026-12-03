@@ -308,6 +308,20 @@ def test_no_meta_text_or_topic_ids_reach_readers(profile):
     ("Tk 5,000-এর বেশি", "৫,০০০ টাকার বেশি"),
     ("Tk 1.39 lakhs crore", "১.৩৯ লাখ কোটি টাকা"),
     ("Tk 1.39 লাখ কোটির", "১.৩৯ লাখ কোটি টাকার"),
+    # 'Thousand crore' is one unit; an amount in parts keeps the currency out of
+    # its middle and every figure as written (review of 12-03).
+    ("ব্যয় Tk 22 হাজার কোটি ছাড়িয়েছে।", "ব্যয় ২২ হাজার কোটি টাকা ছাড়িয়েছে।"),
+    ("Tk 50 thousand crore-এর প্রকল্প", "৫০ হাজার কোটি টাকার প্রকল্প"),
+    ("Tk 10 thousand crores", "১০ হাজার কোটি টাকা"),
+    ("$16 হাজার কোটির", "১৬ হাজার কোটি ডলারের"),
+    ("Tk 50 হাজারের বেশি", "৫০ হাজার টাকার বেশি"),
+    ("50 thousand crore", "৫০ হাজার কোটি"),
+    ("খেলাপি ঋণ Tk ৬ লাখ ২৭ হাজার ৪০৪ কোটি।", "খেলাপি ঋণ Tk ৬ লাখ ২৭ হাজার ৪০৪ কোটি।"),
+    ("সোনার ভরি Tk 1 lakh 99 thousand 454", "সোনার ভরি Tk ১ লাখ ৯৯ হাজার ৪৫৪"),
+    ("Tk 5 crore 50 lakh", "Tk ৫ কোটি ৫০ লাখ"),
+    ("$1 billion 200 million", "$১ বিলিয়ন ২০০ মিলিয়ন"),
+    ("6 lakh 27 thousand", "৬ লাখ ২৭ হাজার"),
+    ("Tk 500 crore ২০২৫-২৬ অর্থবছরে", "৫০০ কোটি টাকা ২০২৫-২৬ অর্থবছরে"),
     # A repeated currency is one range; a currency word already there is not doubled.
     ("কেজি Tk 140-Tk 150 দরে", "কেজি ১৪০-১৫০ টাকা দরে"),
     ("$4-$5 billion", "৪-৫ বিলিয়ন ডলার"),

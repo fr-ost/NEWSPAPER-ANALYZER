@@ -191,17 +191,23 @@ _ONE = r"[0-9০-৯](?:[0-9০-৯,.]*[0-9০-৯])?(?![0-9০-৯]|[.,][0-9০
 _NUM = rf"{_ONE}(?:\s?[-–]\s?{_ONE})?"  # a figure or a range (500-600)
 _UNIT_BN = {
     "lakh crore": "লাখ কোটি", "lac crore": "লাখ কোটি", "crore": "কোটি", "cr": "কোটি", "lakh": "লাখ", "lac": "লাখ",
-    "thousand": "হাজার",
+    "thousand": "হাজার", "thousand crore": "হাজার কোটি",
     "trillion": "ট্রিলিয়ন", "tn": "ট্রিলিয়ন", "billion": "বিলিয়ন", "bn": "বিলিয়ন", "b": "বিলিয়ন",
     "million": "মিলিয়ন", "mn": "মিলিয়ন", "m": "মিলিয়ন",
 }
 # 'lakh' is never the unit of 'lakh crore': a rejected 'lakh crore' must not be
 # retried as 'lakh' ('Tk 1.39 lakh crore-...' read as Tk 1.39 lakh).
 _EN_UNITS = (
-    r"la(?:kh|c)s?\s+crores?|crores?|lakhs?(?!\s+crore)|lacs?(?!\s+crore)|thousand|trillions?|billions?"
-    r"|millions?|bn|mn|tn|cr"
+    r"la(?:kh|c)s?\s+crores?|thousand\s+crores?|crores?|lakhs?(?!\s+crore)|lacs?(?!\s+crore)"
+    r"|thousand(?!\s+crore)|trillions?|billions?|millions?|bn|mn|tn|cr"
 )
-_BN_UNITS = r"লাখ\s*কোটি|কোটি|লাখ(?!\s*কোটি)|হাজার|ট্রিলিয়ন|বিলিয়ন|মিলিয়ন"
+_BN_UNITS = r"লাখ\s*কোটি|হাজার\s*কোটি|কোটি|লাখ(?!\s*কোটি)|হাজার(?!\s*কোটি)|ট্রিলিয়ন|বিলিয়ন|মিলিয়ন"
+# A money amount in parts ('Tk 6 lakh 27 thousand', 'Tk 5 crore 50 lakh') is
+# left as written: the currency word would land inside it.
+_THEN_FIGURE = (
+    r"(?!\s*[0-9০-৯][0-9০-৯,.]*\s*(?:la(?:kh|c)|crore|thousand|hundred|trillion|billion|million"
+    r"|লাখ|কোটি|হাজার|ট্রিলিয়ন|বিলিয়ন|মিলিয়ন))"
+)
 # English unit words end at a non-letter ('$400m' and '$7.25b' only when
 # attached; not 'Tk17k', whose figure would read 17000 after the change); a
 # Bengali one may carry a case ending, which moves to the
@@ -209,8 +215,8 @@ _BN_UNITS = r"লাখ\s*কোটি|কোটি|লাখ(?!\s*কোটি)
 # Python's \b is unreliable after Bengali vowel signs, hence the explicit
 # look-aheads.
 _UNIT = (
-    rf"(?:\s*(?P<en>{_EN_UNITS})(?![A-Za-z])|(?P<abbr>[mb])(?![A-Za-z])"
-    rf"|\s*(?P<bn>{_BN_UNITS})(?P<gen>েরও|ের|ে|রও|র|তে)?(?![\u0980-\u09FF]))"
+    rf"(?:\s*(?P<en>{_EN_UNITS})(?![A-Za-z]){_THEN_FIGURE}|(?P<abbr>[mb])(?![A-Za-z])"
+    rf"|\s*(?P<bn>{_BN_UNITS})(?P<gen>েরও|ের|ে|রও|র|তে)?(?![\u0980-\u09FF]){_THEN_FIGURE})"
 )
 # A money figure is converted only when the amount ends there: an unknown
 # multiplier ('$1.3tr', 'Tk 10-lakh'), a Bengali unit with another ending, or
