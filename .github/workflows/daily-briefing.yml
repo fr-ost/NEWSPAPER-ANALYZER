@@ -113,14 +113,23 @@ jobs:
     # workflow ("relay" mode) before it stops. Waits happen only between 21:00
     # and 07:15 and only while the edition is unsent, so the chain always ends.
     needs: gate
-    if: ${{ !cancelled() && (needs.gate.outputs.sleep == 'true' || inputs.mode == 'relay' || inputs.mode == 'test-relay') }}
+    # A relay on another branch would build and send from that branch's stale
+    # state: overnight waits run on the default branch only (test-relay excepted).
+    if: >-
+      ${{ !cancelled() && (
+        needs.gate.outputs.sleep == 'true' ||
+        (inputs.mode == 'relay' && github.ref_name == (github.event.repository.default_branch || 'main')) ||
+        inputs.mode == 'test-relay'
+      ) }}
     runs-on: ubuntu-latest
     # schedule.max_sleep_minutes (at most 340) plus a few minutes to hand over.
     timeout-minutes: 355
     # One wait at a time. A later tick's wait queues behind it as a backup (a
     # newer one replaces an older queued one, which shows as "cancelled").
+    # test-relay, and runs on another branch, get their own group, so they
+    # never hold up or displace the real wait.
     concurrency:
-      group: bcs-overnight-wait
+      group: ${{ inputs.mode == 'test-relay' && format('bcs-test-relay-{0}', github.run_id) || (github.event_name == 'schedule' || github.ref_name == (github.event.repository.default_branch || 'main')) && 'bcs-overnight-wait' || format('bcs-overnight-wait-{0}', github.ref_name) }}
       cancel-in-progress: false
     permissions:
       contents: read
@@ -140,9 +149,18 @@ jobs:
           OVERNIGHT_WAIT: ${{ vars.OVERNIGHT_WAIT }}
         run: python3 -m app.schedule_gate sleep ${{ inputs.mode == 'test-relay' && '--test' || '' }}
       - name: Read the state saved meanwhile
+        # Never fatal: after hours of waiting, a brief GitHub hiccup must not
+        # throw the night away. Deciding on the state from the job's start is
+        # safe: the briefing job re-reads the branch tip and never sends twice.
         run: |
-          git fetch --depth=1 origin "${GITHUB_REF_NAME}"
-          git checkout FETCH_HEAD -- state/state.json || echo "No saved state on ${GITHUB_REF_NAME}."
+          for attempt in 1 2 3; do
+            if git fetch --depth=1 origin "${GITHUB_REF_NAME}"; then
+              git checkout FETCH_HEAD -- state/state.json || echo "No saved state on ${GITHUB_REF_NAME}."
+              exit 0
+            fi
+            sleep $((attempt * 10))
+          done
+          echo "::warning::Could not refresh the saved state; deciding on the state checked out when this job started."
       - name: Build now, hand over, or stop
         id: wake
         env:
@@ -186,11 +204,20 @@ jobs:
     timeout-minutes: 120
     # Never let two runs touch the saved state at the same time: queued runs
     # wait. Read-only modes don't queue (and never displace a queued delivery).
+    # A run on another branch never queues in (or displaces a delivery from)
+    # the default branch's group.
     concurrency:
-      group: ${{ github.event_name == 'workflow_dispatch' && contains(fromJSON('["offline", "dry-run", "verify-sources", "check-model", "status"]'), inputs.mode) && format('bcs-readonly-{0}', github.run_id) || 'bcs-briefing-state' }}
+      group: ${{ github.event_name == 'workflow_dispatch' && contains(fromJSON('["offline", "dry-run", "verify-sources", "check-model", "status"]'), inputs.mode) && format('bcs-readonly-{0}', github.run_id) || (github.event_name == 'schedule' || github.ref_name == (github.event.repository.default_branch || 'main')) && 'bcs-briefing-state' || format('bcs-briefing-state-{0}', github.ref_name) }}
       cancel-in-progress: false
     env:
-      MODE: ${{ needs.wait.outputs.go == 'true' && 'scheduled' || needs.wait.outputs.handover == 'true' && 'collect' || github.event_name == 'schedule' && (needs.gate.outputs.run == 'true' && 'scheduled' || 'collect') || inputs.mode }}
+      # Only read-only modes run on a branch other than the default one: the
+      # others send to real subscribers from that branch's (stale) state, read
+      # their /start messages (which Telegram then forgets) and commit state there.
+      MODE: >-
+        ${{ (github.event_name == 'schedule' || github.ref_name == (github.event.repository.default_branch || 'main') ||
+             contains(fromJSON('["offline", "dry-run", "verify-sources", "check-model", "status"]'), inputs.mode)) &&
+            (needs.wait.outputs.go == 'true' && 'scheduled' || needs.wait.outputs.handover == 'true' && 'collect' || github.event_name == 'schedule' && (needs.gate.outputs.run == 'true' && 'scheduled' || 'collect') || inputs.mode) ||
+            'refused' }}
       # Crash notices (to the owner; to subscribers only when no owner chat is
       # set): manual/external runs and builds after an overnight wait always;
       # other scheduled runs only on the day's last chance (decided by the gate).
@@ -214,7 +241,7 @@ jobs:
           visibility="$(gh api "repos/${GITHUB_REPOSITORY}" --jq .visibility 2>/dev/null || echo unknown)"
           echo "Repository visibility: ${visibility}"
           if [ "$visibility" = "public" ]; then
-            echo "::notice title=Public repository::Subscribers' Telegram chat ids and names are kept encrypted in state/state.private.enc (key: the STATE_KEY secret, else derived from TELE_BOT_TOKEN); state/state.json holds no personal data. Commits from before December 2026 still contain the old plain-text list in the repository history."
+            echo "::notice title=Public repository::Subscribers' Telegram chat ids and names are kept encrypted in state/state.private.enc (key: the STATE_KEY secret, else derived from TELE_BOT_TOKEN); state/state.json holds no personal data. Commits from before the encryption was switched on (December 2026) still contain the old plain-text list in the repository history."
           fi
 
       - name: Set up Python
@@ -256,10 +283,11 @@ jobs:
           # Optional repository variable (Settings → Variables) to change model without a code change.
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
-          # Optional repository variables: a public channel that also gets every
-          # edition, and the owner's chat for technical notices.
+          # Optional: a public channel that also gets every edition (variable),
+          # and the owner's chat for technical notices (a secret keeps it out of
+          # the public logs; a variable still works).
           TELE_CHANNEL_ID: ${{ vars.TELE_CHANNEL_ID }}
-          TELE_OWNER_CHAT_ID: ${{ vars.TELE_OWNER_CHAT_ID }}
+          TELE_OWNER_CHAT_ID: ${{ secrets.TELE_OWNER_CHAT_ID || vars.TELE_OWNER_CHAT_ID }}
         run: |
           case "$MODE" in
             scheduled)      python -m app run --hold ;;   # build (07:15+), wait, send at 08:00; at once if later
@@ -273,6 +301,7 @@ jobs:
             verify-sources) python -m app verify-sources ;;
             check-model)    python -m app check-model ;;
             status)         python -m app status ;;
+            refused)        echo "::error::This mode sends to Telegram or changes the saved state, so it runs only on the default branch (this run is on ${GITHUB_REF_NAME}). Test a branch with offline or dry-run."; exit 3 ;;
             *) echo "::error::Unknown mode '$MODE'"; exit 3 ;;
           esac
 
@@ -288,7 +317,7 @@ jobs:
           TELE_BOT_TOKEN: ${{ secrets.TELE_BOT_TOKEN }}
           BCS_ENCRYPT_PRIVATE: "1"
           STATE_KEY: ${{ secrets.STATE_KEY }}
-          TELE_OWNER_CHAT_ID: ${{ vars.TELE_OWNER_CHAT_ID }}
+          TELE_OWNER_CHAT_ID: ${{ secrets.TELE_OWNER_CHAT_ID || vars.TELE_OWNER_CHAT_ID }}
         run: python -m app notify-failure
 
       - name: Count this run for the schedule gate

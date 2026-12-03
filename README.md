@@ -34,7 +34,7 @@
 |---|---|---|
 | One organised edition | Bengali notes, three quizzes, a PDF | Friday revision, and a monthly PDF on the 1st |
 
-> **Public or private, subscribers stay private.** The workflow commits `state/state.json` (what was read each day) and keeps subscribers' Telegram chat ids and first names **encrypted** in `state/state.private.enc`. No subscriber's chat id or name is committed in plain text (older history from before December 2026 aside), and no credentials are ever committed. A **public** repository gets free Actions minutes, which the overnight wait behind reliable 08:00 delivery needs. See [Step 0](#step-0--public-or-private) and [Cost](#cost).
+> **Public or private, subscribers stay private.** The workflow commits `state/state.json` (what was read each day) and keeps subscribers' Telegram chat ids and first names **encrypted** in `state/state.private.enc`. No subscriber's chat id or name is committed in plain text (apart from history from before the encryption was switched on, in December 2026, and the owner's own chat id while it sits in `config/settings.toml`: the `TELE_OWNER_CHAT_ID` secret avoids that), and no credentials are ever committed. A **public** repository gets free Actions minutes, which the overnight wait behind reliable 08:00 delivery needs. See [Step 0](#step-0--public-or-private) and [Cost](#cost).
 
 **In this number**
 
@@ -212,7 +212,7 @@ Sources live in `config/sources.toml`. Each entry has a name, homepage, `feed_ur
 
 Tested and not added: Daily Star `/rss.xml` and TBS (stale); BSS, Kaler Kantho, and Samakal (`robots.txt` blocks bots); Financial Express and Jugantor (broken feeds).
 
-**Run `verify-sources` (Step 6) and disable anything that fails.** A failing source never stops the others. Health is tracked in state. After 3 consecutive failures the edition footer shows a maintenance notice.
+**Run `verify-sources` (Step 6) and disable anything that fails.** A failing source never stops the others. Health is tracked in state. After 3 failed reads in a row that span about a day, the edition footer tells readers that the source has been unreachable for more than a day; the owner's weekly report lists failing sources sooner.
 
 **Official sources.** Government sites without feeds are reference entries with `aliases`. When an article names an institution (for example "Bangladesh Bank" / "বাংলাদেশ ব্যাংক"), the story links that institution's homepage under "দাপ্তরিক সূত্রে যাচাই". The app does not scrape government sites.
 
@@ -390,8 +390,8 @@ The bot is public and sends the same edition to every subscriber. There is no fi
 - **No subscriber limit** (`telegram.max_subscribers = 0`). Set a number to cap it. `require_invite_code = true` admits only the invite link.
 - **Delivery.** Each part of the edition goes to everyone in turn (part 1 to all, then part 2, …), in parallel (`send_workers`, 8), capped at `max_messages_per_second` (25), under Telegram's free broadcast limit of about 30 messages a second. The PDF is uploaded once and then re-sent by file id. An edition is about **8–10 messages**, so expect roughly **1,000 subscribers in 6–7 minutes** after 08:00. The last people get it a little later than the first. Several thousand subscribers still fit in the job's 90-minute limit but use more Actions minutes. Far beyond that, Telegram's paid broadcast option would be needed.
 - **Welcomes are not instant.** Messages are read only when the workflow runs. An always-on bot (a webhook on a free serverless host) would reply at once, but needs a separate server. A channel avoids the wait entirely.
-- State stores each subscriber's chat id, first name (so you can see who joined), join and leave time, and per-edition delivery status. Nothing else. This is why the repository must stay private. Per-message delivery details are dropped once an edition is fully delivered, to keep the file small.
-- **Who is subscribed:** run `subscribers` (count and the newest 30) or `status`. **To remove someone:** ask them to send `/stop`, or set their entry's `"status"` to `"inactive"` in `state/state.json` and commit. **To close the bot:** set `require_invite_code = true` and a `BOT_INVITE_CODE` secret. Existing subscribers stay.
+- State stores each subscriber's chat id, first name (so you can see who joined), join and leave time, and per-edition delivery status. Nothing else. All of it is kept encrypted in `state/state.private.enc` (see [Security and privacy](#security)). Per-message delivery details are dropped once an edition is fully delivered, to keep the file small.
+- **Who is subscribed:** run `subscribers` (count and the newest 30, masked) or `status`. **To remove someone:** ask them to send `/stop`. A person who blocks the bot, or a group that removes it, is dropped automatically at the next delivery. (The list is encrypted, so it isn't edited by hand.) **To close the bot:** set `require_invite_code = true` and a `BOT_INVITE_CODE` secret. Existing subscribers stay.
 
 **A public Telegram channel (recommended for a large audience).** A channel post reaches any number of readers at once, with no rate limits. People join instantly, and the channel keeps a searchable archive.
 
@@ -401,7 +401,7 @@ The bot is public and sends the same edition to every subscriber. There is no fi
 
 From the next edition, every message, quiz, and PDF also goes to the channel, and the welcome message links to it. Private-chat delivery continues (`telegram.dm_subscribers = true`). Set that to `false` to post only to the channel. If posting fails (the bot is not an admin), subscribers still get their editions. The error is in the run log and the owner's report.
 
-**The owner.** Technical failure notices ("a run crashed") and a **weekly health report** (Fridays) go only to `telegram.owner_chat_id` (your chat; override with the `TELE_OWNER_CHAT_ID` repository variable), never to subscribers. The report lists the week's delivery times, GitHub's start delays, failed runs, estimated OpenAI cost, subscriber changes, failing sources, the last collection, static-GK coverage, the stories readers voted most useful, and quiz accuracy. If a whole edition cannot be built (all sources down, both AI providers out), subscribers still get the short "couldn't make today's briefing" notice.
+**The owner.** Technical failure notices ("a run crashed") and a **weekly health report** (Fridays) go only to `telegram.owner_chat_id` (your chat; better, the `TELE_OWNER_CHAT_ID` secret, which overrides it and keeps your id out of the public files and logs), never to subscribers. The report lists the week's delivery times, GitHub's start delays, failed runs, estimated OpenAI cost, subscriber changes, failing sources, the last collection, static-GK coverage, the stories readers voted most useful, and quiz accuracy. If a whole edition cannot be built (all sources down, both AI providers out), subscribers still get the short "couldn't make today's briefing" notice.
 
 **Delivery is tracked per subscriber.** If sending fails for one person, the others are unaffected. The next run sends that person only the messages they are missing. The edition is marked delivered once every active subscriber has it.
 
@@ -491,12 +491,12 @@ Allow about **20–30 minutes**. Do the steps in order. The cloud workflow does 
 
 ### Step 0 — Public or private?
 
-Both work. Subscribers' Telegram chat ids and first names are **never committed in plain text**: the workflow keeps them in `state/state.private.enc`, encrypted, and `state/state.json` (reading history, editions, schedule) holds no personal data. Credentials are never committed either way.
+Both work. Subscribers' Telegram chat ids and first names are **never committed in plain text**: the workflow keeps them in `state/state.private.enc`, encrypted, and `state/state.json` (reading history, editions, schedule) holds no personal data. Put your own chat id in the `TELE_OWNER_CHAT_ID` **secret** rather than in `config/settings.toml`, which is public. Credentials are never committed either way.
 
 - **Public** (recommended): GitHub Actions minutes are free, which the **overnight wait** that makes 08:00 delivery reliable depends on ([Step 7](#step-7)). Anyone can read the code and the news history.
 - **Private** (**Settings → General → Danger Zone → Change repository visibility**): the code and history stay hidden, but the free plan has 2,000 Actions minutes a month, so the overnight wait switches itself off and 08:00 depends on a tick landing near 08:00 or on the [external trigger](#exact-0800-with-a-free-external-trigger-recommended).
 
-If the repository was public **before** the encryption (December 2026), its history still holds the old plain-text subscriber list. Removing it needs a history rewrite (for example with `git filter-repo`, then a force-push), which only the owner should decide on; making the repository private hides it too.
+If the repository was public **before** the encryption was switched on (December 2026), the history up to then still holds the old plain-text subscriber list. Removing it needs a history rewrite on every branch (for example `git filter-repo --replace-text` with the old chat ids and names, which cleans every file, not only `state/`), then a force-push, which only the owner should decide on; making the repository private hides it too.
 
 ### Step 1 — Put the code on the default branch
 
@@ -556,7 +556,8 @@ Repository → **Settings → Secrets and variables → Actions**.
 | `GEMINI_API_KEY` | Key from Step 2b (free fallback) |
 | `TELE_BOT_TOKEN` | Token from Step 3 |
 | `BOT_INVITE_CODE` | Only if you close the bot (Step 3). Ignored while it is public. |
-| `STATE_KEY` | Optional. A long random value used to encrypt the subscriber file. Without it the key is derived from `TELE_BOT_TOKEN`. If you ever change the bot token, put the **old** token here first (comma-separated values are all tried; the first one encrypts), or the subscriber list can't be opened. |
+| `TELE_OWNER_CHAT_ID` | Recommended: your own numeric Telegram chat id, for crash notices and the weekly owner report. As a secret it stays out of the public files and logs; once it is set, clear `telegram.owner_chat_id` in `config/settings.toml` (not before: with no owner chat at all, crash notices go to every subscriber). |
+| `STATE_KEY` | Recommended. A long random value (20+ characters) used to encrypt the subscriber file. **Keep a copy outside GitHub**: secrets can't be read back, and without the key the list can't be opened. Without it the key is derived from `TELE_BOT_TOKEN`, and every run logs a warning: anyone who ever got the token could decrypt every committed copy. Comma-separated values are all tried; the first one encrypts, and the next run that saves re-encrypts the file with it. **Changing the bot token**: first add the old token after the current value (`<your STATE_KEY>,<old token>`), or, while `STATE_KEY` isn't set, set it to `<new random value>,<old token>`; a value shaped like a bot token only ever decrypts, never encrypts. Otherwise the subscriber list can't be opened. **Changing `STATE_KEY`**: put the new value first and keep the old one after it. Remove an old value only once a `status` run, started after a `collect` or briefing run has saved the state, shows `"subscriber_file": "encrypted with the current key"`. |
 
 Optional, on the **Variables** tab:
 
@@ -565,7 +566,7 @@ Optional, on the **Variables** tab:
 | `OPENAI_MODEL` | `llm.openai_model` |
 | `GEMINI_MODEL` | `llm.gemini_model` |
 | `TELE_CHANNEL_ID` | Public channel that also receives every edition (`@name`) |
-| `TELE_OWNER_CHAT_ID` | Chat that receives crash notices and the weekly owner report |
+| `TELE_OWNER_CHAT_ID` | Also accepted as a variable, but variables show in the public logs: prefer the secret above |
 | `OVERNIGHT_WAIT` | `off` stops the overnight wait, `on` forces it on a private repository (see Step 7) |
 
 You can run with one AI key. Without `OPENAI_API_KEY` the app uses Gemini only (free). Without `GEMINI_API_KEY` it uses OpenAI only (no fallback).
@@ -616,7 +617,7 @@ The rows above, drawn as the desk clock.
 flowchart TD
     tick["A tick starts"] --> gate{"Dhaka time, and today's edition"}
     gate -->|"21:00 to 07:15, not sent"| wait["Wait job sleeps until 07:15"]
-    wait -->|"over 5 h 30 min to go"| relay["Hand over to a fresh run"]
+    wait -->|"every 2-2.5 h until then"| relay["Hand over to a fresh run, collect the feeds"]
     relay --> wait
     wait -->|"07:15"| build["Build, wait, send at 08:00"]
     gate -->|"07:15 to 08:00, not sent"| build
@@ -624,7 +625,7 @@ flowchart TD
     gate -->|"otherwise"| collect["Collect feeds if due, else nothing"]
 ```
 
-- **The overnight wait.** Any tick that lands between 21:00 and 07:15 starts it, so the edition no longer depends on a tick landing near 08:00. In December every night had at least two such ticks. GitHub stops a job after 6 hours, so a wait longer than `schedule.max_sleep_minutes` (5 h 30 min) **hands over**: the job starts a fresh run of the workflow in `relay` mode and stops, and that run waits the rest. A hand-over run also collects the feeds. Waits only happen in that window and only while the edition is unsent, so the chain always ends at 07:15, and a job that woke without having waited at least 30 minutes never hands over. One wait runs at a time; a later tick's wait queues behind it as a backup, and a newer backup replaces an older one, which then shows as **cancelled** in the Actions list. That is expected.
+- **The overnight wait.** Any tick that lands between 21:00 and 07:15 starts it (before 22:00 only once today's edition is sent or given up; until then such a tick still sends today's), so the edition no longer depends on a tick landing near 08:00. In December every night had at least two such ticks. GitHub stops a job after 6 hours, so a long wait is split into equal legs of at most `schedule.max_sleep_minutes` (2 h 30 min): after each leg the job **hands over** (starts a fresh run of the workflow in `relay` mode and stops), and that run waits the next leg. Every hand-over also **collects the feeds**, which show only their newest ~10 items, so the night's news is read every couple of hours and the 07:15 build sees all of it. Waits only happen in that window and only while the edition is unsent, so the chain always ends at 07:15, and a job that woke without having waited at least 30 minutes never hands over. One wait runs at a time; a later tick's wait queues behind it as a backup, and a newer backup replaces an older one, which then shows as **cancelled** in the Actions list. That is expected.
 - **Public repositories only.** Waiting keeps one GitHub runner busy for up to about 10 hours a night. On a public repository that costs nothing. On a private one it would use up the 2,000 free minutes a month within days, so the gate checks the repository's visibility and, when it isn't public, falls back to the old behaviour (build at the first tick after 05:00, send at 08:00 only if a tick lands within the hour before). The repository variable **`OVERNIGHT_WAIT`** overrides this: `off` stops overnight waits, `on` forces them.
 - **Freshness.** The edition is built at **07:15**, so it carries the night's and the morning's news, and the wait until 08:00 happens in the same job.
 - **Collecting through the day.** Feeds only show their newest ~10–60 items, so reading them once a morning missed most of the day's news. A tick with no other work runs `collect` (feeds into state, no AI calls) when the last collection is at least `schedule.collect_every_hours` (4) old. Those runs also read new `/start` messages, so welcomes go out within a few hours.
@@ -632,6 +633,7 @@ flowchart TD
 - A persistent failure stops after `schedule.max_runs_per_day` (5) failed runs. A built edition gets twice that many tries to go out. A build after an overnight wait that crashes is reported to the owner at once.
 - The gate writes a notice on every tick, for example `WAIT: overnight wait: a job waits until the build time (07:15), then builds and sends at 08:00 [tick '37 21 * * *' started 22:02 UTC (04:02 local), …]`, and the wait job writes how long it waits and what it does next (`BUILD NOW`, `HAND OVER`, or `stop`). Runs record GitHub's lag in `state.json` (`schedule.days`).
 - Check that hand-overs work with the manual mode **`test-relay`**: it waits 20 seconds, then starts a `status` run (which changes nothing). If that `status` run appears under Actions, hand-overs work.
+- **Branches.** Modes that send to Telegram or change the saved state (`live`, `deliver`, `collect`, `subscribers`, `test-telegram`, `relay`) run only on the default branch; on another branch the run stops with an error. Test a branch with `offline`, `dry-run`, `status`, or `test-relay`, which use their own concurrency groups and never hold up or replace a run on `main`.
 - Times and limits live in `config/settings.toml` under `[schedule]`.
 
 With GitHub alone, the briefing now arrives at 08:00 whenever a tick lands between 21:00 and 07:15 and GitHub's API accepts the hand-over. If neither happens, it arrives on the first tick after 08:00. **The free external trigger below is still the most exact option**, and it needs no waiting job. Manual and API-started runs are not delayed the way scheduled ones are.
@@ -696,7 +698,7 @@ Secrets and overrides come from the environment. Nothing secret belongs in `conf
 | `OLLAMA_MODEL` | Variable | Local model name. Default in config: `qwen2.5:7b-instruct`. |
 | `OLLAMA_BASE_URL` | Variable | Default `http://localhost:11434`. |
 | `TELE_CHANNEL_ID` | Variable | `@channel` that also receives the edition. |
-| `TELE_OWNER_CHAT_ID` | Variable | Owner chat for crash notices and the Friday report. |
+| `TELE_OWNER_CHAT_ID` | Secret (a variable also works) | Owner chat for crash notices and the Friday report. As a secret it stays out of the public logs; once it is set, clear `telegram.owner_chat_id` in `config/settings.toml` (not before: without any owner chat, crash notices go to every subscriber). |
 | `CHROME_PATH` | Variable | Browser binary for the PDF. |
 | `BCS_STATE_PATH` | Variable | Override the state file path. |
 | `BCS_OUTPUT_DIR` | Variable | Override the output directory. |
@@ -741,7 +743,7 @@ Do not run `python -m app run`, `subscribers`, or `test-telegram` locally *and* 
 | `python -m app run` | Register new subscribers, build today's edition, and deliver it (text + PDF). No-op if today's edition was already delivered. Skips building (no model calls, no cost) when nobody has subscribed. |
 | `python -m app run --hold` | Prepare today's edition and hold it until `edition.delivery_time` (08:00). If 08:00 is at most `schedule.max_wait_minutes` (60) away, it waits and sends on time; otherwise a later run sends it. After 08:00 it sends at once. Used by scheduled runs and `deliver`. |
 | `python3 -m app.schedule_gate check` | What a scheduled tick would do now. Standard library only. Reads `state/state.json`. Add `--now 2026-10-31T01:45:00+00:00` to try another time. |
-| `python3 -m app.schedule_gate sleep` / `wake --slept N` | The overnight wait job's two steps: sleep until the build time (at most `max_sleep_minutes`), then decide `go` / `handover` / stop. Both take `--now`. |
+| `python3 -m app.schedule_gate sleep` / `wake --slept N` | The overnight wait job's two steps: sleep until the build time (in equal legs of at most `max_sleep_minutes`), then decide `go` / `handover` / stop. Both take `--now`. |
 | `python -m app run --manual` | Extra edition with whatever is new since the last one. Any number of times. The workflow's manual `live` mode uses this. |
 | `python -m app run --no-pdf` | Do not create or send the PDF. |
 | `python -m app run --dry-run` | Real feeds and a real model. **Never sends.** Uses `output/dry-run-state.json` (fresh each time), so production state is untouched. |
@@ -759,7 +761,7 @@ Do not run `python -m app run`, `subscribers`, or `test-telegram` locally *and* 
 
 Exit codes: `0` success, dry run, or already delivered; `1` failed; `2` failed but a failure notice was already sent to Telegram; `3` configuration error.
 
-Workflow modes (`workflow_dispatch` on **Daily BCS briefing**): `offline`, `dry-run`, `live`, `deliver`, `subscribers`, `test-telegram`, `collect`, `verify-sources`, `check-model`, `status`. `dry-run` never sends. `deliver` is the on-demand path used by the 07:45 trigger (`python -m app run --hold`).
+Workflow modes (`workflow_dispatch` on **Daily BCS briefing**): `offline`, `dry-run`, `live`, `deliver`, `subscribers`, `test-telegram`, `collect`, `verify-sources`, `check-model`, `status`, `test-relay`, and `relay` (started by the workflow itself). `dry-run` never sends. `deliver` is the on-demand path used by the external 07:15 trigger (`python -m app run --hold`). Only `offline`, `dry-run`, `verify-sources`, `check-model`, `status`, and `test-relay` run on a branch other than the default one.
 
 <a id="state"></a>
 
@@ -876,7 +878,7 @@ RUN_INTEGRATION=1 GEMINI_API_KEY=… TELE_BOT_TOKEN=… python -m pytest -m inte
 ## The legal notice · Security and privacy
 
 - **No secrets in the repository.** Credentials come only from environment variables and GitHub Secrets. `.env` is git-ignored. `.env.example` holds placeholders.
-- **Subscriber data** (chat ids, first names, delivery records) is kept in `state/state.private.enc`, encrypted with Fernet (AES-128 + HMAC-SHA256, the `cryptography` package) under a key from the `STATE_KEY` secret or, without it, derived from `TELE_BOT_TOKEN` (scrypt). `state/state.json` holds only counts. A state that refers to an encrypted file that is missing or can't be decrypted stops the run and is never overwritten, so a wrong key can't wipe the list. Public Actions logs show subscribers masked (`S… #572`). The bot is public, so anyone can subscribe. Their data is never shown to other subscribers. When an invite code is used, it is compared in constant time and redacted from logs like the other secrets.
+- **Subscriber data** (chat ids, first names, delivery records) is kept in `state/state.private.enc`, encrypted with Fernet (AES-128 + HMAC-SHA256, the `cryptography` package) under a key from the `STATE_KEY` secret or, without it, derived from `TELE_BOT_TOKEN` (scrypt). `state/state.json` holds only counts. A state that refers to an encrypted file that is missing or can't be decrypted stops the run and is never overwritten, so a wrong key can't wipe the list. Code from before the encryption (after a revert, say) reads the public file as a state with no subscribers and leaves the encrypted file alone; once the encryption code is back, the records it wrote are merged into the encrypted list, the more recently changed record winning per person. It can't remove people it doesn't know, so anyone who subscribed earlier and sent /stop meanwhile has to send it again. Never put an old `state.json` back next to `state.private.enc`: it would also bring back old editions and schedule records. Public Actions logs show subscribers masked (`R… #101`: first letter, last three digits) with their join date only. The bot is public, so anyone can subscribe. Their data is never shown to other subscribers. When an invite code is used, it is compared in constant time and redacted from logs like the other secrets.
 - **No secrets in logs.** The OpenAI and Gemini keys travel in headers, never URLs. A logging filter redacts credentials from every log line. urllib3 debug logging (which would print Telegram's token-bearing URL) is suppressed. The bot token is part of Telegram's request URL by their design, so it is never logged.
 - **Web content is untrusted.** Article text is wrapped in delimiters the article cannot forge. The model is told to treat it as data, and the model has no tools. Its output is parsed as JSON and validated. URLs are stripped from model text, all text is HTML-escaped, and links only ever come from our own feed records. A hostile article can at worst get itself rejected.
 - **Network hygiene.** Timeouts on every request, size caps (3 MB) on feeds and pages, `robots.txt` respected, honest user agent, no paywall or anti-bot bypass.
@@ -910,7 +912,7 @@ Edit and commit. Defaults below are the values in this repository.
 | `schedule.build_lead_minutes` | 45 | The edition is built this long before 08:00 (07:15). |
 | `schedule.max_wait_minutes` | 60 | A run this close to 08:00 waits in the job and sends on time. |
 | `schedule.overnight_from` | `21:00` | Ticks from this time the evening before start an overnight wait (public repositories; `""` = off; the `OVERNIGHT_WAIT` variable overrides). |
-| `schedule.max_sleep_minutes` | 330 | Longest wait in one job before it hands over to a fresh run (GitHub stops jobs at 6 h). |
+| `schedule.max_sleep_minutes` | 150 | Longest leg of an overnight wait (60-340). A longer wait is split into equal legs; each hands over to a fresh run, which also collects the feeds (GitHub stops jobs at 6 h). |
 | `schedule.prepare_from` / `deliver_until` | `05:00` / `22:00` | Without the overnight wait, the first tick after 05:00 builds; an edition unsent at 22:00 is skipped. |
 | `schedule.max_runs_per_day` | 5 | Failed runs today before ticks stop trying. |
 | `schedule.collect_every_hours` | 4 | Collection between briefings (no AI calls). `0` = off. |
@@ -945,7 +947,7 @@ Edit and commit. Defaults below are the values in this repository.
 | `telegram.max_messages_per_second` | 25 | Overall sending rate. Telegram allows about 30. |
 | `telegram.channel_id` | `""` | Public channel. Or the `TELE_CHANNEL_ID` variable. |
 | `telegram.dm_subscribers` | true | Also send to subscribers' private chats. |
-| `telegram.owner_chat_id` | your chat | Crash notices and the weekly report. Or `TELE_OWNER_CHAT_ID`. |
+| `telegram.owner_chat_id` | your chat | Crash notices and the weekly report. Better: the `TELE_OWNER_CHAT_ID` secret (this file is public). |
 | `telegram.mcq_as_quiz` / `feedback_poll` | true / true | MCQs as quiz polls, and the "useful stories" poll. |
 | `state.retention_days` / `max_run_history` | 14 / 30 | Pruning window, and how many runs are kept. |
 | `output.dir` | `output` | Rendered editions. Git-ignored. Uploaded as a workflow artifact. |

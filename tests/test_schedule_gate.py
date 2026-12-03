@@ -1,6 +1,7 @@
 """The scheduled-tick gate: what each (late, unpredictable) GitHub tick does."""
 
 import json
+import math
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
@@ -263,9 +264,16 @@ def test_overnight_target_window(settings):
 
 
 def test_sleep_plan_caps_one_job_below_githubs_limit(settings):
+    cap = settings.schedule.max_sleep_minutes * 60
     seconds, reason = sleep_plan(dhaka(21, 10, day=30), settings)
-    assert seconds == settings.schedule.max_sleep_minutes * 60 and "handing over" in reason
-    seconds, reason = sleep_plan(dhaka(3, 0), settings)
+    # 10 h 05 min to 07:15 in equal legs of at most the cap.
+    legs = math.ceil((10 * 60 + 5) * 60 / cap)
+    assert seconds == pytest.approx((10 * 60 + 5) * 60 / legs) and cap / 2 < seconds <= cap
+    assert "handing over" in reason and f"1 of {legs}" in reason and "collects the feeds" in reason
+    seconds, reason = sleep_plan(dhaka(5, 0), settings)
+    assert seconds == (2 * 60 + 15) * 60 and "until the build time (07:15)" in reason
+    long_legs = replace(settings, schedule=replace(settings.schedule, max_sleep_minutes=330))
+    seconds, reason = sleep_plan(dhaka(3, 0), long_legs)
     assert seconds == (4 * 60 + 15) * 60 and "until the build time (07:15)" in reason
     assert sleep_plan(dhaka(9, 0), settings)[0] == 0
     assert sleep_plan(dhaka(3, 0), settings, overnight=False)[0] == 0
@@ -296,26 +304,35 @@ def test_wake_outside_the_window(settings):
     assert wake(state_with(None), dhaka(22, 30, day=30), settings, 0).handover is False  # too little sleep
 
 
+@pytest.mark.parametrize("max_sleep", [60, 150, 330, 340])
 @pytest.mark.parametrize("start_minute", range(21 * 60, 31 * 60 + 15, 7))
-def test_every_overnight_chain_ends_at_the_build_time(settings, start_minute):
+def test_every_overnight_chain_ends_at_the_build_time(settings, start_minute, max_sleep):
     """Simulate a wait starting at any minute from 21:00 to 07:14: each job
-    sleeps its plan, then wakes; hand-overs start the next job. The chain must
-    reach the build time with at most one hand-over and then build."""
+    sleeps its plan, then wakes; hand-overs start the next job (each also
+    collects the feeds). The chain must reach the build time in equal legs,
+    with no hand-over in the last half-leg before it, and then build."""
+    settings = replace(settings, schedule=replace(settings.schedule, max_sleep_minutes=max_sleep))
+    cap = max_sleep * 60
     now = dhaka(0, day=30) + timedelta(minutes=start_minute)
+    build = dhaka(7, 15, day=31) if now >= dhaka(21, day=30) else dhaka(7, 15, day=30)
+    legs = math.ceil((build - now).total_seconds() / cap)
+    # The evening's edition went out in the morning (else, before 22:00, it is sent late at once).
+    state = state_with({"status": "delivered"}, key="2026-10-30")
     handovers = 0
-    for _ in range(5):
+    for _ in range(legs + 2):
         seconds, _reason = sleep_plan(now, settings)
-        assert seconds <= settings.schedule.max_sleep_minutes * 60
+        assert seconds <= cap
         now += timedelta(seconds=seconds + 5)
-        w = wake(state_with(None), now, settings, slept_seconds=seconds + 5)
+        w = wake(state, now, settings, slept_seconds=seconds + 5)
         if w.go:
             break
         assert w.handover, w.reason
+        assert seconds + 5 >= MIN_SLEEP_BEFORE_HANDOVER and (build - now).total_seconds() > cap / 2 - 60
         handovers += 1
         now += timedelta(seconds=30)  # the next run starts
     else:
         pytest.fail("the chain never reached the build time")
-    assert dhaka(7, 15) <= now <= dhaka(7, 20) and handovers <= 1
+    assert build <= now <= build + timedelta(minutes=5) and handovers <= max(legs - 1, 0)
 
 
 def _outputs(path) -> dict:
@@ -395,6 +412,7 @@ def test_heartbeat_sleep_is_chunked(monkeypatch):
         ({"overnight_from": "07:30"}, "overnight_from"),  # between the build time and delivery
         ({"overnight_from": "25:00"}, "overnight_from"),
         ({"max_sleep_minutes": 400}, "max_sleep_minutes"),
+        ({"max_sleep_minutes": 45}, "max_sleep_minutes"),  # legs could end before a hand-over is allowed
         ({"max_wait_minutes": 120}, "max_wait_minutes"),
     ],
 )
@@ -438,3 +456,14 @@ def test_build_at_the_build_time_waits_in_the_job_until_0800(monkeypatch, tmp_pa
     assert result["outcome"] == "delivered" and tg.sent
     assert len(slept) == 1 and 43 * 60 <= slept[0] <= 44 * 60 + 1
     assert clock["now"] >= dhaka(8, 0, day=23)
+
+
+def test_an_evening_tick_starts_tomorrows_wait_after_a_given_up_day(settings):
+    """Today hit the failure limit (e.g. a bad secret all day, fixed in the
+    evening): a tick between 21:00 and 22:00 still starts tonight's wait."""
+    state = state_with(None, failed=settings.schedule.max_runs_per_day, key="2026-10-30")
+    d = decide(state, dhaka(21, 30, day=30), settings, overnight=True)
+    assert d.sleep and not d.run, d.reason
+    # Not given up and unsent before 22:00: today's edition is still sent late.
+    d = decide(state_with(None, key="2026-10-30"), dhaka(21, 30, day=30), settings, overnight=True)
+    assert d.run and not d.sleep, d.reason

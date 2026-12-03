@@ -15,18 +15,29 @@ with no subscribers. Nothing is encrypted unless ``BCS_ENCRYPT_PRIVATE`` is set
 (the workflow sets it, and commits both files together); without it the state
 stays a single plain file, as before.
 
-Keys: the ``STATE_KEY`` secret or, when that isn't set, ``TELE_BOT_TOKEN``.
-``STATE_KEY`` may hold several values separated by commas or spaces: the first
-encrypts, and every value (as a state key and as an old bot token) plus the
-current bot token is tried for decrypting. So:
+Keys: the ``STATE_KEY`` secret or, when that isn't set, ``TELE_BOT_TOKEN``
+(the run log warns about that: whoever ever gets the token could decrypt every
+committed copy). ``STATE_KEY`` may hold several values separated by commas or
+new lines: the first encrypts, and every value (as a state key and as an old
+bot token) plus the current bot token is tried for decrypting. A file that was
+not encrypted with the first key is re-encrypted on the next run that saves
+the state (the log says so). So:
 
-- add STATE_KEY later: the next run re-encrypts the file with it;
-- change the bot token (without STATE_KEY): put the OLD token in STATE_KEY;
-- change STATE_KEY: put the new value first, keep the old one after it until
-  a run has re-encrypted the file, then remove it.
+- add STATE_KEY later: the next run that saves re-encrypts the file with it;
+- change the bot token: first add the old token after the current STATE_KEY
+  ("<STATE_KEY>,<OLD token>"), or, while STATE_KEY isn't set, set it to
+  "<new long random value>,<OLD token>". A value shaped like a bot token is
+  only ever used to decrypt, never to encrypt;
+- change STATE_KEY: put the new value first and keep the old one after it
+  until a ``status`` run, started after a run that saved the state, reports
+  the file as "encrypted with the current key".
+
+GitHub secrets can't be read back: keep a copy of STATE_KEY elsewhere, since
+without it the encrypted list can't be opened.
 
 Keys are stretched with scrypt, so a short STATE_KEY can't be guessed quickly
-from the public file; still, use a long random value.
+from the public file; still, use a long random value (the log warns below 20
+characters).
 """
 
 from __future__ import annotations
@@ -38,6 +49,10 @@ import re
 
 FORMAT_VERSION = 1
 SCRYPT = {"n": 2**14, "r": 8, "p": 1}
+MIN_STATE_KEY_LENGTH = 20
+# What a Telegram bot token looks like (the bot's id, a colon, 35 characters),
+# to recognise an old token listed in STATE_KEY.
+_BOT_TOKEN = re.compile(r"\d{6,12}:[A-Za-z0-9_-]{35}")
 
 
 class PrivacyError(Exception):
@@ -55,17 +70,54 @@ class Cipher:
     def __init__(self, state_key: str = "", bot_token: str = ""):
         from cryptography.fernet import Fernet, MultiFernet
 
-        values = [v for v in re.split(r"[\s,]+", state_key or "") if v]
+        # Commas or new lines only: a passphrase with spaces stays one key.
+        listed = [v.strip() for v in re.split(r"[,\n]+", state_key or "") if v.strip()]
+        # An old bot token listed in STATE_KEY (to open a file written before a
+        # token change) only ever decrypts: a token may have been changed
+        # because it leaked, so it must never become the encrypting key.
+        old_tokens = [v for v in listed if _BOT_TOKEN.fullmatch(v)]
+        values = [v for v in listed if v not in old_tokens]
+        if old_tokens and not values and not bot_token:
+            raise PrivacyError(
+                "STATE_KEY lists only old bot tokens and TELE_BOT_TOKEN is not set, so there is no key to encrypt the "
+                "subscriber file with. Put a long random value first in STATE_KEY."
+            )
         keys: list[bytes] = []
         for value in values:
             keys += [_derive("state-key", value), _derive("bot-token", value)]
         if bot_token:
             keys.append(_derive("bot-token", bot_token))
+        for value in old_tokens:
+            keys += [_derive("bot-token", value), _derive("state-key", value)]
         keys = list(dict.fromkeys(keys))
         if not keys:
             raise PrivacyError("No key for the encrypted subscriber file: set the STATE_KEY secret (or TELE_BOT_TOKEN).")
+        self._primary = Fernet(keys[0])
         self._fernet = MultiFernet([Fernet(k) for k in keys])
         self.key_source = "STATE_KEY" if values else "TELE_BOT_TOKEN"
+        self.warnings: list[str] = [
+            f"STATE_KEY value {i} looks like a bot token, so it is only used to decrypt older files, never to encrypt."
+            for i, v in enumerate(listed, start=1) if v in old_tokens
+        ]
+        if not values:
+            lead = "STATE_KEY lists only old bot tokens" if old_tokens else "STATE_KEY is not set"
+            self.warnings.append(
+                f"{lead}, so the subscriber file is encrypted with a key derived from the bot token: anyone "
+                "who ever gets the token could decrypt every committed copy, and changing the token later needs it "
+                "listed in STATE_KEY. Put a long random value first in STATE_KEY."
+            )
+        elif len(values[0]) < MIN_STATE_KEY_LENGTH:
+            self.warnings.append(f"STATE_KEY is shorter than {MIN_STATE_KEY_LENGTH} characters; use a long random value.")
+
+    def is_current(self, token: bytes) -> bool:
+        """Whether ``token`` was encrypted with the first (current) key."""
+        from cryptography.fernet import InvalidToken
+
+        try:
+            self._primary.decrypt(token)
+            return True
+        except InvalidToken:
+            return False
 
     def encrypt(self, data: bytes) -> bytes:
         return self._fernet.encrypt(data)
@@ -78,8 +130,9 @@ class Cipher:
         except InvalidToken as exc:
             raise PrivacyError(
                 "The encrypted subscriber file can't be decrypted with the configured keys. If TELE_BOT_TOKEN "
-                "or STATE_KEY was changed, add the previous value to the STATE_KEY secret (several values may "
-                "be listed, separated by commas). Nothing was overwritten."
+                "or STATE_KEY was changed, set the STATE_KEY secret to a new long random value followed by the "
+                "previous token or key, separated by a comma ('<new random value>,<previous value>'). Nothing "
+                "was overwritten."
             ) from exc
 
 
@@ -132,7 +185,7 @@ def stub(private: dict, token: bytes, filename: str) -> dict:
 
 def masked(sub: dict) -> str:
     """A subscriber as shown in (public) logs: first letter of the name and the
-    last three digits of the chat id, e.g. ``S… #929``."""
+    last three digits of the chat id, e.g. ``R… #101``."""
     name = str(sub.get("name") or "?").strip() or "?"
     chat = str(sub.get("chat_id") or "")
     return f"{name[0]}… #{chat[-3:]}" if chat else f"{name[0]}…"

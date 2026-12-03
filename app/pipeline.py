@@ -77,7 +77,12 @@ PARALLEL_FROM = 10
 # Save delivery progress after this many confirmed messages (a crash resends
 # at most these).
 CHECKPOINT_EVERY = 25
+# A feed problem is mentioned in the edition after this many failed reads in a
+# row that also span this many hours: the overnight wait reads the feeds every
+# couple of hours, so a count alone would flag a short outage. A day, less a
+# margin because the daily build's start time varies by a few minutes.
 SOURCE_FAILURE_ALERT = 3
+SOURCE_FAILURE_ALERT_HOURS = 23
 # Stories delivered within this many days are shown to screening so repeats
 # of them are rejected (genuine follow-ups with a new development are kept).
 RECENT_DAYS = 7
@@ -385,7 +390,7 @@ class Pipeline:
             unprocessed if partial_reasons else 0,
             self.sources,
             self.s.edition.mcq_count,
-            notices=self._model_notices() + self._source_notices(),
+            notices=self._model_notices() + self._source_notices(now),
             extra=manual,
             since_last=earlier_today,
             quiz_count=len(quiz_polls),
@@ -511,16 +516,29 @@ class Pipeline:
             h["last_attempt"] = iso(now)
             if r.ok:
                 h.update(last_success=iso(now), consecutive_failures=0, last_item_count=r.item_count, last_warnings=r.warnings[:5])
+                h.pop("failing_since", None)
             else:
+                if not h.get("consecutive_failures"):
+                    h["failing_since"] = iso(now)
+                else:
+                    since, worked = parse_iso(h.get("failing_since")), parse_iso(h.get("last_success"))
+                    if since is None or (worked is not None and worked > since):
+                        # Missing (failing since before this field existed) or
+                        # stale (left by older code): the last success bounds it.
+                        h["failing_since"] = h.get("last_success")
                 h.update(last_failure=iso(now), last_error=self.s.secrets.redact(str(r.error))[:300])
                 h["consecutive_failures"] = int(h.get("consecutive_failures", 0)) + 1
 
-    def _source_notices(self) -> list[str]:
+    def _source_notices(self, now: datetime) -> list[str]:
+        """Feeds that have failed for about a day (see SOURCE_FAILURE_ALERT)."""
         notices = []
         for src in self.sources:
             h = self.state["source_health"].get(src.id, {})
-            if src.collectable and h.get("consecutive_failures", 0) >= SOURCE_FAILURE_ALERT:
-                notices.append(f"উৎস সমস্যা: {src.name} পরপর {h['consecutive_failures']} বার ব্যর্থ — কনফিগারেশন যাচাই করুন।")
+            if not src.collectable or h.get("consecutive_failures", 0) < SOURCE_FAILURE_ALERT:
+                continue
+            since = parse_iso(h.get("failing_since"))
+            if since is None or now - since >= timedelta(hours=SOURCE_FAILURE_ALERT_HOURS):
+                notices.append(f"উৎস সমস্যা: {src.name} থেকে এক দিনের বেশি সময় ধরে খবর আনা যাচ্ছে না।")
         return notices
 
     # ------------------------------------------------------------------ Stage C
@@ -1244,7 +1262,7 @@ class Pipeline:
                 if exc.recipient_gone:
                     deactivate(self.state, sub["chat_id"], "unreachable (blocked bot or left)", utcnow())
                 else:
-                    self._error(f"Could not send failure notice to {sub.get('name', '?')}: {exc}")
+                    self._error(f"Could not send failure notice to {masked(sub)}: {exc}")
         if delivered:
             edition["failure_notified"] = True
             result.outcome = "failure_notified"

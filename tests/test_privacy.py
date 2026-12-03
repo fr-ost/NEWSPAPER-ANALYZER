@@ -13,7 +13,8 @@ from app.state import StateLockedError, StateStore, empty_state
 from .conftest import NOW, FakeTelegram
 
 TOKEN = "123456:test-telegram-token"
-IDS = ("1033339929", "1679140572")
+# Made-up ids and names (never real subscribers: this file is public).
+IDS = ("900000101", "900000202")
 NAMES = ("Rahim Uddin", "Karim Chowdhury")
 
 
@@ -105,16 +106,105 @@ def test_plain_state_is_encrypted_on_the_first_save(tmp_path):
     assert set(StateStore(path, cipher=Cipher("", TOKEN)).load()["subscribers"]) == set(IDS)
 
 
-def test_plain_subscribers_win_over_a_stale_encrypted_file(tmp_path):
-    """A run without encryption (e.g. a local run) wrote plain subscribers
-    after the encrypted file: the plain copy is newer and is used."""
+def test_plain_records_next_to_the_encrypted_file_are_merged_never_lost(tmp_path):
+    """Plain subscribers next to the encrypted file come from older code (e.g.
+    after a revert: an empty list, plus whoever pressed Start meanwhile) or a
+    hand edit. Nothing is dropped; per chat id the more recently changed
+    record wins."""
+    path = tmp_path / "state.json"
+    NEW_ID = "900000555"  # long enough never to appear by chance in the stub's hash
+    StateStore(path, cipher=Cipher("", TOKEN)).save(people_state())
+    raw = json.loads(path.read_text())
+    assert raw["subscribers"] == {}  # older code reads "no subscribers", not "corrupt"
+    raw["subscribers"] = {
+        NEW_ID: {"chat_id": NEW_ID, "name": "New", "type": "private", "status": "active", "joined_at": "x"},
+        IDS[0]: {"chat_id": IDS[0], "name": NAMES[0], "type": "private", "status": "inactive",
+                 "joined_at": "2026-11-01T00:00:00+00:00", "left_at": "2026-12-02T00:00:00+00:00"},
+    }
+    raw["editions"]["2026-12-01"]["deliveries"] = {NEW_ID: {"status": "done"}}
+    path.write_text(json.dumps(raw))
+    store = StateStore(path, cipher=Cipher("", TOKEN))
+    state = store.load()
+    assert set(state["subscribers"]) == {NEW_ID, *IDS}
+    assert state["subscribers"][IDS[0]]["status"] == "inactive"
+    assert set(state["editions"]["2026-12-01"]["deliveries"]) == {NEW_ID, *IDS}
+    store.save(state)
+    assert_no_personal_data(path)
+    assert NEW_ID not in path.read_text()
+    again = StateStore(path, cipher=Cipher("", TOKEN)).load()
+    assert set(again["subscribers"]) == {NEW_ID, *IDS}
+
+
+def test_an_empty_plain_list_never_wipes_the_encrypted_one(tmp_path):
     path = tmp_path / "state.json"
     StateStore(path, cipher=Cipher("", TOKEN)).save(people_state())
-    newer = people_state()
-    newer["subscribers"]["555"] = {"chat_id": "555", "name": "New", "type": "private", "status": "active", "joined_at": "x"}
-    StateStore(path).save(newer)
+    raw = json.loads(path.read_text())
+    raw.pop("private")  # e.g. older code rewrote the file without the stub
+    path.write_text(json.dumps(raw))
     state = StateStore(path, cipher=Cipher("", TOKEN)).load()
-    assert "555" in state["subscribers"]
+    assert set(state["subscribers"]) == set(IDS)
+    # Without the key, a run stops rather than going on with the empty list.
+    with pytest.raises(StateLockedError):
+        StateStore(path).load()
+
+
+def test_older_code_reads_the_public_file_as_a_valid_state(tmp_path):
+    """validate() is unchanged from before the encryption: the public file
+    passes it (no subscribers), so older code never 'starts fresh' over it."""
+    from app.state import validate
+
+    path = tmp_path / "state.json"
+    StateStore(path, cipher=Cipher("", TOKEN)).save(people_state())
+    data = validate(json.loads(path.read_text()))
+    assert data["subscribers"] == {} and "2026-12-01" in data["editions"]
+
+
+def test_a_file_under_an_older_key_is_re_encrypted_with_the_current_one(tmp_path):
+    path = tmp_path / "state.json"
+    StateStore(path, cipher=Cipher("", TOKEN)).save(people_state())  # bot-token key
+    old = (tmp_path / "state.private.enc").read_bytes()
+    store = StateStore(path, cipher=Cipher("a-long-random-state-key-1234", TOKEN))
+    store.save(store.load())  # nothing changed, but the key did
+    assert (tmp_path / "state.private.enc").read_bytes() != old
+    # The old token is no longer needed.
+    assert set(StateStore(path, cipher=Cipher("a-long-random-state-key-1234", "")).load()["subscribers"]) == set(IDS)
+    # And an unchanged file under the current key is left as it is.
+    current = (tmp_path / "state.private.enc").read_bytes()
+    store = StateStore(path, cipher=Cipher("a-long-random-state-key-1234", ""))
+    store.save(store.load())
+    assert (tmp_path / "state.private.enc").read_bytes() == current
+
+
+def test_state_key_values_split_on_commas_only_and_weak_keys_warn():
+    data = b"x"
+    token = Cipher("correct horse battery staple", "").encrypt(data)
+    with pytest.raises(PrivacyError):
+        Cipher("correct", "").decrypt(token)  # a passphrase with spaces is one key
+    assert Cipher("other-key-value-123456\ncorrect horse battery staple", "").decrypt(token) == data
+    assert Cipher("", TOKEN).warnings and "STATE_KEY is not set" in Cipher("", TOKEN).warnings[0]
+    assert Cipher("short-key", "").warnings
+    assert Cipher("a-long-random-state-key-1234", TOKEN).warnings == []
+
+
+def test_a_failed_failure_notice_logs_no_name(make_pipeline, settings):
+    from app.telegram_delivery import TelegramError
+
+    class Failing(FakeTelegram):
+        def send_message(self, chat_id, text):
+            if text.startswith("⚠️") or "পাঠানো যায়নি" in text:
+                raise TelegramError("Telegram server error 502: Bad Gateway")
+            return super().send_message(chat_id, text)
+
+    pipe = make_pipeline(telegram=Failing(subscribers=0))
+    pipe.state["subscribers"] = people_state()["subscribers"]
+    edition = {"date": "2026-12-02", "status": "building"}
+    from datetime import date
+
+    pipe._fail(edition, date(2026, 12, 2), "no_sources", 0)
+    text = " ".join(pipe.errors)
+    assert "Could not send failure notice" in text
+    for value in IDS + NAMES:
+        assert value not in text
 
 
 @pytest.mark.parametrize("problem", ["missing", "wrong-key", "no-cipher", "garbage"])
@@ -155,7 +245,7 @@ def test_gate_bookkeeping_keeps_the_encrypted_file(settings):
 
 
 def test_masked_names_for_public_logs():
-    assert masked({"name": "Shahriar", "chat_id": "1679140572"}) == "S… #572"
+    assert masked({"name": "Rahim", "chat_id": "900000572"}) == "R… #572"
     assert masked({"name": "", "chat_id": ""}) == "?…"
 
 
@@ -165,6 +255,8 @@ def test_settings_read_and_redact_the_state_key(env_vars):
     s = load_settings(env={**env_vars, "STATE_KEY": "first-key-123, second-key-456", "BCS_ENCRYPT_PRIVATE": "1"})
     assert s.secrets.encrypt_private is True
     assert s.secrets.redact("x first-key-123 y second-key-456") == "x *** y ***"
+    phrase = load_settings(env={**env_vars, "STATE_KEY": "correct horse battery staple"})
+    assert phrase.secrets.redact("key: correct horse battery staple; correct answer") == "key: ***; correct answer"
     assert load_settings(env=env_vars).secrets.encrypt_private is False
 
 
@@ -187,3 +279,128 @@ def test_delivery_with_encryption_leaves_no_personal_data(make_pipeline, setting
 
 def test_dry_runs_and_local_runs_keep_one_plain_file(settings):
     assert cli.state_cipher(settings) is None
+
+
+def test_an_old_bot_token_in_state_key_never_encrypts():
+    """After a (possibly leaked) token is changed, listing it in STATE_KEY opens
+    the old file, but new files are encrypted with another key."""
+    old = "123456789:" + "A" * 35  # the real shape: bot id, colon, 35 characters
+    new = "987654321:" + "B" * 35
+    before = Cipher("", old).encrypt(b"x")
+    after_change = Cipher(old, new)
+    assert after_change.decrypt(before) == b"x"
+    token = after_change.encrypt(b"y")
+    with pytest.raises(PrivacyError):
+        Cipher(old, "").decrypt(token)  # the leaked token can't open new files
+    assert Cipher("", new).decrypt(token) == b"y"
+    assert any("value 1 looks like a bot token" in w for w in after_change.warnings)
+    assert any("lists only old bot tokens" in w for w in after_change.warnings)
+    # With a random value first, that value encrypts.
+    token = Cipher("a-long-random-state-key-1234," + old, new).encrypt(b"z")
+    assert Cipher("a-long-random-state-key-1234", "").decrypt(token) == b"z"
+    # Nothing else to encrypt with: refuse rather than use the old token.
+    with pytest.raises(PrivacyError, match="only old bot tokens"):
+        Cipher(old, "")
+
+
+def test_a_passphrase_with_a_colon_is_not_taken_for_a_bot_token():
+    old_key = "a-long-random-state-key-1234"
+    file = Cipher(old_key, "").encrypt(b"x")
+    rotating = Cipher("20261203:my-new-subscriber-list-key," + old_key, "")
+    assert rotating.decrypt(file) == b"x" and not rotating.warnings
+    assert Cipher("20261203:my-new-subscriber-list-key", "").decrypt(rotating.encrypt(b"y")) == b"y"
+
+
+def test_unfinished_delivery_records_keep_all_progress(tmp_path):
+    path = tmp_path / "state.json"
+    a, b = IDS
+    encrypted, plain = people_state(), people_state()
+    encrypted["editions"]["2026-12-01"]["deliveries"] = {a: {"status": "pending", "sent": {"0": 1001}, "attempts": 1, "pdf_message_id": 7}}
+    plain["editions"]["2026-12-01"]["deliveries"] = {a: {"status": "pending", "sent": {"1": 1002}, "attempts": 0}}
+    _plain_next_to_encrypted(path, encrypted, plain)
+    record = StateStore(path, cipher=Cipher("", TOKEN)).load()["editions"]["2026-12-01"]["deliveries"][a]
+    assert record == {"status": "pending", "sent": {"0": 1001, "1": 1002}, "attempts": 1, "pdf_message_id": 7}
+
+
+def test_status_shows_whether_the_file_is_under_the_current_key(tmp_path):
+    path = tmp_path / "state.json"
+    StateStore(path, cipher=Cipher("", TOKEN)).save(people_state())
+    store = StateStore(path, cipher=Cipher("", TOKEN))
+    store.load()
+    assert store.key_current is True
+    store = StateStore(path, cipher=Cipher("a-long-random-state-key-1234", TOKEN))
+    store.load()
+    assert store.key_current is False
+    plain = StateStore(tmp_path / "plain.json")
+    plain.save(people_state())
+    plain.load()
+    assert plain.key_current is None
+
+def _plain_next_to_encrypted(path, encrypted: dict, plain: dict) -> None:
+    StateStore(path, cipher=Cipher("", TOKEN)).save(encrypted)
+    StateStore(path).save(plain)  # e.g. an old state.json restored next to the encrypted file
+
+
+def test_a_stale_plain_list_never_brings_back_someone_who_left(tmp_path):
+    """Per chat id the record changed last wins, whichever side it is on."""
+    path = tmp_path / "state.json"
+    a, b = IDS
+    current = people_state()
+    current["subscribers"][a].update(status="inactive", left_at="2026-12-06T00:00:00+00:00", left_reason="/stop")
+    stale = people_state()  # a snapshot from before A left...
+    stale["subscribers"][b].update(status="inactive", left_at="2026-12-07T00:00:00+00:00", left_reason="/stop")  # ...but B left later
+    _plain_next_to_encrypted(path, current, stale)
+    subs = StateStore(path, cipher=Cipher("", TOKEN)).load()["subscribers"]
+    assert subs[a]["status"] == "inactive" and subs[a]["left_at"].startswith("2026-12-06")
+    assert subs[b]["status"] == "inactive"
+    # Joining again counts as a change too.
+    rejoined = people_state()
+    rejoined["subscribers"][a].update(joined_at="2026-12-08T00:00:00+00:00")
+    _plain_next_to_encrypted(path, current, rejoined)
+    assert StateStore(path, cipher=Cipher("", TOKEN)).load()["subscribers"][a]["status"] == "active"
+
+
+def test_merged_delivery_records_never_resend(tmp_path):
+    path = tmp_path / "state.json"
+    a, b = IDS
+    encrypted, plain = people_state(), people_state()
+    encrypted["editions"]["2026-12-01"]["deliveries"] = {a: {"status": "done"}, b: {"status": "pending"}}
+    plain["editions"]["2026-12-01"]["deliveries"] = {a: {"status": "pending"}, b: {"status": "done"}}
+    _plain_next_to_encrypted(path, encrypted, plain)
+    deliveries = StateStore(path, cipher=Cipher("", TOKEN)).load()["editions"]["2026-12-01"]["deliveries"]
+    assert deliveries == {a: {"status": "done"}, b: {"status": "done"}}
+
+
+def test_the_older_key_warning_lasts_until_a_saved_run(tmp_path, caplog):
+    """The load-time warning says the file is still under the old key; only a
+    save re-encrypts it (and says so). A run that never saves (status) leaves
+    it as it was, so the warning stays until a later run."""
+    import logging
+
+    path = tmp_path / "state.json"
+    StateStore(path, cipher=Cipher("", TOKEN)).save(people_state())
+    before = (tmp_path / "state.private.enc").read_bytes()
+    rotated = Cipher("a-long-random-state-key-1234", TOKEN)
+    with caplog.at_level(logging.INFO, logger="app.state"):
+        StateStore(path, cipher=rotated).load()  # e.g. a status run
+    assert "still encrypted with an older key" in caplog.text and "re-encrypted" not in caplog.text
+    assert (tmp_path / "state.private.enc").read_bytes() == before
+    caplog.clear()
+    with caplog.at_level(logging.INFO, logger="app.state"):
+        store = StateStore(path, cipher=rotated)
+        store.save(store.load())
+    assert "re-encrypted with the current key" in caplog.text
+    caplog.clear()
+    with caplog.at_level(logging.INFO, logger="app.state"):
+        StateStore(path, cipher=rotated).load()
+    assert "older key" not in caplog.text
+
+
+def test_status_reports_the_subscriber_file_key(settings, capsys):
+    s = replace(settings, secrets=replace(settings.secrets, encrypt_private=True))
+    StateStore(s.state_path, cipher=cli.state_cipher(s)).save(people_state())
+    capsys.readouterr()
+    assert cli.cmd_status(s, None) == 0
+    out = capsys.readouterr().out
+    assert '"subscriber_file": "encrypted with the current key"' in out and '"active_subscribers": 2' in out
+    assert all(value not in out for value in IDS + NAMES)
