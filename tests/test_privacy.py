@@ -252,6 +252,8 @@ def test_settings_read_and_redact_the_state_key(env_vars):
     s = load_settings(env={**env_vars, "STATE_KEY": "first-key-123, second-key-456", "BCS_ENCRYPT_PRIVATE": "1"})
     assert s.secrets.encrypt_private is True
     assert s.secrets.redact("x first-key-123 y second-key-456") == "x *** y ***"
+    phrase = load_settings(env={**env_vars, "STATE_KEY": "correct horse battery staple"})
+    assert phrase.secrets.redact("key: correct horse battery staple; correct answer") == "key: ***; correct answer"
     assert load_settings(env=env_vars).secrets.encrypt_private is False
 
 

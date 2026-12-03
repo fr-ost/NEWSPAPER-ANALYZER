@@ -229,8 +229,9 @@ class Secrets:
     def redact(self, text: str) -> str:
         """Remove any secret value that leaked into ``text`` (e.g. an exception)."""
         values = [self.gemini_api_key, self.openai_api_key, self.telegram_bot_token, self.bot_invite_code]
-        values += [v for v in re.split(r"[\s,]+", self.state_key) if v]
-        for value in values:
+        # STATE_KEY values are separated like app.privacy.Cipher does: commas or new lines.
+        values += [v.strip() for v in re.split(r"[,\n]+", self.state_key) if v.strip()]
+        for value in sorted(values, key=len, reverse=True):  # a longer secret may contain a shorter one
             if value and len(value) >= 6:
                 text = text.replace(value, "***")
         return text
