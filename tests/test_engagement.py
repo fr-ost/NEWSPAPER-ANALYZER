@@ -232,14 +232,28 @@ def test_second_gk_round_fills_stories_left_without(settings):
 
     item = {"statement": "জাতিসংঘ ১৯৪৫ সালে প্রতিষ্ঠিত হয়।", "question": "জাতিসংঘ কোন সালে প্রতিষ্ঠিত হয়?", "answer": "১৯৪৫", "answer_en": "1945", "kind": "year"}
     item2 = {"statement": "বিশ্বব্যাংকের সদর দপ্তর ওয়াশিংটন ডিসিতে।", "question": "বিশ্বব্যাংকের সদর দপ্তর কোথায়?", "answer": "ওয়াশিংটন ডিসি", "answer_en": "Washington", "kind": "place"}
+    audit_ok = {"items": [{"id": "a1", "verdict": "true", "static": True, "contested": False, "contradicts_story": False, "restates_story": False}]}
     prov = ScriptedProvider([
-        {"items": [{**item, "story": "s1"}]}, {"answers": [{"id": "g1", "answer_en": "1945", "sure": True}]},
-        {"items": [{**item2, "story": "s1"}]}, {"answers": [{"id": "g1", "answer_en": "Washington", "sure": True}]},
+        {"items": [{**item, "story": "s1"}]}, {"answers": [{"id": "g1", "answer_en": "1945", "sure": True, "static": True}]}, audit_ok,
+        {"items": [{**item2, "story": "s1"}]}, {"answers": [{"id": "g1", "answer_en": "Washington", "sure": True, "static": True}]}, audit_ok,
     ])
     out = enrich_static_gk(build_client(settings, prov, sleep=no_sleep), [st("a", "জাতিসংঘের অধিবেশন"), st("b", "বিশ্বব্যাংকের ঋণ")])
-    assert [r.task for r in prov.requests] == ["static_gk", "static_gk_check", "static_gk", "static_gk_check"]
-    assert "SECOND TRY" in prov.requests[2].prompt and "জাতিসংঘের অধিবেশন" not in prov.requests[2].prompt
+    assert [r.task for r in prov.requests] == ["static_gk", "static_gk_check", "static_gk_audit"] * 2
+    second = prov.requests[3].prompt
+    assert "SECOND TRY" in second and "জাতিসংঘের অধিবেশন" not in second
+    # The second round no longer asks for the trivia it used to produce.
+    assert "No capitals, headquarters or abbreviations" in second and "(capital," not in second
     assert set(out.items) == {"a", "b"}
+
+
+def test_second_gk_round_needs_budget_for_all_its_calls(settings):
+    """Propose, check and audit, with the MCQs still to come: below five calls
+    left, the stories stay without GK rather than run out mid-way."""
+    st = {"event_id": "a", "primary_url": "https://example.com", "primary_source": "X",
+          "analysis": {"headline_bn": "জাতিসংঘের অধিবেশন", "what_happened": "", "categories": ["economy"], "key_facts": []}}
+    client = build_client(replace(settings, llm=replace(settings.llm, max_calls_per_run=5)), ScriptedProvider([{"items": []}]), sleep=no_sleep)
+    out = enrich_static_gk(client, [st])
+    assert client.calls_made == 1 and out.items == {}
 
 
 def test_cost_estimate_counts_cached_input_cheaper(make_pipeline):

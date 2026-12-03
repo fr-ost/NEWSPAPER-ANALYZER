@@ -33,7 +33,8 @@ from .analysis import AnalysisInput, AnalysisRejected, analyse
 from .collector import FeedItem, SourceReport, collect, load_fixture_items
 from .config import Settings
 from .deduplicator import assign_events, distinctive_numbers, merge_groups, same_story
-from .enrichment import enrich_static_gk
+from .enrichment import MEMORY_DAYS as GK_MEMORY_DAYS
+from .enrichment import enrich_static_gk, gk_problem
 from .extractor import FULL, Extraction, choose_analysis_input
 from .llm import (
     FallbackClient,
@@ -45,16 +46,18 @@ from .llm import (
     TransientLLMError,
 )
 from .privacy import masked
-from .questions import as_quiz_poll, generate_mcqs, generate_mcqs_from_pool
+from .questions import as_quiz_poll, asked_before, generate_mcqs, generate_mcqs_from_pool, recent_mcqs, record_mcqs
 from .render import PDF_CSS, bn_date, bn_month, esc, feedback_poll, render_edition, render_failure_notice, render_pdf_html
 from .revision import (
     digest_story,
     entries_between,
+    gk_lookup,
     is_weekly_day,
     previous_month,
     record_digest,
     render_monthly_pdf_html,
     render_weekly,
+    sent_gk,
     top_entries,
     weekly_fact_pool,
 )
@@ -328,10 +331,10 @@ class Pipeline:
         self._analyse(now)
         self._save()
         stories = self._select(now)
-        self._enrich(stories)
+        self._enrich(stories, ed_date)
         self._save()
         self._log_selection(stories)
-        mcqs, mcq_problem = self._questions(stories)
+        mcqs, mcq_problem = self._questions(stories, ed_date)
 
         unprocessed = self._unprocessed_count(now)
         partial_reasons: list[str] = []
@@ -375,7 +378,7 @@ class Pipeline:
             text_mcqs = [q for q, p in converted if p is None]
         weekly = self._weekly(ed_date, stories, manual)
         weekly_sections = render_weekly(
-            [tuple(e) for e in weekly["entries"]], date.fromisoformat(weekly["from"]), ed_date, weekly["mcqs"]
+            [tuple(e) for e in weekly["entries"]], date.fromisoformat(weekly["from"]), ed_date, weekly["mcqs"], gk_lookup(self.state)
         ) if weekly else []
         sections = render_edition(
             ed_date,
@@ -806,32 +809,56 @@ class Pipeline:
         return None
 
     # ------------------------------------------------------------------ Stage F2
-    def _enrich(self, stories: list[dict]) -> None:
-        """Related static GK for the stories being sent (optional extra: two
-        calls, the second a blind check). Never blocks or delays the edition."""
+    def _check_provider(self) -> str:
+        """The provider for check calls (llm.check_provider) when its key is
+        configured, else "" (normal order)."""
+        name = self.s.llm.check_provider
+        return name if name and name in getattr(self.llm, "provider_names", []) else ""
+
+    def _enrich(self, stories: list[dict], ed_date: date) -> None:
+        """Related static GK for the stories being sent (optional extra:
+        propose, blind check, audit). GK stored with a story from an earlier
+        run is re-checked under today's rules first. Never blocks or delays
+        the edition."""
+        for st in stories:
+            stored = st["analysis"].get("static_gk")
+            if stored:
+                st["analysis"]["static_gk"] = [
+                    g for g in stored
+                    if isinstance(g, dict) and not gk_problem(g.get("statement"), ed_date, g.get("question") or "", g.get("answer_en") or "")
+                ]
         todo = [st for st in stories if "static_gk" not in st["analysis"]]
         if not todo or self.llm_stop_reason or self.llm.quota_exhausted:
             return
-        if getattr(self.llm, "remaining_calls", 3) < 3:  # keep one call for the MCQs
+        if getattr(self.llm, "remaining_calls", 5) < 5:  # three GK calls, then the MCQs and their check
             log.info("Static GK skipped: model call budget nearly used")
             return
+        sent = sent_gk(self.state, ed_date - timedelta(days=GK_MEMORY_DAYS), ed_date)
         try:
-            outcome = enrich_static_gk(self.llm, todo)
+            outcome = enrich_static_gk(
+                self.llm, todo, today=ed_date, recent=[(a_en, q) for _st, q, _a, a_en in sent if q and a_en],
+                avoid=list(dict.fromkeys(g[0] for g in sent)), prefer=self._check_provider(),
+            )
         except Exception as exc:  # an optional section must never cost the edition
             self._error(f"Static GK skipped: {type(exc).__name__}: {exc}")
             return
+        log.info("Static GK: proposed by %s, checked by %s, audited by %s",
+                 outcome.proposed_by or "-", outcome.checked_by or "-", outcome.audited_by or "-")
+        if outcome.checked_by and outcome.checked_by == outcome.proposed_by and len(getattr(self.llm, "provider_names", [])) > 1:
+            log.warning("Static GK check ran on the proposer's model (%s)", outcome.checked_by)
         for st in todo:
             st["analysis"]["static_gk"] = outcome.items.get(st["event_id"], [])
 
     # ------------------------------------------------------------------ Stage G
-    def _questions(self, stories: list[dict]) -> tuple[list[dict], str | None]:
+    def _questions(self, stories: list[dict], ed_date: date) -> tuple[list[dict], str | None]:
         count = self.s.edition.mcq_count
         if not stories or count <= 0:
             return [], None
         if self.llm_stop_reason or self.llm.quota_exhausted:
             return [], "AI কোটা/ত্রুটির কারণে MCQ তৈরি করা যায়নি।"
         try:
-            outcome = generate_mcqs(self.llm, stories, count)
+            # Facts quizzed in the last 30 days are not asked again.
+            outcome = generate_mcqs(self.llm, stories, count, history=recent_mcqs(self.state, ed_date), prefer=self._check_provider())
         except QuotaExhaustedError as exc:
             self.llm_stop_reason = "quota"
             self._error(f"MCQ generation stopped: {exc}")
@@ -839,6 +866,7 @@ class Pipeline:
         except Exception as exc:  # LLMError, or a reply our checks didn't expect
             self._error(f"MCQ generation failed: {type(exc).__name__}: {exc}")
             return [], "MCQ তৈরিতে ত্রুটি হয়েছে।"
+        log.info("MCQs: %d chosen; answer key checked by %s", len(outcome.questions), outcome.checked_by or "the rules only")
         return outcome.questions, None
 
     # ------------------------------------------------------------------ delivery
@@ -968,8 +996,15 @@ class Pipeline:
         top = top_entries(entries, rv.weekly_stories)
         mcqs: list[dict] = []
         if rv.weekly_mcqs > 0 and not self.llm_stop_reason and not self.llm.quota_exhausted and getattr(self.llm, "remaining_calls", 1) >= 1:
+            pool = weekly_fact_pool(top, today=ed_date, lookup=gk_lookup(self.state))
+            # Skip facts already quizzed this week, unless that leaves too few.
+            fresh = [f for f in pool if not asked_before(f, recent_mcqs(self.state, ed_date, since=first))]
+            if len(fresh) >= 2 * rv.weekly_mcqs:
+                pool = fresh
             try:
-                mcqs = generate_mcqs_from_pool(self.llm, weekly_fact_pool(top), rv.weekly_mcqs, max_gk=rv.weekly_mcqs // 2, max_figures=2).questions
+                mcqs = generate_mcqs_from_pool(
+                    self.llm, pool, rv.weekly_mcqs, max_gk=rv.weekly_mcqs // 2, max_figures=1, prefer=self._check_provider()
+                ).questions
             except Exception as exc:  # optional: the revision still goes out without its quiz
                 self._error(f"Weekly MCQs skipped: {type(exc).__name__}: {exc}")
         return {"from": first.isoformat(), "to": ed_date.isoformat(), "entries": [list(e) for e in top], "mcqs": mcqs}
@@ -1213,6 +1248,9 @@ class Pipeline:
                 self.state["events"][eid]["status"] = "included"
                 self.state["events"][eid]["included_in"] = key
         self._record_digest(edition)
+        # Only quizzes that actually went out are remembered (30 days).
+        record_mcqs(self.state, edition.get("edition_date") or key[:10],
+                    list(edition.get("mcqs") or []) + list((edition.get("weekly") or {}).get("mcqs") or []))
         self.state["last_successful_edition"] = key
         self._save()
         result.outcome = "delivered"

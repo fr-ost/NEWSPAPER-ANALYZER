@@ -149,6 +149,10 @@ class LLMConfig:
     provider: str = "openai"
     # Tried in order when the primary provider is out of credit/quota or failing.
     fallback_providers: tuple[str, ...] = ("gemini",)
+    # Tried first for check calls (static-GK check and audit, MCQ answer key) so
+    # a second model reviews the first one's work; only if its key is set.
+    # "" = the normal order.
+    check_provider: str = "gemini"
     openai_model: str = "gpt-5.4-mini"
     openai_api_base: str = "https://api.openai.com/v1"
     openai_reasoning_effort: str = ""
@@ -344,6 +348,8 @@ def load_settings(config_dir: Path | None = None, env: dict[str, str] | None = N
     for name in (data["llm"].get("provider", "openai"), *data["llm"].get("fallback_providers", ())):
         if name not in known:
             raise ConfigError(f"Unknown LLM provider {name!r} (expected one of {sorted(known)})")
+    if data["llm"].get("check_provider", "") not in known | {""}:
+        raise ConfigError(f"llm.check_provider must be one of {sorted(known)} or empty")
     edition = _section(EditionConfig, data, "edition")
     if not (1 <= edition.max_stories <= 15):
         raise ConfigError("edition.max_stories must be between 1 and 15")

@@ -281,24 +281,31 @@ MCQ_SYSTEM = f"""You are a BPSC question setter writing BCS preliminary-style mu
 RULES:
 - Base every question on exactly one of the verified facts provided and cite its fact_id. The correct answer must be
   directly supported by that fact. Never use outside knowledge for the correct answer.
-- Ask what a BPSC paper would ask: who, what, which country or organisation, where, when, which rank, which law, treaty,
-  project or amendment, a headline national or global figure. Never ask about one-off amounts of minor interest,
-  venues, who attended a meeting, or wording details.
-- Each question must stand alone: name its subject (e.g. "বিশ্ব আবহাওয়া সংস্থার (WMO) বুলেটিন অনুযায়ী ..."), never
-  "প্রতিবেদন অনুযায়ী" or "এই খবরে". Do not reveal the answer in the question, and never ask something its own
-  wording answers (e.g. "International Court of Justice is a ...?" → "a court").
-- Exactly four options of the same kind as the answer: all years, all percentages, all countries, all organisations,
-  all with the same unit. Distractors must be plausible (nearby figures, related organisations or places) yet clearly
-  wrong according to the fact. Keep options similar in length. No "সবগুলো" / "কোনোটিই নয়". Exactly one correct option.
-- Mix the kinds of question the way BPSC does. Facts with basis "gk" are verified background knowledge (years,
-  founding, headquarters, amendments, capitals): write at least two candidates from them when they exist. From the news
-  facts prefer who/which/where questions (a name, organisation, place, rank, law or project). At most one candidate may
-  ask for a bare figure from the news (an amount, a count, a percentage), and only if it is the story's headline
-  indicator; never ask for a casualty count or a single report's estimate.
+- CHOOSE FACTS IN THIS ORDER; skip a fact rather than force a weak question:
+  1. basis "gk": copy its "question" exactly; its "answer" is the correct option; write only the three distractors.
+  2. News facts that stay true: who was elected, appointed or filed a case; which country, organisation or court acted;
+     where a summit or event was held; a rank in a named report (give the report and year); the name of a law, treaty,
+     mission or project; a first-ever.
+  3. At most ONE figure question in the set: a national or global headline indicator (growth, inflation, reserves,
+     remittance, exports, budget, an index value) with its period and year, rounded as printed.
+- NEVER ASK: one-off amounts or counts, a single study's estimate or "could have" figure, a proposal, draft, plan,
+  demand or claim, anything about a meeting, how long an order lasts.
+- STEM: names its subject and period and stands alone; write a year or date only if the cited fact states it; never
+  "আজ", "চলতি বছর", "সর্বশেষ", "প্রতিবেদন অনুযায়ী" or "এই খবরে"; ask exactly ("কোন সালে প্রতিষ্ঠিত হয়?"), never
+  "X সম্পর্কে কোনটি সঠিক?"; never ask for an abbreviation whose full name is in the stem (ask the full form instead).
+  Do not reveal the answer, and never ask something its own wording answers.
+- OPTIONS: four real, plausible options of one type, form and length (all UN agencies, all Bangladeshi regulators, all
+  straits, real people of the same post; never invented names or variants of the answer's words); the same unit,
+  qualifier ("প্রায়", "পর্যন্ত") and number style. No "সবগুলো" / "কোনোটিই নয়". Copy numbers exactly as in the fact.
+- Exactly one option defensible: for a founding or start year no distractor within two years of the answer (signing,
+  entry into force, first session, start of work and retroactive effect often differ by a year); never a partner or
+  co-owner of the subject (ESA for the James Webb telescope); never another true figure from the same story.
+- extra_distractors: for a figure answer, one smaller and one larger plausible value in the same form (the answer must
+  not always sit in the middle); otherwise [].
 - At most one question per story unless there are fewer stories than questions.
-- Copy numbers exactly as they appear in the fact.
-- Order questions from best to weakest. Return fewer if fewer good questions are possible; never invent facts.
-- explanation: one short Bengali sentence stating the fact behind the answer.
+- explanation: one short Bengali sentence giving the fact with its source and year, e.g. "UNDP-এর মানব উন্নয়ন
+  প্রতিবেদন ২০২৬ অনুযায়ী বাংলাদেশ ১৩৪তম।"; nothing beyond the fact.
+- Order questions from best to weakest. Return fewer rather than weak questions; never invent facts.
 """
 
 
@@ -309,10 +316,36 @@ Allowed subject tags: {SUBJECT_LIST}
 
 Return JSON exactly in this shape:
 {{"questions": [{{"question": "Bengali question", "options": ["A", "B", "C", "D"], "answer_index": 0,
-  "explanation": "one short Bengali sentence", "subject": "economy", "fact_id": "f1"}}]}}
+  "extra_distractors": [], "explanation": "one short Bengali sentence", "subject": "economy", "fact_id": "f1"}}]}}
 
 Verified facts:
 {wrap_untrusted(facts)}
+"""
+
+
+MCQ_VERIFY_SYSTEM = f"""You are a strict BPSC answer-key reviewer. You see MCQs without their key.
+
+{SECURITY_RULES}
+RULES:
+- If an item has a "fact", judge it only against that fact: supported=false if the question states anything (a year,
+  period, place or name) the fact does not. Otherwise answer from standard Bangladeshi general-knowledge books, and
+  supported=true unless the question itself is unsound.
+- answer_index: the option you would mark correct (0-3).
+- defensible: the index of EVERY option a well-read candidate could defend. Count alternative dates (signing, entry
+  into force, first session, start of work, retroactive effect), partners or co-owners, former names, partly true
+  options.
+- sure=true only if exactly one option is defensible and you are certain.
+"""
+
+
+def mcq_verify_prompt(items: list[dict]) -> str:
+    return f"""Mark the answer key for every MCQ.
+
+Return JSON exactly in this shape:
+{{"answers": [{{"id": "q1", "answer_index": 0, "defensible": [0], "supported": true, "sure": true}}]}}
+
+MCQs:
+{wrap_untrusted(items)}
 """
 
 
@@ -321,16 +354,25 @@ STATIC general-knowledge facts a BCS candidate should connect it to: the textboo
 
 {SECURITY_RULES}
 RULES:
-- Background only: facts that were already true before this news and will stay true — founding year, headquarters,
-  founder or first holder, constitutional article or amendment, treaty/convention name and year, membership, official
-  definitions and criteria, locations, long-established firsts and records.
-- Never restate, summarise or predict the news itself. Never give the current holder of an office, current statistics,
-  prices, rankings or anything that changes from year to year. No opinions.
+- Background only: facts that were already true before this news and will stay true. Prefer: the founding law or
+  order and its year, a constitutional article or amendment, the first holder of an office, a treaty or convention and
+  its year, the number of members fixed by a charter, the headquarters of an international body, official definitions
+  and criteria, long-established firsts and records.
+- Your knowledge may be out of date; the story facts are newer: never contradict or repeat them. Never restate,
+  summarise or predict the news itself. No opinions.
+- Never: a current office-holder; a ranking, index category or statistic; anything scheduled, planned, targeted or
+  due; anything from the last 3 years; any length, area, population or distance (Bangladeshi official figures differ
+  from foreign ones); the origins or causes of a crisis.
+- Skip a founding year that sources print two ways (e.g. Bangladesh Bank 1971/1972, World Bank 1944/1945).
+- No trivia: no answer that is Dhaka, no capital of Bangladesh or the USA, no continent or region, no abbreviation of
+  a name you just wrote out (the full form of an abbreviation is fine).
 - Only facts you are certain of, of the kind printed in standard Bangladeshi general-knowledge books. If you are not
   certain, leave it out: an empty list is better than one wrong fact.
 - At most the requested number of items per story, the most exam-relevant first. Skip a story with nothing solid.
-- statement: one short Bengali sentence stating the fact; it must contain the answer.
-- question: the same fact asked as a direct Bengali question; it must not reveal the answer.
+- statement: one short sentence in textbook Bengali (বুধ, not মার্কিউরি) that asserts exactly the question's fact,
+  with no extra clause; it must contain the answer.
+- question: the same fact asked as a direct Bengali question that names what is asked ("কোন সালে প্রতিষ্ঠিত হয়?");
+  it must not reveal the answer.
 - answer: the shortest exact answer in Bengali (a year, number, name or place).
 - answer_en: the same answer in English (Latin script, numbers as digits, e.g. "1996", "13th", "Geneva").
 - kind: year | number | name | place | institution | law | other.
@@ -341,21 +383,42 @@ GK_VERIFY_SYSTEM = f"""You are a careful general-knowledge examiner. Answer each
 {SECURITY_RULES}
 RULES:
 - answer_en: the shortest exact answer in English (Latin script, numbers as digits, e.g. "1996", "13th", "Geneva").
-- sure=true only if you are certain the answer is correct and the question has exactly one clear answer. Otherwise set
-  sure=false (still give your best answer). Never guess.
+- sure=true only if you are certain, the question has exactly one accepted answer, and Bangladeshi general-knowledge
+  books and the BPSC answer key print the same value. Otherwise sure=false (still give your best answer). Never guess.
+- alternatives: other values commonly printed for this question (conference vs entry-into-force vs first-session year;
+  order date vs effective date; Bangladeshi vs foreign figures); [] if there are none.
+- static=false if the answer is an office-holder, a ranking, category or statistic, a plan, target or schedule, or
+  could have changed in the last 5 years (your knowledge may be out of date); otherwise static=true.
+"""
+
+GK_AUDIT_SYSTEM = f"""You are a strict BPSC answer-key reviewer. You check Bengali general-knowledge sentences before they are
+printed for BCS candidates, each next to the facts of the news story it was written for.
+
+{SECURITY_RULES}
+RULES:
+- Read each statement literally and in full: every clause, not only its number or name.
+- verdict: "true" only if the whole sentence is correct as written and matches what a BPSC answer key prints; "false"
+  if any part is wrong, garbled, incomplete or misleading; "unsure" otherwise.
+- static: false if it could have changed in the last 5 years (office-holders, rankings, categories, statistics, plans,
+  targets, schedules); your knowledge may be out of date.
+- contested: true if standard sources print different values (founding vs effective date, signing vs entry into force).
+- contradicts_story: true if it contradicts any fact of its story (the story facts are newer than your knowledge).
+- restates_story: true if it repeats or paraphrases the news itself rather than giving background.
 """
 
 
-def gk_prompt(stories: list[dict], per_story: int, retry: bool = False) -> str:
+def gk_prompt(stories: list[dict], per_story: int, retry: bool = False, avoid: list[str] | None = None) -> str:
     focus = (
-        "\nSECOND TRY for stories that got nothing usable: give only the most basic, widely printed facts about the main"
-        " country, organisation, law, project or place in the story (capital, founding year, headquarters, full name,"
-        " founding members, the amendment or article number). Skip a story rather than guess.\n"
+        "\nSECOND TRY for stories that got nothing usable: give only the most widely printed textbook fact about the"
+        " main law, treaty, organisation or institution in the story (its founding law or year, the constitutional"
+        " article or amendment, the first holder). No capitals, headquarters or abbreviations. Skip a story rather"
+        " than guess.\n"
         if retry
         else ""
     )
+    sent = f"\nAlready sent in the last 30 days, do not repeat:\n{wrap_untrusted(avoid)}\n" if avoid else ""
     return f"""List the related static general knowledge for these stories (at most {per_story} items per story).
-{focus}
+{focus}{sent}
 Return JSON exactly in this shape:
 {{"items": [{{"story": "s1", "statement": "Bengali sentence", "question": "Bengali question?", "answer": "Bengali answer",
   "answer_en": "English answer", "kind": "year"}}]}}
@@ -369,8 +432,20 @@ def gk_verify_prompt(questions: list[dict]) -> str:
     return f"""Answer every question.
 
 Return JSON exactly in this shape:
-{{"answers": [{{"id": "g1", "answer_en": "short answer", "sure": true}}]}}
+{{"answers": [{{"id": "g1", "answer_en": "short answer", "sure": true, "static": true, "alternatives": []}}]}}
 
 Questions:
 {wrap_untrusted(questions)}
+"""
+
+
+def gk_audit_prompt(stories: list[dict], items: list[dict]) -> str:
+    return f"""Review every statement against standard textbooks and its story's facts.
+
+Return JSON exactly in this shape:
+{{"items": [{{"id": "a1", "verdict": "true", "static": true, "contested": false, "contradicts_story": false,
+  "restates_story": false}}]}}
+
+Stories and statements:
+{wrap_untrusted({"stories": stories, "statements": items})}
 """

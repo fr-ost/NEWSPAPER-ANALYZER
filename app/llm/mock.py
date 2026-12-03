@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import re
 
+from ..util import extract_numbers, normalize_digits
 from .base import LLMProvider, LLMRequest
 
 _SENTENCE = re.compile(r"(?<=[.!?।])\s+")
@@ -93,26 +94,40 @@ class MockProvider(LLMProvider):
         }
 
     def _mcq(self, payload: dict) -> dict:
+        """Placeholder MCQs that pass the real checks: a GK fact's verified
+        question and answer with far-off years as distractors; for a news
+        fact, its first small number as an ordinal ('১৯তম')."""
         questions = []
         for fact in payload.get("facts", []):
-            nums = re.findall(r"\d+(?:\.\d+)?", fact.get("evidence", ""))
-            if not nums:
-                continue
-            correct = nums[0]
-            base = float(correct)
-            fmt = (lambda x: str(int(x))) if "." not in correct else (lambda x: f"{x:.1f}")
-            distractors = [fmt(base + 1), fmt(base * 2 + 3), fmt(base + 10)]
-            options = [correct] + [d for d in distractors if d != correct][:3]
-            if len(set(options)) != 4:
-                continue
+            if fact.get("question") and fact.get("answer"):
+                years = re.findall(r"\d{4}", normalize_digits(fact["answer"]))
+                if not years:
+                    continue
+                year = int(years[0])
+                question, correct = fact["question"], fact["answer"]
+                distractors = [str(year - 10), str(year + 10), str(year + 20)]
+                extra: list[str] = []
+            else:
+                taken = {int(x) for x in extract_numbers(fact.get("evidence", "")) if x.isdigit()}
+                numbers = sorted(x for x in taken if 0 < x < 1000)
+                if not numbers:
+                    continue
+                n = numbers[0]
+                free = [m for m in range(n + 1, n + 12) if m not in taken]
+                if len(free) < 5:
+                    continue
+                label = "".join("কখগঘঙচছজঝঞ"[int(d)] for d in fact["fact_id"][1:])  # distinct stems without digits
+                question, correct = f"[মক] নমুনা প্রশ্ন {label}: সঠিক ক্রমিক সংখ্যা কোনটি?", f"{n}তম"
+                distractors, extra = [f"{m}তম" for m in free[:3]], [f"{m}তম" for m in free[3:5]]
             idx = len(questions) % 4
-            options[0], options[idx] = options[idx], options[0]
+            options = distractors[:idx] + [correct] + distractors[idx:]
             questions.append(
                 {
-                    "question": f"[মক] {fact['fact_id']}: নমুনা প্রশ্ন, সঠিক সংখ্যাটি কোনটি? ({fact.get('story', '')[:60]})",
+                    "question": question,
                     "options": options,
                     "answer_index": idx,
-                    "explanation": f"[মক] সূত্র: {fact.get('evidence', '')[:150]}",
+                    "extra_distractors": extra,
+                    "explanation": fact.get("fact", ""),
                     "subject": fact.get("subject") or "bangladesh_affairs",
                     "fact_id": fact["fact_id"],
                 }
@@ -121,6 +136,16 @@ class MockProvider(LLMProvider):
                 break
         return {"questions": questions}
 
+    def _mcq_check(self, payload: dict) -> dict:
+        """Marks the one option whose numbers all appear in the item's fact
+        (the mock GK answer, 1972, when there is no fact)."""
+        answers = []
+        for item in payload.get("items", []):
+            known = extract_numbers(item.get("fact", "১৯৭২"))
+            hits = [i for i, o in enumerate(item.get("options", [])) if extract_numbers(o) <= known]
+            answers.append({"id": item["id"], "answer_index": hits[0] if hits else 0, "defensible": hits,
+                            "supported": bool(hits), "sure": len(hits) == 1})
+        return {"answers": answers}
 
     def _static_gk(self, payload: dict) -> dict:
         items = [
@@ -137,7 +162,12 @@ class MockProvider(LLMProvider):
         return {"items": items}
 
     def _static_gk_check(self, payload: dict) -> dict:
-        return {"answers": [{"id": q["id"], "answer_en": "1972", "sure": True} for q in payload.get("questions", [])]}
+        return {"answers": [{"id": q["id"], "answer_en": "1972", "sure": True, "static": True, "alternatives": []}
+                            for q in payload.get("questions", [])]}
+
+    def _static_gk_audit(self, payload: dict) -> dict:
+        return {"items": [{"id": a["id"], "verdict": "true", "static": True, "contested": False, "contradicts_story": False,
+                           "restates_story": False} for a in payload.get("statements", [])]}
 
 
 class ScriptedProvider(LLMProvider):

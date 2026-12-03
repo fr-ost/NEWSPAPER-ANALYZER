@@ -64,6 +64,9 @@ class LLMRequest:
     # Structured copy of the input, used only by offline/mock providers.
     payload: dict = field(default_factory=dict)
     max_output_tokens: int | None = None
+    # Provider tried first by FallbackClient (a second model for check calls);
+    # a name that is not configured or is disabled keeps the normal order.
+    prefer_provider: str = ""
 
 
 class LLMProvider(ABC):
@@ -142,13 +145,15 @@ class LLMClient:
         self.calls_made = 0
         self.quota_exhausted = False
         self.fallback_used = False
+        self.last_provider = ""  # who answered the last successful request
+        self.served: dict[str, int] = {}  # successful requests per task, for the run log
 
     @property
     def provider_names(self) -> list[str]:
         return [self.provider.name]
 
     def usage(self) -> dict:
-        return {self.provider.name: {**self.provider.usage, "calls_incl_retries": self.calls_made}}
+        return {self.provider.name: {**self.provider.usage, "calls_incl_retries": self.calls_made, "tasks": dict(self.served)}}
 
     @property
     def remaining_calls(self) -> int:
@@ -178,7 +183,10 @@ class LLMClient:
             self.calls_made += 1
             self._last_call = self._clock()
             try:
-                return parse_json_text(self.provider.generate_raw(request))
+                result = parse_json_text(self.provider.generate_raw(request))
+                self.last_provider = self.provider.name
+                self.served[request.task] = self.served.get(request.task, 0) + 1
+                return result
             except QuotaExhaustedError:
                 self.quota_exhausted = True
                 raise
@@ -217,8 +225,10 @@ class FallbackClient:
     A provider that is out of quota/credit, rejects credentials or model, or
     keeps failing after its retries is disabled for the rest of the run and
     the next one takes over. Invalid output from one provider is retried on
-    the next one for that request only. Exposes the same interface the
-    pipeline uses on :class:`LLMClient`.
+    the next one for that request only. A request may name a provider to try
+    first (``prefer_provider``); the others follow in the usual order, so an
+    unavailable preferred provider never fails the request. Exposes the same
+    interface the pipeline uses on :class:`LLMClient`.
     """
 
     def __init__(self, chain: list[LLMClient]):
@@ -227,6 +237,7 @@ class FallbackClient:
         self.chain = chain
         self.disabled: dict[str, str] = {}  # provider name -> reason
         self.fallback_used = False
+        self.last_provider = ""
 
     @property
     def calls_made(self) -> int:
@@ -249,7 +260,7 @@ class FallbackClient:
         return 0
 
     def usage(self) -> dict:
-        return {c.provider.name: {**c.provider.usage, "calls_incl_retries": c.calls_made} for c in self.chain}
+        return {c.provider.name: {**c.provider.usage, "calls_incl_retries": c.calls_made, "tasks": dict(c.served)} for c in self.chain}
 
     def _disable(self, name: str, exc: Exception) -> None:
         self.disabled[name] = f"{type(exc).__name__}: {exc}"[:300]
@@ -257,7 +268,10 @@ class FallbackClient:
 
     def generate_json(self, request: LLMRequest) -> object:
         errors: list[Exception] = []
-        for index, client in enumerate(self.chain):
+        order = list(enumerate(self.chain))
+        if request.prefer_provider:  # stable sort: the preferred one first, the rest in order
+            order.sort(key=lambda pair: pair[1].provider.name != request.prefer_provider)
+        for index, client in order:
             name = client.provider.name
             if name in self.disabled:
                 continue
@@ -271,8 +285,9 @@ class FallbackClient:
                 log.warning("Provider %s gave unusable output for %s; trying next provider", name, request.task)
                 errors.append(exc)
                 continue
-            if index > 0:
+            if index > 0 and name != request.prefer_provider:  # asked-for is not a fallback
                 self.fallback_used = True
+            self.last_provider = name
             return result
         if self.quota_exhausted and any(isinstance(e, QuotaExhaustedError) for e in errors):
             raise QuotaExhaustedError("All providers are out of quota/credit: " + "; ".join(self.disabled.values()))
