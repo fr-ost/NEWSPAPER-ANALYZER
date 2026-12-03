@@ -325,8 +325,10 @@ def test_end_to_end_weekly_from_the_week():
     # The magistrates' storyline: newest headline and date, facts newest first.
     day, mag = by_thread["ev_mag"]
     assert day == "2026-12-03" and mag["h"].startswith("এক বছর নির্বাহী") and mag["days"] == 3 and mag["since"] == "2026-12-01"
+    # ("আদেশটি ৩০ নভেম্বর ২০২৬ জারি করা হয়েছিল।" leans on the sentence before it: left out.)
     assert mag["f"] == ["হাইকোর্ট সরকারকে নির্বাহী ম্যাজিস্ট্রেটদের জন্য জারি করা আদেশটি স্থগিত করেছে।",
-                        "আদেশটি ৩০ নভেম্বর ২০২৬ জারি করা হয়েছিল।", "টিআইবি অবিলম্বে সংশ্লিষ্ট প্রজ্ঞাপন প্রত্যাহারের দাবি জানিয়েছে।"]
+                        "টিআইবি অবিলম্বে সংশ্লিষ্ট প্রজ্ঞাপন প্রত্যাহারের দাবি জানিয়েছে।",
+                        "সংবিধানের ২২ ও ১১৬ (ক) অনুচ্ছেদে বিচার বিভাগের পৃথক্\u200cকরণ ও স্বাধীনতার নীতি প্রতিফলিত হয়েছে।"]
     assert mag["u"] == WEEK[17][1]["u"] and mag["g"] == [ART22_GK[0]] and mag["score"] == 89.5
     # The HDI entry lost its relative-time and English facts.
     assert by_thread["ev_hdi"][1]["f"] == ["মানব উন্নয়ন সূচকে বাংলাদেশের অবস্থান ১৩৪তম।"]
@@ -393,16 +395,16 @@ def test_digests_without_thread_keys_still_work_everywhere():
 
 
 def test_digits_with_two_dots_are_a_date_clause_or_version_not_a_figure():
-    for text in ("আদেশটি ৩০.১১.২০২৬ তারিখে জারি করা হয়।", "Licensing Policy 2025-এর clause 7.2.10 উল্লেখ করেছে।", "SDG ৩.৮.১ সূচক",
+    for text in ("নির্বাহী আদেশ ৩০.১১.২০২৬ তারিখে জারি করা হয়।", "Licensing Policy 2025-এর clause 7.2.10 উল্লেখ করেছে।", "SDG ৩.৮.১ সূচক",
                  "বার্ড ফ্লুর clade 2.3.4.4b", "সংস্করণ 1.2.3"):
         assert _figures(text) == set(), text
     assert _figures("৬ লাখ ২৭ হাজার ৪০৪ কোটি") == {"6.27e+05"} and _figures("৩৩ দশমিক ৮০ শতাংশ") == {"33.8%"}
     order = entry("2026-12-01", "নির্বাহী ম্যাজিস্ট্রেটকে গ্রেপ্তারের ক্ষমতা দিয়ে আদেশ", "judiciary", CG, 85.5,
-                  facts=["আদেশটি ৩০.১১.২০২৬ তারিখে জারি করা হয়।"])
+                  facts=["নির্বাহী আদেশ ৩০.১১.২০২৬ তারিখে জারি করা হয়।"])
     meta = entry("2026-12-01", "বাংলাদেশে নিজস্ব নেটওয়ার্ক অবকাঠামো গড়তে চায় Meta", "ict", SCI, 76.0,
                  facts=["Meta তার আবেদনে Telecommunications Network and Licensing Policy 2025-এর clause 7.2.10 উল্লেখ করেছে।"])
     top = top_entries([order, meta], 10, today=TODAY)
-    assert [s["f"] for _d, s in top] == [["আদেশটি ৩০.১১.২০২৬ তারিখে জারি করা হয়।"], []]  # the English one is a leftover
+    assert [s["f"] for _d, s in top] == [["নির্বাহী আদেশ ৩০.১১.২০২৬ তারিখে জারি করা হয়।"], []]  # the English one is a leftover
 
 
 META = "বাংলাদেশে নিজস্ব নেটওয়ার্ক অবকাঠামো গড়তে চায় Meta"
@@ -428,7 +430,7 @@ def seed_meta_digest(settings, fact):
 
 
 @pytest.mark.parametrize("fact", ["Meta তার আবেদনে Telecommunications Network and Licensing Policy 2025-এর clause 7.2.10 উল্লেখ করেছে।",
-                                  "আদেশটি ৩০.১১.২০২৬ তারিখে জারি করা হয়।"])
+                                  "নির্বাহী আদেশ ৩০.১১.২০২৬ তারিখে জারি করা হয়।"])
 def test_a_dotted_number_in_the_week_does_not_stop_the_friday_edition(friday, fact):
     seed_meta_digest(friday, fact)
     assert json.loads(friday.state_path.read_text(encoding="utf-8"))["digest"]["2026-10-21"]["stories"][0]["f"] == [fact]

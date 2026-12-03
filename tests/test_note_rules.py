@@ -3,7 +3,7 @@ claims, follow-ups, headlines and reader-facing text (audit of 12 editions)."""
 
 import pytest
 
-from app.analysis import AnalysisRejected, fact_years, prelims_ok, standalone, validate_analysis
+from app.analysis import AnalysisRejected, implied_years, prelims_ok, standalone, validate_analysis
 from app.grounding import verify_fact
 from app.prompts import analysis_prompt
 from app.syllabus import load_syllabus
@@ -14,7 +14,7 @@ PUBLISHED = "2026-12-02T08:00:00+00:00"
 SOURCE = (
     "Bangladesh's merchandise exports rose to $4 billion, up from $3.89 billion a year earlier. Export earnings were "
     "particularly strong in November, with pharmaceutical exports rising nearly 50 percent to $31 million. "
-    "Outstanding loans stood at Tk 18.56 lakh crore at the end of September, according to Bangladesh Bank data. "
+    "Outstanding loans stood at Tk 18.56 lakh crore at the end of September 2026, according to Bangladesh Bank data. "
     "Commerce Adviser Sk Bashir Uddin said the growth showed resilience. The ministry did not comment on the gas supply. "
     "Revenue was Tk 18,50,595 crore. Poland's foreign ministry condemned the missile strike against Ukraine."
 )
@@ -48,7 +48,7 @@ def validate(raw, profile, followup=None, source=SOURCE):
 
 
 EXPORTS = fact("২০২৬ সালের নভেম্বরে পণ্য রপ্তানি ৪ বিলিয়ন ডলার", "merchandise exports rose to $4 billion")
-LOANS = fact("২০২৬ সালের সেপ্টেম্বর শেষে চলমান ঋণ ১৮.৫৬ লাখ কোটি টাকা", "Outstanding loans stood at Tk 18.56 lakh crore at the end of September")
+LOANS = fact("২০২৬ সালের সেপ্টেম্বর শেষে চলমান ঋণ ১৮.৫৬ লাখ কোটি টাকা", "Outstanding loans stood at Tk 18.56 lakh crore at the end of September 2026")
 PHARMA = fact("নভেম্বরে ওষুধ রপ্তানি প্রায় ৫০ শতাংশ বেড়ে ৩১ মিলিয়ন ডলার", "particularly strong in November, with pharmaceutical exports rising nearly 50 percent to $31 million")
 
 
@@ -65,14 +65,69 @@ def test_bengali_place_value_words_keep_decimals(text, expected):
 
 
 def test_the_publication_year_may_be_named_without_being_quoted():
-    years = fact_years(SOURCE, PUBLISHED)
-    assert years == {"2026"}  # 2025 is not in the source
+    years = implied_years(EXPORTS["fact"], PUBLISHED)
+    assert years == {"2026"}  # November, the month before publication
     assert verify_fact(EXPORTS["fact"], EXPORTS["evidence"], SOURCE, years)
     assert not verify_fact(EXPORTS["fact"], EXPORTS["evidence"], SOURCE)  # the old behaviour
     # Only the year itself is exempt: a fiscal-year suffix must be quoted.
     assert not verify_fact("২০২৬-২৭ অর্থবছরে রপ্তানি ৪ বিলিয়ন ডলার", EXPORTS["evidence"], SOURCE, years)
     assert not verify_fact("২০২৪ সালে রপ্তানি ৪ বিলিয়ন ডলার", EXPORTS["evidence"], SOURCE, years)
-    assert fact_years(SOURCE + " In 2025 exports were lower.", PUBLISHED) == {"2025", "2026"}
+    # A source that mentions last year does not make it a year the model may add.
+    assert implied_years("২০২৫ সালে রপ্তানি ৪ বিলিয়ন ডলার", PUBLISHED) == {"2026"}
+
+
+@pytest.mark.parametrize("text, published, expected", [
+    ("২০২৬ সালের নভেম্বরে রপ্তানি", "2026-12-02T08:00:00+00:00", {"2026"}),  # the month before
+    ("২০২৬ সালের ডিসেম্বরে রপ্তানি", "2026-12-02T08:00:00+00:00", {"2026"}),  # this month
+    ("২০২৬ সালের ডিসেম্বরে রেমিট্যান্স", "2027-01-04T08:00:00+00:00", {"2026"}),  # last December
+    # Next year's months, and earlier ones, could be either year: none is implied.
+    ("৫ জানুয়ারির মধ্যে মতামত দিতে হবে এবং ২৫ জানুয়ারি শুনানি হবে", "2026-11-27T08:00:00+00:00", set()),
+    ("এপ্রিলের মধ্যে ১৯ মিলিয়নেরও বেশি আফগান খাদ্য অনিরাপত্তার মুখে", "2026-12-01T08:00:00+00:00", set()),
+    ("সেপ্টেম্বর শেষে চলমান ঋণ", "2026-12-02T08:00:00+00:00", set()),
+    ("অক্টোবর ও নভেম্বরে রপ্তানি", "2026-12-02T08:00:00+00:00", set()),  # every month must have one
+    # Bangladesh time: 00:30 on 1 December in Dhaka is 30 November in UTC.
+    ("২০২৬ সালের ডিসেম্বরে রপ্তানি", "2026-11-30T18:30:00+00:00", {"2026"}),
+    ("রপ্তানি বেড়েছে", None, set()),
+])
+def test_implied_years_only_for_the_publication_month_and_the_month_before(text, published, expected):
+    assert implied_years(text, published) == expected
+
+
+def test_a_guessed_year_for_another_month_fails_grounding():
+    source = "Remittances hit a record $3.24 billion in December, central bank data showed."
+    evidence = "Remittances hit a record $3.24 billion in December"
+    def ok(fact, published):
+        return verify_fact(fact, evidence, source, implied_years(fact, published))
+    assert ok("২০২৬ সালের ডিসেম্বরে রেকর্ড ৩.২৪ বিলিয়ন ডলার রেমিট্যান্স এসেছে", "2027-01-04T08:00:00+00:00")
+    assert not ok("২০২৭ সালের ডিসেম্বরে রেকর্ড ৩.২৪ বিলিয়ন ডলার রেমিট্যান্স এসেছে", "2027-01-04T08:00:00+00:00")
+    vat = "The new VAT rates will take effect from January 1 on 15 essential goods"
+    def ok_vat(fact):
+        return verify_fact(fact, vat, vat + ", the NBR said.", implied_years(fact, "2026-12-03T01:00:00+00:00"))
+    # "From January" in a December story: the year is not the publication year, nor certain.
+    assert not ok_vat("২০২৬ সালের ১ জানুয়ারি থেকে ১৫টি নিত্যপণ্যে নতুন ভ্যাট হার কার্যকর হবে")
+    assert not ok_vat("২০২৭ সালের ১ জানুয়ারি থেকে ১৫টি নিত্যপণ্যে নতুন ভ্যাট হার কার্যকর হবে")
+    assert ok_vat("১ জানুয়ারি থেকে ১৫টি নিত্যপণ্যে নতুন ভ্যাট হার কার্যকর হবে")  # kept, without a year
+
+
+def test_a_year_the_quote_gives_in_words_may_be_named(profile):
+    source = SOURCE + " Defaulted loans rose to 35.73 percent at the end of September this year. The tax takes effect from January next year."
+    npl = fact("২০২৬ সালের সেপ্টেম্বর শেষে খেলাপি ঋণের হার ৩৫.৭৩ শতাংশ", "Defaulted loans rose to 35.73 percent at the end of September this year")
+    tax = fact("২০২৭ সালের জানুয়ারি থেকে কর কার্যকর হবে", "The tax takes effect from January next year", kind="date")
+    wrong = fact("২০২৬ সালের জানুয়ারি থেকে কর কার্যকর হবে", tax["evidence"], kind="date")
+    note = validate(raw_note([EXPORTS, npl, tax, wrong]), profile, source=source)
+    assert [f["fact"] for f in note["key_facts"]] == [EXPORTS["fact"], npl["fact"], tax["fact"]]
+
+
+def test_a_dated_fact_for_an_earlier_month_needs_the_year_in_its_quote(profile):
+    # September is neither the publication month nor the one before: "2026" has to be quoted.
+    guessed = fact("২০২৬ সালের সেপ্টেম্বর শেষে চলমান ঋণ ১৮.৫৬ লাখ কোটি টাকা", "Outstanding loans stood at Tk 18.56 lakh crore at the end of September")
+    yearless = fact("সেপ্টেম্বর শেষে চলমান ঋণ ১৮.৫৬ লাখ কোটি টাকা", guessed["evidence"])
+    note = validate(raw_note([EXPORTS, guessed]), profile)
+    assert [f["fact"] for f in note["key_facts"]] == [EXPORTS["fact"]]
+    note = validate(raw_note([EXPORTS, yearless]), profile)
+    assert [(f["fact"], f["prelims"]) for f in note["key_facts"]] == [(EXPORTS["fact"], True), (yearless["fact"], False)]
+    note = validate(raw_note([EXPORTS, LOANS]), profile)  # quoted with its year
+    assert [(f["fact"], f["prelims"]) for f in note["key_facts"]] == [(EXPORTS["fact"], True), (LOANS["fact"], True)]
 
 
 def test_bengali_figures_and_dated_facts_survive_validation(profile):

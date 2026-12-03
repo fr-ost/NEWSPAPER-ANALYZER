@@ -30,6 +30,7 @@ from app.questions import (
     fact_key,
     generate_mcqs_from_pool,
     option_problem,
+    quizzable,
     recent_mcqs,
     record_mcqs,
     stem_problem,
@@ -266,9 +267,10 @@ def test_every_gk_item_an_edition_showed_is_remembered():
 # ------------------------------------------------------------------ quiz rules
 
 
-def fact(fid, text, basis="article", eid=None, story_h="", year="2026", **kw):
+def fact(fid, text, basis="article", eid=None, story_h="", year="2026", published="2026-12-03", **kw):
     return {"fact_id": fid, "story": story_h or f"খবর {fid}", "fact": text, "evidence": kw.pop("evidence", text), "basis": basis,
-            "subject": "economy", "event_id": eid or f"e{fid}", "url": f"https://example.com/{fid}", "source_name": "X", "year": year, **kw}
+            "subject": "economy", "event_id": eid or f"e{fid}", "url": f"https://example.com/{fid}", "source_name": "X", "year": year,
+            "published": published, **kw}
 
 
 def mcq(fid, question, options, idx, **kw):
@@ -299,11 +301,38 @@ def test_the_wrong_year_quiz_of_12_03_is_rejected():
     ("নভেম্বরে বাংলাদেশের পণ্য রপ্তানি কত ডলারে পৌঁছায়?", "2026-12-03", "stem names a month or quarter without its year"),
     ("২০২৬ সালের নভেম্বরে বাংলাদেশের পণ্য রপ্তানি কত ডলারে পৌঁছায়?", "2026-12-03", None),
     ("২০২৫ সালের নভেম্বরে বাংলাদেশের পণ্য রপ্তানি কত ডলারে পৌঁছায়?", "2026-12-03", "stem states a number or year the fact does not"),
-    ("২০২৬ সালের নভেম্বরে বাংলাদেশের পণ্য রপ্তানি কত ডলারে পৌঁছায়?", "2027-01-05", None),  # November's figures out in January
     ("২০২৫ সালের নভেম্বরে বাংলাদেশের পণ্য রপ্তানি কত ডলারে পৌঁছায়?", "2026-11-20", "stem states a number or year the fact does not"),
+    # Two months back, a yearless November could be either year: no year is implied.
+    ("২০২৬ সালের নভেম্বরে বাংলাদেশের পণ্য রপ্তানি কত ডলারে পৌঁছায়?", "2027-01-05", "stem states a number or year the fact does not"),
 ])
 def test_a_month_in_the_news_is_dated_with_the_story_year(stem, published, problem):
     assert stem_problem(stem, list(EXPORT_OPTIONS), {**EXPORTS, "published": published, "year": published[:4]}) == problem
+
+
+@pytest.mark.parametrize("text, stem, published, problem", [
+    # Last month's figures come out in January: December is last year's.
+    ("ডিসেম্বরে রেমিট্যান্স ৩.২৪ বিলিয়ন ডলার।", "২০২৬ সালের ডিসেম্বরে রেমিট্যান্স কত ডলার আসে?", "2027-01-04", None),
+    ("ডিসেম্বরে রেমিট্যান্স ৩.২৪ বিলিয়ন ডলার।", "২০২৭ সালের ডিসেম্বরে রেমিট্যান্স কত ডলার আসে?", "2027-01-04",
+     "stem states a number or year the fact does not"),
+    # The 12-04 weekly: a January hearing and an April forecast, from late-November stories, are next year's.
+    ("২৫ জানুয়ারি শুনানি হবে।", "২০২৬ সালের জানুয়ারির কোন তারিখে শুনানি হবে?", "2026-11-28",
+     "stem states a number or year the fact does not"),
+    ("২৫ জানুয়ারি শুনানি হবে।", "২০২৭ সালের জানুয়ারির কোন তারিখে শুনানি হবে?", "2026-11-28",
+     "stem states a number or year the fact does not"),
+])
+def test_only_the_publication_month_and_the_month_before_get_an_implied_year(text, stem, published, problem):
+    f = fact("f1", text, published=published, year=published[:4])
+    assert stem_problem(stem, ["১ বিলিয়ন ডলার", "২ বিলিয়ন ডলার", "৩.২৪ বিলিয়ন ডলার", "৪ বিলিয়ন ডলার"], f) == problem
+
+
+def test_a_fact_with_a_month_of_unknown_year_is_not_quizzed():
+    assert not quizzable("৫ জানুয়ারির মধ্যে মতামত দিতে হবে এবং ২৫ জানুয়ারি শুনানি হবে।", "2026-11-28")
+    assert not quizzable("এপ্রিলের মধ্যে ১৯ মিলিয়নেরও বেশি আফগান খাদ্য অনিরাপত্তার মুখে পড়বে।", "2026-12-02")
+    assert quizzable("নভেম্বরে পণ্য রপ্তানি ৪ বিলিয়ন ডলার।", "2026-12-02")  # last month: 2026
+    assert quizzable("২০২৭ সালের ২৫ জানুয়ারি শুনানি হবে।", "2026-11-28")  # the year is stated
+    assert not quizzable("নভেম্বরে পণ্য রপ্তানি ৪ বিলিয়ন ডলার।")  # no date known
+    assert not quizzable("আগের বছরে বাংলাদেশের অবস্থান ছিল ১৩০তম।", "2026-12-02")
+    assert not quizzable("আগামী ছয় মাসে ১৬টি হটস্পটে ক্ষুধা বাড়বে।", "2026-12-02")
 
 
 def test_a_date_answer_needs_no_month_in_its_stem():
@@ -355,8 +384,8 @@ def test_figures_only_from_headline_indicators_and_at_most_one():
     facts = [
         fact("f1", "বিশ্বব্যাংক প্রকল্পে ৪০০ মিলিয়ন ডলার ঋণ দেবে।"),
         fact("f2", "চুক্তির মেয়াদ চার বছর।"),
-        fact("f3", "সেপ্টেম্বর শেষে খেলাপি ঋণের হার ৩৫.৭৩ শতাংশ।"),
-        fact("f4", "অক্টোবরে মূল্যস্ফীতি ৮.১৭ শতাংশ।"),
+        fact("f3", "২০২৬ সালের সেপ্টেম্বর শেষে খেলাপি ঋণের হার ৩৫.৭৩ শতাংশ।"),
+        fact("f4", "২০২৬ সালের অক্টোবরে মূল্যস্ফীতি ৮.১৭ শতাংশ।"),
         fact("f5", "অর্থবছরে রাজস্ব আদায় ৩ লাখ ৭১ হাজার ৪০৪ কোটি টাকা।"),
     ]
     raw = [

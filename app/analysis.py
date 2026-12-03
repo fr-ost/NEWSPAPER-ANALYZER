@@ -6,6 +6,7 @@ import logging
 import re
 import unicodedata
 from dataclasses import dataclass
+from datetime import timedelta, timezone
 
 from .config import SUBJECTS
 from .deduplicator import distinctive_numbers
@@ -38,8 +39,10 @@ def _rx(pattern: str) -> re.Pattern:
 _BN = "\u0980-\u09FF"
 # Relative time: wrong as soon as the fact is reread on another day (quiz, weekly revision).
 _RELATIVE_TIME = _rx(
-    r"আজ[ ,।]|গতকাল|আগামীকাল|(?:শনি|রবি|রোব|সোম|মঙ্গল|বুধ|বৃহস্পতি|শুক্র)বার|চলতি (?:বছর|মাস)"
+    r"আজ[ ,।]|আজকের|গতকাল|আগামীকাল|(?:শনি|রবি|রোব|সোম|মঙ্গল|বুধ|বৃহস্পতি|শুক্র)বার|চলতি (?:বছর|মাস)"
     r"|গত (?:বছর|মাস|সপ্তাহ)|এ বছর|টার দিকে"
+    # "আগামী সপ্তাহে", "আগামী ছয় মাসে", "আগামী অর্থবছরে" (not "আগামী ২০২৭-২৮ অর্থবছরে")
+    r"|আগামী\s+(?:[^\s।\d০-৯]+\s+)?(?:দিন|সপ্তাহ|মাস|বছর|অর্থবছর)"
 )
 # Not durable knowledge: procedure, one person's age (not an age group such as ১০-২৪), casualty
 # counts, what someone said, forecasts and hedges.
@@ -49,7 +52,18 @@ _NOT_DURABLE = _rx(
     r"|অনুমান|আশা কর"
 )
 # A fact that leans on the previous sentence ("এটি", "তিনি") doesn't stand alone.
-_DEICTIC_START = _rx(r"^(?:এটি|এটা|এই |এ |এতে|তিনি|তারা|তাঁরা|তাদের|তাঁদের|তাঁর|তার |বিষয়টি|ঘটনাটি|ওই|উক্ত)")
+# Also "the report", "the order" (প্রতিবেদনটি, আদেশটির) and "the year before" at the start.
+_THE_NOUN = (
+    "বিষয়|ঘটনা|প্রতিবেদন|আদেশ|নির্দেশ|নির্দেশনা|প্রকল্প|নোটিফিকেশন|প্রজ্ঞাপন|পরিপত্র|টার্মিনাল|সংস্থা|দেশ|আইন|বিল"
+    "|চুক্তি|সমঝোতা|সিদ্ধান্ত|উদ্যোগ|কর্মসূচি|সম্মেলন|সেতু|কেন্দ্র|বিদ্যুৎকেন্দ্র|তালিকা|সূচক|জরিপ|গবেষণা|নীতি"
+    "|অধ্যাদেশ|বিধিমালা|সংশোধনী|প্রস্তাব|মামলা|রায়|কমিশন|ব্যাংক|কোম্পানি|প্রতিষ্ঠান|কারখানা|শহর|এলাকা|অঞ্চল"
+    "|বন্দর|বিমানবন্দর|ভবন|সড়ক|মহাসড়ক|রেললাইন|দল|জোট|সংগঠন|ঘোষণা|পরিকল্পনা|অভিযান|মিশন|উপগ্রহ|টিকা|রোগ"
+    "|ঝড়|ঘূর্ণিঝড়|পদক্ষেপ|তহবিল|ঋণ|প্রক্রিয়া|ব্যবস্থা|পুরস্কার|প্রতিযোগিতা|টুর্নামেন্ট|নির্বাচন"
+)
+_DEICTIC_START = _rx(
+    r"^(?:এটি|এটা|এই |এ |এর |এতে|এসব|এগুলো|এখানে|সেখানে|সেই|তিনি|তারা|তাঁরা|তাদের|তাঁদের|তাঁর|তার |ওই|উক্ত"
+    rf"|(?:{_THE_NOUN})টি(?:র|তে|কে)?(?![{_BN}])|আগের (?:বছর|মাস|সপ্তাহ))"
+)
 _NO_COMMENT = _rx(r"মন্তব্য করেনি|মন্তব্য করেননি|মন্তব্য পাওয়া যায়নি|সাড়া দেয়নি|সাড়া দেননি|মন্তব্য করতে রাজি")
 _YEAR_ANY = re.compile(r"(?<!\d)(?:1[89]|2[01])\d\d(?!\d)")
 _BRACKETS = re.compile(r"\([^)]*\)|\[[^\]]*\]")
@@ -83,19 +97,81 @@ _MONTHS = [
     (11, r"নভেম্বর", ("november", "nov")),
     (12, r"ডিসেম্বর", ("december", "dec")),
 ]
-_MONTHS = [(n, _rx(rf"(?<![{_BN}])(?:{bn})"), re.compile(r"\b(?:" + "|".join(en) + r")\b", re.I)) for n, bn, en in _MONTHS]
+# English month names are matched with their capital (news copy always has
+# one), and "May", "March" and "Mar" only beside a day, a year or a
+# preposition, so the verb "may" and "a march" are not read as months.
+_EN_BEFORE = (
+    r"(?:\b(?:[Ii]n|[Oo]n|[Bb]y|[Oo]f|[Ss]ince|[Uu]ntil|[Ff]rom|[Tt]o|[Tt]hrough|[Bb]efore|[Aa]fter|[Bb]etween|and"
+    r"|[Ee]arly|[Mm]id|[Ll]ate|[Ee]nd|[Ll]ast|[Nn]ext|[Tt]his)[\s-]+|\d{1,2}(?:st|nd|rd|th)?\s+)"
+)
+_EN_AFTER = r"(?=\s*\d|,\s*\d|-\s*[A-Z])"
 
 
-def fact_years(source_text: str, published_at: str | None) -> frozenset[str]:
-    """Years a fact may name without its evidence quote: the publication year,
-    and the year before when the article itself mentions it."""
+def _en_month(names: tuple[str, ...]) -> re.Pattern:
+    if names[0] in ("may", "march"):
+        dated = "|".join(n.capitalize() for n in names)
+        return re.compile(rf"{_EN_BEFORE}(?:{dated})\b|\b(?:{dated})\b{_EN_AFTER}")
+    return re.compile(r"\b(?:" + "|".join([n.capitalize() for n in names] + [names[0].upper()]) + r")\b")
+
+
+_MONTHS = [(n, _rx(rf"(?<![{_BN}])(?:{bn})"), _en_month(en)) for n, bn, en in _MONTHS]
+_DHAKA = timezone(timedelta(hours=6))
+
+
+def months_named(text: str) -> set[int]:
+    """The Gregorian months a Bengali text names (1-12)."""
+    text = _nfc(text)
+    return {n for n, bn, _ in _MONTHS if bn.search(text)}
+
+
+def month_years(published_at: str | None) -> tuple[int, dict[int, int]] | None:
+    """The publication year and the year of each month a story may name
+    without one: the publication month and the month before (December is last
+    year's in a January story). Any other month can be next year's ("from
+    January" in December) or last year's, so its year has to come from the
+    source. Dates are taken in Bangladesh time."""
     dt = parse_iso(published_at)
     if not dt:
+        return None
+    dt = dt.astimezone(_DHAKA)
+    before = (dt.month - 2) % 12 + 1
+    return dt.year, {dt.month: dt.year, before: dt.year if dt.month > 1 else dt.year - 1}
+
+
+def implied_years(text: str, published_at: str | None) -> frozenset[str]:
+    """Years ``text`` may state that its source leaves out: the publication
+    year for a text that names no month; for one that names months, the years
+    of those months when each is the publication month or the month before,
+    and none otherwise."""
+    known = month_years(published_at)
+    if not known:
         return frozenset()
-    years = {str(dt.year)}
-    if str(dt.year - 1) in extract_numbers(source_text):
-        years.add(str(dt.year - 1))
-    return frozenset(years)
+    year, by_month = known
+    named = months_named(text)
+    if not named:
+        return frozenset({str(year)})
+    if named <= by_month.keys():
+        return frozenset(str(by_month[m]) for m in named)
+    return frozenset()
+
+
+# A year the quote gives in words, counted from Published ("at the end of
+# September this year"): the fact may name it whatever its months.
+_QUOTED_YEAR = [
+    (0, _rx(rf"\b(?:this|current)\s+year\b|(?<![{_BN}])(?:চলতি|এ|এই)\s+বছর")),
+    (-1, _rx(rf"\blast\s+year\b|(?<![{_BN}])গত\s+বছর")),
+    (1, _rx(rf"\bnext\s+year\b|(?<![{_BN}])আগামী\s+বছর")),
+]
+
+
+def quoted_years(evidence: str, published_at: str | None) -> frozenset[str]:
+    """Calendar years an evidence quote names in words ("this year", "last
+    year", "next year"), counted from the publication date."""
+    known = month_years(published_at)
+    if not known:
+        return frozenset()
+    text = _nfc(evidence)
+    return frozenset(str(known[0] + shift) for shift, rx in _QUOTED_YEAR if rx.search(text))
 
 
 def standalone(fact: str) -> bool:
@@ -123,8 +199,8 @@ def _months_supported(fact: str, evidence: str, published_at: str | None) -> boo
     """Every month the fact names is in the evidence (Bengali or English), so a
     one-month figure can't become "জুলাই-নভেম্বর". The publication month and
     the one before are exempt: the source may say "this month" or "last month"."""
-    dt = parse_iso(published_at)
-    exempt = {dt.month, (dt.month - 2) % 12 + 1} if dt else set()
+    known = month_years(published_at)
+    exempt = set(known[1]) if known else set()
     text, ev = _nfc(fact), _nfc(evidence)
     for n, bn, en in _MONTHS:
         if n not in exempt and bn.search(text) and not (bn.search(ev) or en.search(ev)):
@@ -216,7 +292,6 @@ def validate_analysis(
         raise AnalysisRejected(f"Syllabus relevance {criteria['syllabus_relevance']:g} below {min_syllabus_relevance:g}")
 
     allowed = allowed_numbers_for(source_text, headline, published_at)
-    years = fact_years(source_text, published_at)
     dropped = 0
     earlier_facts = [f for f in (followup or {}).get("facts") or [] if isinstance(f, str)]
 
@@ -232,7 +307,11 @@ def validate_analysis(
         if who and claim.startswith(who) and (len(claim) == len(who) or claim[len(who)] in " :,-—"):
             claim = claim[len(who):].lstrip(" :,-—").strip()
         evidence = clean_model_text(item.get("evidence"), 500)
-        if who and "/" not in who and not _BAD_SPEAKER.match(_nfc(who)) and verify_fact(claim, evidence, source_text, years):
+        if (
+            who and "/" not in who and not _BAD_SPEAKER.match(_nfc(who))
+            and verify_fact(claim, evidence, source_text, implied_years(claim, published_at) | quoted_years(evidence, published_at))
+            and _months_supported(claim, evidence, published_at)
+        ):
             claims.append({"claim": _reader_text(claim), "attributed_to": who, "evidence": evidence})
         else:
             dropped += 1
@@ -252,7 +331,7 @@ def validate_analysis(
         fact = clean_model_text(item.get("fact"), 300)
         evidence = clean_model_text(item.get("evidence"), 500)
         if not (
-            verify_fact(fact, evidence, source_text, years)
+            verify_fact(fact, evidence, source_text, implied_years(fact, published_at) | quoted_years(evidence, published_at))
             and _months_supported(fact, evidence, published_at)
             and _grouping_ok(fact)
             and not _NO_COMMENT.search(_nfc(fact))
@@ -311,7 +390,7 @@ def validate_analysis(
     # The headline's figure must be grounded: an invented number there is the most visible
     # error of all. A grounded figure missing from the facts is only logged (prompt issue).
     headline_bn = _TOPIC_ID.sub("", clean_model_text(raw.get("headline_bn"), 200)).strip()
-    if headline_bn and not numbers_supported(headline_bn, allowed | years):
+    if headline_bn and not numbers_supported(headline_bn, allowed | implied_years(headline_bn, published_at)):
         log.info("Headline figure not in the source, using the first fact: %s", headline_bn[:80])
         headline_bn = clean_model_text(facts[0]["fact"].rstrip("। "), 200)
     elif headline_bn and distinctive_numbers([headline_bn]) - extract_numbers(" ".join(f["fact"] for f in facts)):

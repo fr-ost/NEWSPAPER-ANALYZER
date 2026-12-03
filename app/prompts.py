@@ -203,10 +203,12 @@ GROUNDING RULES:
   Write the unit words in Bengali (percent → শতাংশ, tonnes → টন, days → দিন, crore → কোটি, billion → বিলিয়ন,
   Tk → টাকা, $ → ডলার), e.g. "$20.7 billion" → "২০.৭ বিলিয়ন ডলার"; the value itself never changes.
 - Every key fact MUST include "evidence": a short verbatim quote copied character-for-character from the source text that supports it.
-  The quote must contain every number and month the fact states, apart from the publication year.
-- Dates: copy a date as the source gives it and add the year from Published when the source leaves it out ("in November"
-  → "২০২৬ সালের নভেম্বরে"); "this month", "last month" and "this year" may become the month or year they mean, counted
-  from Published. Never use আজ, গতকাল, আগামীকাল, a weekday, চলতি বছর, গত মাসে or এ বছর in key facts, and never work out a
+  The quote must contain every number and month the fact states, apart from a year you added under the next rule.
+- Dates: copy a date as the source gives it. When the source leaves out the year of the month of Published or of the
+  month before it, add that month's year ("in November" in a December 2026 story → "২০২৬ সালের নভেম্বরে"; December in a
+  January story is the year before). For any other month, write the year only if the source gives it: "from January"
+  in a December story may be next year. "this month", "last month", "this year", "last year" and "next year" may become
+  the month or year they mean, counted from Published (keep those words in the quote). Never use আজ, গতকাল, আগামীকাল, a weekday, চলতি বছর, গত মাসে or এ বছর in key facts, and never work out a
   day number the source does not state: leave the day out instead.
 - Claims made by a person or party go in attributed_claims with who made them, not in key_facts.
 - why_it_matters, written_points and whats_new are your analysis: base them on the source; do not add new figures.
@@ -304,10 +306,10 @@ RULES:
      remittance, exports, budget, an index value) with its period and year, rounded as printed.
 - NEVER ASK: one-off amounts or counts, a single study's estimate or "could have" figure, a proposal, draft, plan,
   demand or claim, anything about a meeting, how long an order lasts.
-- STEM: names its subject and period and stands alone. A month or quarter the fact gives without its year gets one
-  ("২০২৬ সালের অক্টোবরে"): the year of the fact's "published" date, or the year before for a month later in the year
-  than that date (December figures come out in January); write a quarter as its months
-  ("২০২৬ সালের জুলাই-সেপ্টেম্বরে"). Write no other year or date the fact does not state. Never "আজ", "চলতি বছর",
+- STEM: names its subject and period and stands alone. A month the fact gives without its year gets one only when it
+  is the month of the fact's "published" date or the month before it: that month's year ("২০২৬ সালের নভেম্বরে" in a
+  December 2026 story; December in a January story is the year before). Do not ask about any other month whose year
+  the fact does not state. Write a quarter as its months ("২০২৬ সালের জুলাই-সেপ্টেম্বরে"). Write no other year or date the fact does not state. Never "আজ", "চলতি বছর",
   "সর্বশেষ", "প্রতিবেদন অনুযায়ী" or "এই খবরে"; ask exactly ("কোন সালে প্রতিষ্ঠিত হয়?"), never "X সম্পর্কে কোনটি
   সঠিক?"; never ask for an abbreviation whose full name is in the stem (ask the full form instead). Do not reveal the
   answer, and never ask something its own wording answers.
@@ -345,9 +347,10 @@ MCQ_VERIFY_SYSTEM = f"""You are a strict BPSC answer-key reviewer. You see MCQs 
 {SECURITY_RULES}
 RULES:
 - An item with a "fact" is judged only against that fact and its "headline": supported=false if the question states
-  anything (a year, period, place or name) that neither states. A month or quarter the fact gives without a year is in
-  the year of "published", or the year before for a month later in the year than that date (December figures come out
-  in January), and may be written with that year; a quarter may be written as its months.
+  anything (a year, period, place or name) that neither states. A month the fact gives without a year may be written
+  with a year only when it is the month of "published" or the month before it, and only with that month's year
+  (December in a January story is the year before); any other year for it is unsupported. A quarter may be written as
+  its months.
 - An item without a "fact" is answered from standard Bangladeshi general-knowledge books; supported=true unless the
   question itself is unsound.
 - answer_index: the option you would mark correct (0-3).

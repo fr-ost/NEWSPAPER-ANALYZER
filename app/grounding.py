@@ -81,11 +81,12 @@ def verify_fact(fact: str, evidence: str, source_text: str, years: frozenset[str
     """A fact is verified when its evidence quote is in the source and every
     number in the fact also appears in that evidence quote.
 
-    ``years`` (the publication year, see ``analysis.fact_years``) may appear in
-    the fact without being in the quote, so "২০২৬ সালের নভেম্বরে রপ্তানি ৪
-    বিলিয়ন ডলার" verifies against "...rose to $4 billion": naming the year
-    makes the fact stand alone. Only the year itself is exempt; a fiscal-year
-    suffix ("২০২৬-২৭") must still be in the quote."""
+    ``years`` (see ``analysis.implied_years``: the publication year, or the
+    year of the publication month or the month before) may appear in the fact
+    without being in the quote, so "২০২৬ সালের নভেম্বরে রপ্তানি ৪ বিলিয়ন
+    ডলার" in a December 2026 story verifies against "...rose to $4 billion":
+    naming the year makes the fact stand alone. Only the year itself is
+    exempt; a fiscal-year suffix ("২০২৬-২৭") must still be in the quote."""
     if not fact or not evidence_supported(evidence, source_text):
         return False
     probe = fact

@@ -693,7 +693,7 @@ def weekly_fact_pool(
                 "year": day[:4],
                 "published": day,
             }
-            article = [{"fact": f, "evidence": f, "basis": "article"} for f in weekly_facts(s.get("f")) if quizzable(f)]
+            article = [{"fact": f, "evidence": f, "basis": "article"} for f in weekly_facts(s.get("f")) if quizzable(f, day)]
             gk = [
                 {"fact": g, "evidence": g, "basis": "gk", "gk_question": q, "gk_answers": [a, a_en]}
                 for g, q, a, a_en in checked_gk(s, today, lookup) if q and a

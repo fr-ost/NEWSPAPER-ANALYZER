@@ -20,7 +20,7 @@ import unicodedata
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
-from .analysis import standalone
+from .analysis import implied_years, months_named, standalone
 from .config import SUBJECTS
 from .enrichment import answer_key, same_subject
 from .grounding import clean_model_text
@@ -91,14 +91,11 @@ _FOUNDING = _rx(r"প্রতিষ্ঠিত|প্রতিষ্ঠা|গ
 _VAGUE_STEM = _rx(r"সম্পর্কে\s*(?:নিচের\s*)?কোন(?:টি|\s*বছরটি)\s*সঠিক")
 _RELATIVE = _rx(
     r"(?<![ঀ-৿])আজ(?:কের)?(?![ঀ-৿])|গতকাল|চলতি\s*(?:বছর|মাস|অর্থবছর)|গত\s*(?:মাস|বছর|সপ্তাহ)|(?<![ঀ-৿])এই?\s*বছর|সর্বশেষ"
+    r"|(?<![ঀ-৿])আগের\s*(?:বছর|মাস)|(?<![ঀ-৿])আগামী\s*(?:দিন|সপ্তাহ|মাস|বছর|অর্থবছর)"
 )
 _PERIOD = _rx(r"জানুয়ারি|ফেব্রুয়ারি|মার্চ|এপ্রিল|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর|প্রান্তিক")
 # A date answer ('১ ডিসেম্বর') is not a figure: its options are other dates.
 _MONTH = _rx(r"জানুয়ারি|ফেব্রুয়ারি|মার্চ|এপ্রিল|(?<![ঀ-৿])মে(?![ঀ-৿])|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর")
-_MONTH_NUMBER = {
-    _nfc(m): i
-    for i, m in enumerate(("জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"), 1)
-}
 _QUALIFIERS = tuple(_nfc(q) for q in ("প্রায়", "পর্যন্ত", "অন্তত", "সর্বোচ্চ", "মাত্র"))
 # A number that names rather than measures ('অনুচ্ছেদ ২২', 'এমআরটি লাইন-৬',
 # '১৫তম সংশোধনী', 'কপ২৯'): its neighbours need not lie within a factor of 3.
@@ -127,11 +124,16 @@ class McqOutcome:
     checked_by: str = ""  # provider of the answer-key check; "" = rules only
 
 
-def quizzable(fact: str) -> bool:
+def quizzable(fact: str, published: str | None = None) -> bool:
     """An article fact a question may rest on: standalone, settled (not a
-    proposal, claim, estimate or plan), not about a meeting, no relative time."""
+    proposal, claim, estimate or plan), not about a meeting, no relative time,
+    and no month whose year is unknown: a stem needs the year, and only the
+    publication month and the month before have a certain one
+    (``analysis.implied_years``)."""
     text = _nfc(fact)
-    return standalone(text) and not _TENTATIVE.search(text) and not _RELATIVE.search(text)
+    if not standalone(text) or _TENTATIVE.search(text) or _RELATIVE.search(text):
+        return False
+    return bool(_YEAR.search(normalize_digits(text)) or not months_named(text) or implied_years(text, published))
 
 
 def fact_key(fact: dict) -> dict:
@@ -225,7 +227,7 @@ def build_fact_pool(stories: list[dict], history: list[dict] | tuple = ()) -> li
     for story in stories:
         note = story["analysis"]
         usable = sorted(
-            (f for f in note["key_facts"] if quizzable(f["fact"])),
+            (f for f in note["key_facts"] if quizzable(f["fact"], story.get("published_at"))),
             key=lambda f: (_KIND_ORDER.get(f.get("kind"), 2), not f.get("prelims")),
         )
         article = [{"fact": f["fact"], "evidence": f["evidence"], "basis": "article"} for f in usable[:ARTICLE_FACTS_PER_STORY]]
@@ -340,10 +342,6 @@ def _year_problem(question: str, options: list[str], idx: int, basis: str) -> st
     return f"a distractor year within {window} of the answer" if window and near else None
 
 
-def _months(text: str) -> set[int]:
-    return {_MONTH_NUMBER[m.group()] for m in _MONTH.finditer(_nfc(text)) if m.group() in _MONTH_NUMBER}
-
-
 def _published(fact: dict) -> str:
     """The story's date ('2026-12-03'), or at least its year, as shown to the models."""
     return str(fact.get("published") or fact.get("year") or "")
@@ -351,14 +349,16 @@ def _published(fact: dict) -> str:
 
 def _support(fact: dict) -> set[str]:
     """Numbers a question may state: the fact, its evidence, the story's
-    headline and year, and the year before when the fact names a month later
-    in the year than publication (December's figures come out in January)."""
+    headline, and the year the story leaves implied (``analysis.implied_years``:
+    the publication year, or for a month named without its year, that month's
+    year when it is the publication month or the month before; December
+    figures come out in January). No year is implied for any other month:
+    "from January" in a December story may be next year."""
     found = extract_numbers(fact["fact"]) | extract_numbers(fact["evidence"]) | extract_numbers(fact.get("story", ""))
-    year, published = str(fact.get("year") or ""), str(fact.get("published") or "")
-    if not year.isdigit():
-        return found
-    later = published[5:7].isdigit() and any(m > int(published[5:7]) for m in _months(fact["fact"]))
-    return found | {year} | ({str(int(year) - 1)} if later else set())
+    if fact.get("published"):
+        return found | implied_years(fact["fact"], str(fact["published"]))
+    year = str(fact.get("year") or "")
+    return found | ({year} if year.isdigit() and not months_named(fact["fact"]) else set())
 
 
 def stem_problem(question: str, options: list[str], fact: dict) -> str | None:
