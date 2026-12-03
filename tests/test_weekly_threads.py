@@ -35,6 +35,7 @@ from app.revision import (
     top_entries,
     weekly_fact_pool,
     weekly_facts,
+    weekly_items,
     weekly_threads,
 )
 from app.scoring import EventMatcher, event_signature
@@ -479,11 +480,29 @@ def test_damaged_digests_neither_stop_nor_spoil_the_weekly():
         ("2026-12-02", "not a digest"),
     ]
     top = top_entries([*WEEK, *damaged], 10, today=TODAY)
+    assert len(top) == 10 and all(s["h"].strip() and s["f"] for _d, s in top)  # no fact to show: storylines with facts fill it
+    # A week too short to fill the revision with facts keeps them, unspoilt.
+    top = top_entries([*WEEK[:4], *damaged], 10, today=TODAY)
     odd = [s for _d, s in top if s["h"].startswith("ক্ষতিগ্রস্ত")]
-    assert len(top) == 10 and len(odd) == 2 and all(s["h"].strip() for _d, s in top)
+    assert len(odd) == 2 and all(s["h"].strip() for _d, s in top)
     assert all(s["f"] == [] and s["g"] == [] and s["subject"] == "" for s in odd)  # unknown subjects share one bucket
     assert render_weekly(top, FIRST, TODAY, []) and weekly_fact_pool(top, today=TODAY)
     assert weekly_fact_pool(damaged[:2], today=TODAY) == []
+
+
+def test_a_storyline_without_a_fact_to_show_gives_way_to_one_with_facts():
+    """The 12-04 revision would have listed a fee rise (score 80.5) whose two
+    facts both lean on the story ("এই ফি ...", "টার্মিনালটি ...") as a bare
+    headline with one GK line, over 43 storylines with facts."""
+    entries, links = real_window("2026-11-28", "2026-12-03")
+    fee = [s for _d, s in entries if "embarkation" in s["h"]]
+    assert len(fee) == 1 and fee[0]["f"] and not weekly_facts(fee[0]["f"]) and fee[0]["g"]
+    top = top_entries(entries, 10, today=date(2026, 12, 4), links=links)
+    assert len(top) == 10 and not any("embarkation" in s["h"] for _d, s in top)
+    assert all(facts for _d, _s, facts, _gk in weekly_items(top, date(2026, 12, 4)))
+    # Only when too few storylines have facts does one without them come in.
+    (alone,) = top_entries([e for e in entries if e[1] is fee[0]], 10, today=date(2026, 12, 4), links=links)
+    assert "embarkation" in alone[1]["h"] and alone[1]["f"] == [] and alone[1]["g"]
 
 
 # ------------------------------------------------------------------ same-event test: real windows

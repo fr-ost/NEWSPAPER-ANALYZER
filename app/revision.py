@@ -691,7 +691,14 @@ def top_entries(
         today = max((date.fromisoformat(day) for day, _s in entries), default=date.today())
     used_gk: list[tuple] = []
     shown: list[set[str]] = []
-    picks = _pick_threads(weekly_threads(entries, links), n)
+    threads = weekly_threads(entries, links)
+    # A storyline none of whose stories has a fact to show would be a bare
+    # headline with at most one GK line (three of the four November-December
+    # revisions had one, picked over 27-45 storylines with facts): it is left
+    # out while the storylines with facts still fill the revision.
+    picks = _pick_threads([t for t in threads if any(weekly_facts(s.get("f")) for _d, s, _p in t.members)], n)
+    if len(picks) < n:
+        picks = _pick_threads(threads, n)
     merged = [_merge_thread(t, subject, today, lookup, used_gk, shown) for t, subject in picks]
     return [(day, entry) for day, entry, _p in sorted(merged, key=lambda m: (m[0], m[2]))]
 
