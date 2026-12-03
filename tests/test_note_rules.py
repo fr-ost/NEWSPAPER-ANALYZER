@@ -514,3 +514,44 @@ def test_the_weekly_quiz_dates_a_fact_by_its_story_not_the_edition():
     assert (entry["published"], entry["year"]) == ("2026-12-31", "2026")
     old = {k: v for k, v in digest.items() if k != "p"}  # digests saved before "p": the edition date, as before
     assert weekly_fact_pool([("2027-01-01", old)], today=date(2027, 1, 1))[0]["published"] == "2027-01-01"
+
+
+def test_a_quarter_never_gets_an_implied_year_and_the_word_alone_is_not_one():
+    """A January story's yearless "fourth quarter" is last year's: the
+    publication year kept a wrong 2027 and dropped the right 2026. And
+    "প্রান্তিক গোষ্ঠী" (marginalised groups) or "ত্রৈমাসিক ব্যয়" is not a
+    quarter (review of 12-03)."""
+    from app.analysis import implied_years
+    from app.questions import quizzable
+
+    january = "2027-01-30T13:30:00+00:00"
+    assert implied_years("২০২৭ সালের চতুর্থ প্রান্তিকে যুক্তরাষ্ট্রের জিডিপি ২.৩ শতাংশ বেড়েছে।", january) == frozenset()
+    assert implied_years("অক্টোবর-ডিসেম্বর প্রান্তিকে জিডিপি বেড়েছে।", january) == frozenset()
+    assert implied_years("যুক্তরাষ্ট্রের জিডিপি ২.৩ শতাংশ বেড়েছে।", january) == {"2027"}
+    assert quizzable("বাংলাদেশ ব্যাংক প্রান্তিক গোষ্ঠী, ক্ষুদ্র ব্যবসা ও শিক্ষার্থীদের জন্য পুনঃঅর্থায়ন স্কিমের আকার দ্বিগুণ করে ১,৫০০ করেছে।",
+                     "2026-11-14")
+    assert quizzable("কারখানাগুলোর গড় ত্রৈমাসিক জ্বালানি ব্যয় ৫ শতাংশ বেড়ে ৩.৩২ কোটি টাকা হয়েছে।", "2026-11-25")
+    for quarter in ("প্রতিবেদন অনুযায়ী, তৃতীয় প্রান্তিকে বাণিজ্য জিডিপি প্রবৃদ্ধি থেকে ৩.২১ শতাংশ পয়েন্ট কমিয়েছিল।",
+                    "জাতীয় রাজস্ব বোর্ড প্রথম প্রান্তিকের ৯২,০০০ কোটি টাকার লক্ষ্যমাত্রার চেয়ে ৪২,০০০ কোটি টাকা কম আদায় করেছে।",
+                    "জুলাই-সেপ্টেম্বর প্রান্তিকে রপ্তানি ১২ শতাংশ বেড়েছে।"):
+        assert not quizzable(quarter, "2026-11-29")
+
+
+def test_a_threads_facts_are_dated_by_their_own_stories_in_the_weekly_quiz():
+    """The pipeline builds the weekly pool from top_entries, whose thread
+    entries dropped "p": every fact of a thread led by a 31 December story
+    was dated 1 January 2027 (review of 12-03)."""
+    from datetime import date
+
+    from app.revision import top_entries, weekly_fact_pool
+
+    old = ("2026-12-29", {"h": "রিজার্ভ ৩০ বিলিয়ন ডলার ছাড়াল", "topic": "reserve", "subject": "economy", "score": 80.0,
+                          "f": ["বৈদেশিক মুদ্রার রিজার্ভ ৩০ বিলিয়ন ডলার ছাড়িয়েছে।"], "g": [], "gq": [], "q": "",
+                          "u": "https://example.com/r1", "src": "X", "eid": "ev_r1", "p": "2026-12-28"})
+    new = ("2027-01-01", {"h": "রিজার্ভ ৩২ বিলিয়ন ডলারে পৌঁছাল", "topic": "reserve", "subject": "economy", "score": 82.0,
+                          "f": ["বৈদেশিক মুদ্রার রিজার্ভ ৩২ বিলিয়ন ডলারে পৌঁছেছে।"], "g": [], "gq": [], "q": "",
+                          "u": "https://example.com/r2", "src": "X", "eid": "ev_r2", "fu": "ev_r1", "p": "2026-12-31"})
+    (top,) = top_entries([old, new], 10, today=date(2027, 1, 1))
+    assert top[1]["p"] == "2026-12-31" and len(top[1]["f"]) == 2
+    pool = weekly_fact_pool([top], today=date(2027, 1, 1))
+    assert {("৩২" in e["fact"], e["published"], e["year"]) for e in pool} == {(True, "2026-12-31", "2026"), (False, "2026-12-28", "2026")}

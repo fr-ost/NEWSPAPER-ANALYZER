@@ -935,3 +935,80 @@ def test_check_provider_setting_is_validated(tmp_path):
         load_settings(config_dir=cfg, env={})
     (cfg / "settings.toml").write_text(text.replace('check_provider = "gemini"', 'check_provider = ""'), encoding="utf-8")
     assert load_settings(config_dir=cfg, env={}).llm.check_provider == ""
+
+
+def test_one_copied_text_does_not_set_the_count_for_the_whole_reply():
+    """Only q1 copies its option's text, one past its index; the others
+    paraphrase and count from 0 (a 0 among them). Read from 1, q2's 0 was
+    option -1 and every agreeing key was dropped (review of 12-03)."""
+    keys = [{"answer_index": 2, "options": OPTS[0]}, {"answer_index": 0, "options": OPTS[1]}, {"answer_index": 1, "options": OPTS[2]}]
+    reply = {"answers": [_key_ok(1, 3, answer=OPTS[0][2], defensible=[2]), _key_ok(2, 0, answer="উত্তর: ১৯৭১ সাল"),
+                         _key_ok(3, 1, answer="আসিয়ান জোট")]}
+    assert verify_mcqs(reply, keys) == (keys, [])
+    # Two copied texts one past their indices still say "counted from 1".
+    from_one = {"answers": [_key_ok(i, c["answer_index"] + 1, answer=c["options"][c["answer_index"]]) for i, c in enumerate(keys, start=1)]}
+    assert verify_mcqs(from_one, keys) == (keys, [])
+
+
+def test_an_answer_repeated_with_another_verdict_is_a_conflict():
+    doubts = {"answers": [_key_ok(1, 0), _key_ok(1, 0, defensible=[0, 1], sure=False), _key_ok(2, 3)]}
+    assert verify_mcqs(doubts, KEYS[:2]) == (KEYS[1:2], ["answer-key check gave conflicting answers"])
+    assert verify_mcqs({"answers": [_key_ok(1, 0), _key_ok(1, 0)]}, KEYS[:1]) == (KEYS[:1], [])
+    reordered = {"answers": [_key_ok(1, 0, defensible=[0, 1]), _key_ok(1, 0, defensible=[1, 0])]}  # the same verdict
+    assert verify_mcqs(reordered, KEYS[:1]) == ([], ["answer-key check: another option is defensible"])
+
+
+def test_a_defensible_list_in_bengali_digits_is_read():
+    """'[০, ১]' counted as unreadable, so 'sure' alone kept a key the checker
+    disputed (review of 12-03)."""
+    assert verify_mcqs({"answers": [_key_ok(1, 0, defensible="[০, ১]")]}, KEYS[:1]) == \
+        ([], ["answer-key check: another option is defensible"])
+
+
+def test_an_explanation_naming_another_month_does_not_borrow_the_year():
+    from app.questions import _explanation
+
+    vat = fact("f9", "৬৫টি পণ্য ও সেবায় ভ্যাট হার ১৫ শতাংশে উন্নীত করা হবে।", published="2026-12-04")
+    wrong = {"explanation": "২০২৬ সালের জানুয়ারি থেকে ৬৫টি পণ্য ও সেবায় ভ্যাট হার ১৫ শতাংশে উন্নীত করা হবে।"}  # next January is 2027
+    assert _explanation(wrong, vat) == vat["fact"]
+    fine = {"explanation": "২০২৬ সালে ৬৫টি পণ্য ও সেবায় ভ্যাট হার ১৫ শতাংশে উন্নীত করার সিদ্ধান্ত হয়।"}
+    assert _explanation(fine, vat) == fine["explanation"]
+
+
+def _q(label, basis="article", figure=False):
+    story_id, _, kind = label.partition(".")
+    return {"fact_id": label, "_key": label, "source_event_id": story_id, "basis": basis, "_figure": figure, "label": label}
+
+
+def test_spares_never_leave_a_story_out_and_the_final_pick_finds_a_full_quiz():
+    """With each story's GK question listed before its news question, the
+    spares took two questions from each of three stories and left the fourth
+    out; and when the check then doubted one, the greedy pick shipped 2 of 3
+    though 3 fitted (review of 12-03)."""
+    from app.questions import _largest_pick, _shortlist
+
+    paired = [_q("A.gk", "gk"), _q("A.news"), _q("B.gk", "gk"), _q("B.news"), _q("C.gk", "gk"), _q("C.news"), _q("D.news")]
+    assert [c["label"] for c in _shortlist(paired, 3, 1, 2, 1)] == ["A.gk", "B.gk", "C.gk", "D.news", "A.news", "B.news"]
+    kept = [_q("A.gk", "gk"), _q("A.news"), _q("B.gk", "gk"), _q("B.news"), _q("C.gk", "gk")]  # the check doubted C.news
+    chosen, _ = _largest_pick(kept, 3, 1, 2, 1)
+    assert [c["label"] for c in chosen] == ["A.gk", "B.news", "C.gk"]
+    assert [c["label"] for c in _largest_pick(kept[:2], 3, 1, 2, 1)[0]] == ["A.gk"]  # one story: one question
+
+
+def test_a_second_gk_round_skipped_for_kept_calls_keeps_the_first_rounds_gk(settings, monkeypatch):
+    """CallsKeptError from round 2's check escaped and the whole GK section
+    went, round 1's checked items too (review of 12-03)."""
+    import app.enrichment as enrichment
+    from app.llm import CallsKeptError
+
+    rounds = []
+
+    def fake_round(client, stories, per_story, second, out, *rest):
+        rounds.append(second)
+        if second:
+            raise CallsKeptError("static_gk_check not moved to openai: its last 2 call(s) are kept for later work")
+        out.items[stories[0]["event_id"]] = [{"statement": "ন্যাটোর সদর দপ্তর বেলজিয়ামের ব্রাসেলসে অবস্থিত।"}]
+
+    monkeypatch.setattr(enrichment, "_gk_round", fake_round)
+    out = enrich_static_gk(build_client(settings, MockProvider(), sleep=no_sleep), [story("e1"), story("e2")], today=TODAY)
+    assert rounds == [False, True] and list(out.items) == ["e1"] and out.rejected[-1].startswith("second round: ")

@@ -13,6 +13,7 @@ decide. A fact quizzed in the last ``MCQ_MEMORY_DAYS`` days
 from __future__ import annotations
 
 import hashlib
+import itertools
 import logging
 import random
 import re
@@ -20,7 +21,7 @@ import unicodedata
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
-from .analysis import JULY, MARCH, implied_years, months_named, standalone
+from .analysis import JULY, MARCH, QUARTER, implied_years, months_named, standalone
 from .config import SUBJECTS
 from .enrichment import answer_key, same_subject
 from .grounding import clean_model_text
@@ -95,7 +96,7 @@ _RELATIVE = _rx(
 )
 # (Not the Long March rocket or the July Charter: analysis.MARCH, analysis.JULY.)
 _MONTH_NAMES = rf"জানুয়ারি|ফেব্রুয়ারি|{MARCH}|এপ্রিল|(?<![ঀ-৿])মে(?![ঀ-৿])|জুন|{JULY}|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর"
-_QUARTER = _rx(r"প্রান্তিক|ত্রৈমাসিক")
+_QUARTER = QUARTER  # a quarter, not the word ("প্রান্তিক গোষ্ঠী" is not one)
 _PERIOD = _rx(rf"{_MONTH_NAMES}|প্রান্তিক|ত্রৈমাসিক")
 # A date answer ('১ ডিসেম্বর') is not a figure: its options are other dates.
 _MONTH = _rx(_MONTH_NAMES)
@@ -426,7 +427,7 @@ def _explanation(item: dict, fact: dict) -> str:
     """The model's one-line explanation if it is grounded in the fact, else the
     fact itself. A GK item always shows the verified statement."""
     text = clean_model_text(item.get("explanation"), 300)
-    if fact.get("basis") == "gk" or not text or not extract_numbers(text) <= _support(fact) or _RELATIVE.search(_nfc(text)):
+    if fact.get("basis") == "gk" or not text or not extract_numbers(text) <= _support(fact, text) or _RELATIVE.search(_nfc(text)):
         return fact["fact"]
     return text
 
@@ -595,6 +596,37 @@ def select_mcqs(
     return [valid[j] for j in sorted(picked)], list(skipped.values())
 
 
+def _largest_pick(
+    valid: list[dict], count: int, story_cap: int, max_gk: int, max_figures: int
+) -> tuple[list[dict], list[str]]:
+    """select_mcqs, or, when its pass in order comes up short, the largest set
+    the same caps allow (the earliest such set, one with a GK question if
+    any): a story's spare question is often usable only in place of its
+    first. For the answer-key check's few survivors (at most count +
+    VERIFY_SPARE)."""
+    chosen, skipped = select_mcqs(valid, count, story_cap, max_gk, max_figures)
+    for k in range(min(count, len(valid)), len(chosen), -1):
+        fits = [list(c) for c in itertools.combinations(valid, k)
+                if len(select_mcqs(list(c), k, story_cap, max_gk, max_figures)[0]) == k]
+        if fits:
+            best = next((c for c in fits if any(x["basis"] == "gk" for x in c)), fits[0]) if max_gk > 0 else fits[0]
+            return best, ["left out to fit the caps" for c in valid if all(c is not x for x in best)]
+    return chosen, skipped
+
+
+def _shortlist(valid: list[dict], count: int, story_cap: int, max_gk: int, max_figures: int) -> list[dict]:
+    """What the answer-key check sees: count + VERIFY_SPARE questions, spares
+    in case it rejects one. One question per story first (the real cap) with
+    a GK and a figure question more, then a story's second question in the
+    slots left: a story's GK question must not leave its news question out,
+    nor second questions leave a story out. The final pick applies the real
+    caps."""
+    n = count + VERIFY_SPARE
+    first, _ = select_mcqs(valid, n, story_cap, max_gk + 1, max_figures + 1)
+    more, _ = select_mcqs(first + [c for c in valid if all(c is not x for x in first)], n, story_cap + 1, max_gk + 1, max_figures + 1)
+    return first + [c for c in more if all(c is not x for x in first)][: n - len(first)]
+
+
 def _story_cap(facts: list[dict], count: int) -> int:
     return 1 if len({f["event_id"] for f in facts}) >= count else 2
 
@@ -624,7 +656,7 @@ def _index(value: object) -> int | None:
     return None
 
 
-_LIST_TEXT = re.compile(r"\s*(?:\[\s*(?:\d+(?:\s*,\s*\d+)*)?\s*\]|\d+(?:\s*,\s*\d+)*)\s*", re.ASCII)
+_LIST_TEXT = re.compile(r"\s*(?:\[\s*(?:\d+(?:\s*,\s*\d+)*)?\s*\]|\d+(?:\s*,\s*\d+)*)\s*")  # '[০, ১]' too
 
 
 def _option_at(options: list, text: object) -> int | None:
@@ -682,6 +714,15 @@ def _counted_from_one(usable: dict[int, dict], candidates: list[dict]) -> bool:
     return agree(1) >= 2 and agree(1) > agree(0)
 
 
+def _reply_key(a: dict) -> tuple:
+    """What an answer says (the option, its text and the verdict): an id
+    answered twice counts only if both say the same."""
+    defensible = _indices(a.get("defensible"))
+    return (_index(a.get("answer_index")), normalize_text(str(a.get("answer") or "")),
+            frozenset(defensible) if defensible is not None else repr(a.get("defensible")),
+            _flag(a.get("sure")), _flag(a.get("supported")))
+
+
 def verify_mcqs(raw: object, candidates: list[dict]) -> tuple[list[dict], list[str]]:
     """Keep candidates the blind reviewer keys the same way, with no other
     option defensible, not unsupported, and sure.
@@ -708,15 +749,18 @@ def verify_mcqs(raw: object, candidates: list[dict]) -> tuple[list[dict], list[s
                 replies.setdefault(i, []).append(a)
     if not replies:
         raise InvalidResponseError("MCQ check answered none of the shortlisted questions")
-    usable = {i: got[0] for i, got in replies.items()
-              if len({(_index(a.get("answer_index")), normalize_text(str(a.get("answer") or ""))) for a in got}) == 1}
+    usable = {i: got[0] for i, got in replies.items() if len({_reply_key(a) for a in got}) == 1}
     if not usable:
         raise InvalidResponseError("MCQ check answered every shortlisted question more than once, differently")
     # The copied text against the index: +1 throughout means counted from 1.
-    offsets = {_index(a.get("answer_index")) - at for i, a in usable.items()
+    # One copied text is too little to set the count for the whole reply (the
+    # rest may be paraphrased), and a 0 anywhere rules out counting from 1.
+    matched = [_index(a.get("answer_index")) - at for i, a in usable.items()
                if _index(a.get("answer_index")) is not None
-               and (at := _option_at(candidates[i - 1].get("options") or [], a.get("answer"))) is not None}
-    if offsets in ({0}, {1}):
+               and (at := _option_at(candidates[i - 1].get("options") or [], a.get("answer"))) is not None]
+    offsets = set(matched)
+    zero = any(_index(a.get("answer_index")) == 0 or 0 in (_indices(a.get("defensible")) or ()) for a in usable.values())
+    if (len(matched) >= 2 or len(matched) == len(usable)) and (offsets == {0} or (offsets == {1} and not zero)):
         shift = offsets.pop()
     else:
         shift = 1 if _counted_from_one(usable, candidates) else 0
@@ -815,10 +859,7 @@ def generate_mcqs_from_pool(
     )
     valid, reasons = check_mcqs(client.generate_json(request), facts)
     cap = _story_cap(facts, count)
-    # Spares in case the check rejects one: a GK and a figure question more,
-    # and a second question per story (a story's GK question must not leave
-    # its news question out). The final pick below applies the real caps.
-    shortlist, _ = select_mcqs(valid, count + VERIFY_SPARE, cap + 1, max_gk + 1, max_figures + 1)
+    shortlist = _shortlist(valid, count, cap, max_gk, max_figures)
     checked = _blind_check(client, shortlist, facts, prefer, reserve)
     checked_by = ""
     rejected_all = False
@@ -830,7 +871,8 @@ def generate_mcqs_from_pool(
         if rejected_all:
             log.warning("MCQ answer-key check (%s) rejected all %d shortlisted questions: %s",
                         checked_by or "?", len(shortlist), "; ".join(sorted(set(failed))))
-    chosen, skipped = select_mcqs(valid, count, cap, max_gk, max_figures)
+    pick = _largest_pick if checked is not None else select_mcqs  # the search only over the check's few survivors
+    chosen, skipped = pick(valid, count, cap, max_gk, max_figures)
     reasons += skipped
     outcome = McqOutcome(questions=_public(chosen), rejected=len(reasons), reasons=reasons, checked_by=checked_by,
                          check_rejected_all=rejected_all)

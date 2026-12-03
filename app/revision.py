@@ -641,11 +641,13 @@ def _merge_thread(
     lead = next((m for m, facts in offers if facts), members[0])
     offers.sort(key=lambda o: o[0] is not lead)  # stable: the rest stay newest first
     facts: list[str] = []
+    fact_days: list[str] = []  # each fact's own story date: a weekly fact is dated by its story
     picked: list[set[str]] = []
-    for _m, candidates in offers:
+    for m, candidates in offers:
         for fact, words in candidates:
             if len(facts) < FACTS_PER_STORY and not _repeats(words, picked):
                 facts.append(fact)
+                fact_days.append(_published_day(m[1], m[0]))
                 picked.append(words)
     shown.extend(picked)
     gk: list[tuple] = []
@@ -669,6 +671,10 @@ def _merge_thread(
         "thread": t.id,
         "days": len(t.days),
         "since": t.days[0],
+        # Story dates (a 31 December story in the 1 January edition is not a
+        # 2027 story): the lead's, and each fact's, in the order of "f".
+        "p": _published_day(head, lead[0]),
+        "fd": fact_days,
     }
     return day, entry, position
 
@@ -732,6 +738,9 @@ def weekly_fact_pool(
     for depth in range(max(FACTS_PER_STORY, GK_PER_STORY)):
         for day, s in entries:
             published = _published_day(s, day)
+            # A thread's facts come from several stories: each is dated by its own ("fd", in the order of "f").
+            facts, dates = (s.get(k) if isinstance(s.get(k), list) else [] for k in ("f", "fd"))
+            fact_day = {f: _published_day({"p": d}, published) for f, d in zip(facts, dates) if isinstance(f, str)}
             base = {
                 "story": s["h"],
                 "subject": _subject(s) or "bangladesh_affairs",
@@ -741,7 +750,10 @@ def weekly_fact_pool(
                 "year": published[:4],
                 "published": published,
             }
-            article = [{"fact": f, "evidence": f, "basis": "article"} for f in weekly_facts(s.get("f")) if quizzable(f, published)]
+            article = [
+                {"fact": f, "evidence": f, "basis": "article", "published": on, "year": on[:4]}
+                for f in weekly_facts(s.get("f")) if quizzable(f, on := fact_day.get(f, published))
+            ]
             gk = [
                 {"fact": g, "evidence": g, "basis": "gk", "gk_question": q, "gk_answers": [a, a_en]}
                 for g, q, a, a_en in checked_gk(s, today, lookup) if q and a

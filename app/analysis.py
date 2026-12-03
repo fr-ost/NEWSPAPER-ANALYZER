@@ -108,6 +108,17 @@ _MONTHS = [
 # English month names are matched with their capital (news copy always has
 # one), and "May", "March" and "Mar" only beside a day, a year or a
 # preposition, so the verb "may" and "a march" are not read as months.
+# A quarter, not the word: "প্রান্তিক গোষ্ঠী" (marginalised groups) and
+# "ত্রৈমাসিক ব্যয়" (quarterly spending) are not one. Its year is never implied:
+# October-December is reported in January, and প্রথম প্রান্তিক is often the
+# fiscal year's (July-September).
+_QUARTER_MONTH = r"জানুয়ার[িী]|ফেব্রুয়ার[িী]|মার্চ|এপ্রিল|মে|জুন|জুলাই|আগস্ট|আগষ্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর"
+QUARTER = _rx(
+    rf"(?:প্রথম|দ্বিতীয়|তৃতীয়|চতুর্থ|শেষ|সর্বশেষ|আগের|গত|চলতি|এই|পরের|আগামী"
+    rf"|(?:{_QUARTER_MONTH})(?:\s*[-–]\s*(?:{_QUARTER_MONTH}))?)\s*(?:প্রান্তিক|ত্রৈমাসিক)"
+    rf"|(?:প্রান্তিক|ত্রৈমাসিক)(?:ে|ের|টি|টিতে)(?![{_BN}])"
+    r"|\b(?:first|second|third|fourth|final)\s+quarter\b|(?<![A-Za-z0-9])Q[1-4](?![0-9])"
+)
 _EN_BEFORE = (
     r"(?:\b(?:[Ii]n|[Oo]n|[Bb]y|[Oo]f|[Ss]ince|[Uu]ntil|[Ff]rom|[Tt]o|[Tt]hrough|[Bb]efore|[Aa]fter|[Bb]etween|and"
     r"|[Ee]arly|[Mm]id|[Ll]ate|[Ee]nd|[Ll]ast|[Nn]ext|[Tt]his)[\s-]+|\d{1,2}(?:st|nd|rd|th)?\s+)"
@@ -148,9 +159,10 @@ def implied_years(text: str, published_at: str | None) -> frozenset[str]:
     """Years ``text`` may state that its source leaves out: the publication
     year for a text that names no month; for one that names months, the years
     of those months when each is the publication month or the month before,
-    and none otherwise (nor when those months' years differ)."""
+    and none otherwise (nor when those months' years differ, nor for a
+    quarter: a January story's "fourth quarter" is last year's)."""
     known = month_years(published_at)
-    if not known:
+    if not known or QUARTER.search(_nfc(text)):
         return frozenset()
     year, by_month = known
     named = months_named(text)

@@ -39,7 +39,7 @@ from datetime import date
 from .analysis import months_named
 from .deduplicator import distinctive_numbers
 from .grounding import clean_model_text
-from .llm import InvalidResponseError, LLMClient, LLMError, LLMRequest, calls_fit
+from .llm import CallsKeptError, InvalidResponseError, LLMClient, LLMError, LLMRequest, calls_fit
 from .prompts import GK_AUDIT_SYSTEM, GK_SYSTEM, GK_VERIFY_SYSTEM, gk_audit_prompt, gk_prompt, gk_verify_prompt
 from .util import extract_numbers, jaccard, normalize_digits, normalize_text, one_of, tokens
 
@@ -485,7 +485,7 @@ def enrich_static_gk(
     if second_round and missing and calls_fit(client, own=2 + reserve, checks=3 + reserve, prefer=prefer):
         try:
             _gk_round(client, missing, 2, True, out, today, recent, avoid, prefer, reserve)
-        except InvalidResponseError as exc:
+        except (InvalidResponseError, CallsKeptError) as exc:  # round 1's checked GK stays
             out.rejected.append(f"second round: {exc}")
     if out.rejected:
         kept = sum(len(v) for v in out.items.values())
