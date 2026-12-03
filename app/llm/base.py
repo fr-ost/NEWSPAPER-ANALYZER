@@ -52,6 +52,11 @@ class ModelUnavailableError(PermanentLLMError):
     """The configured model id does not exist or is not available to this key."""
 
 
+class CallsKeptError(LLMError):
+    """A check call would have fallen back onto calls kept for later work
+    (``LLMRequest.keep_calls``); the optional step it belongs to is skipped."""
+
+
 class InvalidResponseError(LLMError):
     """The model replied, but not with usable JSON (blocked, truncated, malformed)."""
 
@@ -67,6 +72,10 @@ class LLMRequest:
     # Provider tried first by FallbackClient (a second model for check calls);
     # a name that is not configured or is disabled keeps the normal order.
     prefer_provider: str = ""
+    # When that provider fails and the call falls back to another, it must
+    # leave this many of that provider's calls for later work (the budget
+    # gates counted the check as free for it); otherwise CallsKeptError.
+    keep_calls: int = 0
 
 
 class LLMProvider(ABC):
@@ -307,6 +316,10 @@ class FallbackClient:
         for index, client in order:
             name = client.provider.name
             if name in self.disabled:
+                continue
+            if prefer and name != prefer and request.keep_calls and client.remaining_calls <= request.keep_calls:
+                errors.append(CallsKeptError(
+                    f"{request.task} not moved to {name}: its last {client.remaining_calls} call(s) are kept for later work"))
                 continue
             try:
                 result = client.generate_json(request)

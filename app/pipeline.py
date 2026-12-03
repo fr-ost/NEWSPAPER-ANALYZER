@@ -1294,9 +1294,12 @@ class Pipeline:
                 fresh = [f for f in pool if not asked_before(f, week)]
                 if len(fresh) >= 2 * rv.weekly_mcqs:
                     pool = fresh
-                mcqs = generate_mcqs_from_pool(
+                outcome = generate_mcqs_from_pool(
                     self.llm, pool, rv.weekly_mcqs, max_gk=rv.weekly_mcqs // 2, max_figures=1, prefer=self._check_provider()
-                ).questions
+                )
+                mcqs = outcome.questions
+                if outcome.check_rejected_all:
+                    self._error(f"Weekly MCQ answer-key check ({outcome.checked_by or '?'}) rejected every shortlisted question")
             except Exception as exc:  # optional: the revision still goes out without its quiz
                 self._error(f"Weekly MCQs skipped: {type(exc).__name__}: {exc}")
         return {"from": first.isoformat(), "to": ed_date.isoformat(), "entries": [list(e) for e in top], "mcqs": mcqs}

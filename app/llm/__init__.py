@@ -7,6 +7,7 @@ import logging
 from ..config import Settings
 from .base import (
     BudgetExceededError,
+    CallsKeptError,
     FallbackClient,
     InvalidResponseError,
     LLMClient,
@@ -25,6 +26,7 @@ log = logging.getLogger(__name__)
 
 __all__ = [
     "BudgetExceededError",
+    "CallsKeptError",
     "FallbackClient",
     "InvalidResponseError",
     "LLMClient",

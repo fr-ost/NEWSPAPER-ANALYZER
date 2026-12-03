@@ -169,7 +169,9 @@ class MockProvider(LLMProvider):
         for item in payload.get("items", []):
             known = extract_numbers(item["fact"]) if "fact" in item else {str(_gk_year(item.get("question", "")))}
             hits = [i for i, o in enumerate(item.get("options", [])) if extract_numbers(o) <= known]
-            answers.append({"id": item["id"], "answer_index": hits[0] if hits else 0, "defensible": hits,
+            options = item.get("options", [])
+            answers.append({"id": item["id"], "answer_index": hits[0] if hits else 0,
+                            "answer": options[hits[0] if hits else 0] if options else "", "defensible": hits,
                             "supported": bool(hits), "sure": len(hits) == 1})
         return {"answers": answers}
 

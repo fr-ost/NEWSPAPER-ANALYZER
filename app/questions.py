@@ -624,13 +624,34 @@ def _index(value: object) -> int | None:
     return None
 
 
-def _indices(value: object) -> set[int] | None:
-    """The 'defensible' indices (a list, one bare index, or a list written as
-    a string, "[0, 2]"); None if unreadable."""
-    if isinstance(value, str) and re.fullmatch(r"\s*(?:\[\s*(?:\d+(?:\s*,\s*\d+)*)?\s*\]|\d+(?:\s*,\s*\d+)*)\s*", value, re.ASCII):
+_LIST_TEXT = re.compile(r"\s*(?:\[\s*(?:\d+(?:\s*,\s*\d+)*)?\s*\]|\d+(?:\s*,\s*\d+)*)\s*", re.ASCII)
+
+
+def _option_at(options: list, text: object) -> int | None:
+    """The option a reply names by its text (copied, give or take case, digits,
+    spacing and a final full stop); None if it names none."""
+    key = normalize_text(text).strip(" ।.") if isinstance(text, str) else ""
+    hits = [j for j, o in enumerate(options) if key and normalize_text(str(o)).strip(" ।.") == key]
+    return hits[0] if len(hits) == 1 else None
+
+
+def _indices(value: object, options: list | tuple = (), shift: int = 0) -> set[int] | None:
+    """The 'defensible' options: indices (a list, one bare index, or a list
+    written as a string, "[0, 2]") counted from ``shift``, or option texts;
+    None if unreadable."""
+    if isinstance(value, str) and _LIST_TEXT.fullmatch(value):
         value = re.findall(r"\d+", value)
-    found = {_index(v) for v in (value if isinstance(value, list) else [value])}
-    return None if None in found else found
+    found = set()
+    for v in value if isinstance(value, list) else [value]:
+        index = _index(v)
+        at = _option_at(list(options), v) if isinstance(v, str) else None
+        if at is not None and (index is None or index > len(options)):  # '১৯৭১' is an option, not an index
+            found.add(at)
+        elif index is None:
+            return None
+        else:
+            found.add(index - shift)
+    return found
 
 
 def _flag(value: object) -> bool | None:
@@ -642,41 +663,78 @@ def _flag(value: object) -> bool | None:
     return None
 
 
+def _counted_from_one(usable: dict[int, dict], candidates: list[dict]) -> bool:
+    """Whether a reply that does not copy the options' text counts them from
+    1: never with a 0 in it; always with a 4 (there are four options); else
+    when read from 1 it agrees with at least two keys, and with more of them
+    than read from 0 (a reply from 1 with no 4 once emptied the quiz)."""
+    seen = [_index(a.get("answer_index")) for a in usable.values()]
+    seen += [d for a in usable.values() for d in (_indices(a.get("defensible")) or ())]
+    if 0 in seen:
+        return False
+    if 4 in seen:
+        return True
+
+    def agree(shift: int) -> int:
+        return sum(_index(a.get("answer_index")) is not None
+                   and _index(a.get("answer_index")) - shift == candidates[i - 1]["answer_index"] for i, a in usable.items())
+
+    return agree(1) >= 2 and agree(1) > agree(0)
+
+
 def verify_mcqs(raw: object, candidates: list[dict]) -> tuple[list[dict], list[str]]:
     """Keep candidates the blind reviewer keys the same way, with no other
     option defensible, not unsupported, and sure.
 
-    Format slips are read as meant: ids '1' for 'q1', indices as strings or
-    counted from 1 (a 4 among four options gives that away), one bare index
-    for 'defensible', [] there for "only the key", 'supported' left out. A
-    reply that answers none of the shortlist raises InvalidResponseError, so
-    the rule-checked questions ship instead of none."""
+    The reply copies the marked option's text ('answer'): that settles whether
+    its indices count from 0 or from 1, and names the option even when the
+    index is off. Other format slips are read as meant: ids '1' for 'q1',
+    indices as strings or counted from 1 (see _counted_from_one), one bare
+    index or option texts for 'defensible', [] there for "only the key",
+    'supported' left out; an unreadable 'defensible' leaves it to 'sure'. An
+    id answered twice, differently, counts as no answer. A reply that answers
+    none of the shortlist raises InvalidResponseError, so the rule-checked
+    questions ship instead of none."""
     if isinstance(raw, list):
         raw = {"answers": raw}
     if not isinstance(raw, dict) or not isinstance(raw.get("answers"), list):
         raise InvalidResponseError("MCQ check lacks an 'answers' list")
-    answers: dict[int, dict] = {}
+    replies: dict[int, list[dict]] = {}
     for a in raw["answers"]:
         number = re.fullmatch(r"\s*[qQ]?\s*(\d+)\s*", str(a.get("id", ""))) if isinstance(a, dict) else None
-        if number and _index(a.get("answer_index")) is not None:
-            answers.setdefault(int(number.group(1)), a)
-    usable = {i: answers[i] for i in range(1, len(candidates) + 1) if i in answers}
-    if not usable:
+        if number and 1 <= int(number.group(1)) <= len(candidates):
+            i = int(number.group(1))
+            if _index(a.get("answer_index")) is not None or _option_at(candidates[i - 1].get("options") or [], a.get("answer")) is not None:
+                replies.setdefault(i, []).append(a)
+    if not replies:
         raise InvalidResponseError("MCQ check answered none of the shortlisted questions")
-    seen = [_index(a.get("answer_index")) for a in usable.values()]
-    seen += [d for a in usable.values() for d in (_indices(a.get("defensible")) or ())]
-    shift = 1 if 4 in seen and 0 not in seen else 0
+    usable = {i: got[0] for i, got in replies.items()
+              if len({(_index(a.get("answer_index")), normalize_text(str(a.get("answer") or ""))) for a in got}) == 1}
+    if not usable:
+        raise InvalidResponseError("MCQ check answered every shortlisted question more than once, differently")
+    # The copied text against the index: +1 throughout means counted from 1.
+    offsets = {_index(a.get("answer_index")) - at for i, a in usable.items()
+               if _index(a.get("answer_index")) is not None
+               and (at := _option_at(candidates[i - 1].get("options") or [], a.get("answer"))) is not None}
+    if offsets in ({0}, {1}):
+        shift = offsets.pop()
+    else:
+        shift = 1 if _counted_from_one(usable, candidates) else 0
     kept, reasons = [], []
     for i, c in enumerate(candidates, start=1):
         got = usable.get(i)
         if got is None:
-            reasons.append("answer-key check gave no answer")
+            reasons.append("answer-key check gave conflicting answers" if i in replies else "answer-key check gave no answer")
             continue
-        marked = _index(got.get("answer_index")) - shift
-        defensible = {marked + shift} if got.get("defensible") is None else _indices(got.get("defensible"))
+        options = c.get("options") or []
+        at = _option_at(options, got.get("answer"))
+        marked = at if at is not None else _index(got.get("answer_index")) - shift
+        defensible = None if got.get("defensible") is None else _indices(got.get("defensible"), options, shift)
+        if defensible is None:  # left out or unreadable: 'sure' says whether one option alone is defensible
+            defensible = {marked}
         if marked != c["answer_index"]:
             reasons.append("answer-key check marked another option")
-        elif defensible is None or {d - shift for d in defensible} - {marked}:
+        elif defensible - {marked}:
             reasons.append("answer-key check: another option is defensible")
         elif _flag(got.get("supported")) is False or _flag(got.get("sure")) is not True:
             reasons.append("answer-key check: unsupported or unsure")
@@ -714,7 +772,8 @@ def _blind_check(
             # The headline and date support a name or a month's year the fact leaves out.
             entry.update(fact=fact["fact"], headline=fact["story"], published=_published(fact))
         items.append(entry)
-    request = LLMRequest(task="mcq_check", system=MCQ_VERIFY_SYSTEM, prompt=mcq_verify_prompt(items), payload={"items": items}, prefer_provider=prefer)
+    request = LLMRequest(task="mcq_check", system=MCQ_VERIFY_SYSTEM, prompt=mcq_verify_prompt(items), payload={"items": items},
+                         prefer_provider=prefer, keep_calls=reserve)
     try:
         return verify_mcqs(client.generate_json(request), shortlist)
     except LLMError as exc:

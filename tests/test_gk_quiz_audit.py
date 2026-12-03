@@ -14,7 +14,9 @@ import pytest
 
 from app.config import ConfigError, load_settings
 from app.enrichment import enrich_static_gk, gk_problem, static_problem, validate_gk
-from app.llm import FallbackClient, InvalidResponseError, LLMRequest, QuotaExhaustedError, TransientLLMError, build_client, calls_fit
+from app.llm import (
+    CallsKeptError, FallbackClient, InvalidResponseError, LLMRequest, QuotaExhaustedError, TransientLLMError, build_client, calls_fit,
+)
 from app.llm.mock import MockProvider, ScriptedProvider
 from app.pipeline import Pipeline
 from app.questions import (
@@ -628,6 +630,18 @@ def test_the_friday_weekly_never_repeats_that_editions_daily_quiz(make_pipeline,
     assert [f["gk_question"] for f in pools[1] if f["basis"] == "gk"] == []
 
 
+def test_a_weekly_quiz_emptied_by_the_answer_key_check_is_reported(make_pipeline, monkeypatch):
+    """Only the daily quiz's rejection was reported; the weekly one went out
+    without its MCQs and no run error (review of 12-03)."""
+    monkeypatch.setattr("app.pipeline.generate_mcqs_from_pool",
+                        lambda *_a, **_kw: McqOutcome(checked_by="gemini", check_rejected_all=True))
+    pipe = make_pipeline()
+    pipe.s = replace(pipe.s, revision=replace(pipe.s.revision, weekly_day="Friday"))
+    pipe.state = pipe.store.load()
+    pipe._weekly(NOW.date(), [story(gk=[NATO])], False)
+    assert "Weekly MCQ answer-key check (gemini) rejected every shortlisted question" in pipe.errors
+
+
 # ------------------------------------------------------------------ graceful degradation of the extra calls
 
 ITEM = {"story": "s1", "statement": GOOD_GK[3][0], "question": GOOD_GK[3][1], "answer": "১৯৯৭", "answer_en": "1997", "kind": "year"}
@@ -688,7 +702,8 @@ def test_answer_key_check_drops_ambiguous_questions_and_a_spare_fills_in(setting
     assert "answer-key check: another option is defensible" in out.reasons
 
 
-KEYS = [{"answer_index": 0}, {"answer_index": 3}, {"answer_index": 1}]
+OPTS = [["ঢাকা", "খুলনা", "রাজশাহী", "সিলেট"], ["১৯৭১", "১৯৭২", "১৯৭৩", "১৯৭৫"], ["জাতিসংঘ", "আসিয়ান", "সার্ক", "ওআইসি"]]
+KEYS = [{"answer_index": 0, "options": OPTS[0]}, {"answer_index": 3, "options": OPTS[1]}, {"answer_index": 1, "options": OPTS[2]}]
 
 
 @pytest.mark.parametrize("entry", [
@@ -701,12 +716,30 @@ KEYS = [{"answer_index": 0}, {"answer_index": 3}, {"answer_index": 1}]
     lambda i, k: {"id": f"q{i}", "answer_index": k + 1, "defensible": [k + 1], "supported": True, "sure": True},  # from 1
     lambda i, k: {"id": f"q{i}", "answer_index": k, "defensible": f"[{k}]", "supported": True, "sure": True},  # a string
     lambda i, k: {"id": f"q{i}", "answer_index": k, "defensible": "[]", "supported": True, "sure": True},
+    # The copied option text settles the count, and names the option on its own.
+    lambda i, k: {"id": f"q{i}", "answer_index": k + 1, "answer": OPTS[i - 1][k], "defensible": [k + 1], "supported": True, "sure": True},
+    lambda i, k: {"id": f"q{i}", "answer": f" {OPTS[i - 1][k]}। ", "supported": True, "sure": True},
+    lambda i, k: {"id": f"q{i}", "answer_index": k, "defensible": [OPTS[i - 1][k]], "supported": True, "sure": True},
+    lambda i, k: {"id": f"q{i}", "answer_index": k, "defensible": "the key alone", "supported": True, "sure": True},  # 'sure' decides
 ])
 def test_answer_key_check_reads_format_slips_as_meant(entry):
     """A systematic slip in the check's reply once emptied both quizzes (review of 12-04)."""
     reply = {"answers": [entry(i, c["answer_index"]) for i, c in enumerate(KEYS, start=1)]}
     kept, reasons = verify_mcqs(reply, KEYS)
     assert kept == KEYS and reasons == []
+
+
+def test_a_reply_counted_from_1_is_read_from_1_without_a_4():
+    """Keys 1, 2, 0 counted from 1 are 2, 3, 1: no 4 to give it away, and read
+    from 0 they emptied the quiz (review of 12-03). Read from 1 they agree with
+    every key; read from 0, with none."""
+    keys = [{"answer_index": 1}, {"answer_index": 2}, {"answer_index": 0}]
+    reply = {"answers": [_key_ok(i, c["answer_index"] + 1) for i, c in enumerate(keys, start=1)]}
+    assert verify_mcqs(reply, keys) == (keys, [])
+    one_disputed = {"answers": [_key_ok(1, 2), _key_ok(2, 3), _key_ok(3, 2)]}  # q3: the second option, not the first
+    assert verify_mcqs(one_disputed, keys) == (keys[:2], ["answer-key check marked another option"])
+    # One agreement read from 1 is not enough to override the count asked for.
+    assert verify_mcqs({"answers": [_key_ok(1, 2)]}, keys[:1]) == ([], ["answer-key check marked another option"])
 
 
 def test_answer_key_check_still_rejects_what_it_disputes():
@@ -721,12 +754,22 @@ def test_answer_key_check_still_rejects_what_it_disputes():
     assert verify_mcqs({"answers": [_key_ok(1, 0, supported=False)]}, KEYS[:1])[0] == []
     # Counted from 0 when a 0 appears, even next to a 4 (an out-of-range index is just wrong).
     assert verify_mcqs({"answers": [_key_ok(1, 0), _key_ok(2, 4)]}, KEYS[:2])[1] == ["answer-key check marked another option"]
+    # The option named by its text wins over an index that agrees with the key.
+    assert verify_mcqs({"answers": [_key_ok(1, 0, answer=OPTS[0][2])]}, KEYS[:1]) == ([], ["answer-key check marked another option"])
+    # Every key disputed by the next option, its text copied: counted from 0, not read as agreement from 1.
+    nexts = {"answers": [_key_ok(i, c["answer_index"] + 1, answer=OPTS[i - 1][c["answer_index"] + 1]) for i, c in [(1, KEYS[0]), (3, KEYS[2])]]}
+    assert verify_mcqs(nexts, [KEYS[0], KEYS[1], KEYS[2]])[0] == []
+    # An id answered twice, differently, is no answer.
+    twice = {"answers": [_key_ok(1, 0), _key_ok(1, 2), _key_ok(2, 3)]}
+    assert verify_mcqs(twice, KEYS[:2]) == ([KEYS[1]], ["answer-key check gave conflicting answers"])
 
 
 @pytest.mark.parametrize("reply", [
     {"answers": [{"id": "x", "answer_index": 0}]}, {"answers": [{"id": "q1", "answer_index": None}]}, {"answers": []},
     {"answers": [_key_ok(7)]},  # ids that are not on the shortlist
     {"answers": [{"id": "q1", "answer_index": "²"}]},  # a digit int() refuses: unreadable, not a crash
+    {"answers": [_key_ok(1, 0), _key_ok(1, 1)]},  # every answer contradicted
+    {"answers": [{"id": "q1", "answer": "চট্টগ্রাম"}]},  # names no option
 ])
 def test_an_answer_key_reply_with_nothing_usable_is_an_invalid_response(reply):
     with pytest.raises(InvalidResponseError):
@@ -740,9 +783,12 @@ def test_rule_checked_questions_ship_when_the_check_reply_is_unusable(settings):
 
 
 def test_a_check_that_rejects_the_whole_shortlist_is_reported(settings):
-    def check(request):
-        return {"answers": [_key_ok(i, (it["options"].index(NAME_MCQS["questions"][i - 1]["options"][0]) + 1) % 4)
-                            for i, it in enumerate(request.payload["items"], start=1)]}
+    def check(request):  # the next option each time, named by its text: counted from 0, every key disputed
+        answers = []
+        for i, it in enumerate(request.payload["items"], start=1):
+            idx = (it["options"].index(NAME_MCQS["questions"][i - 1]["options"][0]) + 1) % 4
+            answers.append(_key_ok(i, idx, answer=it["options"][idx]))
+        return {"answers": answers}
 
     out = generate_mcqs_from_pool(build_client(settings, ScriptedProvider([NAME_MCQS, check]), sleep=no_sleep), NAME_FACTS, 3)
     assert out.questions == [] and out.check_rejected_all
@@ -768,6 +814,23 @@ def test_check_calls_prefer_the_second_model_and_survive_its_failure():
     assert not fc.fallback_used and "gemini" in fc.disabled  # no "fallback model" notice for readers
     usage = fc.usage()
     assert usage["gemini"]["tasks"] == {"mcq_check": 1} and usage["openai"]["tasks"] == {"mcq_check": 1}
+
+
+def test_a_check_that_falls_back_leaves_the_main_model_the_calls_kept_for_later():
+    """The gates count a check bound for Gemini as free for OpenAI; when Gemini
+    failed, the check took the OpenAI call kept for the weekly quiz (review of 12-03)."""
+    openai = named(ScriptedProvider(['{"from": "openai"}'] * 3), "openai")
+    gemini = named(ScriptedProvider([QuotaExhaustedError("daily quota")]), "gemini")
+    fc = FallbackClient([client(openai, max_calls=2), client(gemini)])
+    check = LLMRequest(task="static_gk_check", system="s", prompt="p", prefer_provider="gemini", keep_calls=2)
+    with pytest.raises(CallsKeptError):
+        fc.generate_json(check)
+    assert openai.requests == [] and "openai" not in fc.disabled and not fc.quota_exhausted
+    assert fc.generate_json(LLMRequest(task="mcq", system="s", prompt="p")) == {"from": "openai"}  # still there for the quiz
+    # With enough calls left (or nothing kept), the check falls back as before.
+    roomy = FallbackClient([client(named(ScriptedProvider(['{"from": "openai"}']), "openai"), max_calls=3),
+                            client(named(ScriptedProvider([QuotaExhaustedError("daily quota")]), "gemini"))])
+    assert roomy.generate_json(check) == {"from": "openai"}
 
 
 def test_a_check_model_with_temporary_errors_steps_aside_but_can_still_stand_in():

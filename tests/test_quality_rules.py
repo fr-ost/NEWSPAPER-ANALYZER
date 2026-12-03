@@ -202,6 +202,12 @@ def test_gk_shape_rules():
     ("Article 22", "অনুচ্ছেদ ২২", "Article 22 of the Constitution", True),
     ("4,156 km", "৪,১৫৬ কিলোমিটার", "4156 kilometres", True),
     ("1908", "১৯০৮", "The Registration Act, 1908", True),
+    # The same answer spelled another common way (review of 12-03).
+    ("Bangladesh Labour Act, 2006", "বাংলাদেশ শ্রম আইন, ২০০৬", "Bangladesh Labor Act, 2006", True),
+    ("Article 39", "অনুচ্ছেদ ৩৯", "Art. 39", True),
+    ("1 December", "১ ডিসেম্বর", "Dec 1", True),
+    ("Section 144", "ধারা ১৪৪", "Sec. 144", True),
+    ("1 December", "১ ডিসেম্বর", "Nov 1", False),
 ])
 def test_blind_answers_must_agree(claimed_en, claimed_bn, got, agree):
     assert answers_agree(claimed_en, claimed_bn, got) is agree

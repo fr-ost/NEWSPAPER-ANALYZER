@@ -354,7 +354,8 @@ RULES:
   its months, with the year the fact gives it; a year the fact does not give a quarter is unsupported.
 - An item without a "fact" is answered from standard Bangladeshi general-knowledge books; supported=true unless the
   question itself is unsound.
-- answer_index: the option you would mark correct (0-3).
+- answer_index: the option you would mark correct, counted from 0 (the first option is 0, the last is 3).
+- answer: the text of that option, copied exactly.
 - defensible: the index of EVERY option a well-read candidate could defend. Count alternative dates (signing, entry
   into force, first session, start of work, retroactive effect), partners or co-owners, former names, partly true
   options.
@@ -366,7 +367,8 @@ def mcq_verify_prompt(items: list[dict]) -> str:
     return f"""Mark the answer key for every MCQ.
 
 Return JSON exactly in this shape:
-{{"answers": [{{"id": "q1", "answer_index": 0, "defensible": [0], "supported": true, "sure": true}}]}}
+{{"answers": [{{"id": "q1", "answer_index": 0, "answer": "the first option's text", "defensible": [0], "supported": true,
+  "sure": true}}]}}
 
 MCQs:
 {wrap_untrusted(items)}

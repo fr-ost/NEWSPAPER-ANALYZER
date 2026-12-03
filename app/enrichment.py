@@ -303,9 +303,17 @@ _UNIT_WORDS = {
 }
 
 
+# One spelling for the same word ("Labor Act" is the Labour Act, "Art. 39" Article 39, "Dec 1" 1 December).
+_SAME_WORD = {
+    "labor": "labour", "art": "article", "sec": "section", "govt": "government", "jan": "january", "feb": "february",
+    "mar": "march", "apr": "april", "jun": "june", "jul": "july", "aug": "august", "sep": "september",
+    "sept": "september", "oct": "october", "nov": "november", "dec": "december",
+}
+
+
 def _name_words(text: str) -> set[str]:
     """The words of an answer that name something: no figures, ordinals or units."""
-    return {t for t in _latin_tokens(text) if not any(c.isdigit() for c in t) and t not in _UNIT_WORDS}
+    return {_SAME_WORD.get(t, t) for t in _latin_tokens(text) if not any(c.isdigit() for c in t) and t not in _UNIT_WORDS}
 
 
 def answers_agree(claimed_en: str, claimed_bn: str, independent: str) -> bool:
@@ -393,13 +401,13 @@ def audit_gk(raw: object, items: list[dict]) -> tuple[list[dict], list[str]]:
     return kept, reasons
 
 
-def _audit_request(shown: list[dict], items: list[dict], prefer: str) -> LLMRequest:
+def _audit_request(shown: list[dict], items: list[dict], prefer: str, keep_calls: int = 0) -> LLMRequest:
     stories = {s["id"]: {"id": s["id"], "headline": s["headline"], "facts": s["facts"]} for s in shown}
     used = [stories[sid] for sid in dict.fromkeys(item["story"] for item in items)]
     statements = [{"id": f"a{i}", "story": item["story"], "statement": item["statement"]} for i, item in enumerate(items, start=1)]
     return LLMRequest(
         task="static_gk_audit", system=GK_AUDIT_SYSTEM, prompt=gk_audit_prompt(used, statements),
-        payload={"stories": used, "statements": statements}, prefer_provider=prefer,
+        payload={"stories": used, "statements": statements}, prefer_provider=prefer, keep_calls=keep_calls,
     )
 
 
@@ -419,9 +427,11 @@ def _gk_round(
     if not proposed:
         return
     questions = [{"id": f"g{i}", "question": item["question"]} for i, item in enumerate(proposed, start=1)]
+    # A check that falls back onto the main model leaves it the quiz (and the
+    # weekly quiz on its day): the budget gates counted the check as free for it.
     checked = client.generate_json(
         LLMRequest(task="static_gk_check", system=GK_VERIFY_SYSTEM, prompt=gk_verify_prompt(questions),
-                   payload={"questions": questions}, prefer_provider=prefer)
+                   payload={"questions": questions}, prefer_provider=prefer, keep_calls=1 + reserve)
     )
     out.checked_by = getattr(client, "last_provider", "")
     verified, reasons = verify_gk(checked, proposed)
@@ -435,7 +445,7 @@ def _gk_round(
         out.rejected.append(f"audit skipped (model budget low): {len(verified)} unaudited item(s) dropped")
         return
     try:
-        audited = client.generate_json(_audit_request(shown, verified, prefer))
+        audited = client.generate_json(_audit_request(shown, verified, prefer, keep_calls=1 + reserve))
         kept, reasons = audit_gk(audited, verified)
     except LLMError as exc:
         out.rejected.append(f"audit failed ({type(exc).__name__}): {len(verified)} unaudited item(s) dropped")
