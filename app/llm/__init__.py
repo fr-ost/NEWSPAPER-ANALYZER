@@ -18,6 +18,7 @@ from .base import (
     QuotaExhaustedError,
     RateLimitError,
     TransientLLMError,
+    calls_fit,
 )
 
 log = logging.getLogger(__name__)
@@ -38,6 +39,7 @@ __all__ = [
     "build_provider",
     "build_client",
     "build_llm",
+    "calls_fit",
 ]
 
 

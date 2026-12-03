@@ -191,6 +191,17 @@ def test_gk_shape_rules():
     ("World Health Organization", "ডব্লিউএইচও", "World Meteorological Organization", False),
     ("United Nations", "জাতিসংঘ", "United Nations Development Programme", False),
     ("World Meteorological Organization", "ডব্লিউএমও", "world meteorological organization", True),
+    # The same figures with another month or name are another answer (review of 12-04).
+    ("5 July", "৫ জুলাই", "5 June", False),
+    ("24 November", "২৪ নভেম্বর", "24 October", False),
+    ("5 July", "৫ জুলাই", "৫ জুন", False),
+    ("Registration Act, 1908", "নিবন্ধন আইন, ১৯০৮", "Code of Civil Procedure, 1908", False),
+    ("5 June", "৫ জুন", "June 5th", True),
+    ("16 December 1971", "১৬ ডিসেম্বর ১৯৭১", "December 16, 1971", True),
+    ("The Registration Act, 1908", "নিবন্ধন আইন, ১৯০৮", "Registration Act 1908", True),
+    ("Article 22", "অনুচ্ছেদ ২২", "Article 22 of the Constitution", True),
+    ("4,156 km", "৪,১৫৬ কিলোমিটার", "4156 kilometres", True),
+    ("1908", "১৯০৮", "The Registration Act, 1908", True),
 ])
 def test_blind_answers_must_agree(claimed_en, claimed_bn, got, agree):
     assert answers_agree(claimed_en, claimed_bn, got) is agree

@@ -45,6 +45,7 @@ from .llm import (
     PermanentLLMError,
     QuotaExhaustedError,
     TransientLLMError,
+    calls_fit,
 )
 from .privacy import masked
 from .questions import as_quiz_poll, asked_before, generate_mcqs, generate_mcqs_from_pool, recent_mcqs, record_mcqs
@@ -437,9 +438,15 @@ class Pipeline:
             quiz_polls = [p for _, p in converted if p]
             text_mcqs = [q for q, p in converted if p is None]
         weekly = self._weekly(ed_date, stories, manual, mcqs)
-        weekly_sections = render_weekly(
-            [tuple(e) for e in weekly["entries"]], date.fromisoformat(weekly["from"]), ed_date, weekly["mcqs"], gk_lookup(self.state)
-        ) if weekly else []
+        weekly_sections = []
+        if weekly:
+            try:
+                weekly_sections = render_weekly(
+                    [tuple(e) for e in weekly["entries"]], date.fromisoformat(weekly["from"]), ed_date, weekly["mcqs"], gk_lookup(self.state)
+                )
+            except Exception as exc:  # optional: the edition still goes out, without its weekly revision
+                self._error(f"Weekly revision skipped: {type(exc).__name__}: {exc}")
+                weekly = None
         sections = render_edition(
             ed_date,
             stories,
@@ -1088,7 +1095,9 @@ class Pipeline:
         todo = [st for st in stories if "static_gk" not in st["analysis"]]
         if not todo or self.llm_stop_reason or self.llm.quota_exhausted:
             return
-        if getattr(self.llm, "remaining_calls", 5) < 5:  # three GK calls, then the MCQs and their check
+        # The proposal, the MCQs and the weekly MCQs on the main model; the check
+        # and audit on the check model (or the main one when they run there).
+        if not calls_fit(self.llm, own=3, checks=2, prefer=self._check_provider()):
             log.info("Static GK skipped: model call budget nearly used")
             return
         sent = sent_gk(self.state, ed_date - timedelta(days=GK_MEMORY_DAYS), ed_date)
@@ -1125,6 +1134,8 @@ class Pipeline:
             self._error(f"MCQ generation failed: {type(exc).__name__}: {exc}")
             return [], "MCQ তৈরিতে ত্রুটি হয়েছে।"
         log.info("MCQs: %d chosen; answer key checked by %s", len(outcome.questions), outcome.checked_by or "the rules only")
+        if outcome.check_rejected_all:
+            self._error(f"MCQ answer-key check ({outcome.checked_by or '?'}) rejected every shortlisted question")
         return outcome.questions, None
 
     # ------------------------------------------------------------------ delivery
@@ -1153,7 +1164,8 @@ class Pipeline:
         if self.pdf_builder is None:
             return None
         try:
-            html = render_pdf_html(ed_date, stories, mcqs, partial_reasons, self.sources, extra=extra, weekly=edition.get("weekly"))
+            html = render_pdf_html(ed_date, stories, mcqs, partial_reasons, self.sources, extra=extra, weekly=edition.get("weekly"),
+                                   gk_lookup=gk_lookup(self.state))
             pdf = self.pdf_builder(html)
             if not pdf.startswith(b"%PDF"):
                 raise ValueError("builder did not return a PDF")
@@ -1243,32 +1255,33 @@ class Pipeline:
     # ------------------------------------------------------------------ revision
     def _weekly(self, ed_date: date, stories: list[dict], manual: bool, daily: list[dict] | tuple = ()) -> dict | None:
         """The weekly revision for this edition (on revision.weekly_day);
-        ``daily`` is this edition's own quiz, which it never repeats."""
+        ``daily`` is this edition's own quiz, which it never repeats. Optional:
+        on any error the edition goes out without it."""
         rv = self.s.revision
         if manual or not is_weekly_day(ed_date, rv.weekly_day):
             return None
-        first = ed_date - timedelta(days=6)
-        entries = entries_between(self.state, first, ed_date - timedelta(days=1))
-        entries += [(ed_date.isoformat(), digest_story(st)) for st in stories]
-        if not entries:
-            return None
         try:
+            first = ed_date - timedelta(days=6)
+            entries = entries_between(self.state, first, ed_date - timedelta(days=1))
+            entries += [(ed_date.isoformat(), digest_story(st)) for st in stories]
+            if not entries:
+                return None
             top = top_entries(entries, rv.weekly_stories, today=ed_date, lookup=gk_lookup(self.state), links=digest_links(self.state))
         except Exception as exc:  # optional: the edition still goes out, without its weekly revision
             self._error(f"Weekly revision skipped: {type(exc).__name__}: {exc}")
             return None
         mcqs: list[dict] = []
-        if rv.weekly_mcqs > 0 and not self.llm_stop_reason and not self.llm.quota_exhausted and getattr(self.llm, "remaining_calls", 1) >= 1:
-            # Today's daily quiz is not in the history yet (it is recorded on
-            # delivery) and is always left out; facts quizzed earlier this week
-            # are skipped too, unless that leaves too few.
-            asked_today = [{"date": ed_date.isoformat(), **q["key"]} for q in daily if isinstance(q.get("key"), dict)]
-            pool = [f for f in weekly_fact_pool(top, today=ed_date, lookup=gk_lookup(self.state)) if not asked_before(f, asked_today)]
-            week = recent_mcqs(self.state, ed_date, since=first)
-            fresh = [f for f in pool if not asked_before(f, week)]
-            if len(fresh) >= 2 * rv.weekly_mcqs:
-                pool = fresh
+        if rv.weekly_mcqs > 0 and not self.llm_stop_reason and not self.llm.quota_exhausted and calls_fit(self.llm, own=1):
             try:
+                # Today's daily quiz is not in the history yet (it is recorded on
+                # delivery) and is always left out; facts quizzed earlier this week
+                # are skipped too, unless that leaves too few.
+                asked_today = [{"date": ed_date.isoformat(), **q["key"]} for q in daily if isinstance(q.get("key"), dict)]
+                pool = [f for f in weekly_fact_pool(top, today=ed_date, lookup=gk_lookup(self.state)) if not asked_before(f, asked_today)]
+                week = recent_mcqs(self.state, ed_date, since=first)
+                fresh = [f for f in pool if not asked_before(f, week)]
+                if len(fresh) >= 2 * rv.weekly_mcqs:
+                    pool = fresh
                 mcqs = generate_mcqs_from_pool(
                     self.llm, pool, rv.weekly_mcqs, max_gk=rv.weekly_mcqs // 2, max_figures=1, prefer=self._check_provider()
                 ).questions

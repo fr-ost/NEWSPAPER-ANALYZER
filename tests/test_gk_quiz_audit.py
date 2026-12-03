@@ -14,7 +14,7 @@ import pytest
 
 from app.config import ConfigError, load_settings
 from app.enrichment import enrich_static_gk, gk_problem, static_problem, validate_gk
-from app.llm import FallbackClient, LLMRequest, QuotaExhaustedError, build_client
+from app.llm import FallbackClient, InvalidResponseError, LLMRequest, QuotaExhaustedError, TransientLLMError, build_client, calls_fit
 from app.llm.mock import MockProvider, ScriptedProvider
 from app.pipeline import Pipeline
 from app.questions import (
@@ -35,6 +35,7 @@ from app.questions import (
     record_mcqs,
     stem_problem,
     validate_mcqs,
+    verify_mcqs,
 )
 from app.render import render_pdf_html
 from app.revision import checked_gk, digest_story, render_monthly_pdf_html, render_weekly, sent_gk, weekly_fact_pool
@@ -687,6 +688,63 @@ def test_answer_key_check_drops_ambiguous_questions_and_a_spare_fills_in(setting
     assert "answer-key check: another option is defensible" in out.reasons
 
 
+KEYS = [{"answer_index": 0}, {"answer_index": 3}, {"answer_index": 1}]
+
+
+@pytest.mark.parametrize("entry", [
+    lambda i, k: {"id": str(i), "answer_index": k, "defensible": [k], "supported": True, "sure": True},  # '1' for 'q1'
+    lambda i, k: {"id": f"Q{i}", "answer_index": str(k), "defensible": [str(k)], "supported": True, "sure": True},
+    lambda i, k: {"id": f"q{i}", "answer_index": k, "defensible": k, "supported": True, "sure": True},  # a bare index
+    lambda i, k: {"id": f"q{i}", "answer_index": k, "defensible": [], "supported": True, "sure": True},  # "only the key"
+    lambda i, k: {"id": f"q{i}", "answer_index": k, "defensible": [k], "sure": True},  # 'supported' left out
+    lambda i, k: {"id": f"q{i}", "answer_index": k, "supported": "true", "sure": "true"},  # 'defensible' left out
+    lambda i, k: {"id": f"q{i}", "answer_index": k + 1, "defensible": [k + 1], "supported": True, "sure": True},  # from 1
+])
+def test_answer_key_check_reads_format_slips_as_meant(entry):
+    """A systematic slip in the check's reply once emptied both quizzes (review of 12-04)."""
+    reply = {"answers": [entry(i, c["answer_index"]) for i, c in enumerate(KEYS, start=1)]}
+    kept, reasons = verify_mcqs(reply, KEYS)
+    assert kept == KEYS and reasons == []
+
+
+def test_answer_key_check_still_rejects_what_it_disputes():
+    reply = {"answers": [
+        _key_ok(1, 1),  # another option marked
+        _key_ok(2, 3, defensible=[3, 0]),  # a second defensible option
+        _key_ok(3, 1, sure=False),
+    ]}
+    kept, reasons = verify_mcqs(reply, KEYS)
+    assert kept == [] and reasons == ["answer-key check marked another option", "answer-key check: another option is defensible",
+                                      "answer-key check: unsupported or unsure"]
+    assert verify_mcqs({"answers": [_key_ok(1, 0, supported=False)]}, KEYS[:1])[0] == []
+    # Counted from 0 when a 0 appears, even next to a 4 (an out-of-range index is just wrong).
+    assert verify_mcqs({"answers": [_key_ok(1, 0), _key_ok(2, 4)]}, KEYS[:2])[1] == ["answer-key check marked another option"]
+
+
+@pytest.mark.parametrize("reply", [
+    {"answers": [{"id": "x", "answer_index": 0}]}, {"answers": [{"id": "q1", "answer_index": None}]}, {"answers": []},
+    {"answers": [_key_ok(7)]},  # ids that are not on the shortlist
+])
+def test_an_answer_key_reply_with_nothing_usable_is_an_invalid_response(reply):
+    with pytest.raises(InvalidResponseError):
+        verify_mcqs(reply, KEYS)
+
+
+def test_rule_checked_questions_ship_when_the_check_reply_is_unusable(settings):
+    prov = ScriptedProvider([NAME_MCQS, {"answers": [{"id": "first", "key": "A"}]}, {"answers": [{"id": "first", "key": "A"}]}])
+    out = generate_mcqs_from_pool(build_client(settings, prov, sleep=no_sleep), NAME_FACTS, 3)
+    assert [q["fact_id"] for q in out.questions] == ["f1", "f2", "f3"] and out.checked_by == "" and not out.check_rejected_all
+
+
+def test_a_check_that_rejects_the_whole_shortlist_is_reported(settings):
+    def check(request):
+        return {"answers": [_key_ok(i, (it["options"].index(NAME_MCQS["questions"][i - 1]["options"][0]) + 1) % 4)
+                            for i, it in enumerate(request.payload["items"], start=1)]}
+
+    out = generate_mcqs_from_pool(build_client(settings, ScriptedProvider([NAME_MCQS, check]), sleep=no_sleep), NAME_FACTS, 3)
+    assert out.questions == [] and out.check_rejected_all
+
+
 def test_rule_checked_questions_ship_when_the_answer_key_check_cannot_run(settings):
     prov = ScriptedProvider([NAME_MCQS, QuotaExhaustedError("daily quota")])
     out = generate_mcqs_from_pool(build_client(settings, prov, sleep=no_sleep), NAME_FACTS, 3)
@@ -707,6 +765,44 @@ def test_check_calls_prefer_the_second_model_and_survive_its_failure():
     assert not fc.fallback_used and "gemini" in fc.disabled  # no "fallback model" notice for readers
     usage = fc.usage()
     assert usage["gemini"]["tasks"] == {"mcq_check": 1} and usage["openai"]["tasks"] == {"mcq_check": 1}
+
+
+def test_a_check_model_with_temporary_errors_steps_aside_but_can_still_stand_in():
+    """A 503 storm on an optional check call once disabled Gemini, so it could
+    not stand in when OpenAI then ran out of credit (review of 12-04)."""
+    openai = named(ScriptedProvider(['{"from": "openai"}', QuotaExhaustedError("insufficient_quota")]), "openai")
+    gemini = named(ScriptedProvider([TransientLLMError("503")] * 3 + ['{"from": "gemini"}']), "gemini")
+    fc = FallbackClient([client(openai), client(gemini)])
+    check = LLMRequest(task="mcq_check", system="s", prompt="p", prefer_provider="gemini")
+    assert fc.generate_json(check) == {"from": "openai"}  # Gemini failed after its retries
+    assert "gemini" not in fc.disabled and "gemini" in fc.demoted and fc.provider_for("gemini") == "openai"
+    mcq = LLMRequest(task="mcq", system="s", prompt="p")
+    assert fc.generate_json(mcq) == {"from": "gemini"} and fc.fallback_used  # OpenAI out of credit: Gemini stands in
+    assert "openai" in fc.disabled
+
+
+def test_unusable_check_replies_stop_the_check_model_being_tried_first():
+    openai = named(ScriptedProvider(['{"from": "openai"}'] * 3), "openai")
+    gemini = named(ScriptedProvider(["not json", "still not json", '{"from": "gemini"}']), "gemini")
+    fc = FallbackClient([client(openai), client(gemini)])
+    check = LLMRequest(task="mcq_check", system="s", prompt="p", prefer_provider="gemini")
+    assert fc.generate_json(check) == {"from": "openai"} and "gemini" in fc.demoted
+    assert fc.generate_json(check) == {"from": "openai"}  # straight to OpenAI: no more slow, unusable tries
+    assert len(gemini.requests) == 2 and not fc.fallback_used
+
+
+def test_budget_gates_count_the_check_calls_on_the_check_model():
+    openai = named(ScriptedProvider([]), "openai")
+    gemini = named(ScriptedProvider([]), "gemini")
+    fc = FallbackClient([client(openai, max_calls=3), client(gemini, max_calls=36)])
+    assert fc.remaining_calls_for("openai") == 3 and fc.remaining_calls_for("gemini") == 36
+    assert calls_fit(fc, own=3, checks=2, prefer="gemini")  # the GK check and audit go to Gemini
+    assert not calls_fit(fc, own=3, checks=2)  # all five on OpenAI
+    assert not calls_fit(fc, own=4, checks=0, prefer="gemini")
+    fc.demoted["gemini"] = "unusable replies"
+    assert not calls_fit(fc, own=3, checks=2, prefer="gemini")  # the checks would run on OpenAI now
+    single = client(named(ScriptedProvider([]), "openai"), max_calls=5)
+    assert calls_fit(single, own=3, checks=2, prefer="gemini") and not calls_fit(single, own=4, checks=2, prefer="gemini")
 
 
 def test_pipeline_sends_the_check_calls_to_the_second_model(settings, sources):

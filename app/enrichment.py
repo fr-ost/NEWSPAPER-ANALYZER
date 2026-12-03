@@ -36,9 +36,10 @@ import unicodedata
 from dataclasses import dataclass, field
 from datetime import date
 
+from .analysis import months_named
 from .deduplicator import distinctive_numbers
 from .grounding import clean_model_text
-from .llm import InvalidResponseError, LLMClient, LLMError, LLMRequest
+from .llm import InvalidResponseError, LLMClient, LLMError, LLMRequest, calls_fit
 from .prompts import GK_AUDIT_SYSTEM, GK_SYSTEM, GK_VERIFY_SYSTEM, gk_audit_prompt, gk_prompt, gk_verify_prompt
 from .util import extract_numbers, jaccard, normalize_digits, normalize_text, one_of, tokens
 
@@ -294,13 +295,34 @@ def _latin_tokens(text: str) -> set[str]:
     return {t for t in _LATIN_WORD.findall(text) if t not in _NAME_STOPWORDS}
 
 
+# Units carry no identity: "4,156 km" and "4156 kilometres" agree.
+_UNIT_WORDS = {
+    "km", "kilometre", "kilometres", "kilometer", "kilometers", "sq", "square", "mile", "miles", "metre", "metres",
+    "meter", "meters", "percent", "per", "cent", "million", "billion", "crore", "lakh", "tk", "taka", "usd", "dollar",
+    "dollars", "year", "years", "ad",
+}
+
+
+def _name_words(text: str) -> set[str]:
+    """The words of an answer that name something: no figures, ordinals or units."""
+    return {t for t in _latin_tokens(text) if not any(c.isdigit() for c in t) and t not in _UNIT_WORDS}
+
+
 def answers_agree(claimed_en: str, claimed_bn: str, independent: str) -> bool:
     """Do two short answers state the same fact? Numbers must match exactly
-    (as a set, Bengali digits normalised); names must share most words."""
+    (as a set, Bengali digits normalised), and with them any month or name
+    ("5 July" is not "5 June", nor the Registration Act, 1908 the Code of
+    Civil Procedure, 1908); names must share most words."""
     claimed_numbers = extract_numbers(claimed_en) | extract_numbers(claimed_bn)
     got_numbers = extract_numbers(independent)
     if claimed_numbers or got_numbers:
-        return claimed_numbers == got_numbers
+        if claimed_numbers != got_numbers:
+            return False
+        a, b = _name_words(claimed_en), _name_words(independent)
+        if a and b and not (a <= b or b <= a):
+            return False
+        ma, mb = months_named(claimed_bn), months_named(independent)
+        return not (ma and mb and ma != mb)
     a, b = _latin_tokens(claimed_en), _latin_tokens(independent)
     if not a or not b:
         return normalize_text(claimed_bn) == normalize_text(independent)
@@ -408,7 +430,7 @@ def _gk_round(
         return
     # Unaudited sentences are dropped, never shown: the audit is what catches a
     # garbled or half-true sentence whose question the blind check got right.
-    if getattr(client, "remaining_calls", 3) < 3:  # the MCQs and their check come first
+    if not calls_fit(client, own=1, checks=2, prefer=prefer):  # the audit, then the MCQs and their check
         out.rejected.append(f"audit skipped (model budget low): {len(verified)} unaudited item(s) dropped")
         return
     try:
@@ -446,7 +468,8 @@ def enrich_static_gk(
     avoid = list(avoid)[:MAX_AVOID]
     _gk_round(client, stories, MAX_PER_STORY, False, out, today, recent, avoid, prefer)
     missing = [st for st in stories if st["event_id"] not in out.items]
-    if second_round and missing and getattr(client, "remaining_calls", 5) >= 5:
+    # The round's proposal, check and audit, then the MCQs and their check.
+    if second_round and missing and calls_fit(client, own=2, checks=3, prefer=prefer):
         try:
             _gk_round(client, missing, 2, True, out, today, recent, avoid, prefer)
         except InvalidResponseError as exc:

@@ -24,7 +24,7 @@ from .analysis import implied_years, months_named, standalone
 from .config import SUBJECTS
 from .enrichment import answer_key, same_subject
 from .grounding import clean_model_text
-from .llm import InvalidResponseError, LLMClient, LLMError, LLMRequest
+from .llm import InvalidResponseError, LLMClient, LLMError, LLMRequest, calls_fit
 from .prompts import MCQ_SYSTEM, MCQ_VERIFY_SYSTEM, mcq_prompt, mcq_verify_prompt
 from .util import bengalify, extract_numbers, fold_number_words, normalize_digits, normalize_text, one_of, tokens
 
@@ -122,6 +122,7 @@ class McqOutcome:
     rejected: int = 0
     reasons: list[str] = field(default_factory=list)
     checked_by: str = ""  # provider of the answer-key check; "" = rules only
+    check_rejected_all: bool = False  # the check ran and kept none of the shortlist
 
 
 def quizzable(fact: str, published: str | None = None) -> bool:
@@ -600,23 +601,69 @@ def validate_mcqs(
     return McqOutcome(questions=_public(chosen), rejected=len(reasons), reasons=reasons)
 
 
+def _index(value: object) -> int | None:
+    """An option index from a model reply: an int, or digits in a string."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str) and value.strip().isdigit():
+        return int(value.strip())
+    return None
+
+
+def _indices(value: object) -> set[int] | None:
+    """The 'defensible' indices (a list, or one bare index); None if unreadable."""
+    found = {_index(v) for v in (value if isinstance(value, list) else [value])}
+    return None if None in found else found
+
+
+def _flag(value: object) -> bool | None:
+    """A yes/no from a model reply: true/false, or the same as a string."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str) and value.strip().lower() in ("true", "false"):
+        return value.strip().lower() == "true"
+    return None
+
+
 def verify_mcqs(raw: object, candidates: list[dict]) -> tuple[list[dict], list[str]]:
-    """Keep candidates the blind reviewer keys the same way, with only the
-    marked option defensible, supported by its fact, and sure."""
+    """Keep candidates the blind reviewer keys the same way, with no other
+    option defensible, not unsupported, and sure.
+
+    Format slips are read as meant: ids '1' for 'q1', indices as strings or
+    counted from 1 (a 4 among four options gives that away), one bare index
+    for 'defensible', [] there for "only the key", 'supported' left out. A
+    reply that answers none of the shortlist raises InvalidResponseError, so
+    the rule-checked questions ship instead of none."""
     if isinstance(raw, list):
         raw = {"answers": raw}
     if not isinstance(raw, dict) or not isinstance(raw.get("answers"), list):
         raise InvalidResponseError("MCQ check lacks an 'answers' list")
-    answers = {a["id"]: a for a in raw["answers"] if isinstance(a, dict) and isinstance(a.get("id"), str)}
+    answers: dict[int, dict] = {}
+    for a in raw["answers"]:
+        number = re.fullmatch(r"\s*[qQ]?\s*(\d+)\s*", str(a.get("id", ""))) if isinstance(a, dict) else None
+        if number and _index(a.get("answer_index")) is not None:
+            answers.setdefault(int(number.group(1)), a)
+    usable = {i: answers[i] for i in range(1, len(candidates) + 1) if i in answers}
+    if not usable:
+        raise InvalidResponseError("MCQ check answered none of the shortlisted questions")
+    seen = [_index(a.get("answer_index")) for a in usable.values()]
+    seen += [d for a in usable.values() for d in (_indices(a.get("defensible")) or ())]
+    shift = 1 if 4 in seen and 0 not in seen else 0
     kept, reasons = [], []
     for i, c in enumerate(candidates, start=1):
-        got = answers.get(f"q{i}") or {}
-        marked = got.get("answer_index")
-        if isinstance(marked, bool) or marked != c["answer_index"]:
+        got = usable.get(i)
+        if got is None:
+            reasons.append("answer-key check gave no answer")
+            continue
+        marked = _index(got.get("answer_index")) - shift
+        defensible = {marked + shift} if got.get("defensible") is None else _indices(got.get("defensible"))
+        if marked != c["answer_index"]:
             reasons.append("answer-key check marked another option")
-        elif got.get("defensible") != [c["answer_index"]]:
+        elif defensible is None or {d - shift for d in defensible} - {marked}:
             reasons.append("answer-key check: another option is defensible")
-        elif got.get("supported") is not True or got.get("sure") is not True:
+        elif _flag(got.get("supported")) is False or _flag(got.get("sure")) is not True:
             reasons.append("answer-key check: unsupported or unsure")
         else:
             kept.append(c)
@@ -628,7 +675,7 @@ def _blind_check(client: LLMClient, shortlist: list[dict], facts: list[dict], pr
     budget or quota, a model error): the deterministic rules then decide."""
     if not shortlist:
         return [], []
-    if getattr(client, "quota_exhausted", False) or getattr(client, "remaining_calls", 1) < 1:
+    if getattr(client, "quota_exhausted", False) or not calls_fit(client, own=0, checks=1, prefer=prefer):
         log.warning("MCQ answer-key check skipped: no model budget left; shipping the rule-checked questions")
         return None
     by_id = {f["fact_id"]: f for f in facts}
@@ -682,13 +729,19 @@ def generate_mcqs_from_pool(
     shortlist, _ = select_mcqs(valid, count + VERIFY_SPARE, cap, max_gk + 1, max_figures + 1)
     checked = _blind_check(client, shortlist, facts, prefer)
     checked_by = ""
+    rejected_all = False
     if checked is not None:
         valid, failed = checked
         reasons += failed
         checked_by = getattr(client, "last_provider", "") if shortlist else ""
+        rejected_all = bool(shortlist) and not valid
+        if rejected_all:
+            log.warning("MCQ answer-key check (%s) rejected all %d shortlisted questions: %s",
+                        checked_by or "?", len(shortlist), "; ".join(sorted(set(failed))))
     chosen, skipped = select_mcqs(valid, count, cap, max_gk, max_figures)
     reasons += skipped
-    outcome = McqOutcome(questions=_public(chosen), rejected=len(reasons), reasons=reasons, checked_by=checked_by)
+    outcome = McqOutcome(questions=_public(chosen), rejected=len(reasons), reasons=reasons, checked_by=checked_by,
+                         check_rejected_all=rejected_all)
     if outcome.rejected:
         log.warning("Rejected %d MCQ candidates: %s", outcome.rejected, "; ".join(outcome.reasons[:6]))
     return outcome

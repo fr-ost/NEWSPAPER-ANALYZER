@@ -272,10 +272,37 @@ def test_no_meta_text_or_topic_ids_reach_readers(profile):
     ("১৫০ yards এর মধ্যে", "১৫০ গজ এর মধ্যে"),
     ("১৭,000 জন", "১৭,০০০ জন"),
     ("COP31, G20, H5N1, COVID-19 ও 5G", "COP31, G20, H5N1, COVID-19 ও 5G"),
+    # Abbreviated and case-marked units (review of 12-03: these garbled the amount).
+    ("লক্ষ্য Tk 60,000cr নির্ধারণ", "লক্ষ্য ৬০,০০০ কোটি টাকা নির্ধারণ"),
+    ("বিশ্বব্যাংক $400m দেবে", "বিশ্বব্যাংক ৪০০ মিলিয়ন ডলার দেবে"),
+    ("$1.3tn", "১.৩ ট্রিলিয়ন ডলার"),
+    ("$7.25b", "৭.২৫ বিলিয়ন ডলার"),
+    ("বাজেট Tk 7.9 লাখ কোটিতে দাঁড়িয়েছে", "বাজেট ৭.৯ লাখ কোটি টাকায় দাঁড়িয়েছে"),
+    ("Tk 58,643 কোটিরও বেশি", "৫৮,৬৪৩ কোটি টাকারও বেশি"),
+    ("$২০ বিলিয়নে পৌঁছেছে", "২০ বিলিয়ন ডলারে পৌঁছেছে"),
+    ("$4 বিলিয়নের রপ্তানি", "৪ বিলিয়ন ডলারের রপ্তানি"),
+    ("Tk 500 crores", "৫০০ কোটি টাকা"),
+    # Left as they are when the amount does not end cleanly: the figure never changes.
+    ("যথাক্রমে Tk 500 ও 600 কোটি", "যথাক্রমে Tk ৫০০ ও ৬০০ কোটি"),
+    ("$4 থেকে $5 billion", "$৪ থেকে ৫ বিলিয়ন ডলার"),
+    ("Tk 10-lakh", "Tk ১০-lakh"),
+    ("Tk 17k", "Tk 17k"),
+    ("R$5 billion", "R$৫ বিলিয়ন"),
+    ("A$1.2 billion", "A$১.২ বিলিয়ন"),
+    ("The 188pp report", "The 188pp report"),
+    ("FY99", "১৯৯৮-৯৯ অর্থবছর"),
 ])
 def test_bengalify(text, expected):
     assert bengalify(text) == expected
     assert extract_numbers(bengalify(text)) >= extract_numbers(text)
+
+
+@pytest.mark.parametrize("bengali, english", [
+    ("৮ লাখ টাকা", "Tk 8 lakh"), ("৫০ হাজার মানুষ", "50 thousand people"), ("১৮.৫৬ লাখ কোটি", "Tk 18.56 lakh crore"),
+    ("১ লাখ ৩৪ হাজার ৩৯৬", "1 lakh 34 thousand 396"),
+])
+def test_place_value_words_read_the_same_in_both_languages(bengali, english):
+    assert extract_numbers(bengali) == extract_numbers(english)
 
 
 def test_facts_are_written_in_bengali_digits_and_units(profile):

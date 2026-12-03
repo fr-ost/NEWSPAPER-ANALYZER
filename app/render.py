@@ -354,15 +354,16 @@ def _pdf_story(n: int, story: dict, sources: list[Source]) -> str:
     return "\n".join(parts)
 
 
-def _pdf_weekly(weekly: dict) -> str:
+def _pdf_weekly(weekly: dict, lookup: dict | None = None) -> str:
     from .questions import explanation_with_source
     from .revision import weekly_items, weekly_when  # revision imports this module
 
     first, last = date.fromisoformat(weekly["from"]), date.fromisoformat(weekly["to"])
     parts = [f'<div class="revision"><h2 class="section-title">📅 সাপ্তাহিক রিভিশন — {bn_date(first)} থেকে {bn_date(last)}</h2>']
     # The same facts and GK as the Telegram text: facts checked when read,
-    # stored GK re-checked as of the edition date, each GK line once.
-    for i, (day, s, facts, gk) in enumerate(weekly_items([tuple(e) for e in weekly["entries"]], last), start=1):
+    # stored GK re-checked as of the edition date (with the same GK lookup),
+    # each GK line once.
+    for i, (day, s, facts, gk) in enumerate(weekly_items([tuple(e) for e in weekly["entries"]], last, lookup), start=1):
         items = "".join(f"<li>{esc(f)}</li>" for f in facts) + "".join(f"<li>📚 {esc(g)}</li>" for g in gk)
         parts.append(f"<h3>{bn_num(i)}. {esc(s['h'])} <small>({weekly_when(day, s)})</small></h3><ul>{items}</ul>")
     for i, q in enumerate(weekly.get("mcqs") or [], start=1):
@@ -400,9 +401,11 @@ def render_pdf_html(
     sources: list[Source],
     extra: bool = False,
     weekly: dict | None = None,
+    gk_lookup: dict | None = None,
 ) -> str:
     """A self-contained, printable HTML page for the PDF version.
-    ``weekly`` (from, to, entries, mcqs) adds the weekly revision pages.
+    ``weekly`` (from, to, entries, mcqs) adds the weekly revision pages, its
+    stored GK checked with ``gk_lookup`` as in the Telegram text.
 
     All article/model text is escaped and the page allows no scripts or
     external loads (Content-Security-Policy), so content can't run code.
@@ -434,7 +437,7 @@ def render_pdf_html(
         body.append("</div>")
     body.append(_pdf_revision(stories))
     if weekly and weekly.get("entries"):
-        body.append(_pdf_weekly(weekly))
+        body.append(_pdf_weekly(weekly, gk_lookup))
     body.append(f'<div class="footer">{esc(FOOTER)}</div>')
     csp = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:"
     return (

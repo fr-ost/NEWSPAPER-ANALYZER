@@ -123,16 +123,21 @@ def one_of(value: object, allowed) -> bool:
 
 # The look-behind keeps a decimal intact: '১৮.৫৬ লাখ কোটি' is 18.56 (lakh crore),
 # not '18.' followed by 56 lakh = 5600000.
-_BN_LAKH_THOUSAND = re.compile(r"(?<![\d.,])(\d+)\s*লাখ\s*(\d+)\s*হাজার(?:\s*(\d+)(?![\d.,]))?")
-_BN_LAKH = re.compile(r"(?<![\d.,])(\d+)\s*লাখ(?:\s*(\d+)(?![\d.,]))?")
-_BN_THOUSAND = re.compile(r"(?<![\d.,])(\d+)\s*হাজার(?:\s*(\d+)(?![\d.,]))?")
+# The English words fold too, so "৮ লাখ টাকা" grounds against "Tk 8 lakh".
+_LAKH_WORD = r"(?:লাখ|lakhs?(?![A-Za-z])|lacs?(?![A-Za-z]))"
+_THOUSAND_WORD = r"(?:হাজার|thousand(?![A-Za-z]))"
+_BN_LAKH_THOUSAND = re.compile(
+    rf"(?<![\d.,])(\d+)\s*{_LAKH_WORD}\s*(\d+)\s*{_THOUSAND_WORD}(?:\s*(\d+)(?![\d.,]))?", re.I
+)
+_BN_LAKH = re.compile(rf"(?<![\d.,])(\d+)\s*{_LAKH_WORD}(?:\s*(\d+)(?![\d.,]))?", re.I)
+_BN_THOUSAND = re.compile(rf"(?<![\d.,])(\d+)\s*{_THOUSAND_WORD}(?:\s*(\d+)(?![\d.,]))?", re.I)
 _BN_DECIMAL = re.compile(r"(\d+)\s*দশমিক\s*(\d+)")
 
 
 def fold_number_words(text: str) -> str:
-    """Bengali place-value words to digits: '৪১ হাজার ৮৭৯' -> '41879',
-    '১ লাখ ৩৪ হাজার ৩৯৬' -> '134396', '৩৩৯ দশমিক ১' -> '339.1', so the same
-    figure written either way compares equal."""
+    """Place-value words to digits: '৪১ হাজার ৮৭৯' -> '41879', '১ লাখ ৩৪
+    হাজার ৩৯৬' -> '134396', '৩৩৯ দশমিক ১' -> '339.1', 'Tk 8 lakh' -> 'Tk
+    800000', so the same figure written either way compares equal."""
     text = normalize_digits(text or "")
     text = _BN_DECIMAL.sub(lambda m: f"{m.group(1)}.{m.group(2)}", text)
     text = _BN_LAKH_THOUSAND.sub(lambda m: str(int(m.group(1)) * 100_000 + int(m.group(2)) * 1000 + int(m.group(3) or 0)), text)
@@ -174,23 +179,43 @@ def truncate(text: str, limit: int) -> str:
 
 # ---------------------------------------------------------------- Bengali clean-up
 _ASCII_TO_BN = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
-_ONE = r"[0-9০-৯](?:[0-9০-৯,.]*[0-9০-৯])?"
+# A figure is never cut short: '60,000cr' is not '60,00' followed by '0cr'.
+_ONE = r"[0-9০-৯](?:[0-9০-৯,.]*[0-9০-৯])?(?![0-9০-৯]|[.,][0-9০-৯])"
 _NUM = rf"{_ONE}(?:\s?[-–]\s?{_ONE})?"  # a figure or a range (500-600)
 _UNIT_BN = {
-    "lakh crore": "লাখ কোটি", "crore": "কোটি", "lakh": "লাখ", "lac": "লাখ",
-    "trillion": "ট্রিলিয়ন", "billion": "বিলিয়ন", "bn": "বিলিয়ন", "million": "মিলিয়ন", "mn": "মিলিয়ন",
+    "lakh crore": "লাখ কোটি", "crore": "কোটি", "cr": "কোটি", "lakh": "লাখ", "lac": "লাখ", "thousand": "হাজার",
+    "trillion": "ট্রিলিয়ন", "tn": "ট্রিলিয়ন", "billion": "বিলিয়ন", "bn": "বিলিয়ন", "b": "বিলিয়ন",
+    "million": "মিলিয়ন", "mn": "মিলিয়ন", "m": "মিলিয়ন",
 }
-_BN_UNITS = "লাখ কোটি|কোটি|লাখ|ট্রিলিয়ন|বিলিয়ন|মিলিয়ন"
-# English unit words end at a non-letter; Bengali ones may carry the genitive র
-# ("কোটির"), which moves to the currency word ("কোটি টাকার"). Python's \b is
-# unreliable after Bengali vowel signs, hence the explicit look-aheads.
-_UNIT = rf"(?:\s*(?:(?P<en>lakh\s+crore|crore|lakh|lac|trillion|billion|bn|million|mn)(?![A-Za-z])|(?P<bn>{_BN_UNITS})(?P<gen>র)?(?![\u0980-\u09FF])))?"
-_TAKA = re.compile(rf"\b(?:Tk|Taka|BDT)\.?\s*(?P<n>{_NUM}){_UNIT}", re.I)
-_DOLLAR = re.compile(rf"(?:\bUS\s?\$|\$|\bUSD)\s*(?P<n>{_NUM}){_UNIT}", re.I)
-_BARE_UNIT = re.compile(rf"(?P<n>{_NUM})\s*(?P<en>lakh\s+crore|crore|lakh|lac|trillion|billion|bn|million|mn)(?![A-Za-z])", re.I)
+_EN_UNITS = r"lakh\s+crores?|crores?|lakhs?|lacs?|thousand|trillions?|billions?|millions?|bn|mn|tn|cr"
+_BN_UNITS = "লাখ কোটি|কোটি|লাখ|হাজার|ট্রিলিয়ন|বিলিয়ন|মিলিয়ন"
+# English unit words end at a non-letter ('$400m' and '$7.25b' only when
+# attached; not 'Tk17k', whose figure would read 17000 after the change); a
+# Bengali one may carry a case ending, which moves to the
+# currency word ("কোটির" -> "কোটি টাকার", "বিলিয়নে" -> "বিলিয়ন ডলারে").
+# Python's \b is unreliable after Bengali vowel signs, hence the explicit
+# look-aheads.
+_UNIT = (
+    rf"(?:\s*(?P<en>{_EN_UNITS})(?![A-Za-z])|(?P<abbr>[mb])(?![A-Za-z])"
+    rf"|\s*(?P<bn>{_BN_UNITS})(?P<gen>েরও|ের|ে|রও|র|তে)?(?![\u0980-\u09FF]))"
+)
+# A money figure is converted only when the amount ends there: an unknown
+# multiplier ('$1.3tr', 'Tk 10-lakh'), a Bengali unit with another ending, or
+# a range whose unit comes after the second figure ('Tk 500 ও 600 কোটি')
+# leaves the text as it is, so the amount readers see never changes.
+_END = r"(?![A-Za-z\u0980-\u09FF])(?![-–][A-Za-z\u0980-\u09FF])"
+_UNITLESS_END = (
+    rf"{_END}(?!\s*(?:{_EN_UNITS}|{_BN_UNITS}|hundred))"
+    r"(?!\s+(?:ও|এবং|থেকে|বা|and|to|or)\s+(?:(?:Tk|Taka|BDT)\.?|US\s?\$|\$|USD)?\s*[0-9০-৯])"
+)
+_MONEY_TAIL = rf"(?:{_UNIT}{_END}|{_UNITLESS_END})"
+_TAKA = re.compile(rf"\b(?:Tk|Taka|BDT)\.?\s*(?P<n>{_NUM}){_MONEY_TAIL}", re.I)
+# Not 'R$' or 'A$' (other dollars and the real).
+_DOLLAR = re.compile(rf"(?:\bUS\s?\$|(?<![A-Za-z])\$|\bUSD)\s*(?P<n>{_NUM}){_MONEY_TAIL}", re.I)
+_BARE_UNIT = re.compile(rf"(?P<n>{_NUM})\s*(?P<en>{_EN_UNITS})(?![A-Za-z])", re.I)
 _AMOUNT = rf"(?P<n>{_NUM}(?:\s*(?:{_BN_UNITS}))?)"  # "2.5 মিলিয়ন tonnes" after the unit pass
 _MEASURES = [
-    (re.compile(rf"{_AMOUNT}\s*(?:percentage points?|pp)(?![A-Za-z])", re.I), "শতাংশ পয়েন্ট"),
+    (re.compile(rf"{_AMOUNT}\s*percentage points?(?![A-Za-z])", re.I), "শতাংশ পয়েন্ট"),
     (re.compile(rf"{_AMOUNT}\s*(?:%|percent(?![A-Za-z])|per cent(?![A-Za-z]))", re.I), "শতাংশ"),
     (re.compile(rf"{_AMOUNT}\s*yards?(?![A-Za-z])", re.I), "গজ"),
     (re.compile(rf"{_AMOUNT}\s*(?:km|kilomet(?:re|er)s?)(?![A-Za-z])", re.I), "কিলোমিটার"),
@@ -209,7 +234,7 @@ _ASCII_RUN = re.compile(r"[0-9]+")
 def _fy(m: re.Match) -> str:
     a, b, tail = m.group(1), m.group(2), m.group(3) or ""
     word = _FY_SUFFIX.get(tail.lstrip("- "), tail if "অর্থবছর" in tail else " অর্থবছর")
-    start = int(a) if len(a) == 4 else 2000 + int(a)
+    start = int(a) if len(a) == 4 else (1900 if int(a) >= 50 else 2000) + int(a)  # FY99 is 1998-99
     if b:  # FY2025-26 / FY25-26: the first year is the start
         end = int(b[-2:])
     else:  # FY26 / FY2026: the year it ends in
@@ -218,14 +243,24 @@ def _fy(m: re.Match) -> str:
 
 
 def _unit_bn(unit: str) -> str:
-    return _UNIT_BN.get(re.sub(r"\s+", " ", unit.lower()), unit)
+    key = re.sub(r"\s+", " ", unit.lower())
+    if key not in _UNIT_BN and key.endswith("s"):  # crores, lakhs, billions
+        key = key[:-1]
+    return _UNIT_BN.get(key, unit)
+
+
+# The unit's case ending on the currency word: টাকা ends in a vowel, ডলার doesn't.
+_CASE = {
+    "টাকা": {"ের": "র", "েরও": "রও", "ে": "য়", "তে": "য়", "র": "র", "রও": "রও"},
+    "ডলার": {"ের": "ের", "েরও": "েরও", "ে": "ে", "তে": "ে", "র": "ের", "রও": "েরও"},
+}
 
 
 def _money(m: re.Match, currency: str) -> str:
-    unit = m.group("en") or m.group("bn")
+    unit = m.group("en") or m.group("abbr") or m.group("bn")
     if not unit:
         return f"{m.group('n')} {currency}"
-    return f"{m.group('n')} {_unit_bn(unit)} {currency}{m.group('gen') or ''}"
+    return f"{m.group('n')} {_unit_bn(unit)} {currency}{_CASE[currency].get(m.group('gen') or '', '')}"
 
 
 def _latin(c: str) -> bool:

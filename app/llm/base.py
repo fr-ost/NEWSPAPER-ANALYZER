@@ -159,6 +159,13 @@ class LLMClient:
     def remaining_calls(self) -> int:
         return max(0, self.max_calls - self.calls_made)
 
+    def provider_for(self, prefer: str = "") -> str:
+        """The provider a request would go to first (always this one)."""
+        return self.provider.name
+
+    def remaining_calls_for(self, name: str) -> int:
+        return self.remaining_calls if name == self.provider.name else 0
+
     def _wait_for_spacing(self) -> None:
         if self._last_call is None:
             return
@@ -226,9 +233,13 @@ class FallbackClient:
     keeps failing after its retries is disabled for the rest of the run and
     the next one takes over. Invalid output from one provider is retried on
     the next one for that request only. A request may name a provider to try
-    first (``prefer_provider``); the others follow in the usual order, so an
-    unavailable preferred provider never fails the request. Exposes the same
-    interface the pipeline uses on :class:`LLMClient`.
+    first (``prefer_provider``, a second model for the optional check calls);
+    the others follow in the usual order, so an unavailable preferred
+    provider never fails the request. A preferred provider whose reply is
+    unusable, or that keeps failing with temporary errors, is no longer tried
+    first for the rest of the run, but stays enabled: it can still stand in
+    when the main provider fails. Exposes the same interface the pipeline
+    uses on :class:`LLMClient`.
     """
 
     def __init__(self, chain: list[LLMClient]):
@@ -236,6 +247,7 @@ class FallbackClient:
             raise PermanentLLMError("No usable LLM provider configured")
         self.chain = chain
         self.disabled: dict[str, str] = {}  # provider name -> reason
+        self.demoted: dict[str, str] = {}  # no longer tried first for prefer_provider requests -> reason
         self.fallback_used = False
         self.last_provider = ""
 
@@ -259,6 +271,21 @@ class FallbackClient:
                 return c.remaining_calls
         return 0
 
+    def provider_for(self, prefer: str = "") -> str:
+        """The provider a request (preferring ``prefer``) would go to first;
+        "" when every provider is disabled."""
+        names = [c.provider.name for c in self.chain if c.provider.name not in self.disabled]
+        if prefer in names and prefer not in self.demoted:
+            return prefer
+        return names[0] if names else ""
+
+    def remaining_calls_for(self, name: str) -> int:
+        """Calls left on one provider (0 if it is disabled or not configured)."""
+        for c in self.chain:
+            if c.provider.name == name and name not in self.disabled:
+                return c.remaining_calls
+        return 0
+
     def usage(self) -> dict:
         return {c.provider.name: {**c.provider.usage, "calls_incl_retries": c.calls_made, "tasks": dict(c.served)} for c in self.chain}
 
@@ -266,23 +293,40 @@ class FallbackClient:
         self.disabled[name] = f"{type(exc).__name__}: {exc}"[:300]
         log.warning("Provider %s disabled for this run: %s", name, exc)
 
+    def _demote(self, name: str, exc: Exception) -> None:
+        self.demoted[name] = f"{type(exc).__name__}: {exc}"[:300]
+        log.warning("Provider %s no longer tried first for check calls this run: %s", name, exc)
+
     def generate_json(self, request: LLMRequest) -> object:
         errors: list[Exception] = []
+        prefer = self.provider_for(request.prefer_provider) if request.prefer_provider else ""
+        prefer = prefer if prefer == request.prefer_provider else ""
         order = list(enumerate(self.chain))
-        if request.prefer_provider:  # stable sort: the preferred one first, the rest in order
-            order.sort(key=lambda pair: pair[1].provider.name != request.prefer_provider)
+        if prefer:  # stable sort: the preferred one first, the rest in order
+            order.sort(key=lambda pair: pair[1].provider.name != prefer)
         for index, client in order:
             name = client.provider.name
             if name in self.disabled:
                 continue
             try:
                 result = client.generate_json(request)
-            except (QuotaExhaustedError, PermanentLLMError, TransientLLMError) as exc:
+            except (QuotaExhaustedError, PermanentLLMError) as exc:
                 self._disable(name, exc)
+                errors.append(exc)
+                continue
+            except TransientLLMError as exc:
+                # On an optional check call the preferred provider only steps
+                # aside: it may still be needed when the main provider fails.
+                if name == prefer:
+                    self._demote(name, exc)
+                else:
+                    self._disable(name, exc)
                 errors.append(exc)
                 continue
             except InvalidResponseError as exc:
                 log.warning("Provider %s gave unusable output for %s; trying next provider", name, request.task)
+                if name == prefer:
+                    self._demote(name, exc)
                 errors.append(exc)
                 continue
             if index > 0 and name != request.prefer_provider:  # asked-for is not a fallback
@@ -294,3 +338,17 @@ class FallbackClient:
         if errors:
             raise errors[-1]
         raise QuotaExhaustedError("All providers are disabled for this run: " + "; ".join(self.disabled.values()))
+
+
+def calls_fit(client: object, own: int, checks: int = 0, prefer: str = "") -> bool:
+    """Whether ``own`` calls on the main model and ``checks`` calls preferring
+    ``prefer`` (a second model for check calls) fit what is left of the run's
+    budget; check calls count against the main model when they would run on it."""
+    pick = getattr(client, "provider_for", None)
+    left = getattr(client, "remaining_calls_for", None)
+    if pick is None or left is None:  # a client without per-provider budgets
+        return getattr(client, "remaining_calls", own + checks) >= own + checks
+    main, check = pick(""), pick(prefer) if prefer else pick("")
+    if main == check:
+        return left(main) >= own + checks
+    return left(main) >= own and left(check) >= checks

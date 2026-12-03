@@ -455,6 +455,19 @@ def test_a_failing_weekly_revision_leaves_out_only_the_revision(friday, monkeypa
     assert edition["status"] == "delivered" and "weekly" not in edition
 
 
+@pytest.mark.parametrize("target", ["render_weekly", "digest_story", "weekly_fact_pool"])
+def test_any_weekly_step_failing_leaves_out_only_its_part(friday, monkeypatch, target):
+    def broken(*args, **kwargs):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(app.pipeline, target, broken)
+    tg = FakeTelegram()
+    r = make(friday, tg).run(now=NOW)
+    assert r.outcome == "delivered" and r.stories
+    expected = "Weekly MCQs skipped: RuntimeError: boom" if target == "weekly_fact_pool" else "Weekly revision skipped: RuntimeError: boom"
+    assert expected in r.errors
+
+
 def test_damaged_digests_neither_stop_nor_spoil_the_weekly():
     damaged = [
         ("2026-12-02", {"h": "ক্ষতিগ্রস্ত তথ্যের প্রথম খবর", "topic": "odd", "subject": [EC], "score": 99, "f": 5, "g": 5, "gq": 5}),
