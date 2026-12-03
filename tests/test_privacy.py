@@ -111,25 +111,26 @@ def test_plain_records_next_to_the_encrypted_file_are_merged_never_lost(tmp_path
     after a revert: an empty list, plus whoever pressed Start meanwhile) or a
     hand edit. Nothing is dropped; the plain entry wins per chat id."""
     path = tmp_path / "state.json"
+    NEW_ID = "900000555"  # long enough never to appear by chance in the stub's hash
     StateStore(path, cipher=Cipher("", TOKEN)).save(people_state())
     raw = json.loads(path.read_text())
     assert raw["subscribers"] == {}  # older code reads "no subscribers", not "corrupt"
     raw["subscribers"] = {
-        "555": {"chat_id": "555", "name": "New", "type": "private", "status": "active", "joined_at": "x"},
+        NEW_ID: {"chat_id": NEW_ID, "name": "New", "type": "private", "status": "active", "joined_at": "x"},
         IDS[0]: {"chat_id": IDS[0], "name": NAMES[0], "type": "private", "status": "inactive", "joined_at": "x"},
     }
-    raw["editions"]["2026-12-01"]["deliveries"] = {"555": {"status": "done"}}
+    raw["editions"]["2026-12-01"]["deliveries"] = {NEW_ID: {"status": "done"}}
     path.write_text(json.dumps(raw))
     store = StateStore(path, cipher=Cipher("", TOKEN))
     state = store.load()
-    assert set(state["subscribers"]) == {"555", *IDS}
+    assert set(state["subscribers"]) == {NEW_ID, *IDS}
     assert state["subscribers"][IDS[0]]["status"] == "inactive"
-    assert set(state["editions"]["2026-12-01"]["deliveries"]) == {"555", *IDS}
+    assert set(state["editions"]["2026-12-01"]["deliveries"]) == {NEW_ID, *IDS}
     store.save(state)
     assert_no_personal_data(path)
-    assert "555" not in path.read_text()
+    assert NEW_ID not in path.read_text()
     again = StateStore(path, cipher=Cipher("", TOKEN)).load()
-    assert set(again["subscribers"]) == {"555", *IDS}
+    assert set(again["subscribers"]) == {NEW_ID, *IDS}
 
 
 def test_an_empty_plain_list_never_wipes_the_encrypted_one(tmp_path):
