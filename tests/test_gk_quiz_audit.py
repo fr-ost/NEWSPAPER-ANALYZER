@@ -965,6 +965,37 @@ def test_a_defensible_list_in_bengali_digits_is_read():
         ([], ["answer-key check: another option is defensible"])
 
 
+def test_one_copied_text_still_counts_when_nothing_says_otherwise():
+    """A two-question reply counted from 1: q1 copies its text, q2
+    paraphrases and marks the option before its key. Read from 0, q1 was
+    dropped and q2's disputed key shipped (review of the 12-03 fixes)."""
+    reply = {"answers": [_key_ok(1, 1, answer=OPTS[0][0], defensible=[1]), _key_ok(2, 3, answer="১৯৭৩ সালে", defensible=[3])]}
+    assert verify_mcqs(reply, KEYS[:2]) == (KEYS[:1], ["answer-key check marked another option"])
+
+
+def test_a_stray_zero_or_defensible_from_zero_does_not_empty_a_reply_counted_from_one():
+    """Every text copied one past its index: a stray [0] cost every question
+    (read from 0), and 'defensible' counted from 0 beside answer_index from 1
+    cost them all too; now only the stray one goes (review of the 12-03 fixes)."""
+    stray = {"answers": [_key_ok(i, c["answer_index"] + 1, answer=c["options"][c["answer_index"]], defensible=[c["answer_index"] + 1])
+                         for i, c in enumerate(KEYS, start=1)]}
+    stray["answers"][2]["defensible"] = [0]
+    assert verify_mcqs(stray, KEYS) == (KEYS[:2], ["answer-key check: another option is defensible"])
+    mixed = {"answers": [_key_ok(i, c["answer_index"] + 1, answer=c["options"][c["answer_index"]], defensible=[c["answer_index"]])
+                         for i, c in enumerate(KEYS[1:], start=1)]}
+    assert verify_mcqs(mixed, KEYS[1:]) == (KEYS[1:], [])
+
+
+def test_a_repeated_answer_that_only_leaves_a_field_out_is_one_answer():
+    """A second copy without 'supported' made every id a conflict, and the
+    whole check was dropped, disputes and all (review of the 12-03 fixes)."""
+    short = {k: v for k, v in _key_ok(1, 0).items() if k != "supported"}
+    assert verify_mcqs({"answers": [_key_ok(1, 0), short, _key_ok(2, 3)]}, KEYS[:2]) == (KEYS[:2], [])
+    # Copies that complete each other: the stated dispute counts.
+    parts = {"answers": [{"id": "q1", "answer_index": 0, "sure": True}, {"id": "q1", "answer_index": 0, "defensible": [0, 1]}]}
+    assert verify_mcqs(parts, KEYS[:1]) == ([], ["answer-key check: another option is defensible"])
+
+
 def test_an_explanation_naming_another_month_does_not_borrow_the_year():
     from app.questions import _explanation
 
@@ -988,11 +1019,23 @@ def test_spares_never_leave_a_story_out_and_the_final_pick_finds_a_full_quiz():
     from app.questions import _largest_pick, _shortlist
 
     paired = [_q("A.gk", "gk"), _q("A.news"), _q("B.gk", "gk"), _q("B.news"), _q("C.gk", "gk"), _q("C.news"), _q("D.news")]
-    assert [c["label"] for c in _shortlist(paired, 3, 1, 2, 1)] == ["A.gk", "B.gk", "C.gk", "D.news", "A.news", "B.news"]
+    assert [c["label"] for c in _shortlist(paired, 3, 1, 2, 1)] == ["A.gk", "B.gk", "C.news", "D.news", "A.news", "B.news"]
     kept = [_q("A.gk", "gk"), _q("A.news"), _q("B.gk", "gk"), _q("B.news"), _q("C.gk", "gk")]  # the check doubted C.news
     chosen, _ = _largest_pick(kept, 3, 1, 2, 1)
     assert [c["label"] for c in chosen] == ["A.gk", "B.news", "C.gk"]
     assert [c["label"] for c in _largest_pick(kept[:2], 3, 1, 2, 1)[0]] == ["A.gk"]  # one story: one question
+
+
+def test_the_shortlist_starts_with_a_quiz_the_real_caps_allow():
+    """Its first pass allowed a second figure question: C's only slot went to
+    one the final caps could not use, and C's other question (on the same
+    fact) could not be a spare, so 2 of 3 shipped (review of the 12-03 fixes)."""
+    from app.questions import _largest_pick, _shortlist
+
+    order = [_q("A.gk", "gk"), _q("A.fig", figure=True), _q("B.fig", figure=True), _q("C.fig", figure=True), {**_q("C.n"), "fact_id": "C.fig"}]
+    shortlist = _shortlist(order, 3, 1, 2, 1)
+    assert [c["label"] for c in shortlist] == ["A.gk", "B.fig", "C.n", "A.fig"]
+    assert len(_largest_pick(shortlist, 3, 1, 2, 1)[0]) == 3
 
 
 def test_a_second_gk_round_skipped_for_kept_calls_keeps_the_first_rounds_gk(settings, monkeypatch):

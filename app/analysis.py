@@ -109,13 +109,16 @@ _MONTHS = [
 # one), and "May", "March" and "Mar" only beside a day, a year or a
 # preposition, so the verb "may" and "a march" are not read as months.
 # A quarter, not the word: "প্রান্তিক গোষ্ঠী" (marginalised groups) and
-# "ত্রৈমাসিক ব্যয়" (quarterly spending) are not one. Its year is never implied:
-# October-December is reported in January, and প্রথম প্রান্তিক is often the
-# fiscal year's (July-September).
+# "ত্রৈমাসিক ব্যয়" (quarterly spending) are not one, nor "মে" in "গ্রামে
+# প্রান্তিক কৃষক" or "শেষ" in "বিশেষ"; "৩য় প্রান্তিক" is. Its year is never
+# implied: October-December is reported in January, and প্রথম প্রান্তিক is
+# often the fiscal year's (July-September).
 _QUARTER_MONTH = r"জানুয়ার[িী]|ফেব্রুয়ার[িী]|মার্চ|এপ্রিল|মে|জুন|জুলাই|আগস্ট|আগষ্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর"
+_MARGINAL = (r"(?:জন)?গোষ্ঠী|জনগণ|জনপদ|মানুষ|কৃষক|চাষি|চাষী|খামারি|জেলে|নারী|শিশু|পরিবার|শ্রেণি|শ্রেণী"
+             r"|এলাকা|অঞ্চল|পর্যায়|উদ্যোক্তা|ব্যবসায়ী")
 QUARTER = _rx(
-    rf"(?:প্রথম|দ্বিতীয়|তৃতীয়|চতুর্থ|শেষ|সর্বশেষ|আগের|গত|চলতি|এই|পরের|আগামী"
-    rf"|(?:{_QUARTER_MONTH})(?:\s*[-–]\s*(?:{_QUARTER_MONTH}))?)\s*(?:প্রান্তিক|ত্রৈমাসিক)"
+    rf"(?<![{_BN}])(?:প্রথম|দ্বিতীয়|তৃতীয়|চতুর্থ|শেষ|সর্বশেষ|আগের|গত|চলতি|এই|পরের|আগামী|[১-৪1-4](?:ম|য়|র্থ)"
+    rf"|(?:{_QUARTER_MONTH})(?:\s*[-–]\s*(?:{_QUARTER_MONTH}))?)\s*(?:প্রান্তিক(?!\s*(?:{_MARGINAL}))|ত্রৈমাসিক)"
     rf"|(?:প্রান্তিক|ত্রৈমাসিক)(?:ে|ের|টি|টিতে)(?![{_BN}])"
     r"|\b(?:first|second|third|fourth|final)\s+quarter\b|(?<![A-Za-z0-9])Q[1-4](?![0-9])"
 )

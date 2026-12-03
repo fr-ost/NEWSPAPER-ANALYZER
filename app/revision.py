@@ -89,9 +89,12 @@ def _nfc_rx(pattern: str, flags: int = 0) -> re.Pattern:
 # turns (the December monthly goes out on 1 January; "আগামী জানুয়ারি" in a
 # December story is then this month, or a year away).
 _PERIOD = r"(?:সপ্তাহ|মাস|বছর)(?:ে|ের|েই|েরই|টি|টিতে|জুড়ে|ব্যাপী)?"
-# A stated year keeps it true ("আগামী জানুয়ারি ২০২৭ থেকে").
+# A year stated right after the month keeps it true ("আগামী জানুয়ারি(,) ২০২৭
+# থেকে"); a case-marked month or another figure does not ("আগামী মার্চে ১২০০
+# মেগাওয়াট").
 _NEXT_MONTH = (r"আগামী\s+(?:জানুয়ারি|ফেব্রুয়ারি|মার্চ|এপ্রিল|মে|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর)"
-               r"(?:ে|ের|র|েই|রই|তে|তেই|য়ে|য়ের|য়েই)?(?![ঀ-৿])(?!\s*,?\s*[০-৯0-9]{4})")
+               r"(?:(?:ে|ের|র|েই|রই|তে|তেই|য়ে|য়ের|য়েই)(?![ঀ-৿])"
+               r"|(?![ঀ-৿])(?!\s*,?\s*(?:১৯|২০|19|20)[০-৯0-9]{2}(?![০-৯0-9])))")
 _RELATIVE_WORD = _nfc_rx(
     rf"(?<![{_BN}])(?:আজ(?:কের|কে)?|গতকাল(?:ের|কের|কে)?|আগামীকাল(?:ের|কের|কে)?|(?:এই|এ|চলতি|আগামী|গত)\s+{_PERIOD}"
     rf"|{_NEXT_MONTH})(?![{_BN}])"

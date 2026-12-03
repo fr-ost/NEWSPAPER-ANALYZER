@@ -616,13 +616,15 @@ def _largest_pick(
 
 def _shortlist(valid: list[dict], count: int, story_cap: int, max_gk: int, max_figures: int) -> list[dict]:
     """What the answer-key check sees: count + VERIFY_SPARE questions, spares
-    in case it rejects one. One question per story first (the real cap) with
-    a GK and a figure question more, then a story's second question in the
-    slots left: a story's GK question must not leave its news question out,
-    nor second questions leave a story out. The final pick applies the real
-    caps."""
+    in case it rejects one. First a quiz under the real caps (one question
+    per story), then spares: a GK and a figure question more and a story's
+    second question in the slots left: a story's GK question must not leave
+    its news question out, nor second questions leave a story out. The final
+    pick applies the real caps."""
     n = count + VERIFY_SPARE
-    first, _ = select_mcqs(valid, n, story_cap, max_gk + 1, max_figures + 1)
+    # The first pass is a quiz the real caps allow (a story's only slot never
+    # goes to a second figure or one GK question too many); the spares come after.
+    first, _ = select_mcqs(valid, n, story_cap, max_gk, max_figures)
     more, _ = select_mcqs(first + [c for c in valid if all(c is not x for x in first)], n, story_cap + 1, max_gk + 1, max_figures + 1)
     return first + [c for c in more if all(c is not x for x in first)][: n - len(first)]
 
@@ -706,21 +708,55 @@ def _counted_from_one(usable: dict[int, dict], candidates: list[dict]) -> bool:
         return False
     if 4 in seen:
         return True
-
-    def agree(shift: int) -> int:
-        return sum(_index(a.get("answer_index")) is not None
-                   and _index(a.get("answer_index")) - shift == candidates[i - 1]["answer_index"] for i, a in usable.items())
-
-    return agree(1) >= 2 and agree(1) > agree(0)
+    return _agree(usable, candidates, 1) >= 2 and _agree(usable, candidates, 1) > _agree(usable, candidates, 0)
 
 
-def _reply_key(a: dict) -> tuple:
-    """What an answer says (the option, its text and the verdict): an id
-    answered twice counts only if both say the same."""
-    defensible = _indices(a.get("defensible"))
-    return (_index(a.get("answer_index")), normalize_text(str(a.get("answer") or "")),
-            frozenset(defensible) if defensible is not None else repr(a.get("defensible")),
-            _flag(a.get("sure")), _flag(a.get("supported")))
+def _agree(usable: dict[int, dict], candidates: list[dict], shift: int) -> int:
+    """How many answers mark the key when their indices count from ``shift``."""
+    return sum(_index(a.get("answer_index")) is not None
+               and _index(a.get("answer_index")) - shift == candidates[i - 1]["answer_index"] for i, a in usable.items())
+
+
+def _defensible_shift(usable: dict[int, dict], candidates: list[dict], shift: int) -> int:
+    """The count 'defensible' uses: the indices' (``shift``), unless most
+    answers that copy their option's text list that option counted from the
+    other base (a reply may count answer_index from 1 and 'defensible' from 0)."""
+    votes = [0, 0]
+    for i, a in usable.items():
+        at = _option_at(candidates[i - 1].get("options") or [], a.get("answer"))
+        listed = _indices(a.get("defensible")) if a.get("defensible") is not None else None
+        if at is None or not listed or (at in listed) == (at + 1 in listed):
+            continue
+        votes[at + 1 in listed] += 1
+    return shift if votes[0] == votes[1] else int(votes[1] > votes[0])
+
+
+_REPLY_FIELDS = ("answer_index", "answer", "defensible", "sure", "supported")
+
+
+def _stated(a: dict) -> tuple:
+    """What an answer states, field by field (_REPLY_FIELDS; None where it
+    says nothing): the option, its text, the defensible set (or the value
+    as written when unreadable) and the two flags."""
+    d = a.get("defensible")
+    defensible = None if d is None else frozenset(x) if (x := _indices(d)) is not None else repr(d)
+    text = normalize_text(str(a.get("answer") or "")).strip(" ।.") or None
+    return (_index(a.get("answer_index")), text, defensible, _flag(a.get("sure")), _flag(a.get("supported")))
+
+
+def _one_answer(got: list[dict]) -> dict | None:
+    """An id's answer from its copies: None when two of them state different
+    things (another option, text, set or verdict); a field a copy leaves out
+    agrees with any, and the answer has every field some copy states."""
+    stated = [_stated(a) for a in got]
+    answer = {}
+    for k, key in enumerate(_REPLY_FIELDS):
+        said = [(s[k], a.get(key)) for s, a in zip(stated, got) if s[k] is not None]
+        if len({value for value, _raw in said}) > 1:
+            return None
+        if said:
+            answer[key] = said[0][1]
+    return answer
 
 
 def verify_mcqs(raw: object, candidates: list[dict]) -> tuple[list[dict], list[str]]:
@@ -749,21 +785,26 @@ def verify_mcqs(raw: object, candidates: list[dict]) -> tuple[list[dict], list[s
                 replies.setdefault(i, []).append(a)
     if not replies:
         raise InvalidResponseError("MCQ check answered none of the shortlisted questions")
-    usable = {i: got[0] for i, got in replies.items() if len({_reply_key(a) for a in got}) == 1}
+    usable = {i: answer for i, got in replies.items() if (answer := _one_answer(got)) is not None}
     if not usable:
         raise InvalidResponseError("MCQ check answered every shortlisted question more than once, differently")
     # The copied text against the index: +1 throughout means counted from 1.
-    # One copied text is too little to set the count for the whole reply (the
-    # rest may be paraphrased), and a 0 anywhere rules out counting from 1.
+    # Two copied texts settle it. One saying +1 does too, unless the reply has
+    # a 0 or the other answers mark their keys read from 0 (they may be
+    # paraphrased); its 'defensible' may count from the other base.
     matched = [_index(a.get("answer_index")) - at for i, a in usable.items()
                if _index(a.get("answer_index")) is not None
                and (at := _option_at(candidates[i - 1].get("options") or [], a.get("answer"))) is not None]
     offsets = set(matched)
     zero = any(_index(a.get("answer_index")) == 0 or 0 in (_indices(a.get("defensible")) or ()) for a in usable.values())
-    if (len(matched) >= 2 or len(matched) == len(usable)) and (offsets == {0} or (offsets == {1} and not zero)):
+    if len(matched) >= 2 and offsets in ({0}, {1}):
         shift = offsets.pop()
+    elif len(matched) == 1 and offsets == {1}:
+        from_zero = _agree(usable, candidates, 0)
+        shift = 0 if zero or (from_zero >= 2 and from_zero > _agree(usable, candidates, 1)) else 1
     else:
         shift = 1 if _counted_from_one(usable, candidates) else 0
+    defensible_shift = _defensible_shift(usable, candidates, shift)
     kept, reasons = [], []
     for i, c in enumerate(candidates, start=1):
         got = usable.get(i)
@@ -773,7 +814,7 @@ def verify_mcqs(raw: object, candidates: list[dict]) -> tuple[list[dict], list[s
         options = c.get("options") or []
         at = _option_at(options, got.get("answer"))
         marked = at if at is not None else _index(got.get("answer_index")) - shift
-        defensible = None if got.get("defensible") is None else _indices(got.get("defensible"), options, shift)
+        defensible = None if got.get("defensible") is None else _indices(got.get("defensible"), options, defensible_shift)
         if defensible is None:  # left out or unreadable: 'sure' says whether one option alone is defensible
             defensible = {marked}
         if marked != c["answer_index"]:
