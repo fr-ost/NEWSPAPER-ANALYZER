@@ -129,7 +129,7 @@ After the messages and polls, each subscriber also receives `BCS-Briefing-<date>
 | One event, one note | Same URL, title, or excerpt collapses into a single story. A story is never sent twice. |
 | Five syllabus gates | Section filters, a syllabus topic, story-type bans, a score floor, and diversity caps. Code enforces every gate. |
 | Grounded Bengali notes | Every key fact needs a verbatim quote. Sentences with numbers that are not in the article are removed. |
-| Three quiz polls | MCQs must cite a verified fact. Telegram shows right/wrong and the explanation. Fewer than three valid questions means fewer are sent. |
+| Three quiz polls | MCQs must cite a verified fact and pass a blind answer-key check. Telegram shows right/wrong and the explanation. Fewer than three valid questions means fewer are sent. |
 | Feedback poll | Anonymous "which stories helped?" poll. Results land in the owner's Friday report. |
 | PDF edition | Headless Chrome, Noto fonts for Bengali, sent after the text. Best effort: if it fails, the text edition still goes out. |
 | Friday and the 1st | Weekly revision (15 stories, 10 MCQs) and a monthly PDF of the previous month. |
@@ -145,24 +145,24 @@ After the messages and polls, each subscriber also receives `BCS-Briefing-<date>
 
 ## The assignment desk · How stories are selected
 
-Selection was recalibrated after real editions included opinion columns, local notices, party politics, crime, a single company's offers, and foreign domestic trivia. A story has to pass five gates. Every gate is enforced by code, not only by asking the model.
+Selection was recalibrated after real editions included opinion columns, local notices, party politics, crime, a single company's offers, and foreign domestic trivia. It was tightened again in December 2026, after an audit of 12 editions found weak, repeated, and duplicate stories. A story has to pass five gates. Every gate is enforced by code, not only by asking the model.
 
 1. **Section and title pre-filter, before any AI call** (`[filters]` in `config/settings.toml`). It drops URL sections such as `/sports/`, `/entertainment/`, `/lifestyle/`, `/opinion/`, `/religion/`, `/bangladesh/district/`, `/bangladesh/crime/`, and `/video/`, plus junk titles ("আজ টিভিতে", horoscopes). This removes about 30–40% of items at no cost.
 2. **Screening against the syllabus profile** (`config/syllabus.toml`). The model must give a **story type** and one of **42 syllabus topics**, built from the BPSC preliminary syllabus and written papers 005, 007, and 010 (constitution, budget, monetary policy, bilateral relations, Rohingya, climate diplomacy, UN system, conflicts, awards, indices, and the rest of that profile).
    - Code rejects opinion, feature, crime/accident, local admin, party politics, individual court cases, corporate/commercial news, **daily market prices and rates**, **speculation** ("may rise", undecided demands), foreign domestic trivia, sports, entertainment, and lifestyle, whatever the model decided.
    - An item with no valid syllabus topic is rejected.
-   - "Maybe" items are dropped unless their priority is at least 7.
-   - The prompt spells out what deserves priority 9–10 / 7–8 / 5–6 (a new head of government in a major country, or a UN decision about Bangladesh, is 9–10; official national statistics or a flagship UN report is 7–8). Analysis capacity (16 a run) goes to the highest priority first.
-   - **No repeats.** Screening sees the headlines sent in the last 7 days. A candidate about the same event, report, or data release is rejected unless it carries a genuine new development (a decision, an agreement, new official figures). A follow-up gets a **🆕 নতুন কী** line. A second, deterministic check (same syllabus topic and the same distinctive figures as a story already sent) catches what the model misses.
+   - "Maybe" items are dropped unless their priority is at least 7 (6 on science and environment topics).
+   - The prompt spells out what deserves priority 9–10 / 7–8 / 5–6 (a new head of government in a major country, or a UN decision about Bangladesh, is 9–10; official national statistics or a flagship UN report is 7–8). Analysis capacity (18 a run) goes to the highest priority first, with one call each kept for the best science and the best environment item. A story below priority 7 is analysed only if its topic could fill a reserved slot (step 4).
+   - **No repeats.** Screening sees the headlines sent in the last 7 days. A candidate about the same event, report, or data release is rejected unless it carries a genuine new development: only a decision, law, agreement, ruling, official data, outcome, appointment, or milestone counts. A follow-up gets a **🆕 নতুন কী** line and must add at least two facts not sent before. Deterministic checks catch what the model misses: the same syllabus topic and distinctive figures as a story already sent, a headline that nearly repeats one from the last week, or three shared rare words (one event, so the edition takes one report).
 3. **Full analysis with calibrated scoring.** The prompt defines what each score level means (most news is 3–6; 9–10 only for must-know items). A story needs **syllabus relevance ≥ 7** and a valid syllabus topic.
-4. **Ranking.** Total score **≥ 65**, at most **one story per syllabus topic** (two shipbreaking stories cannot both get in), at most **3 per subject**, and 8 at most. **Balance:** science & technology and Bangladesh affairs each keep a slot when a story of theirs scores ≥ 65 (they were 4 and 8 of 103 stories before). The lowest-scoring story of an over-represented subject makes way.
+4. **Ranking.** Total score **≥ 70** and screening priority **≥ 7** for a normal slot, at most **one story per syllabus topic** (two shipbreaking stories cannot both get in), at most **4 per topic over 7 days** (priority 9–10 exempt), at most **3 per subject**, and 8 at most. **Balance:** science & technology, Bangladesh affairs, and environment each keep a slot when a story of theirs scores ≥ 70, even at priority 5–6 (they were under-represented). Only science topics fill the science slot. The lowest-scoring story of an over-represented subject makes way. A story that lost in the last edition loses 6 points, so it does not simply come back a day late; one about the same event as a story sent there is dropped.
 5. **No padding.** If only 2 stories pass, the edition has 2.
 
 Each story shows its **🎯 syllabus topic**, at most three **📌 must-remember facts** for prelims (chosen for durable exam value, not every number), **✍️ written-answer points**, and a BPSC-style **📝 written question**. The exam-focus label (প্রিলি / লিখিত / প্রিলি + লিখিত) is derived in code from those, not guessed. Every run logs a *selection report* (pre-filtered count, screening outcomes by reason, analysis rejections, selected stories with topic and score). See it under the run's "Run (…)" step in the Actions tab.
 
 **Tuning**
 
-- Too strict or too loose? Adjust `selection.min_syllabus_relevance`, `edition.min_story_score`, and `selection.maybe_min_priority` in `config/settings.toml`.
+- Too strict or too loose? Adjust `selection.min_syllabus_relevance`, `edition.min_story_score`, `selection.min_priority_normal`, `selection.maybe_min_priority`, and `selection.max_stories_per_topic_week` in `config/settings.toml`.
 - Add or rename topics, or add good and bad examples, in `config/syllabus.toml`.
 - Drop a whole section with `filters.exclude_url_paths`.
 
@@ -175,13 +175,14 @@ Subject mapping follows the BPSC BCS syllabus: preliminary subjects are Banglade
 > The model writes the notes. Deterministic code decides what you see.
 
 - **Every key fact needs a verbatim quote** from the retrieved text. Facts whose quote is not in the article are dropped.
-- **Numbers are checked.** Every number in a fact must appear in its quote. Any sentence in the summary, analysis, or background that contains a number not present in the article is removed. Bengali and English digits are normalised before comparison.
+- **Numbers are checked.** Every number in a fact must appear in its quote. Any sentence in the summary, analysis, or background that contains a number not present in the article is removed. Bengali and English digits are normalised before comparison. A fact may add the publication year so that it stands alone, but a month it names must be in the quote. Money, units, and fiscal years are written in Bengali (২২,২১৩ কোটি টাকা, ২০২৪-২৫ অর্থবছর).
+- **📌 Prelims facts must stand alone.** Code removes the prelims mark from facts with relative dates (আজ, গতকাল), weekdays, what someone said, casualty counts, forecasts, or dates without a year. The quiz and the weekly revision skip facts with relative dates or that open with a pronoun.
 - **Claims are separated from facts.** "X said …" goes under *উদ্ধৃত দাবি (যাচাইকৃত তথ্য নয়)*.
 - **Analysis is labelled** *(AI বিশ্লেষণ)*. Background is labelled *(প্রতিবেদনের বাইরের সাধারণ প্রেক্ষাপট)* and may not contain figures.
-- **Related static GK (📚 প্রাসঙ্গিক সাধারণ জ্ঞান) is checked twice.** These are textbook facts that are *not* in the article: which amendment introduced a system, when an organisation was founded, where it is headquartered. The model proposes at most three per story, each with a question and a short answer. A **second, blind call** answers the questions without seeing those answers. Code keeps an item only if both agree (numbers exactly, names by their words) and the checker is sure. Hedged statements, current office-holders, changing statistics, and anything restating the article's own figures are dropped. The section is labelled as outside the article. An empty section is preferred to a wrong fact.
+- **Related static GK (📚 প্রাসঙ্গিক সাধারণ জ্ঞান) is checked by separate calls.** These are textbook facts that are *not* in the article: which amendment introduced a system, when an organisation was founded, where it is headquartered. The model proposes at most three per story, each with a question and a short answer. A **second, blind call** answers the questions without seeing those answers, and a **third call audits** each surviving sentence word by word. With a Gemini key these check calls go to Gemini, so a second model reviews the first (`llm.check_provider`). Code keeps an item only if the answers agree (numbers exactly, names by their words) and the checker is sure. Hedged statements, recent years, plans, current office-holders, rankings, changing statistics, trivia, anything restating the article's own figures, and repeats of items sent in the last 30 days are dropped. **Stored GK is checked again** by the current rules whenever it is reused (weekly revision, PDFs), so an item later found wrong is not repeated. The section is labelled as outside the article. An empty section is preferred to a wrong fact.
 - **Excerpt-only stories are marked** ⚠️ and analysed only from the excerpt.
 - A story with **no verifiable fact is excluded**, not padded.
-- **MCQs** must cite a verified fact (an article fact, or a twice-checked GK item for at most two of the three). The correct option's numbers must appear in that fact. The model writes six candidates and code keeps the best three. Each needs exactly 4 distinct options **of the same kind and unit** (no "crore" option in a percentage question, no bare number among names, no "all of the above"), must stand alone (no "প্রতিবেদন অনুযায়ী"), must not give the answer away, and at most one question per story. Fewer than 3 valid MCQs means fewer are sent, with a note.
+- **MCQs** must cite a verified fact (an article fact, or a verified GK item for at most two of the three). The correct option's numbers must appear in that fact. The model writes six candidates and code keeps the best three. Each needs exactly 4 distinct options **of the same kind and unit** (no "crore" option in a percentage question, no bare number among names, no "all of the above"), must stand alone (no "প্রতিবেদন অনুযায়ী"), must not give the answer away, and at most one question per story. Numbers in the question must come from the fact, a wrong year may not lie within two years of a GK answer, and a GK question reuses the verified question and answer. A **blind answer-key check** (Gemini when its key is set) answers the best candidates again, and a question asked in the last 30 days is not asked again. Fewer than 3 valid MCQs means fewer are sent, with a note.
 - **Screening ids are validated.** The model can only reference candidate ids we supplied. Unknown ids are ignored.
 - **Neutrality.** Prompts require political neutrality and forbid inferring motives.
 
@@ -267,7 +268,7 @@ When this happens mid-run:
         │      grounding.py drop facts whose quote isn't in the article and     │
         │        │          sentences with numbers not in the article           │
         │ E. scoring.py     weighted rubric → top 5–8 above threshold           │
-        │ G. questions.py   1 AI call → MCQs, strictly validated                │──▶  OpenAI fails)
+        │ G. questions.py   MCQs → validated, answer key checked                │──▶  OpenAI fails)
         │        │                                                              │
         │    render.py      Bengali, HTML-escaped, phone-friendly sections      │
         │    subscribers.py read /start & /stop (getUpdates), update the list   │◀─▶ Telegram
@@ -281,7 +282,7 @@ When this happens mid-run:
         git commit state/state.json → your repository (memory between runs)
 ```
 
-A normal day is about **19–26 model requests**: up to **4** screening calls (160 candidates, batches of 40), up to **16** analyses, static-GK proposal and a blind check (a second round is possible), and **1** MCQ call. Fridays add one weekly-MCQ call. Each provider is hard-capped at **`llm.max_calls_per_run` (36)** per run, retries included.
+A normal day is about **20–30 model requests**: up to **4** screening calls (160 candidates, batches of 40), up to **18** analyses, static-GK proposal, blind check, and audit (a second round is possible), and an MCQ call with its answer-key check. Fridays add the weekly MCQs and their check. With a Gemini key the check calls go to Gemini. Each provider is hard-capped at **`llm.max_calls_per_run` (36)** per run, retries included.
 
 <a id="structure"></a>
 
@@ -300,7 +301,7 @@ A normal day is about **19–26 model requests**: up to **4** screening calls (1
 | `app/extractor.py` | Stage D — article text, excerpt-only decision |
 | `app/scoring.py` | Stage E — rubric scoring and ranking |
 | `app/analysis.py`, `app/grounding.py` | Stage F — study notes and evidence checks |
-| `app/enrichment.py` | Related static GK, proposed and then checked blind |
+| `app/enrichment.py` | Related static GK: proposed, checked blind, audited, and checked again when reused |
 | `app/questions.py` | Stage G — MCQ generation and validation |
 | `app/render.py` | Telegram HTML (Bengali). Model text is escaped. |
 | `app/pdf.py` | Edition PDF via headless Chrome |
@@ -409,9 +410,9 @@ From the next edition, every message, quiz, and PDF also goes to the channel, an
 
 ## The rate card · Cost and free-tier limits
 
-Measured over 6–21 November 2026: about **$0.15 a day** (≈ $4.50 a month). With daytime collection the morning run screens more candidates (up to 160, 4 screening calls) and analyses up to 16. Static GK may take a second round, and Fridays add one weekly-MCQ call, so expect **about $0.18–0.25 a day**. Repeated prompt prefixes are billed at OpenAI's cached-input rate, which the cost estimate counts.
+Measured over 6–21 November 2026: about **$0.15 a day** (≈ $4.50 a month). With daytime collection the morning run screens more candidates (up to 160, 4 screening calls) and analyses up to 18. Static GK may take a second round, and Fridays add the weekly MCQs. The GK and answer-key checks go to Gemini's free tier when its key is set (otherwise they are 2–4 more OpenAI calls). Expect **about $0.18–0.25 a day**. Repeated prompt prefixes are billed at OpenAI's cached-input rate, which the cost estimate counts.
 
-Daily usage: about 19–26 model requests ≈ **75–120k input + 20–40k output tokens** (Bengali output, plus hidden "reasoning" tokens on newer models, billed as output). A real-model dry run on 2026-10-31 used 19 requests, 76k input and 20k output tokens: about **$0.15**. The edition is built once, so the number of subscribers does not change the AI cost.
+Daily usage: about 20–30 model requests ≈ **75–120k input + 20–40k output tokens** (Bengali output, plus hidden "reasoning" tokens on newer models, billed as output). A real-model dry run on 2026-10-31 used 19 requests, 76k input and 20k output tokens: about **$0.15**. The edition is built once, so the number of subscribers does not change the AI cost.
 
 | Model (primary) | Price per 1M tokens (in / out)* | Per day | Per month |
 |---|---|---|---|
@@ -448,6 +449,7 @@ Daily usage: about 19–26 model requests ≈ **75–120k input + 20–40k outpu
 [llm]
 provider = "openai"              # primary
 fallback_providers = ["gemini"]  # tried in order; [] to disable
+check_provider = "gemini"        # check calls go here first (a second model)
 openai_model = "gpt-5.4-mini"
 gemini_model = "gemini-3.8-flash"
 ```
@@ -458,6 +460,8 @@ gemini_model = "gemini-3.8-flash"
 - the key is rejected or the model id is unknown (401/403/404),
 - it keeps failing after its retries (outage, 5xx, timeouts),
 - it hits the per-run call budget.
+
+**Second-model checks.** The static-GK blind check and audit and the MCQ answer-key check go to `llm.check_provider` (Gemini) first when its key is set, so a different model reviews what the first one wrote. That is not a fallback: the footer does not change, and if Gemini is unavailable those calls go to OpenAI.
 
 Short per-minute rate limits are waited out and retried on OpenAI first. If OpenAI returns unusable output for one request, that single request is retried on Gemini, and OpenAI stays in use. The next day's run tries OpenAI again.
 
@@ -523,7 +527,7 @@ GitHub only runs **scheduled** workflows from the repository's **default branch*
 3. Copy the key. You will paste it into GitHub in Step 4.
 4. **Check the model.** The default is `gemini-3.8-flash` (`config/settings.toml`). Third-party pricing summaries from October 2026 list it as free-tier eligible, but **this could not be confirmed against Google's own pages from the build environment**. Open <https://ai.google.dev/gemini-api/docs/pricing> and <https://ai.google.dev/gemini-api/docs/rate-limits> and confirm:
    - the model shows "Free of charge" in the Free Tier column, and
-   - its free requests-per-day limit is comfortably above ~16.
+   - its free requests-per-day limit is comfortably above ~40. On a normal day Gemini gets only the 3–6 check calls, but if OpenAI fails it serves the whole run (at most 36 requests).
 
    If it is not, choose a free Flash or Flash-Lite model and set `GEMINI_MODEL` (Step 4).
 5. Privacy: on the free tier, Google states prompts and responses may be used to improve its products. The app only sends public news text, never personal data.
