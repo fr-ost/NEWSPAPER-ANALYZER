@@ -652,6 +652,22 @@
    "title": "আবার বাড়ল এলপিজির দাম",
    "url": "https://www.prothomalo.com/bangladesh/o2dj6kz39z"
   },
+  "a_06b7fa4e9d8dc124": {
+   "canonical_url": "https://bbc.co.uk/news/articles/cmrrgn7k29wdo?at_campaign=rss&at_medium=RSS",
+   "content_hash": "62c8c782000faf37",
+   "date_status": "ok",
+   "event_id": "ev_4110f1f26eb5",
+   "excerpt": "The Nvidia boss faces an intense grilling from US lawmakers over AI chip smuggling, his extramarital affair with an alleged Chinese spy, and national security concerns.",
+   "extraction": null,
+   "id": "a_06b7fa4e9d8dc124",
+   "language": "en",
+   "published_at": "2026-12-03T21:12:19+00:00",
+   "retrieved_at": "2026-12-03T21:14:39+00:00",
+   "source_id": "bbc_technology",
+   "source_name": "BBC News — Technology",
+   "title": "Jensen Huang says AI chips were smuggled into China in bruising Senate hearing",
+   "url": "https://www.bbc.co.uk/news/articles/cmrrgn7k29wdo?at_medium=RSS&at_campaign=rss"
+  },
   "a_06c2d008d3a51649": {
    "canonical_url": "https://thedailystar.net/business/industries/tourism/news/hundreds-tourists-stranded-st-martins-island-cyclone-akvan-halts-vessels-4329526",
    "content_hash": "e786d190790a8585",
@@ -6668,6 +6684,22 @@
    "title": "Watch: Moment jack-knifed lorry crashes into SUV in Colorado",
    "url": "https://www.bbc.co.uk/news/videos/c539g7w8lmjno?at_medium=RSS&at_campaign=rss"
   },
+  "a_3cf1085d557dbaa6": {
+   "canonical_url": "https://thedailystar.net/news/bangladesh/news/allied-forces-dominate-air-and-land-4339936",
+   "content_hash": "856569f5642a24ac",
+   "date_status": "ok",
+   "event_id": "ev_3006ce493f5f",
+   "excerpt": "December 4 marked a day when the allied forces began to dominate in the air and on land, as Pakistani forces lost their grip on Bangladesh.",
+   "extraction": null,
+   "id": "a_3cf1085d557dbaa6",
+   "language": "en",
+   "published_at": "2026-12-03T18:00:00+00:00",
+   "retrieved_at": "2026-12-03T21:14:39+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "Allied forces dominate air and land",
+   "url": "https://www.thedailystar.net/news/bangladesh/news/allied-forces-dominate-air-and-land-4339936"
+  },
   "a_3d01dcb2ccd86450": {
    "canonical_url": "https://thedailystar.net/business/economy/news/resolve-economic-issues-end-corruption-hossain-zillur-4328491",
    "content_hash": "c8db80061caa708d",
@@ -8231,6 +8263,22 @@
    "source_name": "The Daily Star — Business",
    "title": "BB enlists five firms to settle NPL disputes outside court",
    "url": "https://www.thedailystar.net/business/economy/news/bb-enlists-five-firms-settle-npl-disputes-outside-court-4336136"
+  },
+  "a_4c732474e3ca46f3": {
+   "canonical_url": "https://prothomalo.com/bangladesh/ce61ldr86b",
+   "content_hash": "d44aeb53fe77c49d",
+   "date_status": "ok",
+   "event_id": "ev_994796a0d5d5",
+   "excerpt": "আগামী ১১ থেকে ১৯ ডিসেম্বর পর্যন্ত বিদেশ থেকে জাতিসংঘের কর্মকর্তাদের বাংলাদেশ সফরে না আসতে বলা হয়েছে।",
+   "extraction": null,
+   "id": "a_4c732474e3ca46f3",
+   "language": "bn",
+   "published_at": "2026-12-03T19:14:49+00:00",
+   "retrieved_at": "2026-12-03T21:14:39+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "বাংলাদেশে জাতিসংঘের ভ্রমণ সতর্কতা জারি",
+   "url": "https://www.prothomalo.com/bangladesh/ce61ldr86b"
   },
   "a_4ca7851e98375d1d": {
    "canonical_url": "https://nagorik.prothomalo.com/ayojon/h76diy052u",
@@ -12388,6 +12436,22 @@
    "title": "রোহিঙ্গা শরণার্থীদেরকে মিয়ানমারে ফেরাতে পারবে আইসিজে'র রায়?",
    "url": "https://www.bbc.com/bengali/articles/c6jd7edm08x9o?at_medium=RSS&at_campaign=rss"
   },
+  "a_74fd18ce10fea3d0": {
+   "canonical_url": "https://science.nasa.gov/earth/pixels-parcels-managing-new-mexicos-water-with-landsat",
+   "content_hash": "69bef4c3ab544e71",
+   "date_status": "ok",
+   "event_id": "ev_92881be233da",
+   "excerpt": "When water is scarce, knowing exactly how it’s been used can make all the difference.",
+   "extraction": null,
+   "id": "a_74fd18ce10fea3d0",
+   "language": "en",
+   "published_at": "2026-12-03T19:27:00+00:00",
+   "retrieved_at": "2026-12-03T21:14:39+00:00",
+   "source_id": "nasa_news",
+   "source_name": "NASA — News Releases",
+   "title": "Pixels & Parcels – Managing New Mexico’s Water with Landsat",
+   "url": "https://science.nasa.gov/earth/pixels-parcels-managing-new-mexicos-water-with-landsat/"
+  },
   "a_7530af3daa490fb0": {
    "canonical_url": "https://thedailystar.net/news/environment/climate-crisis/news/uk-digging-new-reservoirs-fight-persistent-droughts-4331016",
    "content_hash": "0fa438dada621452",
@@ -12956,6 +13020,22 @@
    "title": "Security stepped up over possible AL sabotage",
    "url": "https://www.thedailystar.net/news/bangladesh/news/security-stepped-over-possible-al-sabotage-4334831"
   },
+  "a_7a44db41306749dc": {
+   "canonical_url": "https://thedailystar.net/news/bangladesh/news/investigate-post-august-5-harassment-students-teachers-4339766",
+   "content_hash": "4fa3c75a424ebebe",
+   "date_status": "ok",
+   "event_id": "ev_ecfa71bd6059",
+   "excerpt": "UN Special Rapporteur on the right to education Farida Shaheed yesterday called on the Bangladesh government to investigate allegations of violence, harassment and exclusion targeting students and educators in the aftermath of August 5, 2024.",
+   "extraction": null,
+   "id": "a_7a44db41306749dc",
+   "language": "en",
+   "published_at": "2026-12-03T18:00:00+00:00",
+   "retrieved_at": "2026-12-03T21:14:39+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "Investigate post-August 5 harassment of students, teachers",
+   "url": "https://www.thedailystar.net/news/bangladesh/news/investigate-post-august-5-harassment-students-teachers-4339766"
+  },
   "a_7aa8c73e5745531f": {
    "canonical_url": "https://bbc.com/bengali/articles/cmlydk32l7ylo?at_campaign=rss&at_medium=RSS",
    "content_hash": "6c3860c94a2ed9f9",
@@ -13359,6 +13439,22 @@
    "source_name": "The Daily Star — Business",
    "title": "BB expands farm credit to climate-smart agriculture",
    "url": "https://www.thedailystar.net/business/economy/news/bb-expands-farm-credit-climate-smart-agriculture-4328486"
+  },
+  "a_7df4ca2d1494cf0f": {
+   "canonical_url": "https://prothomalo.com/bangladesh/it74xw1e65",
+   "content_hash": "204f5a7750854e26",
+   "date_status": "ok",
+   "event_id": "ev_ce1187485bad",
+   "excerpt": "লিবিয়ার পূর্বাঞ্চলীয় সরকার বাংলাদেশি নাগরিকদের প্রবেশ নিষিদ্ধ করেছে। তবে প্রয়োজনীয় অনুমোদন সাপেক্ষে কূটনীতিক, তাঁদের পরিবার এবং চিকিৎসা ও শিক্ষা খাতের কর্মীরা ছাড় পাবেন।",
+   "extraction": null,
+   "id": "a_7df4ca2d1494cf0f",
+   "language": "bn",
+   "published_at": "2026-12-03T20:41:33+00:00",
+   "retrieved_at": "2026-12-03T21:14:39+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "বাংলাদেশিদের প্রবেশে নিষেধাজ্ঞা দিল লিবিয়ার পূর্বাঞ্চলীয় সরকার (২)",
+   "url": "https://www.prothomalo.com/bangladesh/it74xw1e65"
   },
   "a_7e15edcf3950d3d2": {
    "canonical_url": "https://prothomalo.com/bangladesh/pdv2dutsgp",
@@ -15327,6 +15423,22 @@
    "source_name": "The Daily Star — Business",
    "title": "Everest replaces Saif Powertec as interim CCT operator",
    "url": "https://www.thedailystar.net/business/economy/news/everest-replaces-saif-powertec-interim-cct-operator-4331546"
+  },
+  "a_8e73b443ab9a7aba": {
+   "canonical_url": "https://bbc.co.uk/news/videos/ckj05ny9en1go?at_campaign=rss&at_medium=RSS",
+   "content_hash": "645e2d55251d0441",
+   "date_status": "ok",
+   "event_id": "ev_bb8d22b05ed7",
+   "excerpt": "The Wallis Annenberg Wildlife Crossing near Los Angeles cost $114 million and took more than four years to complete.",
+   "extraction": null,
+   "id": "a_8e73b443ab9a7aba",
+   "language": "en",
+   "published_at": "2026-12-03T20:03:29+00:00",
+   "retrieved_at": "2026-12-03T21:14:39+00:00",
+   "source_id": "bbc_science",
+   "source_name": "BBC News — Science & Environment",
+   "title": "Watch: World's largest wildlife crossing opens in California",
+   "url": "https://www.bbc.co.uk/news/videos/ckj05ny9en1go?at_medium=RSS&at_campaign=rss"
   },
   "a_8e7709a8c1ed8881": {
    "canonical_url": "https://prothomalo.com/business/bank/lia0lrur8l",
@@ -21592,6 +21704,22 @@
    "title": "China’s industrial profit growth fastest in five months",
    "url": "https://www.thedailystar.net/business/global-economy/news/chinas-industrial-profit-growth-fastest-five-months-4335456"
   },
+  "a_c9ac5c7ff7f95681": {
+   "canonical_url": "https://thedailystar.net/news/bangladesh/news/hasina-alters-her-return-plan-reuters-4339931",
+   "content_hash": "3a4a5c0c9e8afcf0",
+   "date_status": "ok",
+   "event_id": "ev_ed1f857819c3",
+   "excerpt": "Amid much speculation and turbulence, Bangladesh’s ousted prime minister Sheikh Hasina has altered her plans to return, Reuters reported yesterday, citing an aide.",
+   "extraction": null,
+   "id": "a_c9ac5c7ff7f95681",
+   "language": "en",
+   "published_at": "2026-12-03T18:00:00+00:00",
+   "retrieved_at": "2026-12-03T21:14:39+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "Hasina alters her ‘return plan’: Reuters",
+   "url": "https://www.thedailystar.net/news/bangladesh/news/hasina-alters-her-return-plan-reuters-4339931"
+  },
   "a_c9b6f760019884ba": {
    "canonical_url": "https://thedailystar.net/news/world/news/zelensky-says-putin-killer-after-trump-calls-him-his-friend-4329626",
    "content_hash": "e01a4617edfc2890",
@@ -23356,6 +23484,22 @@
    "title": "'Gnarly' storm causes flash flooding and rescues across southern California",
    "url": "https://www.bbc.co.uk/news/articles/cq36gz582ex6o?at_medium=RSS&at_campaign=rss"
   },
+  "a_dbae62891ec19ff2": {
+   "canonical_url": "https://thedailystar.net/news/bangladesh/news/interest-bill-surpasses-development-spending-first-4339871",
+   "content_hash": "1c7891a4e830de62",
+   "date_status": "ok",
+   "event_id": "ev_e3766f7c5332",
+   "excerpt": "Interest payments on public debt surpassed development expenditure for the first time in the country’s history in the last fiscal year, highlighting the growing pressure of debt servicing on the government’s finances amid weak revenue collection and poor budget execution.",
+   "extraction": null,
+   "id": "a_dbae62891ec19ff2",
+   "language": "en",
+   "published_at": "2026-12-03T18:00:00+00:00",
+   "retrieved_at": "2026-12-03T21:14:39+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "Interest bill surpasses development spending, a first",
+   "url": "https://www.thedailystar.net/news/bangladesh/news/interest-bill-surpasses-development-spending-first-4339871"
+  },
   "a_dbbe716644fc61d9": {
    "canonical_url": "https://bbc.com/bengali/articles/cm0qjlzw90jvo?at_campaign=rss&at_medium=RSS",
    "content_hash": "f96420fc7a009688",
@@ -23507,6 +23651,22 @@
    "source_name": "NASA — News Releases",
    "title": "NASA Town Hall Schedule at AGU Fall Meeting",
    "url": "https://science.nasa.gov/earth/nasa-town-hall-schedule-at-agu-fall-meeting/"
+  },
+  "a_dd28baaf30d4f468": {
+   "canonical_url": "https://prothomalo.com/politics/zydqobhudo",
+   "content_hash": "619fbd158c0e3ea6",
+   "date_status": "ok",
+   "event_id": "ev_d8162b0adb8b",
+   "excerpt": "সনাতন ধর্মাবলম্বী ব্যক্তিকে গরুর মাংস খাওয়ানো ও ধর্মান্তরের চেষ্টার অভিযোগে সংসদ সদস্য আমির হামজার পদ বাতিল ও শাস্তি দাবি করেছে দুটি সংগঠন।",
+   "extraction": null,
+   "id": "a_dd28baaf30d4f468",
+   "language": "bn",
+   "published_at": "2026-12-03T20:37:51+00:00",
+   "retrieved_at": "2026-12-03T21:14:39+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "আমির হামজার সংসদ সদস্য পদ বাতিল ও তদন্তের দাবি দুই সংগঠনের",
+   "url": "https://www.prothomalo.com/politics/zydqobhudo"
   },
   "a_dd2bee24b4c38c10": {
    "canonical_url": "https://thedailystar.net/news/politics/news/jamaat-plans-field-women-candidates-4336391",
@@ -25179,6 +25339,22 @@
    "source_name": "The Daily Star — Bangladesh",
    "title": "Malraux saw our struggle as one for freedom and dignity",
    "url": "https://www.thedailystar.net/news/bangladesh/news/malraux-saw-our-struggle-one-freedom-and-dignity-4330731"
+  },
+  "a_f06f6b3e07403ff6": {
+   "canonical_url": "https://thedailystar.net/news/bangladesh/news/lpg-pressure-piling-consumers-4339921",
+   "content_hash": "c86f30dd44aacdb7",
+   "date_status": "ok",
+   "event_id": "ev_b48ea65fb146",
+   "excerpt": "The price of liquefied petroleum gas (LPG) has jumped by around 35 percent in the past three months, with the Bangladesh Energy Regulatory Commission (BERC) yesterday raising the price of a 12kg cylinder to Tk 2,135 for December.",
+   "extraction": null,
+   "id": "a_f06f6b3e07403ff6",
+   "language": "en",
+   "published_at": "2026-12-03T18:00:00+00:00",
+   "retrieved_at": "2026-12-03T21:14:39+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "LPG pressure piling on consumers",
+   "url": "https://www.thedailystar.net/news/bangladesh/news/lpg-pressure-piling-consumers-4339921"
   },
   "a_f0765a0ea2c05b20": {
    "canonical_url": "https://bondhushava.com/writings/7vo68hi0u1",
@@ -26855,13 +27031,13 @@
  },
  "collection": {
   "last": {
-   "at": "2026-12-03T19:14:02+00:00",
-   "new_articles": 65,
-   "prefiltered": 25,
+   "at": "2026-12-03T21:14:39+00:00",
+   "new_articles": 11,
+   "prefiltered": 18,
    "sources_failed": [],
    "sources_ok": 11
   },
-  "last_at": "2026-12-03T19:14:02+00:00"
+  "last_at": "2026-12-03T21:14:39+00:00"
  },
  "created_at": "2026-10-24T11:17:30+00:00",
  "digest": {
@@ -46147,6 +46323,21 @@
    "status": "rejected",
    "updated_at": "2026-11-20T23:57:05+00:00"
   },
+  "ev_3006ce493f5f": {
+   "analysis": null,
+   "article_ids": [
+    "a_3cf1085d557dbaa6"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-03T21:14:39+00:00",
+   "event_id": "ev_3006ce493f5f",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-03T21:14:39+00:00"
+  },
   "ev_302203c82286": {
    "analysis": null,
    "article_ids": [
@@ -49148,6 +49339,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-11-22T23:34:10+00:00"
+  },
+  "ev_4110f1f26eb5": {
+   "analysis": null,
+   "article_ids": [
+    "a_06b7fa4e9d8dc124"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-03T21:14:39+00:00",
+   "event_id": "ev_4110f1f26eb5",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-03T21:14:39+00:00"
   },
   "ev_415b239afad6": {
    "analysed_at": "2026-11-28T23:37:33+00:00",
@@ -65182,6 +65388,21 @@
    "status": "rejected",
    "updated_at": "2026-11-29T23:59:50+00:00"
   },
+  "ev_92881be233da": {
+   "analysis": null,
+   "article_ids": [
+    "a_74fd18ce10fea3d0"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-03T21:14:39+00:00",
+   "event_id": "ev_92881be233da",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-03T21:14:39+00:00"
+  },
   "ev_9289e3c9c9de": {
    "analysis": null,
    "article_ids": [
@@ -66343,6 +66564,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-11-22T23:34:10+00:00"
+  },
+  "ev_994796a0d5d5": {
+   "analysis": null,
+   "article_ids": [
+    "a_4c732474e3ca46f3"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-03T21:14:39+00:00",
+   "event_id": "ev_994796a0d5d5",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-03T21:14:39+00:00"
   },
   "ev_994bff481a86": {
    "analysis": null,
@@ -72088,6 +72324,21 @@
    "status": "rejected",
    "updated_at": "2026-11-24T23:52:02+00:00"
   },
+  "ev_b48ea65fb146": {
+   "analysis": null,
+   "article_ids": [
+    "a_f06f6b3e07403ff6"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-03T21:14:39+00:00",
+   "event_id": "ev_b48ea65fb146",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-03T21:14:39+00:00"
+  },
   "ev_b4b647bfcccb": {
    "analysis": null,
    "article_ids": [
@@ -73657,6 +73908,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-11-22T23:34:10+00:00"
+  },
+  "ev_bb8d22b05ed7": {
+   "analysis": null,
+   "article_ids": [
+    "a_8e73b443ab9a7aba"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-03T21:14:39+00:00",
+   "event_id": "ev_bb8d22b05ed7",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-03T21:14:39+00:00"
   },
   "ev_bb97b3fd93d5": {
    "analysis": null,
@@ -77486,6 +77752,21 @@
    "status": "selected",
    "updated_at": "2026-12-02T04:21:17+00:00"
   },
+  "ev_ce1187485bad": {
+   "analysis": null,
+   "article_ids": [
+    "a_7df4ca2d1494cf0f"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-03T21:14:39+00:00",
+   "event_id": "ev_ce1187485bad",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-03T21:14:39+00:00"
+  },
   "ev_ce7b831badbc": {
    "analysis": null,
    "article_ids": [
@@ -79728,6 +80009,21 @@
    "status": "analysis_rejected",
    "updated_at": "2026-11-24T02:09:04+00:00"
   },
+  "ev_d8162b0adb8b": {
+   "analysis": null,
+   "article_ids": [
+    "a_dd28baaf30d4f468"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-03T21:14:39+00:00",
+   "event_id": "ev_d8162b0adb8b",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-03T21:14:39+00:00"
+  },
   "ev_d8220df8b35a": {
    "analysis": null,
    "article_ids": [
@@ -81518,7 +81814,8 @@
   "ev_e3766f7c5332": {
    "analysis": null,
    "article_ids": [
-    "a_f1107f2293d4822d"
+    "a_f1107f2293d4822d",
+    "a_dbae62891ec19ff2"
    ],
    "attempts": 0,
    "created_at": "2026-12-03T19:14:02+00:00",
@@ -81528,7 +81825,7 @@
    "screening": null,
    "screening_attempts": 0,
    "status": "new",
-   "updated_at": "2026-12-03T19:14:02+00:00"
+   "updated_at": "2026-12-03T21:14:39+00:00"
   },
   "ev_e3aeaf3782fc": {
    "analysed_at": "2026-11-25T23:35:28+00:00",
@@ -83388,6 +83685,36 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-11-26T23:45:39+00:00"
+  },
+  "ev_ecfa71bd6059": {
+   "analysis": null,
+   "article_ids": [
+    "a_7a44db41306749dc"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-03T21:14:39+00:00",
+   "event_id": "ev_ecfa71bd6059",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-03T21:14:39+00:00"
+  },
+  "ev_ed1f857819c3": {
+   "analysis": null,
+   "article_ids": [
+    "a_c9ac5c7ff7f95681"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-03T21:14:39+00:00",
+   "event_id": "ev_ed1f857819c3",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-03T21:14:39+00:00"
   },
   "ev_ed4dbdca09b5": {
    "analysis": null,
@@ -89569,79 +89896,79 @@
  "source_health": {
   "bbc_bangla": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-03T19:14:02+00:00",
+   "last_attempt": "2026-12-03T21:14:39+00:00",
    "last_item_count": 13,
-   "last_success": "2026-12-03T19:14:02+00:00",
+   "last_success": "2026-12-03T21:14:39+00:00",
    "last_warnings": []
   },
   "bbc_science": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-03T19:14:02+00:00",
+   "last_attempt": "2026-12-03T21:14:39+00:00",
    "last_item_count": 33,
-   "last_success": "2026-12-03T19:14:02+00:00",
+   "last_success": "2026-12-03T21:14:39+00:00",
    "last_warnings": []
   },
   "bbc_technology": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-03T19:14:02+00:00",
+   "last_attempt": "2026-12-03T21:14:39+00:00",
    "last_item_count": 21,
-   "last_success": "2026-12-03T19:14:02+00:00",
+   "last_success": "2026-12-03T21:14:39+00:00",
    "last_warnings": []
   },
   "dailystar_bangladesh": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-03T19:14:02+00:00",
+   "last_attempt": "2026-12-03T21:14:39+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-03T19:14:02+00:00",
+   "last_success": "2026-12-03T21:14:39+00:00",
    "last_warnings": []
   },
   "dailystar_business": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-03T19:14:02+00:00",
+   "last_attempt": "2026-12-03T21:14:39+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-03T19:14:02+00:00",
+   "last_success": "2026-12-03T21:14:39+00:00",
    "last_warnings": []
   },
   "dailystar_environment": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-03T19:14:02+00:00",
+   "last_attempt": "2026-12-03T21:14:39+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-03T19:14:02+00:00",
+   "last_success": "2026-12-03T21:14:39+00:00",
    "last_warnings": []
   },
   "dailystar_world": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-03T19:14:02+00:00",
+   "last_attempt": "2026-12-03T21:14:39+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-03T19:14:02+00:00",
+   "last_success": "2026-12-03T21:14:39+00:00",
    "last_warnings": []
   },
   "nasa_news": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-03T19:14:02+00:00",
+   "last_attempt": "2026-12-03T21:14:39+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-03T19:14:02+00:00",
+   "last_success": "2026-12-03T21:14:39+00:00",
    "last_warnings": []
   },
   "prothomalo": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-03T19:14:02+00:00",
-   "last_item_count": 40,
-   "last_success": "2026-12-03T19:14:02+00:00",
+   "last_attempt": "2026-12-03T21:14:39+00:00",
+   "last_item_count": 29,
+   "last_success": "2026-12-03T21:14:39+00:00",
    "last_warnings": []
   },
   "sciencedaily": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-03T19:14:02+00:00",
+   "last_attempt": "2026-12-03T21:14:39+00:00",
    "last_item_count": 40,
-   "last_success": "2026-12-03T19:14:02+00:00",
+   "last_success": "2026-12-03T21:14:39+00:00",
    "last_warnings": []
   },
   "un_news_all": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-03T19:14:02+00:00",
+   "last_attempt": "2026-12-03T21:14:39+00:00",
    "last_item_count": 30,
-   "last_success": "2026-12-03T19:14:02+00:00",
+   "last_success": "2026-12-03T21:14:39+00:00",
    "last_warnings": []
   }
  },
@@ -89649,5 +89976,5 @@
  "telegram": {
   "last_update_id": 894171923
  },
- "updated_at": "2026-12-03T19:14:09+00:00"
+ "updated_at": "2026-12-03T21:14:50+00:00"
 }
