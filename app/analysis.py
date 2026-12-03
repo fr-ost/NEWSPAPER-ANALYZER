@@ -6,7 +6,6 @@ import logging
 import re
 import unicodedata
 from dataclasses import dataclass
-from datetime import timedelta, timezone
 
 from .config import SUBJECTS
 from .deduplicator import distinctive_numbers
@@ -14,7 +13,7 @@ from .grounding import clean_model_text, filter_unsupported_sentences, numbers_s
 from .llm import InvalidResponseError, LLMClient, LLMRequest
 from .prompts import ANALYSIS_SYSTEM, analysis_prompt
 from .scoring import ScoreError, validate_criteria, weighted_score
-from .util import bengalify, extract_numbers, jaccard, normalize_digits, one_of, parse_iso, tokens
+from .util import bengalify, dhaka_time, extract_numbers, jaccard, normalize_digits, one_of, tokens
 
 log = logging.getLogger(__name__)
 
@@ -79,18 +78,23 @@ _META = _rx(
 )
 # "In the light of this news/report": the question must be about the issue. Only the
 # demonstrative forms (-টির) are cut; "FAO-এর প্রতিবেদনের আলোকে" names a real report and stays.
-_ARTICLE_LENS = _rx(r"\s*[—,]?\s*(?:সংবাদটির|প্রতিবেদনটির|খবরটির|লেখাটির)\s*আলোকে\s*[,—]?")
+# Starts only where a whitespace run starts, so a long run is scanned once, not once per space.
+_ARTICLE_LENS = _rx(r"(?<!\s)(?:\s*[—,])?\s*(?:সংবাদটির|প্রতিবেদনটির|খবরটির|লেখাটির)\s*আলোকে(?:\s*[,—])?")
 _OUTLET = _rx(r"বিবিসি|\bbbc\b|প্রথম আলো|ডেইলি স্টার|daily star|রয়টার্স|reuters|এএফপি|\bafp\b|আল জাজিরা|সংবাদটি|প্রতিবেদনটি|খবরটি")
 
+# Names that are not months: the Long March rockets, "মার্চ টু ঢাকা", and the
+# 2024 July uprising's charter, declaration and movement.
+MARCH = r"(?<!লং )(?<!লং-)মার্চ(?!েন্ট)(?!\s*টু(?![\u0980-\u09FF]))"
+JULY = r"জুলাই(?!\s*(?:জাতীয়\s*)?সনদ|\s*ঘোষণাপত্র|\s*চার্টার|\s*(?:গণ)?-?অভ্যুত্থান|\s*আন্দোলন|\s*বিপ্লব|\s*যোদ্ধা|\s*শহীদ|\s*স্মৃতি)"
 # Gregorian months as written in Bengali, with the English forms an evidence quote may use.
 _MONTHS = [
     (1, r"জানুয়ার[িী]", ("january", "jan")),
     (2, r"ফেব্রুয়ার[িী]", ("february", "feb")),
-    (3, r"মার্চ(?!েন্ট)", ("march", "mar")),
+    (3, MARCH, ("march", "mar")),
     (4, r"এপ্রিল", ("april", "apr")),
     (5, rf"মে(?![{_BN}])", ("may",)),
     (6, r"জুন(?!িয়)", ("june", "jun")),
-    (7, r"জুলাই", ("july", "jul")),
+    (7, JULY, ("july", "jul")),
     (8, r"আগস্ট|আগষ্ট", ("august", "aug")),
     (9, r"সেপ্টেম্বর", ("september", "sept", "sep")),
     (10, r"অক্টোবর", ("october", "oct")),
@@ -115,7 +119,6 @@ def _en_month(names: tuple[str, ...]) -> re.Pattern:
 
 
 _MONTHS = [(n, _rx(rf"(?<![{_BN}])(?:{bn})"), _en_month(en)) for n, bn, en in _MONTHS]
-_DHAKA = timezone(timedelta(hours=6))
 
 
 def months_named(text: str) -> set[int]:
@@ -130,10 +133,9 @@ def month_years(published_at: str | None) -> tuple[int, dict[int, int]] | None:
     year's in a January story). Any other month can be next year's ("from
     January" in December) or last year's, so its year has to come from the
     source. Dates are taken in Bangladesh time."""
-    dt = parse_iso(published_at)
+    dt = dhaka_time(published_at)
     if not dt:
         return None
-    dt = dt.astimezone(_DHAKA)
     before = (dt.month - 2) % 12 + 1
     return dt.year, {dt.month: dt.year, before: dt.year if dt.month > 1 else dt.year - 1}
 
@@ -239,6 +241,13 @@ def _reader_text(text: str) -> str:
     return bengalify(_TOPIC_ID.sub("", text)).strip()
 
 
+def _shown_time(published_at: str | None) -> str | None:
+    """The publication time as the model sees it: Bangladesh time, the date
+    the rules count months and years from."""
+    dt = dhaka_time(published_at)
+    return dt.strftime("%Y-%m-%d %H:%M (Bangladesh time)") if dt else published_at
+
+
 class AnalysisRejected(Exception):
     """The model judged the story irrelevant or the evidence insufficient."""
 
@@ -252,7 +261,7 @@ class AnalysisInput:
 
 def allowed_numbers_for(source_text: str, headline: str, published_at: str | None) -> set[str]:
     allowed = extract_numbers(source_text) | extract_numbers(headline)
-    dt = parse_iso(published_at)
+    dt = dhaka_time(published_at)
     if dt:
         allowed |= {str(dt.year), str(dt.day), f"{dt.day:02d}", str(dt.month)}
     return allowed
@@ -439,7 +448,7 @@ def analyse(
     request = LLMRequest(
         task="analysis",
         system=ANALYSIS_SYSTEM,
-        prompt=analysis_prompt(headline, source_name, published_at, inp.mode, inp.text, profile, followup),
+        prompt=analysis_prompt(headline, source_name, _shown_time(published_at), inp.mode, inp.text, profile, followup),
         payload={"headline": headline, "source": source_name, "mode": inp.mode, "text": inp.text, "published": published_at},
     )
     raw = client.generate_json(request)

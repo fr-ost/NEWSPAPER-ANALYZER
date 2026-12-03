@@ -328,3 +328,66 @@ def test_quiz_and_weekly_revision_skip_facts_that_do_not_stand_alone():
     old = [("2026-11-25", {"h": "h", "f": [relative, dated], "g": [], "score": 9})]
     assert relative not in "\n".join(render_weekly(old, date(2026, 11, 22), date(2026, 11, 28), []))
     assert [f["fact"] for f in weekly_fact_pool(old)] == [dated]
+
+
+# ---------------------------------------------------------------- Bangladesh dates and month names
+def test_story_dates_are_bangladesh_dates():
+    from app.analysis import month_years
+    from app.questions import build_fact_pool
+    from app.util import dhaka_time
+
+    late = "2026-12-31T18:30:00+00:00"  # 00:30 on 1 January 2027 in Dhaka
+    assert dhaka_time(late).date().isoformat() == "2027-01-01"
+    assert month_years(late) == (2027, {1: 2027, 12: 2026})
+    assert implied_years("জানুয়ারি থেকে কার্যকর", late) == {"2027"}
+    assert implied_years("জানুয়ারি থেকে কার্যকর", "2027-01-01") == {"2027"}  # a Bangladesh date stays that date
+    story = {
+        "event_id": "e1", "primary_url": "https://example.com/a", "primary_source": "X", "published_at": late,
+        "analysis": {"headline_bn": "নতুন ভ্যাট হার", "categories": ["economy"], "static_gk": [], "key_facts": [
+            {"fact": "জানুয়ারি থেকে ১৫টি পণ্যে নতুন ভ্যাট হার কার্যকর।", "evidence": "new VAT rates on 15 goods from January",
+             "kind": "number", "prelims": True}]},
+    }
+    (entry,) = build_fact_pool([story])
+    assert (entry["year"], entry["published"]) == ("2027", "2027-01-01")
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("লং মার্চ কর্মসূচি ঘোষণা", set()),
+    ("লং-মার্চে যোগ দেন", set()),
+    ("মার্চ টু ঢাকা কর্মসূচি", set()),
+    ("মার্চেন্ট ব্যাংকের মুনাফা", set()),
+    ("জুলাই জাতীয় সনদে সই", set()),
+    ("জুলাই সনদ বাস্তবায়ন", set()),
+    ("জুলাই গণঅভ্যুত্থানের শহীদ", set()),
+    ("দাম কমেছে", set()),
+    ("জুলাই-আগস্টে রপ্তানি", {7, 8}),
+    ("৫ মার্চ থেকে কার্যকর", {3}),
+    ("মে মাসে মূল্যস্ফীতি", {5}),
+])
+def test_month_words_inside_names_are_not_months(text, expected):
+    from app.analysis import months_named
+
+    assert months_named(text) == expected
+
+
+def test_a_month_must_be_in_the_quote_unless_it_is_a_name_or_this_or_last_month():
+    from app.analysis import _months_supported
+
+    assert _months_supported("মে মাসে রপ্তানি বেড়েছে", "Exports rose in May", None)
+    assert not _months_supported("মে মাসে রপ্তানি বেড়েছে", "Exports may rise", None)  # the verb
+    assert not _months_supported("জুলাই-আগস্টে রপ্তানি বেড়েছে", "Exports rose in July", None)
+    assert _months_supported("জুলাই সনদ বাস্তবায়নে কমিশন", "a commission to implement the charter", None)
+    # The publication month and the one before: the source may say "this month".
+    assert _months_supported("ডিসেম্বরে রপ্তানি বেড়েছে", "Exports rose this month", PUBLISHED)
+    assert not _months_supported("সেপ্টেম্বরে রপ্তানি বেড়েছে", "Exports rose", PUBLISHED)
+
+
+def test_a_may_figure_keeps_its_month_in_the_quiz_stem():
+    from app.questions import stem_problem
+
+    may = {"fact": "মে মাসে মূল্যস্ফীতি ৯ শতাংশে নেমেছে।", "evidence": "Inflation eased to 9 percent in May",
+           "basis": "article", "story": "মূল্যস্ফীতি কমেছে", "published": "2026-06-03", "year": "2026"}
+    options = ["৮ শতাংশ", "৯ শতাংশ", "১০ শতাংশ", "১১ শতাংশ"]
+    assert stem_problem("মূল্যস্ফীতি কত শতাংশে নেমেছে?", options, may) == "stem leaves out the month or quarter its fact states"
+    assert stem_problem("মে মাসে মূল্যস্ফীতি কত শতাংশে নেমেছে?", options, may) == "stem names a month or quarter without its year"
+    assert stem_problem("২০২৬ সালের মে মাসে মূল্যস্ফীতি কত শতাংশে নেমেছে?", options, may) is None

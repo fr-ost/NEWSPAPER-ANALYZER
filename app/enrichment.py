@@ -99,7 +99,7 @@ _VAGUE = _rx(r"সঙ্গে যুক্ত|সূচনা")
 _MULTI = _rx(r"গুলোর একটি|একটি কী|কোন ধরনের")
 _ABBR_Q = _rx(r"সংক্ষিপ্ত\s*রূপ|সংক্ষেপে|কী বলা হয়")
 _ABBR_S = _rx(r"সংক্ষিপ্ত\s*রূপ|সংক্ষেপে|\S+কে\s+\S+\s+বলা\s+হয়")
-_DHAKA_S = _rx(r"ঢাকা(?:য়|তে)?\s*(?:অবস্থিত)?\s*।?\s*$")
+_DHAKA_S = _rx(r"ঢাকা(?:য়|তে)?(?:\s*অবস্থিত)?(?:\s*।)?\s*$")
 _TRIVIA = _rx(r"(?:বাংলাদেশের|যুক্তরাষ্ট্রের)\s*(?:ফেডারেল\s*)?রাজধানী|(?:মহাদেশের|এশিয়ার|ইউরোপের|আফ্রিকার|আমেরিকার) একটি")
 _ACRONYM = re.compile(r"[A-Z]{2,8}")
 _YEAR = re.compile(r"(?<!\d)(1[6-9]\d\d|20\d\d)(?!\d)")
@@ -405,7 +405,7 @@ def _audit_request(shown: list[dict], items: list[dict], prefer: str) -> LLMRequ
 
 def _gk_round(
     client: LLMClient, stories: list[dict], per_story: int, retry: bool, out: GkOutcome,
-    today: date | None, recent: list[tuple[str, str]] | tuple, avoid: list[str], prefer: str,
+    today: date | None, recent: list[tuple[str, str]] | tuple, avoid: list[str], prefer: str, reserve: int = 0,
 ) -> None:
     """One propose + blind-check + audit round; kept items go into ``out``."""
     shown, smap = _story_payload(stories)
@@ -430,7 +430,8 @@ def _gk_round(
         return
     # Unaudited sentences are dropped, never shown: the audit is what catches a
     # garbled or half-true sentence whose question the blind check got right.
-    if not calls_fit(client, own=1, checks=2, prefer=prefer):  # the audit, then the MCQs and their check
+    # The audit, then the MCQs and their check (and ``reserve`` more of each).
+    if not calls_fit(client, own=1 + reserve, checks=2 + reserve, prefer=prefer):
         out.rejected.append(f"audit skipped (model budget low): {len(verified)} unaudited item(s) dropped")
         return
     try:
@@ -454,11 +455,13 @@ def enrich_static_gk(
     recent: list[tuple[str, str]] | tuple = (),
     avoid: list[str] | tuple = (),
     prefer: str = "",
+    reserve: int = 0,
 ) -> GkOutcome:
     """Propose, blind-check and audit related static GK for ``stories``.
     ``today`` drives the recent-year rule; ``recent`` (answer_en, question)
     and ``avoid`` (statements) are what went out in the last 30 days;
-    ``prefer`` names the provider for the check calls. Stories left with
+    ``prefer`` names the provider for the check calls; ``reserve`` main-model
+    and check calls are left for later work (the weekly quiz). Stories left with
     nothing may get one narrower second round, checked the same way. Raises
     LLMError subclasses like any model call; callers treat the section as
     optional."""
@@ -466,12 +469,12 @@ def enrich_static_gk(
     if not stories:
         return out
     avoid = list(avoid)[:MAX_AVOID]
-    _gk_round(client, stories, MAX_PER_STORY, False, out, today, recent, avoid, prefer)
+    _gk_round(client, stories, MAX_PER_STORY, False, out, today, recent, avoid, prefer, reserve)
     missing = [st for st in stories if st["event_id"] not in out.items]
     # The round's proposal, check and audit, then the MCQs and their check.
-    if second_round and missing and calls_fit(client, own=2, checks=3, prefer=prefer):
+    if second_round and missing and calls_fit(client, own=2 + reserve, checks=3 + reserve, prefer=prefer):
         try:
-            _gk_round(client, missing, 2, True, out, today, recent, avoid, prefer)
+            _gk_round(client, missing, 2, True, out, today, recent, avoid, prefer, reserve)
         except InvalidResponseError as exc:
             out.rejected.append(f"second round: {exc}")
     if out.rejected:

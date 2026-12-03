@@ -392,10 +392,11 @@ class Pipeline:
         self._analyse(now)
         self._save()
         stories = self._select(now)
-        self._enrich(stories, ed_date)
+        weekly_quiz = self._weekly_quiz_due(ed_date, manual)  # one more quiz and check later in this run
+        self._enrich(stories, ed_date, weekly_quiz)
         self._save()
         self._log_selection(stories)
-        mcqs, mcq_problem = self._questions(stories, ed_date)
+        mcqs, mcq_problem = self._questions(stories, ed_date, weekly_quiz)
 
         unprocessed = self._unprocessed_count(now)
         partial_reasons: list[str] = []
@@ -1080,7 +1081,12 @@ class Pipeline:
         name = self.s.llm.check_provider
         return name if name and name in getattr(self.llm, "provider_names", []) else ""
 
-    def _enrich(self, stories: list[dict], ed_date: date) -> None:
+    def _weekly_quiz_due(self, ed_date: date, manual: bool) -> bool:
+        """Whether this run also writes the weekly quiz (see _weekly)."""
+        rv = self.s.revision
+        return not manual and rv.weekly_mcqs > 0 and is_weekly_day(ed_date, rv.weekly_day)
+
+    def _enrich(self, stories: list[dict], ed_date: date, weekly_quiz: bool = False) -> None:
         """Related static GK for the stories being sent (optional extra:
         propose, blind check, audit). GK stored with a story from an earlier
         run is re-checked under today's rules first. Never blocks or delays
@@ -1095,16 +1101,19 @@ class Pipeline:
         todo = [st for st in stories if "static_gk" not in st["analysis"]]
         if not todo or self.llm_stop_reason or self.llm.quota_exhausted:
             return
-        # The proposal, the MCQs and the weekly MCQs on the main model; the check
-        # and audit on the check model (or the main one when they run there).
-        if not calls_fit(self.llm, own=3, checks=2, prefer=self._check_provider()):
+        # Optional, so it leaves room for what follows: the proposal and the
+        # quiz (and the weekly quiz on its day) on the main model; the GK check
+        # and audit and each quiz's answer-key check on the check model (or the
+        # main one when they run there).
+        later = int(weekly_quiz)
+        if not calls_fit(self.llm, own=2 + later, checks=3 + later, prefer=self._check_provider()):
             log.info("Static GK skipped: model call budget nearly used")
             return
         sent = sent_gk(self.state, ed_date - timedelta(days=GK_MEMORY_DAYS), ed_date)
         try:
             outcome = enrich_static_gk(
                 self.llm, todo, today=ed_date, recent=[(a_en, q) for _st, q, _a, a_en in sent if q and a_en],
-                avoid=list(dict.fromkeys(g[0] for g in sent)), prefer=self._check_provider(),
+                avoid=list(dict.fromkeys(g[0] for g in sent)), prefer=self._check_provider(), reserve=later,
             )
         except Exception as exc:  # an optional section must never cost the edition
             self._error(f"Static GK skipped: {type(exc).__name__}: {exc}")
@@ -1117,7 +1126,7 @@ class Pipeline:
             st["analysis"]["static_gk"] = outcome.items.get(st["event_id"], [])
 
     # ------------------------------------------------------------------ Stage G
-    def _questions(self, stories: list[dict], ed_date: date) -> tuple[list[dict], str | None]:
+    def _questions(self, stories: list[dict], ed_date: date, weekly_quiz: bool = False) -> tuple[list[dict], str | None]:
         count = self.s.edition.mcq_count
         if not stories or count <= 0:
             return [], None
@@ -1125,7 +1134,10 @@ class Pipeline:
             return [], "AI কোটা/ত্রুটির কারণে MCQ তৈরি করা যায়নি।"
         try:
             # Facts quizzed in the last 30 days are not asked again.
-            outcome = generate_mcqs(self.llm, stories, count, history=recent_mcqs(self.state, ed_date), prefer=self._check_provider())
+            # On the weekly quiz's day the answer-key check is skipped rather
+            # than take the main-model call that quiz needs.
+            outcome = generate_mcqs(self.llm, stories, count, history=recent_mcqs(self.state, ed_date),
+                                    prefer=self._check_provider(), reserve=int(weekly_quiz))
         except QuotaExhaustedError as exc:
             self.llm_stop_reason = "quota"
             self._error(f"MCQ generation stopped: {exc}")

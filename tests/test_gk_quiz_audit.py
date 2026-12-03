@@ -7,7 +7,7 @@ import hashlib
 import json
 import shutil
 from dataclasses import replace
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -803,6 +803,41 @@ def test_budget_gates_count_the_check_calls_on_the_check_model():
     assert not calls_fit(fc, own=3, checks=2, prefer="gemini")  # the checks would run on OpenAI now
     single = client(named(ScriptedProvider([]), "openai"), max_calls=5)
     assert calls_fit(single, own=3, checks=2, prefer="gemini") and not calls_fit(single, own=4, checks=2, prefer="gemini")
+
+
+def test_the_daily_check_keeps_the_weekly_quiz_call_only_when_it_runs_on_the_main_model():
+    from app.questions import _check_fits
+
+    openai = named(ScriptedProvider([]), "openai")
+    gemini = named(ScriptedProvider([]), "gemini")
+    fc = FallbackClient([client(openai, max_calls=1), client(gemini, max_calls=36)])
+    assert _check_fits(fc, "gemini", reserve=1)  # on Gemini: costs OpenAI nothing
+    assert _check_fits(fc, "", reserve=0) and not _check_fits(fc, "", reserve=1)  # on OpenAI: keeps its last call
+    fc.demoted["gemini"] = "unusable replies"
+    assert not _check_fits(fc, "gemini", reserve=1)
+    single = client(named(ScriptedProvider([]), "openai"), max_calls=2)
+    assert _check_fits(single, "gemini", reserve=1) and not _check_fits(single, "gemini", reserve=2)
+
+
+def test_static_gk_leaves_room_for_the_weekly_quiz_on_its_day(settings, sources, monkeypatch):
+    from app.__main__ import SAMPLE_DIR, offline_article_fetcher
+    from app.state import StateStore
+
+    pipe = Pipeline(settings, sources, StateStore(settings.state_path), build_client(settings, MockProvider(), sleep=no_sleep),
+                    offline_article_fetcher(settings, SAMPLE_DIR / "articles"))
+    asked = []
+    monkeypatch.setattr("app.pipeline.calls_fit", lambda client, own, checks=0, prefer="": asked.append((own, checks)) or False)
+    stories = [{"event_id": "e1", "analysis": {}}]
+    pipe._enrich(stories, TODAY)
+    pipe._enrich(stories, TODAY, weekly_quiz=True)
+    assert asked == [(2, 3), (3, 4)]  # the proposal and quiz (+ weekly quiz); GK check, audit, quiz check (+ weekly check)
+    friday = date(2026, 12, 4)
+    assert not pipe._weekly_quiz_due(friday, manual=False)  # the test settings have no weekly day
+    pipe.s = replace(pipe.s, revision=replace(pipe.s.revision, weekly_day="Friday"))
+    assert pipe._weekly_quiz_due(friday, manual=False)
+    assert not pipe._weekly_quiz_due(friday, manual=True) and not pipe._weekly_quiz_due(friday - timedelta(days=1), manual=False)
+    pipe.s = replace(pipe.s, revision=replace(pipe.s.revision, weekly_mcqs=0))
+    assert not pipe._weekly_quiz_due(friday, manual=False)
 
 
 def test_pipeline_sends_the_check_calls_to_the_second_model(settings, sources):

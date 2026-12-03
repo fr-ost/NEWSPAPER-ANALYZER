@@ -20,13 +20,13 @@ import unicodedata
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
-from .analysis import implied_years, months_named, standalone
+from .analysis import JULY, MARCH, implied_years, months_named, standalone
 from .config import SUBJECTS
 from .enrichment import answer_key, same_subject
 from .grounding import clean_model_text
 from .llm import InvalidResponseError, LLMClient, LLMError, LLMRequest, calls_fit
 from .prompts import MCQ_SYSTEM, MCQ_VERIFY_SYSTEM, mcq_prompt, mcq_verify_prompt
-from .util import bengalify, extract_numbers, fold_number_words, normalize_digits, normalize_text, one_of, tokens
+from .util import bengalify, dhaka_time, extract_numbers, fold_number_words, normalize_digits, normalize_text, one_of, tokens
 
 log = logging.getLogger(__name__)
 
@@ -93,9 +93,11 @@ _RELATIVE = _rx(
     r"(?<![ঀ-৿])আজ(?:কের)?(?![ঀ-৿])|গতকাল|চলতি\s*(?:বছর|মাস|অর্থবছর)|গত\s*(?:মাস|বছর|সপ্তাহ)|(?<![ঀ-৿])এই?\s*বছর|সর্বশেষ"
     r"|(?<![ঀ-৿])আগের\s*(?:বছর|মাস)|(?<![ঀ-৿])আগামী\s*(?:দিন|সপ্তাহ|মাস|বছর|অর্থবছর)"
 )
-_PERIOD = _rx(r"জানুয়ারি|ফেব্রুয়ারি|মার্চ|এপ্রিল|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর|প্রান্তিক")
+# (Not the Long March rocket or the July Charter: analysis.MARCH, analysis.JULY.)
+_MONTH_NAMES = rf"জানুয়ারি|ফেব্রুয়ারি|{MARCH}|এপ্রিল|(?<![ঀ-৿])মে(?![ঀ-৿])|জুন|{JULY}|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর"
+_PERIOD = _rx(rf"{_MONTH_NAMES}|প্রান্তিক")
 # A date answer ('১ ডিসেম্বর') is not a figure: its options are other dates.
-_MONTH = _rx(r"জানুয়ারি|ফেব্রুয়ারি|মার্চ|এপ্রিল|(?<![ঀ-৿])মে(?![ঀ-৿])|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর")
+_MONTH = _rx(_MONTH_NAMES)
 _QUALIFIERS = tuple(_nfc(q) for q in ("প্রায়", "পর্যন্ত", "অন্তত", "সর্বোচ্চ", "মাত্র"))
 # A number that names rather than measures ('অনুচ্ছেদ ২২', 'এমআরটি লাইন-৬',
 # '১৫তম সংশোধনী', 'কপ২৯'): its neighbours need not lie within a factor of 3.
@@ -232,6 +234,7 @@ def build_fact_pool(stories: list[dict], history: list[dict] | tuple = ()) -> li
             key=lambda f: (_KIND_ORDER.get(f.get("kind"), 2), not f.get("prelims")),
         )
         article = [{"fact": f["fact"], "evidence": f["evidence"], "basis": "article"} for f in usable[:ARTICLE_FACTS_PER_STORY]]
+        local = dhaka_time(story.get("published_at"))
         gk = [
             {"fact": g["statement"], "evidence": g["statement"], "basis": "gk", "gk_question": g["question"],
              "gk_answers": [g["answer"], g.get("answer_en", "")]}
@@ -244,8 +247,9 @@ def build_fact_pool(stories: list[dict], history: list[dict] | tuple = ()) -> li
             "event_id": story["event_id"],
             "url": story["primary_url"],
             "source_name": story["primary_source"],
-            "year": (story.get("published_at") or "")[:4],
-            "published": (story.get("published_at") or "")[:10],
+            # The story's date in Bangladesh time: months and years count from it.
+            "year": str(local.year) if local else "",
+            "published": local.date().isoformat() if local else "",
         }
         ordered = []
         for i in range(max(len(article), len(gk))):
@@ -670,12 +674,24 @@ def verify_mcqs(raw: object, candidates: list[dict]) -> tuple[list[dict], list[s
     return kept, reasons
 
 
-def _blind_check(client: LLMClient, shortlist: list[dict], facts: list[dict], prefer: str) -> tuple[list[dict], list[str]] | None:
+def _check_fits(client: LLMClient, prefer: str, reserve: int) -> bool:
+    """Whether the answer-key check fits the budget. When it would run on the
+    main model, ``reserve`` main-model calls must be left after it for later
+    work (the weekly quiz); on a separate check model it costs the main model
+    nothing."""
+    pick = getattr(client, "provider_for", None)
+    on_main = pick is None or pick(prefer) == pick("")
+    return calls_fit(client, own=reserve if on_main else 0, checks=1, prefer=prefer)
+
+
+def _blind_check(
+    client: LLMClient, shortlist: list[dict], facts: list[dict], prefer: str, reserve: int = 0,
+) -> tuple[list[dict], list[str]] | None:
     """The answer-key check of the shortlist, or None when it cannot run (no
     budget or quota, a model error): the deterministic rules then decide."""
     if not shortlist:
         return [], []
-    if getattr(client, "quota_exhausted", False) or not calls_fit(client, own=0, checks=1, prefer=prefer):
+    if getattr(client, "quota_exhausted", False) or not _check_fits(client, prefer, reserve):
         log.warning("MCQ answer-key check skipped: no model budget left; shipping the rule-checked questions")
         return None
     by_id = {f["fact_id"]: f for f in facts}
@@ -695,17 +711,21 @@ def _blind_check(client: LLMClient, shortlist: list[dict], facts: list[dict], pr
         return None
 
 
-def generate_mcqs(client: LLMClient, stories: list[dict], count: int, history: list[dict] | tuple = (), prefer: str = "") -> McqOutcome:
-    return generate_mcqs_from_pool(client, build_fact_pool(stories, history), count, prefer=prefer)
+def generate_mcqs(
+    client: LLMClient, stories: list[dict], count: int, history: list[dict] | tuple = (), prefer: str = "", reserve: int = 0,
+) -> McqOutcome:
+    return generate_mcqs_from_pool(client, build_fact_pool(stories, history), count, prefer=prefer, reserve=reserve)
 
 
 def generate_mcqs_from_pool(
     client: LLMClient, facts: list[dict], count: int, max_gk: int = MAX_GK_QUESTIONS,
-    max_figures: int = MAX_NEWS_FIGURE_QUESTIONS, prefer: str = "",
+    max_figures: int = MAX_NEWS_FIGURE_QUESTIONS, prefer: str = "", reserve: int = 0,
 ) -> McqOutcome:
     """Write candidates, keep the valid ones, send the best ``count`` plus
     VERIFY_SPARE to the blind answer-key check and pick ``count`` of those
-    that pass. Without the check, the best valid ``count`` go out."""
+    that pass. Without the check, the best valid ``count`` go out. The check
+    is skipped rather than take one of ``reserve`` main-model calls kept for
+    later work."""
     if not facts or count <= 0:
         return McqOutcome(reasons=["No verified facts available for questions"])
     model_facts = []
@@ -727,7 +747,7 @@ def generate_mcqs_from_pool(
     cap = _story_cap(facts, count)
     # One spare GK and figure question too, in case the check rejects one.
     shortlist, _ = select_mcqs(valid, count + VERIFY_SPARE, cap, max_gk + 1, max_figures + 1)
-    checked = _blind_check(client, shortlist, facts, prefer)
+    checked = _blind_check(client, shortlist, facts, prefer, reserve)
     checked_by = ""
     rejected_all = False
     if checked is not None:

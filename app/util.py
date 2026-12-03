@@ -59,6 +59,13 @@ def parse_iso(value: str | None) -> datetime | None:
     return dt
 
 
+def dhaka_time(value: str | None) -> datetime | None:
+    """An ISO timestamp in Bangladesh time, where stories are dated as their
+    readers see them (00:30 on 1 January in Dhaka is still 31 December in UTC)."""
+    dt = parse_iso(value)
+    return dt.astimezone(_DHAKA_FALLBACK) if dt else None
+
+
 def sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
@@ -212,8 +219,10 @@ _MONEY_TAIL = rf"(?:{_UNIT}{_END}|{_UNITLESS_END})"
 _TAKA = re.compile(rf"\b(?:Tk|Taka|BDT)\.?\s*(?P<n>{_NUM}){_MONEY_TAIL}", re.I)
 # Not 'R$' or 'A$' (other dollars and the real).
 _DOLLAR = re.compile(rf"(?:\bUS\s?\$|(?<![A-Za-z])\$|\bUSD)\s*(?P<n>{_NUM}){_MONEY_TAIL}", re.I)
-_BARE_UNIT = re.compile(rf"(?P<n>{_NUM})\s*(?P<en>{_EN_UNITS})(?![A-Za-z])", re.I)
-_AMOUNT = rf"(?P<n>{_NUM}(?:\s*(?:{_BN_UNITS}))?)"  # "2.5 মিলিয়ন tonnes" after the unit pass
+# A figure never starts inside another (no retrying along a long digit run).
+_INSIDE_NUMBER = r"(?<![0-9০-৯])(?<![0-9০-৯][.,])"
+_BARE_UNIT = re.compile(rf"{_INSIDE_NUMBER}(?P<n>{_NUM})\s*(?P<en>{_EN_UNITS})(?![A-Za-z])", re.I)
+_AMOUNT = rf"{_INSIDE_NUMBER}(?P<n>{_NUM}(?:\s*(?:{_BN_UNITS}))?)"  # "2.5 মিলিয়ন tonnes" after the unit pass
 _MEASURES = [
     (re.compile(rf"{_AMOUNT}\s*percentage points?(?![A-Za-z])", re.I), "শতাংশ পয়েন্ট"),
     (re.compile(rf"{_AMOUNT}\s*(?:%|percent(?![A-Za-z])|per cent(?![A-Za-z]))", re.I), "শতাংশ"),
