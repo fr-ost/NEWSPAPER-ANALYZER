@@ -155,20 +155,33 @@ WHAT TO EXTRACT:
 - key_facts: 3-6 facts about the MAIN event of the headline only: the decision, figures, names, institutions, places,
   dates, rankings and legal or policy details an examiner could ask. Leave out remarks on other subjects made in the same
   speech, briefing or article (e.g. a minister's comments on an unrelated incident), procedure (venue, who attended, who
-  spoke) and anything that will not matter in a year. Order them by exam value, most important first.
+  spoke) and anything that will not matter in a year. Order them by exam value: key_facts[0] states the headline's core
+  fact with the same figure, and every number in headline_bn appears in some key fact.
+- A key fact is in the reporter's voice: what happened, or what an official decision, law or dataset says. Never put
+  "X বলেছেন/জানান/দাবি করেছে/আশঙ্কা প্রকাশ করেছে", an unnamed সূত্র, "did not comment", or a label such as
+  "রাজনৈতিক জয়" in key_facts. Each fact must make sense alone, read on another day: name its subject, and never start
+  with এটি, এই, তিনি, তারা, তাদের or বিষয়টি.
 - kind of each fact: number | name | date | place | institution | rank | law_policy | other.
-- prelims=true for AT MOST 3 facts: those a BPSC MCQ could ask as durable knowledge — who was appointed or elected,
-  which country or organisation, a headline national or global indicator (growth, inflation, budget size, reserves,
-  an index rank), a first-ever or record, the name/number of a law, treaty, project or amendment, the date or place of a
-  major event. Not one-off amounts (one month's collection, a contract value) unless it is the story's headline figure.
+- prelims=true for 0-3 facts a BPSC MCQ could still ask a year from now: who was appointed, elected or won; a summit's
+  host city or next host; a first-ever or record; the name, year, number or section of a law, treaty, project or
+  amendment; an official indicator with its period (growth, inflation, reserves, budget size, rank "X of Y"); a
+  government target in a budget or plan. NEVER flag: weekdays or clock times; meeting, hearing or deadline dates; page,
+  interview or sample counts; vote tallies; ages; death, injury or displacement counts; one agency's estimate or
+  forecast; hopes, warnings or "may/could"; daily prices or exchange rates; what someone said; venue or attendance.
+  Zero is fine.
 - attributed_claims: at most 2, only claims central to the main event. "claim" is the claim itself in Bengali; put the
-  speaker only in "attributed_to" (name and post, short), never repeat it inside "claim".
-- why_it_matters: 1-2 specific sentences naming the syllabus area and what an examiner could ask. Never generic
-  ("এটি বিসিএস-এর জন্য গুরুত্বপূর্ণ").
-- written_points: 2-3 short points a candidate could use in a written answer (significance, causes, effects,
-  challenges, way forward), based on the article; no figures that are not in the source.
-- likely_question: one BPSC-style written question in Bengali (e.g. "...আলোচনা করুন।", "...ব্যাখ্যা করুন।").
-- whats_new: only when the request names an earlier story this one follows up: one sentence on what this article adds.
+  speaker only in "attributed_to", never repeat it inside "claim". attributed_to is a named person or body with the
+  post in Bengali ("মার্কো রুবিও, মার্কিন পররাষ্ট্রমন্ত্রী"), never a report, a city or a document.
+- why_it_matters: 1-2 sentences naming the exact syllabus area in Bengali and the concept to understand (e.g.
+  "প্রতিশ্রুতি ও অর্থছাড়ের পার্থক্য"). Never write সিলেবাস, a topic id, or "বিসিএস-এ প্রশ্ন আসতে পারে".
+- written_points: 2-3 short points a candidate could use in a written answer, based on the article: each names one
+  concrete element of the article and what it implies (significance, causes, effects, challenges); at least one is a
+  Bangladesh implication or way forward. State the content, never "...তা দেখানো/ব্যাখ্যা করা যায়"; no figures that are
+  not in the source.
+- likely_question: one BPSC-style written question in Bengali on the underlying issue, never on "the news/report/
+  article" or an outlet. Vary the form: "...ব্যাখ্যা করুন।", "...বিশ্লেষণ করুন।", "...মূল্যায়ন করুন।", or
+  "(ক) ... কী? (খ) বাংলাদেশের জন্য এর তাৎপর্য লিখুন।"
+- whats_new: only when the request names an earlier story this one follows up: one sentence naming the new facts.
 
 GROUNDING RULES:
 - Use ONLY facts stated in the provided source text. Never invent statistics, dates, quotations, treaty details or institutional positions.
@@ -176,6 +189,11 @@ GROUNDING RULES:
   Write the unit words in Bengali (percent → শতাংশ, tonnes → টন, days → দিন, crore → কোটি, billion → বিলিয়ন,
   Tk → টাকা, $ → ডলার), e.g. "$20.7 billion" → "২০.৭ বিলিয়ন ডলার"; the value itself never changes.
 - Every key fact MUST include "evidence": a short verbatim quote copied character-for-character from the source text that supports it.
+  The quote must contain every number and month the fact states, apart from the publication year.
+- Dates: copy a date as the source gives it and add the year from Published when the source leaves it out ("in November"
+  → "২০২৬ সালের নভেম্বরে"); "this month", "last month" and "this year" may become the month or year they mean, counted
+  from Published. Never use আজ, গতকাল, আগামীকাল, a weekday, চলতি বছর, গত মাসে or এ বছর in key facts, and never work out a
+  day number the source does not state: leave the day out instead.
 - Claims made by a person or party go in attributed_claims with who made them, not in key_facts.
 - why_it_matters, written_points and whats_new are your analysis: base them on the source; do not add new figures.
 - background_context is optional general background that is NOT from the article; keep it brief, qualitative and free of numbers.
@@ -184,10 +202,13 @@ GROUNDING RULES:
 
 STYLE: Simple Bengali (বাংলা), with English technical terms in brackets where useful. Plain text only, short sentences.
 Write every fact, summary and point fully in Bengali even when the source is English: translate phrases such as
-"UN-backed food security monitor" (জাতিসংঘ-সমর্থিত খাদ্যনিরাপত্তা পর্যবেক্ষক); keep in English only proper names,
-report titles and abbreviations, in brackets after the Bengali where useful, e.g. "সমন্বিত খাদ্যনিরাপত্তা স্তর
-শ্রেণিবিন্যাস (IPC)". The evidence field stays a verbatim quote in the source's own language.
-The headline states the core fact (who did what), not a topic label.
+"food security monitor" (খাদ্যনিরাপত্তা পর্যবেক্ষক); keep in English only proper names, report titles and
+abbreviations, in brackets after the Bengali where useful, e.g. "সমন্বিত খাদ্যনিরাপত্তা স্তর শ্রেণিবিন্যাস (IPC)".
+Use standard Bengali forms: বুধ গ্রহ, লোকসভা, হরমুজ প্রণালি, লোহিত সাগর, ফৌজদারি কার্যবিধি, ধারা ১৯০(১)(গ),
+সীমানা পুনর্নির্ধারণ (delimitation), সদস্যসংখ্যা (never শক্তি for strength), ঋণ পুনর্গঠন. Write names in Bengali
+script in every field, attributed_to included, spelled the same way each time (তারেক রহমান, আন্তোনিও গুতেরেস).
+The evidence field stays a verbatim quote in the source's own language.
+The headline states the core fact (who did what) with its key figure, not a topic label.
 """
 
 ANALYSIS_SHAPE = """{
@@ -221,10 +242,17 @@ def analysis_prompt(
     catalog = profile.catalog_text() if profile else ""
     follow = ""
     if followup:
-        earlier = {"sent_on": followup.get("date", ""), "headline": followup.get("headline", ""), "new": followup.get("new_development", "")}
+        earlier = {
+            "sent_on": followup.get("date", ""),
+            "headline": followup.get("headline", ""),
+            "new": followup.get("new_development", ""),
+            "facts_already_sent": list(followup.get("facts") or [])[:8],
+        }
         follow = f"""
-FOLLOW-UP: the reader already received an earlier story on this subject (below). Focus key_facts on what this article
-adds, put that in whats_new, and do not repeat facts the earlier story already gave.
+FOLLOW-UP: the reader already received an earlier story on this subject (below) and has every fact in
+facts_already_sent. Output only key_facts that are not in that list (at least 2: the development and its key
+details); a changed figure counts as new only if you also give the old value. whats_new names only those new facts.
+If nothing is new, set relevant=false with rejection_reason "no new development".
 {wrap_untrusted(earlier)}
 """
     return f"""Analyse this news item for BCS preparation.

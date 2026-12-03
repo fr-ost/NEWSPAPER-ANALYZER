@@ -695,7 +695,15 @@ class Pipeline:
             art = self.state["articles"][inp.article_id]
             ev["attempts"] = ev.get("attempts", 0) + 1
             screening = ev.get("screening") or {}
-            followup = {**screening["followup_of"], "new_development": screening.get("new_development", "")} if screening.get("followup_of") else None
+            followup = None
+            if isinstance(screening.get("followup_of"), dict):
+                # The earlier story's facts, so the follow-up adds to them instead of repeating them.
+                earlier = (self.state["events"].get(screening["followup_of"].get("event_id")) or {}).get("analysis") or {}
+                followup = {
+                    **screening["followup_of"],
+                    "new_development": screening.get("new_development", ""),
+                    "facts": [f["fact"] for f in earlier.get("key_facts", []) if isinstance(f, dict) and f.get("fact")],
+                }
             try:
                 note = analyse(
                     self.llm, inp, art["title"], art["source_name"], art.get("published_at"), self.s.weights,

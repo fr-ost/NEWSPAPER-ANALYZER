@@ -115,8 +115,8 @@ def note_raw(**kw):
         "key_facts": [
             {"fact": "নীতি সুদহার 10 percent", "evidence": "raised the policy rate to 10 percent", "kind": "number", "prelims": True},
             {"fact": "সেপ্টেম্বরে মূল্যস্ফীতি 9.2 percent", "evidence": "citing inflation of 9.2 percent in September", "kind": "number", "prelims": True},
-            {"fact": "জানুয়ারিতে নতুন মুদ্রানীতি বিবৃতি", "evidence": "publish a new monetary policy statement in January", "kind": "date", "prelims": True},
-            {"fact": "বাংলাদেশ ব্যাংক সিদ্ধান্ত নিয়েছে সোমবার", "evidence": "Bangladesh Bank raised the policy rate", "kind": "weird", "prelims": True},
+            {"fact": "জানুয়ারিতে নতুন মুদ্রানীতি বিবৃতি প্রকাশ", "evidence": "publish a new monetary policy statement in January", "kind": "other", "prelims": True},
+            {"fact": "বাংলাদেশ ব্যাংক নীতি সুদহার বাড়িয়েছে", "evidence": "Bangladesh Bank raised the policy rate", "kind": "weird", "prelims": True},
         ],
         "attributed_claims": [], "written_points": ["মূল্যস্ফীতি নিয়ন্ত্রণে সুদহার বাড়ানো হয়।", "বিনিয়োগ কমতে পারে 50 percent।", "বিনিয়োগে প্রভাব পড়ে।"],
         "whats_new": "নতুন তথ্য।", "background_context": "", "institutions": [],

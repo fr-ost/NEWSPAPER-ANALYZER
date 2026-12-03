@@ -121,9 +121,11 @@ def one_of(value: object, allowed) -> bool:
     return isinstance(value, str) and value in allowed
 
 
-_BN_LAKH_THOUSAND = re.compile(r"(\d+)\s*লাখ\s*(\d+)\s*হাজার(?:\s*(\d+)(?![\d.,]))?")
-_BN_LAKH = re.compile(r"(\d+)\s*লাখ(?:\s*(\d+)(?![\d.,]))?")
-_BN_THOUSAND = re.compile(r"(\d+)\s*হাজার(?:\s*(\d+)(?![\d.,]))?")
+# The look-behind keeps a decimal intact: '১৮.৫৬ লাখ কোটি' is 18.56 (lakh crore),
+# not '18.' followed by 56 lakh = 5600000.
+_BN_LAKH_THOUSAND = re.compile(r"(?<![\d.,])(\d+)\s*লাখ\s*(\d+)\s*হাজার(?:\s*(\d+)(?![\d.,]))?")
+_BN_LAKH = re.compile(r"(?<![\d.,])(\d+)\s*লাখ(?:\s*(\d+)(?![\d.,]))?")
+_BN_THOUSAND = re.compile(r"(?<![\d.,])(\d+)\s*হাজার(?:\s*(\d+)(?![\d.,]))?")
 _BN_DECIMAL = re.compile(r"(\d+)\s*দশমিক\s*(\d+)")
 
 
@@ -168,3 +170,94 @@ def truncate(text: str, limit: int) -> str:
         if idx > limit * 0.7:
             return cut[: idx + len(sep)].rstrip()
     return cut.rstrip()
+
+
+# ---------------------------------------------------------------- Bengali clean-up
+_ASCII_TO_BN = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
+_ONE = r"[0-9০-৯](?:[0-9০-৯,.]*[0-9০-৯])?"
+_NUM = rf"{_ONE}(?:\s?[-–]\s?{_ONE})?"  # a figure or a range (500-600)
+_UNIT_BN = {
+    "lakh crore": "লাখ কোটি", "crore": "কোটি", "lakh": "লাখ", "lac": "লাখ",
+    "trillion": "ট্রিলিয়ন", "billion": "বিলিয়ন", "bn": "বিলিয়ন", "million": "মিলিয়ন", "mn": "মিলিয়ন",
+}
+_BN_UNITS = "লাখ কোটি|কোটি|লাখ|ট্রিলিয়ন|বিলিয়ন|মিলিয়ন"
+# English unit words end at a non-letter; Bengali ones may carry the genitive র
+# ("কোটির"), which moves to the currency word ("কোটি টাকার"). Python's \b is
+# unreliable after Bengali vowel signs, hence the explicit look-aheads.
+_UNIT = rf"(?:\s*(?:(?P<en>lakh\s+crore|crore|lakh|lac|trillion|billion|bn|million|mn)(?![A-Za-z])|(?P<bn>{_BN_UNITS})(?P<gen>র)?(?![\u0980-\u09FF])))?"
+_TAKA = re.compile(rf"\b(?:Tk|Taka|BDT)\.?\s*(?P<n>{_NUM}){_UNIT}", re.I)
+_DOLLAR = re.compile(rf"(?:\bUS\s?\$|\$|\bUSD)\s*(?P<n>{_NUM}){_UNIT}", re.I)
+_BARE_UNIT = re.compile(rf"(?P<n>{_NUM})\s*(?P<en>lakh\s+crore|crore|lakh|lac|trillion|billion|bn|million|mn)(?![A-Za-z])", re.I)
+_AMOUNT = rf"(?P<n>{_NUM}(?:\s*(?:{_BN_UNITS}))?)"  # "2.5 মিলিয়ন tonnes" after the unit pass
+_MEASURES = [
+    (re.compile(rf"{_AMOUNT}\s*(?:percentage points?|pp)(?![A-Za-z])", re.I), "শতাংশ পয়েন্ট"),
+    (re.compile(rf"{_AMOUNT}\s*(?:%|percent(?![A-Za-z])|per cent(?![A-Za-z]))", re.I), "শতাংশ"),
+    (re.compile(rf"{_AMOUNT}\s*yards?(?![A-Za-z])", re.I), "গজ"),
+    (re.compile(rf"{_AMOUNT}\s*(?:km|kilomet(?:re|er)s?)(?![A-Za-z])", re.I), "কিলোমিটার"),
+    (re.compile(rf"{_AMOUNT}\s*(?:tonnes?|tons?)(?![A-Za-z])", re.I), "টন"),
+    (re.compile(rf"{_AMOUNT}\s*(?:MW|megawatts?)(?![A-Za-z])"), "মেগাওয়াট"),
+]
+# Bangladesh's fiscal year runs July-June: FY26 is 2025-26.
+_FY = re.compile(r"\bFY\s?'?(\d{4}|\d{2})(?!\d)(?:\s?[-–/]\s?(\d{4}|\d{2})(?!\d))?(\s*অর্থবছর)?")
+_ASCII_RUN = re.compile(r"[0-9]+")
+
+
+def _fy(m: re.Match) -> str:
+    a, b, word = m.group(1), m.group(2), m.group(3) or " অর্থবছর"
+    start = int(a) if len(a) == 4 else 2000 + int(a)
+    if b:  # FY2025-26 / FY25-26: the first year is the start
+        end = int(b[-2:])
+    else:  # FY26 / FY2026: the year it ends in
+        end, start = start % 100, start - 1
+    return f"{start}-{end:02d}{word}"
+
+
+def _unit_bn(unit: str) -> str:
+    return _UNIT_BN.get(re.sub(r"\s+", " ", unit.lower()), unit)
+
+
+def _money(m: re.Match, currency: str) -> str:
+    unit = m.group("en") or m.group("bn")
+    if not unit:
+        return f"{m.group('n')} {currency}"
+    return f"{m.group('n')} {_unit_bn(unit)} {currency}{m.group('gen') or ''}"
+
+
+def _latin(c: str) -> bool:
+    return c.isascii() and c.isalpha()
+
+
+def _bn_digits(text: str) -> str:
+    """ASCII digits to Bengali, except inside codes and names written in Latin
+    script (COP31, G20, H5N1, COVID-19, 5G, 1/11)."""
+    out, last = [], 0
+    for m in _ASCII_RUN.finditer(text):
+        s, e = m.span()
+        prev = text[s - 1] if s else ""
+        prev2 = text[s - 2] if s > 1 else ""
+        nxt = text[e] if e < len(text) else ""
+        if _latin(prev) or _latin(nxt) or "/" in (prev, nxt) or (prev == "-" and _latin(prev2)):
+            continue
+        out.append(text[last:s])
+        out.append(m.group().translate(_ASCII_TO_BN))
+        last = e
+    out.append(text[last:])
+    return "".join(out)
+
+
+def bengalify(text: str) -> str:
+    """Deterministic clean-up of model-written Bengali: money, units and fiscal
+    years in Bengali words ('Tk 22,213 crore' -> '২২,২১৩ কোটি টাকা', '$2.1
+    billion' -> '২.১ বিলিয়ন ডলার', '32.78 percent' -> '৩২.৭৮ শতাংশ', 'FY25' ->
+    '২০২৪-২৫ অর্থবছর') and Bengali digits. Values never change, and
+    ``extract_numbers`` reads both digit forms, so grounding checks see the
+    same numbers before and after (fiscal years add the start year)."""
+    if not text:
+        return text or ""
+    text = _FY.sub(_fy, text)
+    text = _TAKA.sub(lambda m: _money(m, "টাকা"), text)
+    text = _DOLLAR.sub(lambda m: _money(m, "ডলার"), text)
+    text = _BARE_UNIT.sub(lambda m: f"{m.group('n')} {_unit_bn(m.group('en'))}", text)
+    for rx, word in _MEASURES:
+        text = rx.sub(lambda m, w=word: f"{m.group('n')} {w}", text)
+    return _bn_digits(text)

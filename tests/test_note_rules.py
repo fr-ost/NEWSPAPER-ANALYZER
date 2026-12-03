@@ -1,0 +1,218 @@
+"""Note quality: grounding of Bengali figures and years, the prelims flag,
+claims, follow-ups, headlines and reader-facing text (audit of 12 editions)."""
+
+import pytest
+
+from app.analysis import AnalysisRejected, fact_years, prelims_ok, standalone, validate_analysis
+from app.grounding import verify_fact
+from app.prompts import analysis_prompt
+from app.syllabus import load_syllabus
+from app.util import bengalify, extract_numbers
+
+WEIGHTS = {"syllabus_relevance": 0.30, "significance": 0.25, "factual_density": 0.20, "written_potential": 0.15, "novelty": 0.10}
+PUBLISHED = "2026-12-02T08:00:00+00:00"
+SOURCE = (
+    "Bangladesh's merchandise exports rose to $4 billion, up from $3.89 billion a year earlier. Export earnings were "
+    "particularly strong in November, with pharmaceutical exports rising nearly 50 percent to $31 million. "
+    "Outstanding loans stood at Tk 18.56 lakh crore at the end of September, according to Bangladesh Bank data. "
+    "Commerce Adviser Sk Bashir Uddin said the growth showed resilience. The ministry did not comment on the gas supply. "
+    "Revenue was Tk 18,50,595 crore. Poland's foreign ministry condemned the missile strike against Ukraine."
+)
+
+
+@pytest.fixture
+def profile(settings):
+    return load_syllabus(settings.config_dir)
+
+
+def fact(text, evidence, kind="number", prelims=True):
+    return {"fact": text, "evidence": evidence, "kind": kind, "prelims": prelims}
+
+
+def raw_note(facts, **kw):
+    raw = {
+        "relevant": True, "evidence_sufficient": True, "headline_bn": "রপ্তানি বেড়ে ৪ বিলিয়ন ডলার",
+        "syllabus_topic": "bd_trade_industry", "categories": ["economy"],
+        "likely_question": "বাংলাদেশের রপ্তানি বহুমুখীকরণের চ্যালেঞ্জ বিশ্লেষণ করুন।",
+        "what_happened": "বাংলাদেশের পণ্য রপ্তানি ৪ বিলিয়ন ডলারে পৌঁছেছে।", "why_it_matters": "অর্থনীতি: রপ্তানি আয়ের প্রবণতা।",
+        "key_facts": facts, "attributed_claims": [], "written_points": ["রপ্তানি আয় বাড়লে রিজার্ভ শক্তিশালী হয়।"],
+        "whats_new": "", "background_context": "", "institutions": [],
+        "scores": {"syllabus_relevance": 8, "significance": 8, "factual_density": 8, "written_potential": 8, "novelty": 8},
+    }
+    raw.update(kw)
+    return raw
+
+
+def validate(raw, profile, followup=None, source=SOURCE):
+    return validate_analysis(raw, source, "Exports hit $4bn", PUBLISHED, WEIGHTS, profile, 7, followup)
+
+
+EXPORTS = fact("২০২৬ সালের নভেম্বরে পণ্য রপ্তানি ৪ বিলিয়ন ডলার", "merchandise exports rose to $4 billion")
+LOANS = fact("২০২৬ সালের সেপ্টেম্বর শেষে চলমান ঋণ ১৮.৫৬ লাখ কোটি টাকা", "Outstanding loans stood at Tk 18.56 lakh crore at the end of September")
+PHARMA = fact("নভেম্বরে ওষুধ রপ্তানি প্রায় ৫০ শতাংশ বেড়ে ৩১ মিলিয়ন ডলার", "particularly strong in November, with pharmaceutical exports rising nearly 50 percent to $31 million")
+
+
+# ------------------------------------------------------------------ numbers and years
+@pytest.mark.parametrize("text, expected", [
+    ("১৮.৫৬ লাখ কোটি টাকা", {"18.56"}),  # was folded to 18.5600000, so Bengali figures failed grounding
+    ("৪.৪০ লাখ টন", {"4.40"}),
+    ("১৮ লাখ ৫৬ হাজার ১৬৯", {"1856169"}),
+    ("৪১ হাজার ৮৭৯", {"41879"}),
+    ("৩৩৯ দশমিক ১ লাখ", {"339.1"}),
+])
+def test_bengali_place_value_words_keep_decimals(text, expected):
+    assert extract_numbers(text) == expected
+
+
+def test_the_publication_year_may_be_named_without_being_quoted():
+    years = fact_years(SOURCE, PUBLISHED)
+    assert years == {"2026"}  # 2025 is not in the source
+    assert verify_fact(EXPORTS["fact"], EXPORTS["evidence"], SOURCE, years)
+    assert not verify_fact(EXPORTS["fact"], EXPORTS["evidence"], SOURCE)  # the old behaviour
+    # Only the year itself is exempt: a fiscal-year suffix must be quoted.
+    assert not verify_fact("২০২৬-২৭ অর্থবছরে রপ্তানি ৪ বিলিয়ন ডলার", EXPORTS["evidence"], SOURCE, years)
+    assert not verify_fact("২০২৪ সালে রপ্তানি ৪ বিলিয়ন ডলার", EXPORTS["evidence"], SOURCE, years)
+    assert fact_years(SOURCE + " In 2025 exports were lower.", PUBLISHED) == {"2025", "2026"}
+
+
+def test_bengali_figures_and_dated_facts_survive_validation(profile):
+    note = validate(raw_note([EXPORTS, LOANS]), profile)
+    assert [f["fact"] for f in note["key_facts"]] == [EXPORTS["fact"], LOANS["fact"]]
+    assert [f["prelims"] for f in note["key_facts"]] == [True, True]
+
+
+# ------------------------------------------------------------------ prelims flag
+@pytest.mark.parametrize("text, kind, ok", [
+    ("নীতি সুদহার ১০ শতাংশ নির্ধারণ করেছে বাংলাদেশ ব্যাংক", "number", True),
+    ("পরীক্ষাটি গতকাল সকাল ১০:২০টার দিকে শুরু হয়", "date", False),
+    ("তিনি বুধবার ব্রাসেলসে ন্যাটোর পররাষ্ট্রমন্ত্রীদের সঙ্গে বৈঠক করেন", "other", False),
+    ("মার্কো রুবিও বলেছেন, যুদ্ধ ছড়িয়ে পড়ার ঝুঁকি বাড়ছে", "other", False),
+    ("একটি সূত্র জানায়, দাম ১৫ হাজার টাকা", "number", False),
+    ("গাজায় ২২ হাজার শিশু নিহত হয়েছে", "number", False),
+    ("এটি দেশের প্রথম অরেঞ্জ বন্ড", "other", False),
+    ("জানুয়ারিতে নতুন মুদ্রানীতি ঘোষণা করা হবে", "date", False),  # a date without a year
+    ("২০২৭ সালের জানুয়ারিতে নতুন মুদ্রানীতি ঘোষণা করা হবে", "date", True),
+    ("defaulters-দের জন্য loan restructuring সুবিধা", "law_policy", False),
+    ("সমন্বিত খাদ্যনিরাপত্তা স্তর শ্রেণিবিন্যাস (Integrated Food Security Phase Classification) প্রকাশিত", "other", True),
+    ("বিশ্বব্যাংকের পূর্বাভাস অনুযায়ী প্রবৃদ্ধি ৪.৮ শতাংশ", "number", False),
+    ("বুধ গ্রহের কক্ষপথে প্রবেশ করেছে বেপিকলম্বো", "other", True),  # বুধ the planet, not বুধবার
+])
+def test_prelims_flag_only_for_durable_standalone_facts(text, kind, ok):
+    assert prelims_ok(text, kind) is ok
+
+
+def test_standalone_facts():
+    assert standalone("২০২৬ সালের নভেম্বরে রপ্তানি ৪ বিলিয়ন ডলার")
+    assert not standalone("আজ নিরাপত্তা পরিষদ জরুরি বৈঠক করবে")
+    assert not standalone("তাদের দাবি মানা হয়েছে")
+
+
+# ------------------------------------------------------------------ facts that are not facts
+def test_months_must_be_in_the_evidence(profile):
+    wrong_period = fact("জুলাই-নভেম্বর সময়ে ওষুধ রপ্তানি প্রায় ৫০ শতাংশ বেড়ে ৩১ মিলিয়ন ডলার", PHARMA["evidence"])
+    note = validate(raw_note([EXPORTS, wrong_period, PHARMA]), profile)
+    assert [f["fact"] for f in note["key_facts"]] == [EXPORTS["fact"], PHARMA["fact"]]
+    # The publication month and the one before are exempt ("last month"), and মেয়র is not May.
+    mayor = fact("মেয়র জানান, অক্টোবরে রপ্তানি ৪ বিলিয়ন ডলার", EXPORTS["evidence"], prelims=False)
+    note = validate(raw_note([EXPORTS, mayor]), profile)
+    assert len(note["key_facts"]) == 1  # অক্টোবর is not in the quote
+
+
+def test_garbled_digit_grouping_is_dropped(profile):
+    garbled = fact("রাজস্ব ১৮,৫০৫,৯৫ কোটি টাকা", "Revenue was Tk 18,50,595 crore")
+    indian = fact("রাজস্ব ১৮,৫০,৫৯৫ কোটি টাকা", "Revenue was Tk 18,50,595 crore")
+    note = validate(raw_note([EXPORTS, garbled, indian]), profile)
+    assert [f["fact"] for f in note["key_facts"]] == [EXPORTS["fact"], indian["fact"]]
+
+
+def test_no_comment_lines_and_restated_claims_are_not_key_facts(profile):
+    no_comment = fact("মন্ত্রণালয় গ্যাস সরবরাহ নিয়ে মন্তব্য করেনি", "The ministry did not comment on the gas supply")
+    said = fact("বাণিজ্য উপদেষ্টা বলেছেন প্রবৃদ্ধি সহনশীলতা দেখায়", "Commerce Adviser Sk Bashir Uddin said the growth showed resilience", prelims=False)
+    claim = {"claim": "বাণিজ্য উপদেষ্টা বলেছেন প্রবৃদ্ধি সহনশীলতা দেখায়", "attributed_to": "শেখ বশির উদ্দীন, বাণিজ্য উপদেষ্টা",
+             "evidence": "Commerce Adviser Sk Bashir Uddin said the growth showed resilience"}
+    note = validate(raw_note([EXPORTS, no_comment, said], attributed_claims=[claim]), profile)
+    assert [f["fact"] for f in note["key_facts"]] == [EXPORTS["fact"]]
+    assert len(note["attributed_claims"]) == 1
+
+
+def test_claim_speakers(profile):
+    ev = "Poland's foreign ministry condemned the missile strike against Ukraine"
+    claims = [
+        {"claim": "পোল্যান্ডের পররাষ্ট্র মন্ত্রণালয় ইউক্রেনের বিরুদ্ধে ক্ষেপণাস্ত্র হামলার নিন্দা করেছে", "attributed_to": "পোল্যান্ড", "evidence": ev},
+        {"claim": "প্রতিবেদন: হামলার নিন্দা", "attributed_to": "প্রতিবেদন", "evidence": ev},
+        {"claim": "হামলার নিন্দা", "attributed_to": "aid plan / funding status", "evidence": ev},
+    ]
+    note = validate(raw_note([EXPORTS], attributed_claims=claims), profile)
+    # The speaker is not cut out of a longer word ('পোল্যান্ড: ের বিরুদ্ধে ...' was sent once).
+    assert [c["claim"] for c in note["attributed_claims"]] == [claims[0]["claim"]]
+    stripped = validate(raw_note([EXPORTS], attributed_claims=[{**claims[0], "claim": "পোল্যান্ড: হামলার নিন্দা"}]), profile)
+    assert stripped["attributed_claims"][0]["claim"] == "হামলার নিন্দা"
+
+
+# ------------------------------------------------------------------ follow-ups
+def test_followups_drop_facts_already_sent(profile):
+    earlier = [EXPORTS["fact"], "চলমান ঋণ ১৮.৫৬ লাখ কোটি টাকা"]
+    follow = {"event_id": "ev_old", "date": "2026-11-30", "headline": "রপ্তানি", "facts": earlier}
+    with pytest.raises(AnalysisRejected, match="repeats the earlier story"):
+        validate(raw_note([EXPORTS, LOANS, PHARMA]), profile, followup=follow)
+    rich = raw_note([EXPORTS, LOANS, PHARMA, fact("ওষুধ রপ্তানি ৩১ মিলিয়ন ডলারে পৌঁছেছে, যা প্রায় ৫০ শতাংশ বেশি", PHARMA["evidence"], prelims=False)])
+    # The last two say the same thing: still one new fact, so rejected.
+    with pytest.raises(AnalysisRejected):
+        validate(rich, profile, followup=follow)
+    ok = raw_note([EXPORTS, PHARMA, fact("আগের বছর একই সময়ে রপ্তানি ছিল ৩.৮৯ বিলিয়ন ডলার", "up from $3.89 billion a year earlier")])
+    note = validate(ok, profile, followup=follow)
+    assert [f["fact"] for f in note["key_facts"]] == [PHARMA["fact"], ok["key_facts"][2]["fact"]]
+    assert note["restated_dropped"] == 1
+    # Without the earlier facts (older state), follow-ups are validated as before.
+    assert validate(raw_note([EXPORTS]), profile, followup={"date": "2026-11-30"})["key_facts"]
+
+
+def test_followup_prompt_lists_the_facts_already_sent(profile):
+    prompt = analysis_prompt("h", "S", PUBLISHED, "full", "text", profile, {"date": "2026-11-30", "headline": "x", "facts": ["আগের তথ্য ১"]})
+    assert "facts_already_sent" in prompt and "আগের তথ্য ১" in prompt
+
+
+# ------------------------------------------------------------------ headline and reader-facing text
+def test_headline_figures_must_be_grounded(profile):
+    invented = validate(raw_note([EXPORTS], headline_bn="রপ্তানি বেড়ে ৫ বিলিয়ন ডলার"), profile)
+    assert invented["headline_bn"] == EXPORTS["fact"]
+    grounded = validate(raw_note([EXPORTS], headline_bn="রপ্তানি বেড়ে ৪ বিলিয়ন ডলার"), profile)
+    assert grounded["headline_bn"] == "রপ্তানি বেড়ে ৪ বিলিয়ন ডলার"
+
+
+def test_no_meta_text_or_topic_ids_reach_readers(profile):
+    raw = raw_note(
+        [EXPORTS],
+        why_it_matters="[bd_trade_industry] রপ্তানি বহুমুখীকরণ বোঝার জন্য জরুরি। এটি সিলেবাসের অংশ, বিসিএস-এ প্রশ্ন আসতে পারে।",
+        written_points=["রপ্তানি আয় রিজার্ভকে শক্তিশালী করে।", "এখানে নীতির প্রভাব দেখানো যায়।"],
+        likely_question="সংবাদটির আলোকে বাংলাদেশের রপ্তানি খাতের চ্যালেঞ্জ বিশ্লেষণ করুন।",
+    )
+    note = validate(raw, profile)
+    assert note["why_it_matters"] == "রপ্তানি বহুমুখীকরণ বোঝার জন্য জরুরি।"
+    assert note["written_points"] == ["রপ্তানি আয় রিজার্ভকে শক্তিশালী করে।"]
+    assert note["likely_question"] == "বাংলাদেশের রপ্তানি খাতের চ্যালেঞ্জ বিশ্লেষণ করুন।"
+    for q in ("বিবিসির বিশ্লেষণ ও তার তাৎপর্য আলোচনা করুন।", "loan restructuring policy আলোচনা করুন।"):
+        assert validate(raw_note([EXPORTS], likely_question=q), profile)["likely_question"] == ""
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("চলমান ঋণ Tk 18.56 lakh crore।", "চলমান ঋণ ১৮.৫৬ লাখ কোটি টাকা।"),
+    ("রপ্তানি $2.1 billion", "রপ্তানি ২.১ বিলিয়ন ডলার"),
+    ("মূল্যস্ফীতি 32.78 percent", "মূল্যস্ফীতি ৩২.৭৮ শতাংশ"),
+    ("FY25 বাজেট", "২০২৪-২৫ অর্থবছর বাজেট"),
+    ("FY2025-26 অর্থবছরে", "২০২৫-২৬ অর্থবছরে"),
+    ("Tk ২২,২১৩ কোটির প্রকল্প", "২২,২১৩ কোটি টাকার প্রকল্প"),
+    ("১৫০ yards এর মধ্যে", "১৫০ গজ এর মধ্যে"),
+    ("১৭,000 জন", "১৭,০০০ জন"),
+    ("COP31, G20, H5N1, COVID-19 ও 5G", "COP31, G20, H5N1, COVID-19 ও 5G"),
+])
+def test_bengalify(text, expected):
+    assert bengalify(text) == expected
+    assert extract_numbers(bengalify(text)) >= extract_numbers(text)
+
+
+def test_facts_are_written_in_bengali_digits_and_units(profile):
+    english = fact("চলমান ঋণ Tk 18.56 lakh crore", LOANS["evidence"])
+    note = validate(raw_note([english]), profile)
+    assert note["key_facts"][0]["fact"] == "চলমান ঋণ ১৮.৫৬ লাখ কোটি টাকা"
+    assert note["key_facts"][0]["evidence"] == LOANS["evidence"]  # the quote stays verbatim
