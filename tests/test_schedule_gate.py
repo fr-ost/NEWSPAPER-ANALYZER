@@ -456,3 +456,14 @@ def test_build_at_the_build_time_waits_in_the_job_until_0800(monkeypatch, tmp_pa
     assert result["outcome"] == "delivered" and tg.sent
     assert len(slept) == 1 and 43 * 60 <= slept[0] <= 44 * 60 + 1
     assert clock["now"] >= dhaka(8, 0, day=23)
+
+
+def test_an_evening_tick_starts_tomorrows_wait_after_a_given_up_day(settings):
+    """Today hit the failure limit (e.g. a bad secret all day, fixed in the
+    evening): a tick between 21:00 and 22:00 still starts tonight's wait."""
+    state = state_with(None, failed=settings.schedule.max_runs_per_day, key="2026-10-30")
+    d = decide(state, dhaka(21, 30, day=30), settings, overnight=True)
+    assert d.sleep and not d.run, d.reason
+    # Not given up and unsent before 22:00: today's edition is still sent late.
+    d = decide(state_with(None, key="2026-10-30"), dhaka(21, 30, day=30), settings, overnight=True)
+    assert d.run and not d.sleep, d.reason

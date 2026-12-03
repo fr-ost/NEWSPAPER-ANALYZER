@@ -13,7 +13,8 @@ from app.state import StateLockedError, StateStore, empty_state
 from .conftest import NOW, FakeTelegram
 
 TOKEN = "123456:test-telegram-token"
-IDS = ("1033339929", "1679140572")
+# Made-up ids and names (never real subscribers: this file is public).
+IDS = ("900000101", "900000202")
 NAMES = ("Rahim Uddin", "Karim Chowdhury")
 
 
@@ -105,16 +106,102 @@ def test_plain_state_is_encrypted_on_the_first_save(tmp_path):
     assert set(StateStore(path, cipher=Cipher("", TOKEN)).load()["subscribers"]) == set(IDS)
 
 
-def test_plain_subscribers_win_over_a_stale_encrypted_file(tmp_path):
-    """A run without encryption (e.g. a local run) wrote plain subscribers
-    after the encrypted file: the plain copy is newer and is used."""
+def test_plain_records_next_to_the_encrypted_file_are_merged_never_lost(tmp_path):
+    """Plain subscribers next to the encrypted file come from older code (e.g.
+    after a revert: an empty list, plus whoever pressed Start meanwhile) or a
+    hand edit. Nothing is dropped; the plain entry wins per chat id."""
     path = tmp_path / "state.json"
     StateStore(path, cipher=Cipher("", TOKEN)).save(people_state())
-    newer = people_state()
-    newer["subscribers"]["555"] = {"chat_id": "555", "name": "New", "type": "private", "status": "active", "joined_at": "x"}
-    StateStore(path).save(newer)
+    raw = json.loads(path.read_text())
+    assert raw["subscribers"] == {}  # older code reads "no subscribers", not "corrupt"
+    raw["subscribers"] = {
+        "555": {"chat_id": "555", "name": "New", "type": "private", "status": "active", "joined_at": "x"},
+        IDS[0]: {"chat_id": IDS[0], "name": NAMES[0], "type": "private", "status": "inactive", "joined_at": "x"},
+    }
+    raw["editions"]["2026-12-01"]["deliveries"] = {"555": {"status": "done"}}
+    path.write_text(json.dumps(raw))
+    store = StateStore(path, cipher=Cipher("", TOKEN))
+    state = store.load()
+    assert set(state["subscribers"]) == {"555", *IDS}
+    assert state["subscribers"][IDS[0]]["status"] == "inactive"
+    assert set(state["editions"]["2026-12-01"]["deliveries"]) == {"555", *IDS}
+    store.save(state)
+    assert_no_personal_data(path)
+    assert "555" not in path.read_text()
+    again = StateStore(path, cipher=Cipher("", TOKEN)).load()
+    assert set(again["subscribers"]) == {"555", *IDS}
+
+
+def test_an_empty_plain_list_never_wipes_the_encrypted_one(tmp_path):
+    path = tmp_path / "state.json"
+    StateStore(path, cipher=Cipher("", TOKEN)).save(people_state())
+    raw = json.loads(path.read_text())
+    raw.pop("private")  # e.g. older code rewrote the file without the stub
+    path.write_text(json.dumps(raw))
     state = StateStore(path, cipher=Cipher("", TOKEN)).load()
-    assert "555" in state["subscribers"]
+    assert set(state["subscribers"]) == set(IDS)
+    # Without the key, a run stops rather than going on with the empty list.
+    with pytest.raises(StateLockedError):
+        StateStore(path).load()
+
+
+def test_older_code_reads_the_public_file_as_a_valid_state(tmp_path):
+    """validate() is unchanged from before the encryption: the public file
+    passes it (no subscribers), so older code never 'starts fresh' over it."""
+    from app.state import validate
+
+    path = tmp_path / "state.json"
+    StateStore(path, cipher=Cipher("", TOKEN)).save(people_state())
+    data = validate(json.loads(path.read_text()))
+    assert data["subscribers"] == {} and "2026-12-01" in data["editions"]
+
+
+def test_a_file_under_an_older_key_is_re_encrypted_with_the_current_one(tmp_path):
+    path = tmp_path / "state.json"
+    StateStore(path, cipher=Cipher("", TOKEN)).save(people_state())  # bot-token key
+    old = (tmp_path / "state.private.enc").read_bytes()
+    store = StateStore(path, cipher=Cipher("a-long-random-state-key-1234", TOKEN))
+    store.save(store.load())  # nothing changed, but the key did
+    assert (tmp_path / "state.private.enc").read_bytes() != old
+    # The old token is no longer needed.
+    assert set(StateStore(path, cipher=Cipher("a-long-random-state-key-1234", "")).load()["subscribers"]) == set(IDS)
+    # And an unchanged file under the current key is left as it is.
+    current = (tmp_path / "state.private.enc").read_bytes()
+    store = StateStore(path, cipher=Cipher("a-long-random-state-key-1234", ""))
+    store.save(store.load())
+    assert (tmp_path / "state.private.enc").read_bytes() == current
+
+
+def test_state_key_values_split_on_commas_only_and_weak_keys_warn():
+    data = b"x"
+    token = Cipher("correct horse battery staple", "").encrypt(data)
+    with pytest.raises(PrivacyError):
+        Cipher("correct", "").decrypt(token)  # a passphrase with spaces is one key
+    assert Cipher("other-key-value-123456\ncorrect horse battery staple", "").decrypt(token) == data
+    assert Cipher("", TOKEN).warnings and "STATE_KEY is not set" in Cipher("", TOKEN).warnings[0]
+    assert Cipher("short-key", "").warnings
+    assert Cipher("a-long-random-state-key-1234", TOKEN).warnings == []
+
+
+def test_a_failed_failure_notice_logs_no_name(make_pipeline, settings):
+    from app.telegram_delivery import TelegramError
+
+    class Failing(FakeTelegram):
+        def send_message(self, chat_id, text):
+            if text.startswith("⚠️") or "পাঠানো যায়নি" in text:
+                raise TelegramError("Telegram server error 502: Bad Gateway")
+            return super().send_message(chat_id, text)
+
+    pipe = make_pipeline(telegram=Failing(subscribers=0))
+    pipe.state["subscribers"] = people_state()["subscribers"]
+    edition = {"date": "2026-12-02", "status": "building"}
+    from datetime import date
+
+    pipe._fail(edition, date(2026, 12, 2), "no_sources", 0)
+    text = " ".join(pipe.errors)
+    assert "Could not send failure notice" in text
+    for value in IDS + NAMES:
+        assert value not in text
 
 
 @pytest.mark.parametrize("problem", ["missing", "wrong-key", "no-cipher", "garbage"])
@@ -155,7 +242,7 @@ def test_gate_bookkeeping_keeps_the_encrypted_file(settings):
 
 
 def test_masked_names_for_public_logs():
-    assert masked({"name": "Shahriar", "chat_id": "1679140572"}) == "S… #572"
+    assert masked({"name": "Rahim", "chat_id": "900000572"}) == "R… #572"
     assert masked({"name": "", "chat_id": ""}) == "?…"
 
 

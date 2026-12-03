@@ -198,9 +198,14 @@ def _briefing_decision(state: dict | None, now: datetime, settings: Settings, ov
     log = day_log(state, key)
     failed = _int(log.get("failed_runs"))
     notify = not log.get("crash_notified") and (failed + 1 >= cfg.max_runs_per_day or late)
+    built = status in ("ready", "delivering") and bool(edition.get("chunks"))
+    # Stop retrying a failing build; a built edition gets twice as many tries
+    # to go out (e.g. Telegram briefly down) before the day is given up.
+    given_up = failed >= cfg.max_runs_per_day * (2 if built else 1)
 
-    if target is not None and target.date() != day and (status == "delivered" or local >= until):
-        # Evening, today's edition is done with: tonight's wait is for tomorrow's.
+    if target is not None and target.date() != day and (status == "delivered" or local >= until or given_up):
+        # Evening, today's edition is done with (sent, too late, or given up
+        # after repeated failures): tonight's wait is for tomorrow's.
         if edition_of(target.date()).get("status") == "delivered":
             return Decision(False, f"tomorrow's edition ({target.date()}) was already delivered")
         return Decision(False, wait_for(target), sleep=True)
@@ -208,10 +213,7 @@ def _briefing_decision(state: dict | None, now: datetime, settings: Settings, ov
         return Decision(False, f"today's edition ({key}) was already delivered")
     if local >= until:
         return Decision(False, f"too late: an unsent edition is skipped after {cfg.deliver_until}")
-    built = status in ("ready", "delivering") and bool(edition.get("chunks"))
-    # Stop retrying a failing build; a built edition gets twice as many tries
-    # to go out (e.g. Telegram briefly down) before the day is given up.
-    if failed >= cfg.max_runs_per_day * (2 if built else 1):
+    if given_up:
         return Decision(False, f"{failed} failed runs today (limit {cfg.max_runs_per_day}); see the last run's log")
     if local < build_at:
         if target is not None:

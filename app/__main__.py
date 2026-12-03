@@ -105,7 +105,10 @@ def state_cipher(settings: Settings):
     from .privacy import Cipher, PrivacyError
 
     try:
-        return Cipher(settings.secrets.state_key, settings.secrets.telegram_bot_token)
+        cipher = Cipher(settings.secrets.state_key, settings.secrets.telegram_bot_token)
+        for warning in cipher.warnings:
+            print(f"::warning title=Subscriber encryption::{warning}", flush=True)
+        return cipher
     except PrivacyError as exc:
         raise ConfigError(str(exc)) from exc
     except ImportError as exc:

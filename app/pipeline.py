@@ -1236,7 +1236,7 @@ class Pipeline:
                 if exc.recipient_gone:
                     deactivate(self.state, sub["chat_id"], "unreachable (blocked bot or left)", utcnow())
                 else:
-                    self._error(f"Could not send failure notice to {sub.get('name', '?')}: {exc}")
+                    self._error(f"Could not send failure notice to {masked(sub)}: {exc}")
         if delivered:
             edition["failure_notified"] = True
             result.outcome = "failure_notified"

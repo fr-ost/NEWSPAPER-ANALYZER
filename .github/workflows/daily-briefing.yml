@@ -126,10 +126,10 @@ jobs:
     timeout-minutes: 355
     # One wait at a time. A later tick's wait queues behind it as a backup (a
     # newer one replaces an older queued one, which shows as "cancelled").
-    # A test-relay on another branch gets its own group, so it never holds or
-    # displaces the default branch's wait.
+    # test-relay, and runs on another branch, get their own group, so they
+    # never hold up or displace the real wait.
     concurrency:
-      group: ${{ (github.event_name == 'schedule' || github.ref_name == (github.event.repository.default_branch || 'main')) && 'bcs-overnight-wait' || format('bcs-overnight-wait-{0}', github.ref_name) }}
+      group: ${{ inputs.mode == 'test-relay' && format('bcs-test-relay-{0}', github.run_id) || (github.event_name == 'schedule' || github.ref_name == (github.event.repository.default_branch || 'main')) && 'bcs-overnight-wait' || format('bcs-overnight-wait-{0}', github.ref_name) }}
       cancel-in-progress: false
     permissions:
       contents: read
@@ -149,9 +149,18 @@ jobs:
           OVERNIGHT_WAIT: ${{ vars.OVERNIGHT_WAIT }}
         run: python3 -m app.schedule_gate sleep ${{ inputs.mode == 'test-relay' && '--test' || '' }}
       - name: Read the state saved meanwhile
+        # Never fatal: after hours of waiting, a brief GitHub hiccup must not
+        # throw the night away. Deciding on the state from the job's start is
+        # safe: the briefing job re-reads the branch tip and never sends twice.
         run: |
-          git fetch --depth=1 origin "${GITHUB_REF_NAME}"
-          git checkout FETCH_HEAD -- state/state.json || echo "No saved state on ${GITHUB_REF_NAME}."
+          for attempt in 1 2 3; do
+            if git fetch --depth=1 origin "${GITHUB_REF_NAME}"; then
+              git checkout FETCH_HEAD -- state/state.json || echo "No saved state on ${GITHUB_REF_NAME}."
+              exit 0
+            fi
+            sleep $((attempt * 10))
+          done
+          echo "::warning::Could not refresh the saved state; deciding on the state checked out when this job started."
       - name: Build now, hand over, or stop
         id: wake
         env:
