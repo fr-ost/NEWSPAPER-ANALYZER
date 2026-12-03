@@ -55,11 +55,26 @@ class EditionConfig:
 class ScheduleConfig:
     """Scheduled-tick gate (see app/schedule_gate.py). Times are edition.timezone."""
 
-    # Ticks earlier than this do nothing: the morning's news isn't in yet.
+    # Without the overnight wait: ticks earlier than this do nothing (the
+    # morning's news isn't in yet); the first tick after it builds and holds.
     prepare_from: str = "05:00"
-    # A tick that finds the edition built this close to delivery_time waits in
-    # the job and sends it on time instead of relying on a later tick.
-    max_wait_minutes: int = 30
+    # The edition is built this many minutes before delivery_time, so it
+    # carries the morning's news; the job then waits and sends it on time.
+    build_lead_minutes: int = 45
+    # A run that finds the edition built (or builds it) this close to
+    # delivery_time waits in the job and sends it on time instead of relying
+    # on a later tick. Must be >= build_lead_minutes.
+    max_wait_minutes: int = 60
+    # Overnight wait (public repositories, whose Actions minutes are free): a
+    # tick from this time on (local, the evening before) starts a job that
+    # waits on GitHub's runner until the build time, so the edition no longer
+    # depends on a late tick landing near delivery_time. "" turns it off; the
+    # OVERNIGHT_WAIT repository variable ("off"/"on") overrides it.
+    overnight_from: str = "21:00"
+    # Longest wait in one job; a longer wait is split into equal legs, each
+    # handed over to a fresh run that also collects the feeds. GitHub stops a
+    # job after 6 hours.
+    max_sleep_minutes: int = 150
     # Outside the briefing, a tick collects feeds (and reads /start messages)
     # when the last collection is at least this old. Feeds only show their
     # newest ~10 items, so one read a day missed most of the news. 0 = off.
@@ -204,10 +219,19 @@ class Secrets:
     telegram_bot_token: str = field(default="", repr=False)
     # Optional. When set, people can only subscribe via t.me/<bot>?start=<code>.
     bot_invite_code: str = field(default="", repr=False)
+    # Optional. Key(s) for the encrypted subscriber file (app/privacy.py);
+    # without it the key is derived from the bot token.
+    state_key: str = field(default="", repr=False)
+    # BCS_ENCRYPT_PRIVATE: keep subscribers in the encrypted side file. The
+    # workflow sets it (and commits both files); local runs keep one plain file.
+    encrypt_private: bool = False
 
     def redact(self, text: str) -> str:
         """Remove any secret value that leaked into ``text`` (e.g. an exception)."""
-        for value in (self.gemini_api_key, self.openai_api_key, self.telegram_bot_token, self.bot_invite_code):
+        values = [self.gemini_api_key, self.openai_api_key, self.telegram_bot_token, self.bot_invite_code]
+        # STATE_KEY values are separated like app.privacy.Cipher does: commas or new lines.
+        values += [v.strip() for v in re.split(r"[,\n]+", self.state_key) if v.strip()]
+        for value in sorted(values, key=len, reverse=True):  # a longer secret may contain a shorter one
             if value and len(value) >= 6:
                 text = text.replace(value, "***")
         return text
@@ -330,13 +354,26 @@ def load_settings(config_dir: Path | None = None, env: dict[str, str] | None = N
     if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", edition.delivery_time):
         raise ConfigError("edition.delivery_time must be HH:MM (24-hour)")
     schedule = _section(ScheduleConfig, data, "schedule")
-    for name in ("prepare_from", "deliver_until"):
+    for name in ("prepare_from", "deliver_until") + (("overnight_from",) if schedule.overnight_from else ()):
         if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", getattr(schedule, name)):
             raise ConfigError(f"schedule.{name} must be HH:MM (24-hour)")
     if not schedule.prepare_from < edition.delivery_time < schedule.deliver_until:
         raise ConfigError("Need schedule.prepare_from < edition.delivery_time < schedule.deliver_until")
-    if not (0 <= schedule.max_wait_minutes <= 30) or schedule.max_runs_per_day < 1:
-        raise ConfigError("schedule.max_wait_minutes must be 0-30 and schedule.max_runs_per_day >= 1")
+    if not (0 <= schedule.max_wait_minutes <= 90) or schedule.max_runs_per_day < 1:
+        raise ConfigError("schedule.max_wait_minutes must be 0-90 and schedule.max_runs_per_day >= 1")
+    if not (5 <= schedule.build_lead_minutes <= schedule.max_wait_minutes):
+        raise ConfigError("schedule.build_lead_minutes must be at least 5 and at most schedule.max_wait_minutes")
+    hh, mm = (int(x) for x in edition.delivery_time.split(":"))
+    build_minute = hh * 60 + mm - schedule.build_lead_minutes
+    if build_minute < 0:
+        raise ConfigError("schedule.build_lead_minutes reaches back before midnight")
+    build_hhmm = f"{build_minute // 60:02d}:{build_minute % 60:02d}"
+    if schedule.overnight_from and build_hhmm <= schedule.overnight_from <= edition.delivery_time:
+        raise ConfigError(f"schedule.overnight_from must be before the build time ({build_hhmm}) or after edition.delivery_time")
+    if not (60 <= schedule.max_sleep_minutes <= 340):
+        # >= 60: a leg is longer than half of it, and only a job that waited 30
+        # minutes may hand over. <= 340: GitHub stops a job after 6 hours.
+        raise ConfigError("schedule.max_sleep_minutes must be 60-340 (GitHub stops a job after 6 hours)")
     invite = env.get("BOT_INVITE_CODE", "").strip()
     if invite and not re.fullmatch(r"[A-Za-z0-9_-]{8,64}", invite):
         raise ConfigError("BOT_INVITE_CODE must be 8-64 characters of A-Z, a-z, 0-9, _ or - (Telegram start-link rules)")
@@ -391,5 +428,7 @@ def load_settings(config_dir: Path | None = None, env: dict[str, str] | None = N
             openai_api_key=env.get("OPENAI_API_KEY", "").strip(),
             telegram_bot_token=env.get("TELE_BOT_TOKEN", "").strip(),
             bot_invite_code=env.get("BOT_INVITE_CODE", "").strip(),
+            state_key=env.get("STATE_KEY", "").strip(),
+            encrypt_private=env.get("BCS_ENCRYPT_PRIVATE", "").strip().lower() in ("1", "true", "yes", "on"),
         ),
     )
