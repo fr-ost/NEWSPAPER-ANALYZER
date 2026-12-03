@@ -934,6 +934,7 @@ Edit and commit. Defaults below are the values in this repository.
 | `scoring.weights.*` | 0.30 / 0.25 / 0.20 / 0.15 / 0.10 | Rubric weights. Must sum to 1. |
 | `llm.provider` | `openai` | Primary: `openai`, `gemini`, `ollama`, or `mock`. |
 | `llm.fallback_providers` | `["gemini"]` | Tried in order. Override with `LLM_FALLBACK` (`none` disables). |
+| `llm.check_provider` | `gemini` | Tried first for the check calls (static-GK check and audit, MCQ answer key), so a second model reviews the first. Only when its key is set. `""` = normal order. |
 | `llm.openai_model` | `gpt-5.4-mini` | Override with `OPENAI_MODEL`. |
 | `llm.openai_reasoning_effort` | `""` | Optional `low` or `minimal` to cut reasoning tokens. Empty if the model rejects it. |
 | `llm.openai_usd_per_million_input` / `cached_input` / `output` | 0.75 / 0.075 / 4.50 | Only for the logged cost estimate. |

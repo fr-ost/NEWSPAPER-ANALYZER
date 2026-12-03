@@ -1,0 +1,515 @@
+"""Regression tests from the audit of the static GK and the quizzes sent in
+November-December 2026 (140 GK items, 46 quizzes): the rules, the read-time
+re-check of stored GK, the 30-day quiz memory and graceful degradation of the
+extra check calls."""
+
+import hashlib
+import json
+import shutil
+from dataclasses import replace
+from datetime import date
+from pathlib import Path
+
+import pytest
+
+from app.config import ConfigError, load_settings
+from app.enrichment import enrich_static_gk, gk_problem, static_problem, validate_gk
+from app.llm import FallbackClient, LLMRequest, QuotaExhaustedError, build_client
+from app.llm.mock import MockProvider, ScriptedProvider
+from app.pipeline import Pipeline
+from app.questions import (
+    _is_figure,
+    _units,
+    arrange_options,
+    as_quiz_poll,
+    asked_before,
+    build_fact_pool,
+    explanation_with_source,
+    fact_key,
+    generate_mcqs_from_pool,
+    option_problem,
+    recent_mcqs,
+    record_mcqs,
+    validate_mcqs,
+)
+from app.render import render_pdf_html
+from app.revision import checked_gk, render_monthly_pdf_html, render_weekly, weekly_fact_pool
+
+from .conftest import NOW, FakeTelegram, no_sleep
+from .test_openai_fallback import client, named
+
+TODAY = date(2026, 12, 3)
+SENT = json.loads((Path(__file__).parent / "fixtures" / "gk_sent_2026-11-28_to_12-03.json").read_text(encoding="utf-8"))
+AUDIT_OK = {"verdict": "true", "static": True, "contested": False, "contradicts_story": False, "restates_story": False}
+
+
+def story(eid="e1", headline="জাতিসংঘে আলোচনা", facts=(), gk=None):
+    note = {"headline_bn": headline, "what_happened": "", "categories": ["international_affairs"],
+            "key_facts": [{"fact": f, "evidence": f, "prelims": True} for f in facts]}
+    if gk is not None:
+        note["static_gk"] = gk
+    return {"event_id": eid, "primary_url": f"https://example.com/{eid}", "primary_source": "X", "analysis": note}
+
+
+# ------------------------------------------------------------------ static GK rules
+
+BAD_GK = [  # the audit's wrong, not-static and garbled items: (statement, question, answer_en)
+    ("বাংলাদেশ ২০২৬ সালের নভেম্বরে স্বল্পোন্নত দেশ থেকে উত্তরণের কথা রয়েছে।", "বাংলাদেশের এলডিসি উত্তরণের নির্ধারিত সময় কী?", "November 2026"),
+    ("রোহিঙ্গা সংকটের সূচনা ২০১৭ সালের সহিংসতা ও বাস্তুচ্যুতির পর্বের সঙ্গে যুক্ত।", "রোহিঙ্গা সংকট কোন সালের সহিংসতা ও বাস্তুচ্যুতির পর্বের সঙ্গে যুক্ত?", "2017"),
+    ("বাংলাদেশ-ভারত আন্তর্জাতিক সীমান্তের দৈর্ঘ্য প্রায় ৪,০৯৬ কিলোমিটার।", "বাংলাদেশ-ভারত আন্তর্জাতিক সীমান্তের দৈর্ঘ্য প্রায় কত কিলোমিটার?", "4096 km"),
+    ("ভলোদিমির জেলেনস্কি ইউক্রেনের প্রেসিডেন্ট।", "ভলোদিমির জেলেনস্কি কোন দেশের প্রেসিডেন্ট?", "Ukraine"),
+    ("ভলকার টুর্ক জাতিসংঘের মানবাধিকারবিষয়ক হাইকমিশনার।", "ভলকার টুর্ক কোন পদে আছেন?", "UN High Commissioner for Human Rights"),
+    ("বাংলাদেশের মানব উন্নয়ন সূচকের শ্রেণি মাঝারি মানব উন্নয়ন।", "বাংলাদেশ কোন মানব উন্নয়ন শ্রেণিতে আছে?", "Medium human development"),
+    ("গাজার শান্তি পরিকল্পনা জাতিসংঘ নিরাপত্তা পরিষদের অনুমোদন পেয়েছিল।", "গাজার শান্তি পরিকল্পনাটি কোন জাতিসংঘ অঙ্গের অনুমোদন পেয়েছিল?", "UN Security Council"),
+    ("রোহিঙ্গাদের বিষয়ে জাতিসংঘ সাধারণ পরিষদ ১৯৪৫ সালে গঠিত হয়।", "জাতিসংঘ সাধারণ পরিষদ কোন সালে গঠিত হয়?", "1945"),
+    ("আন্তর্জাতিক আদালতের প্রধান বিচারিক সংস্থা হলো আন্তর্জাতিক বিচার আদালত।", "জাতিসংঘের প্রধান বিচারিক অঙ্গ কী?", "International Court of Justice"),
+    ("বাংলাদেশে শিল্পঋণের সর্বোচ্চ সীমা নির্ধারণের দায়িত্ব নীতিগতভাবে বাংলাদেশ ব্যাংকের।", "বাংলাদেশে ব্যাংক খাতের নিয়ন্ত্রণকারী প্রধান সংস্থা কোনটি?", "Bangladesh Bank"),
+]
+
+GOOD_GK = [  # correct textbook items the rules must keep: (statement, question, answer, answer_en)
+    ("জাতিসংঘ নিরাপত্তা পরিষদে ১৫টি সদস্যরাষ্ট্র থাকে।", "জাতিসংঘ নিরাপত্তা পরিষদে কতটি সদস্যরাষ্ট্র থাকে?", "১৫", "15"),
+    ("বাংলাদেশের সংবিধানের ২২ অনুচ্ছেদে বিচার বিভাগের পৃথক্‌করণের নীতি আছে।", "বাংলাদেশের সংবিধানের কোন অনুচ্ছেদে বিচার বিভাগের পৃথক্‌করণের নীতি আছে?", "২২ অনুচ্ছেদ", "Article 22"),
+    ("বাংলাদেশে দায়রা আদালত ও ম্যাজিস্ট্রেট আদালতের কার্যক্রমে ফৌজদারি কার্যবিধি ১৮৯৮ প্রযোজ্য।",
+     "বাংলাদেশে দায়রা আদালত ও ম্যাজিস্ট্রেট আদালতের কার্যক্রমে কোন ফৌজদারি কার্যবিধি প্রযোজ্য?", "১৮৯৮ সালের ফৌজদারি কার্যবিধি", "Code of Criminal Procedure, 1898"),
+    ("কিয়োটো প্রোটোকল ১৯৯৭ সালে গৃহীত হয়।", "কিয়োটো প্রোটোকল কোন সালে গৃহীত হয়?", "১৯৯৭", "1997"),
+    ("ন্যাটোর সদর দপ্তর বেলজিয়ামের ব্রাসেলসে অবস্থিত।", "ন্যাটোর সদর দপ্তর কোথায় অবস্থিত?", "ব্রাসেলস", "Brussels"),
+    ("আন্তর্জাতিক বিচার আদালতের সদর দপ্তর নেদারল্যান্ডসের দ্য হেগে অবস্থিত।", "আন্তর্জাতিক বিচার আদালতের সদর দপ্তর কোথায়?", "দ্য হেগ", "The Hague"),
+    ("জলবায়ু পরিবর্তনবিষয়ক জাতিসংঘ ফ্রেমওয়ার্ক কনভেনশন ১৯৯২ সালে গৃহীত হয়।", "UNFCCC কোন সালে গৃহীত হয়?", "১৯৯২", "1992"),
+    ("প্রথম কনফারেন্স অব দ্য পার্টিজ ১৯৯৫ সালে বার্লিনে অনুষ্ঠিত হয়।", "প্রথম COP কোন সালে এবং কোথায় অনুষ্ঠিত হয়?", "১৯৯৫ সালে বার্লিনে", "1995, Berlin"),
+    ("গণহত্যা প্রতিরোধ ও শাস্তির আন্তর্জাতিক সনদ ১৯৪৮ সালে গৃহীত হয়।", "গণহত্যা প্রতিরোধ ও শাস্তির আন্তর্জাতিক সনদ কোন সালে গৃহীত হয়?", "১৯৪৮ সাল", "1948"),
+    ("বাল্যবিবাহ নিরোধ আইন ২০১৭ বাংলাদেশে কার্যকর হয়েছে।", "বাংলাদেশের বাল্যবিবাহ নিরোধ আইনের বছর কত?", "২০১৭", "2017"),
+]
+
+
+@pytest.mark.parametrize("statement, question, answer_en", BAD_GK)
+def test_audited_wrong_or_non_static_gk_is_rejected(statement, question, answer_en):
+    assert gk_problem(statement, TODAY, question, answer_en)
+    item = {"story": "s1", "statement": statement, "question": question, "answer": answer_en, "answer_en": answer_en, "kind": "other"}
+    kept, _ = validate_gk({"items": [item]}, {"s1": story()}, TODAY)
+    assert kept == []
+
+
+@pytest.mark.parametrize("statement, question, answer, answer_en", GOOD_GK)
+def test_audited_correct_gk_is_kept(statement, question, answer, answer_en):
+    assert gk_problem(statement, TODAY, question, answer_en) is None
+    item = {"story": "s1", "statement": statement, "question": question, "answer": answer, "answer_en": answer_en, "kind": "other"}
+    kept, reasons = validate_gk({"items": [item]}, {"s1": story()}, TODAY)
+    assert len(kept) == 1, reasons
+
+
+@pytest.mark.parametrize("praay", ["প্রায়", "প্রায়"])  # য় as one code point or two
+def test_hedge_matches_both_spellings_of_praay(praay):
+    assert static_problem(f"পদ্মা সেতুর দৈর্ঘ্য {praay} ছয় কিলোমিটার।") == "hedged statement"
+
+
+def test_a_gk_item_sent_in_the_last_30_days_is_not_proposed_again():
+    recent = [("1949", "ন্যাটো কোন সালে গঠিত হয়?")]
+    assert static_problem("ন্যাটো ১৯৪৯ সালে গঠিত হয়।", "ন্যাটো কত সালে গঠিত হয়?", "1949", TODAY, recent) == "repeat of an item sent in the last 30 days"
+    assert static_problem("জেনেভা কনভেনশন ১৯৪৯ সালে গৃহীত হয়।", "জেনেভা কনভেনশন কোন সালে গৃহীত হয়?", "1949", TODAY, recent) is None
+
+
+# ------------------------------------------------------------------ read-time check of stored GK
+
+
+def test_read_time_check_on_the_gk_sent_in_the_audited_week():
+    """The 12-04 weekly revision re-sends the GK of 11-28..12-03: everything the
+    audit found wrong, not static, garbled or restating the news is dropped,
+    nothing it found correct is lost, and an old digest without the question
+    gets the same verdicts."""
+    today = date(2026, 12, 4)
+    dropped = {r["statement"] for r in SENT if gk_problem(r["statement"], today, r["question"], r["answer_en"])}
+    flagged = {r["statement"] for r in SENT if r["audit"][0] in "WNR" or "garbled" in r["audit"]}
+    correct = {r["statement"] for r in SENT if r["audit"] == "C"}
+    assert len(flagged) == 7 and flagged <= dropped
+    assert correct and not correct & dropped
+    kept = {r["statement"] for r in SENT} - dropped
+    assert any("ফৌজদারি কার্যবিধি ১৮৯৮" in s for s in kept) and any("২২ অনুচ্ছেদে" in s for s in kept)
+    assert dropped == {r["statement"] for r in SENT if gk_problem(r["statement"], today)}
+    assert len(SENT) == 60 and sum(r["statement"] in dropped for r in SENT) == 26
+
+
+def _digests(with_questions=True):
+    days: dict[str, list[dict]] = {}
+    for r in SENT:
+        days.setdefault(r["date"], []).append(r)
+    out = []
+    for day, rows in sorted(days.items()):
+        s = {"h": f"খবর {day}", "topic": "t", "subject": "international_affairs", "f": [], "g": [r["statement"] for r in rows], "u": "", "src": "X"}
+        if with_questions:
+            s["gq"] = [[r["question"], r["answer"], r["answer_en"]] for r in rows]
+        out.append((day, s))
+    return out
+
+
+@pytest.mark.parametrize("with_questions", [True, False])
+def test_weekly_monthly_and_pdf_never_resend_dropped_gk(with_questions):
+    entries = _digests(with_questions)
+    first, last = date(2026, 11, 28), date(2026, 12, 4)
+    dropped = [r["statement"] for r in SENT if gk_problem(r["statement"], last, r["question"], r["answer_en"])]
+    weekly = "\n".join(render_weekly(entries, first, last, []))
+    monthly = render_monthly_pdf_html("2026-11", entries, "", today=last)
+    pdf = render_pdf_html(last, [], [], [], [], weekly={"from": first.isoformat(), "to": last.isoformat(), "entries": [list(e) for e in entries], "mcqs": []})
+    for text in (weekly, monthly, pdf):
+        assert not [s for s in dropped if s in text]
+        assert "ফৌজদারি কার্যবিধি ১৮৯৮" in text
+        assert "দুইবার যাচাই" not in text  # the label no longer claims a double check by two models
+    assert sum(len(checked_gk(s, last)) for _d, s in entries) == 34
+
+
+def test_weekly_quiz_pool_uses_the_verified_question_and_skips_dropped_gk():
+    pool = weekly_fact_pool(_digests(), today=date(2026, 12, 4))
+    gk = [f for f in pool if f["basis"] == "gk"]
+    assert gk and all(f["gk_question"] and f["gk_answers"][0] for f in gk)
+    assert not any("টুর্ক" in f["fact"] or "প্রায়" in f["fact"] for f in gk)
+    assert {f["event_id"] for f in pool} == {"t"}  # one syllabus topic, one story-cap group
+    # A digest saved before questions were kept offers no GK to the quiz without a lookup.
+    assert not [f for f in weekly_fact_pool(_digests(with_questions=False), today=date(2026, 12, 4)) if f["basis"] == "gk"]
+
+
+def test_stored_gk_of_a_reused_story_is_rechecked(make_pipeline):
+    good = {"statement": GOOD_GK[4][0], "question": GOOD_GK[4][1], "answer": GOOD_GK[4][2], "answer_en": GOOD_GK[4][3], "kind": "place"}
+    bad = {"statement": BAD_GK[4][0], "question": BAD_GK[4][1], "answer": "হাইকমিশনার", "answer_en": BAD_GK[4][2], "kind": "other"}
+    pipe = make_pipeline()
+    pipe.state = pipe.store.load()
+    st = story(gk=[good, bad])
+    pipe._enrich([st], TODAY)
+    assert st["analysis"]["static_gk"] == [good] and pipe.llm.calls_made == 0
+
+
+# ------------------------------------------------------------------ quiz rules
+
+
+def fact(fid, text, basis="article", eid=None, story_h="", year="2026", **kw):
+    return {"fact_id": fid, "story": story_h or f"খবর {fid}", "fact": text, "evidence": kw.pop("evidence", text), "basis": basis,
+            "subject": "economy", "event_id": eid or f"e{fid}", "url": f"https://example.com/{fid}", "source_name": "X", "year": year, **kw}
+
+
+def mcq(fid, question, options, idx, **kw):
+    return {"question": question, "options": list(options), "answer_index": idx, "explanation": "", "subject": "economy", "fact_id": fid, **kw}
+
+
+EXPORTS = fact("f1", "নভেম্বরে বাংলাদেশের পণ্য রপ্তানি বছরওয়ারি প্রায় ৩ শতাংশ বেড়ে ৪ বিলিয়ন ডলারে পৌঁছায়।",
+               evidence="Bangladesh’s merchandise exports rose nearly 3 percent year-on-year to $4 billion in November",
+               story_h="নভেম্বরে বাংলাদেশের রপ্তানি প্রায় ৩ শতাংশ বেড়েছে")
+EXPORT_OPTIONS = ("৩ বিলিয়ন ডলার", "৪ বিলিয়ন ডলার", "৪.৫ বিলিয়ন ডলার", "৫ বিলিয়ন ডলার")
+
+
+def test_the_wrong_year_quiz_of_12_03_is_rejected():
+    sent = mcq("f1", "বাংলাদেশের পণ্য রপ্তানি ২০২৫ সালের নভেম্বর মাসে কত ডলারে পৌঁছায়?", EXPORT_OPTIONS, 1)
+    out = validate_mcqs({"questions": [sent]}, [EXPORTS], 3)
+    assert out.questions == [] and out.reasons == ["stem states a number or year the fact does not"]
+    no_year = mcq("f1", "নভেম্বরে বাংলাদেশের পণ্য রপ্তানি কত ডলারে পৌঁছায়?", EXPORT_OPTIONS, 1)
+    assert validate_mcqs({"questions": [no_year]}, [EXPORTS], 3).reasons == ["stem names a month or quarter without its year"]
+    fixed = mcq("f1", "২০২৬ সালের নভেম্বরে বাংলাদেশের পণ্য রপ্তানি কত ডলারে পৌঁছায়?", EXPORT_OPTIONS, 1)
+    (q,) = validate_mcqs({"questions": [fixed]}, [EXPORTS], 3).questions
+    assert q["options"][q["answer_index"]] == "৪ বিলিয়ন ডলার"
+    assert q["explanation"] == EXPORTS["fact"]  # no model explanation: the fact itself
+    assert explanation_with_source(q).endswith(" — সূত্র: X")
+
+
+@pytest.mark.parametrize("options, idx, ok", [
+    (["১৯৪৪", "১৯৪৫", "১৯৪৬", "১৯৪৮"], 0, False),  # World Bank, 11-23
+    (["১৯৭১", "১৯৭২", "১৯৭৩", "১৯৭৪"], 1, False),  # Bangladesh Bank, weekly 11-27
+    (["১৯৪৫", "১৯৪৯", "১৯৫০", "১৯৬১"], 2, False),  # UNHCR, 12-03
+    (["১৯৫২", "১৯৬২", "১৯৭২", "১৯৮২"], 2, True),   # Bangladesh Bank, 11-24: kept
+])
+def test_gk_year_distractors_within_two_years_are_rejected(options, idx, ok):
+    answer = options[idx]
+    gk = fact("f1", f"সংস্থাটি {answer} সালে প্রতিষ্ঠিত হয়।", "gk", gk_question="সংস্থাটি কোন সালে প্রতিষ্ঠিত হয়?", gk_answers=[answer, ""])
+    out = validate_mcqs({"questions": [mcq("f1", "যেকোনো প্রশ্ন?", options, idx)]}, [gk], 3)
+    assert bool(out.questions) is ok
+    if not ok:
+        assert out.reasons == ["a distractor year within 2 of the answer"]
+
+
+def test_news_founding_year_distractors_one_year_away_are_rejected():
+    f = fact("f1", "বাংলাদেশ সেতু কর্তৃপক্ষ ১৯৮৫ সালে প্রতিষ্ঠিত হয়।")
+    q = "বাংলাদেশ সেতু কর্তৃপক্ষ কোন সালে প্রতিষ্ঠিত হয়?"
+    near = validate_mcqs({"questions": [mcq("f1", q, ["১৯৮৪", "১৯৮৫", "১৯৯০", "১৯৯৫"], 1)]}, [f], 3)
+    assert near.reasons == ["a distractor year within 1 of the answer"]
+    assert validate_mcqs({"questions": [mcq("f1", q, ["১৯৮২", "১৯৮৫", "১৯৮৮", "১৯৯১"], 1)]}, [f], 3).questions
+
+
+@pytest.mark.parametrize("text, ordinal", [
+    ("৪০০ মিলিয়ন ডলার", False), ("৩ মাস", False), ("৫০ মেগাওয়াট", False), ("১০ মিটার", False),
+    ("১৩৪তম", True), ("১ম", True), ("২য়", True), ("২য়", True), ("৪র্থ", True), ("5th", True),
+])
+def test_ordinal_unit_matches_only_ordinals(text, ordinal):
+    assert ("ordinal" in _units(text)) is ordinal
+
+
+@pytest.mark.parametrize("answer, figure", [
+    ("৪০০ মিলিয়ন ডলার", True), ("এক বছর", True), ("চার বছর", True), ("২৮ শতাংশ", True),
+    ("১৯৭২", False), ("১৯৭২ সালে", False), ("১৩৪তম", False), ("১ ডিসেম্বর", False), ("নাজমুল হোসেন", False),
+])
+def test_what_counts_as_a_figure_question(answer, figure):
+    assert _is_figure(answer) is figure
+
+
+def test_figures_only_from_headline_indicators_and_at_most_one():
+    facts = [
+        fact("f1", "বিশ্বব্যাংক প্রকল্পে ৪০০ মিলিয়ন ডলার ঋণ দেবে।"),
+        fact("f2", "চুক্তির মেয়াদ চার বছর।"),
+        fact("f3", "সেপ্টেম্বর শেষে খেলাপি ঋণের হার ৩৫.৭৩ শতাংশ।"),
+        fact("f4", "অক্টোবরে মূল্যস্ফীতি ৮.১৭ শতাংশ।"),
+        fact("f5", "অর্থবছরে রাজস্ব আদায় ৩ লাখ ৭১ হাজার ৪০৪ কোটি টাকা।"),
+    ]
+    raw = [
+        mcq("f1", "বিশ্বব্যাংক প্রকল্পে কত ঋণ দেবে?", ["৪০০ মিলিয়ন ডলার", "৩০০ মিলিয়ন ডলার", "৫০০ মিলিয়ন ডলার", "৬০০ মিলিয়ন ডলার"], 0),
+        mcq("f2", "চুক্তির মেয়াদ কত?", ["চার বছর", "তিন বছর", "পাঁচ বছর", "ছয় বছর"], 0),
+        mcq("f3", "২০২৬ সালের সেপ্টেম্বর শেষে খেলাপি ঋণের হার কত?", ["৩৫.৭৩ শতাংশ", "৩০.১২ শতাংশ", "৪০.৫৫ শতাংশ", "২৫.৩৩ শতাংশ"], 0),
+        mcq("f4", "২০২৬ সালের অক্টোবরে মূল্যস্ফীতি কত?", ["৮.১৭ শতাংশ", "৭.১৭ শতাংশ", "৯.১৭ শতাংশ", "১০.১৭ শতাংশ"], 0),
+        mcq("f5", "অর্থবছরে রাজস্ব আদায় কত?", ["৩ লাখ ৭১ হাজার ৪০৪ কোটি টাকা", "৩ লাখ ৫১ হাজার ৪০৪ কোটি টাকা",
+                                             "৩ লাখ ৯১ হাজার ৪০৪ কোটি টাকা", "৪ লাখ ১১ হাজার ৪০৪ কোটি টাকা"], 0),
+    ]
+    out = validate_mcqs({"questions": raw}, facts, 3)
+    assert [q["fact_id"] for q in out.questions] == ["f3"]  # the NPL ratio; inflation waits as a second figure
+    assert out.reasons.count("a figure that is not a headline indicator") == 2
+    assert "over-precise figure" in out.reasons and "enough 'how much' questions from the news" in out.reasons
+
+
+@pytest.mark.parametrize("question, options, problem", [
+    ("নিরাপত্তা পরিষদ কী ধরনের বৈঠক করবে?", ["জরুরি", "সাধারণ", "বার্ষিক", "উন্মুক্ত"], "question about a meeting"),
+    ("চলতি বছর আসিয়ান কোথায় সম্মেলন করেছে?", ["ব্যাংকক", "জাকার্তা", "হ্যানয়", "ম্যানিলা"], "stem uses relative time"),
+    ("আসিয়ান সম্পর্কে কোন বছরটি সঠিক?", ["১৯৬৭", "১৯৭৭", "১৯৮৭", "১৯৫৭"], "vague stem ('X সম্পর্কে কোনটি সঠিক?') with bare-number options"),
+])
+def test_stem_rules(question, options, problem):
+    f = fact("f1", "আসিয়ান ১৯৬৭ সালে ব্যাংককে প্রতিষ্ঠিত হয়; নিরাপত্তা পরিষদ জরুরি বৈঠক ডেকেছে।")
+    assert validate_mcqs({"questions": [mcq("f1", question, options, 0)]}, [f], 3).reasons == [problem]
+
+
+@pytest.mark.parametrize("options, idx, problem", [
+    (["শুধু ঢাকা", "শুধু চট্টগ্রাম", "শুধু খুলনা", "ঢাকা ও চট্টগ্রাম"], 3, "the distractors share a first word the answer lacks"),
+    (["১০ শতাংশ পর্যন্ত", "১৫ শতাংশ পর্যন্ত", "২৫ দশমিক ৬২ শতাংশ", "২০ শতাংশ পর্যন্ত"], 3, "options differ in qualifier or number style"),
+    (["১৩.৫ শতাংশ", "১২.৫ শতাংশ", "১৪.৫ শতাংশ", "৪৫.৮৫ শতাংশ"], 0, "a distractor is far outside the answer's range"),
+    (["২.৪১ বিলিয়ন ডলার", "২.৪১ বিলিয়ন", "৩ বিলিয়ন ডলার", "৪ বিলিয়ন ডলার"], 0, "options mix units"),
+    (["১ম", "২য়", "৩য়", "৪র্থ"], 3, None),  # small numbers are not "far outside"
+    (["১ ডিসেম্বর", "১ নভেম্বর", "১০ ডিসেম্বর", "২৬ মার্চ"], 0, None),  # dates are compared as dates
+    (["১ ডিসেম্বর", "১৯৭১", "১০ ডিসেম্বর", "২৬ মার্চ"], 0, "date answer but options that are not dates"),
+])
+def test_option_shape_rules(options, idx, problem):
+    assert option_problem(options, idx) == problem
+
+
+def test_numeric_answer_position_follows_a_hash_of_the_question():
+    """Sorted options put the answer in the middle; with the model's extra
+    distractors the answer sits at a rank fixed by the question's hash."""
+    seen = set()
+    for i in range(12):
+        question = f"২০২৬ সালের অক্টোবরে রিজার্ভ কত? ({i})"
+        q = {"question": question, "options": ["২৭.৩ বিলিয়ন ডলার", "২৪.১ বিলিয়ন ডলার", "৩০.২ বিলিয়ন ডলার", "৩৩.৫ বিলিয়ন ডলার"], "answer_index": 0}
+        out = arrange_options(dict(q), ["২১.২ বিলিয়ন ডলার", "৩৬.৪ বিলিয়ন ডলার"])
+        wanted = int(hashlib.sha256(question.encode("utf-8")).hexdigest(), 16) % 4
+        assert out["answer_index"] == min(wanted, 2)  # three smaller values don't exist: rank 3 falls back to 2
+        assert out["options"][out["answer_index"]] == "২৭.৩ বিলিয়ন ডলার" and len(out["options"]) == 4
+        assert out == arrange_options(dict(q), ["২১.২ বিলিয়ন ডলার", "৩৬.৪ বিলিয়ন ডলার"])  # stable
+        seen.add(out["answer_index"])
+    assert len(seen) >= 2
+
+
+# ------------------------------------------------------------------ GK quizzes ask what was verified
+
+NATO = {"statement": "ন্যাটোর সদর দপ্তর বেলজিয়ামের ব্রাসেলসে অবস্থিত।", "question": "ন্যাটোর সদর দপ্তর কোথায় অবস্থিত?",
+        "answer": "ব্রাসেলস", "answer_en": "Brussels", "kind": "place"}
+NATO_OPTIONS = ["বেলজিয়ামের ব্রাসেলস", "ফ্রান্সের প্যারিস", "জার্মানির বার্লিন", "নেদারল্যান্ডসের দ্য হেগ"]
+
+
+def test_gk_quiz_reuses_the_verified_question_and_answer():
+    pool = build_fact_pool([story(gk=[NATO])])
+    (gk,) = [f for f in pool if f["basis"] == "gk"]
+    assert gk["gk_question"] == NATO["question"] and gk["gk_answers"] == ["ব্রাসেলস", "Brussels"]
+    reworded = mcq(gk["fact_id"], "ন্যাটো সম্পর্কে কোনটি সঠিক?", NATO_OPTIONS, 0)
+    (q,) = validate_mcqs({"questions": [reworded]}, pool, 3).questions
+    assert q["question"] == NATO["question"] and q["explanation"] == NATO["statement"]
+    poll = as_quiz_poll(q, 1)
+    assert poll["explanation"].endswith(" — সাধারণ জ্ঞান, প্রতিবেদনের বাইরে") and len(poll["explanation"]) <= 200
+    other = mcq(gk["fact_id"], NATO["question"], ["জেনেভা", "প্যারিস", "বার্লিন", "দ্য হেগ"], 0)
+    assert validate_mcqs({"questions": [other]}, pool, 3).reasons == ["GK answer differs from the verified answer"]
+    founded = {**gk, "fact": "ন্যাটো ১৯৪৯ সালে গঠিত হয়।", "evidence": "ন্যাটো ১৯৪৯ সালে গঠিত হয়।",
+               "gk_question": "ন্যাটো কোন সালে গঠিত হয়?", "gk_answers": ["১৯৪৯", "1949"]}
+    assert validate_mcqs({"questions": [mcq(gk["fact_id"], "?", ["১৯৪৯ সাল", "১৯৫৯", "১৯৬৯", "১৯৭৯"], 0)]},
+                         [founded], 3).questions  # '১৯৪৯ সাল' states the verified '১৯৪৯'
+
+
+def test_the_model_sees_the_verified_question_and_the_checker_never_sees_the_key(settings):
+    pool = build_fact_pool([story(gk=[NATO])])
+    fid = pool[0]["fact_id"]
+    def check(request):  # keys the arranged options blind, as a reviewer would
+        idx = request.payload["items"][0]["options"].index(NATO_OPTIONS[0])
+        return {"answers": [{"id": "q1", "answer_index": idx, "defensible": [idx], "supported": True, "sure": True}]}
+
+    prov = ScriptedProvider([{"questions": [mcq(fid, "", NATO_OPTIONS, 0)]}, check])
+    out = generate_mcqs_from_pool(build_client(settings, prov, sleep=no_sleep), pool, 1)
+    assert [r.task for r in prov.requests] == ["mcq", "mcq_check"]
+    shown = prov.requests[0].payload["facts"][0]
+    assert shown["question"] == NATO["question"] and shown["answer"] == "ব্রাসেলস"
+    (item,) = prov.requests[1].payload["items"]
+    assert "answer_index" not in item and "fact" not in item  # GK is judged from the reviewer's own knowledge
+    assert out.questions and out.checked_by == "scripted"
+
+
+# ------------------------------------------------------------------ 30-day quiz memory
+
+
+def test_mcq_memory_is_written_on_delivery_and_pruned_after_30_days():
+    state: dict = {}
+    record_mcqs(state, "2026-12-03", [])
+    assert "mcq_history" not in state  # no quiz delivered: an old state is left as it was
+    gk_key = {"a": "brussels", "q": "ন্যাটোর সদর দপ্তর কোথায় অবস্থিত"}
+    record_mcqs(state, "2026-11-01", [{"key": {"f": "পুরোনো তথ্য"}}])
+    record_mcqs(state, "2026-12-03", [{"key": gk_key}, {"key": gk_key}, {"question": "no key"}])
+    assert state["mcq_history"] == [{"date": "2026-12-03", **gk_key}]  # 11-01 is past 30 days; one entry per quiz
+    assert recent_mcqs(state, date(2026, 12, 4)) == state["mcq_history"]
+    assert recent_mcqs(state, date(2027, 1, 10)) == []
+
+
+def test_a_fact_quizzed_in_the_last_30_days_is_not_asked_again():
+    gk = {"basis": "gk", "story": "x", "fact": NATO["statement"], "gk_question": NATO["question"], "gk_answers": ["ব্রাসেলস", "Brussels"]}
+    article = {"basis": "article", "story": "y", "fact": "বাংলাদেশ মানব উন্নয়ন সূচকে ১৩০তম।"}
+    asked = {**gk, "gk_question": "ন্যাটোর সদর দপ্তর কোথায়?"}  # sent with a slightly different wording
+    history = [{"date": "2026-12-01", **fact_key(asked)}, {"date": "2026-12-01", **fact_key(article)}]
+    assert asked_before(gk, history) and asked_before(article, history)
+    assert not asked_before({**gk, "gk_question": "ন্যাটো কোন সালে গঠিত হয়?", "gk_answers": ["১৯৪৯", "1949"]}, history)
+    st = story(facts=["বাংলাদেশ মানব উন্নয়ন সূচকে ১৩০তম।", "জাতিসংঘের মহাসচিব আন্তোনিও গুতেরেস ঢাকা সফর করেন।"], gk=[NATO])
+    pool = build_fact_pool([st], history)
+    assert [f["fact"] for f in pool] == ["জাতিসংঘের মহাসচিব আন্তোনিও গুতেরেস ঢাকা সফর করেন।"]
+
+
+def test_quizzes_sent_before_the_memory_existed_count_too():
+    """Old editions (kept 30 days) carry their quizzes without keys: matched
+    by answer and question (GK) or by story and answer (news); nothing is
+    written to the state for them."""
+    state = {"editions": {"2026-12-03": {"date": "2026-12-03", "status": "delivered", "mcqs": [
+        {"question": "জাতিসংঘের শরণার্থী সংস্থা ইউএনএইচসিআর কোন সালে প্রতিষ্ঠিত হয়?", "options": ["১৯৪৫", "১৯৫০", "১৯৬০", "১৯৭২"],
+         "answer_index": 1, "basis": "gk", "source_story": "ইয়েমেনে খাদ্যসংকট"},
+        {"question": "২০২৬ সালের নভেম্বরে রপ্তানি কত?", "options": list(EXPORT_OPTIONS), "answer_index": 1, "basis": "article",
+         "source_story": EXPORTS["story"]}]}}}
+    history = recent_mcqs(state, date(2026, 12, 4))
+    unhcr = {"basis": "gk", "story": "অন্য খবর", "fact": "জাতিসংঘের শরণার্থী সংস্থা ইউএনএইচসিআর ১৯৫০ সালে প্রতিষ্ঠিত হয়।",
+             "gk_question": "জাতিসংঘের শরণার্থী সংস্থা ইউএনএইচসিআর কোন সালে প্রতিষ্ঠিত হয়?", "gk_answers": ["১৯৫০", "1950"]}
+    assert asked_before(unhcr, history) and asked_before(EXPORTS, history)
+    assert not asked_before({**EXPORTS, "story": "অন্য খবর"}, history)
+    assert "mcq_history" not in state
+
+
+def test_delivery_records_the_quiz_and_a_dry_run_does_not(make_pipeline, settings):
+    dry = make_pipeline(dry_run=True)
+    dry.run(now=NOW)
+    assert "mcq_history" not in dry.store.load()  # an old state without the memory loads and runs unchanged
+    r = make_pipeline(telegram=FakeTelegram()).run(now=NOW)
+    history = make_pipeline().store.load()["mcq_history"]
+    assert r.outcome == "delivered" and r.mcqs == 3 and len(history) == 3
+    assert all(h["date"] == "2026-10-23" and ("f" in h or "a" in h) for h in history)
+
+
+# ------------------------------------------------------------------ graceful degradation of the extra calls
+
+ITEM = {"story": "s1", "statement": GOOD_GK[3][0], "question": GOOD_GK[3][1], "answer": "১৯৯৭", "answer_en": "1997", "kind": "year"}
+CHECK_OK = {"answers": [{"id": "g1", "answer_en": "1997", "sure": True, "static": True, "alternatives": []}]}
+
+
+def test_unaudited_gk_is_dropped_when_the_audit_fails(settings):
+    prov = ScriptedProvider([{"items": [ITEM]}, CHECK_OK, "not json", "still not json"])
+    out = enrich_static_gk(build_client(settings, prov, sleep=no_sleep), [story()], second_round=False, today=TODAY)
+    assert out.items == {} and any(r.startswith("audit failed") for r in out.rejected)
+
+
+def test_audit_is_skipped_and_its_items_dropped_when_the_budget_is_low(settings):
+    low = replace(settings, llm=replace(settings.llm, max_calls_per_run=4))
+    prov = ScriptedProvider([{"items": [ITEM]}, CHECK_OK])
+    out = enrich_static_gk(build_client(low, prov, sleep=no_sleep), [story()], today=TODAY)
+    assert [r.task for r in prov.requests] == ["static_gk", "static_gk_check"]
+    assert out.items == {} and any(r.startswith("audit skipped (model budget low)") for r in out.rejected)
+
+
+def test_audit_verdicts_decide(settings):
+    second = {**ITEM, "statement": GOOD_GK[8][0], "question": GOOD_GK[8][1], "answer": "১৯৪৮", "answer_en": "1948"}
+    check = {"answers": [CHECK_OK["answers"][0], {"id": "g2", "answer_en": "1948", "sure": True, "static": True}]}
+    audit = {"items": [{"id": "a1", **AUDIT_OK}, {"id": "a2", **AUDIT_OK, "contested": True}]}
+    prov = ScriptedProvider([{"items": [ITEM, second]}, check, audit])
+    out = enrich_static_gk(build_client(settings, prov, sleep=no_sleep), [story()], second_round=False, today=TODAY)
+    assert [g["statement"] for g in out.items["e1"]] == [ITEM["statement"]]
+    assert out.proposed_by == out.checked_by == out.audited_by == "scripted"
+
+
+NAME_FACTS = [fact(f"f{i}", text) for i, text in enumerate(
+    ["বাংলাদেশ ব্যাংকের গভর্নর আহসান এইচ মনসুর", "কপ৩১ সম্মেলন তুরস্কের আন্তালিয়ায় অনুষ্ঠিত হয়", "আইসিসির প্রধান কৌঁসুলি করিম খান",
+     "নতুন প্রধান বিচারপতি সৈয়দ রেফাত আহমেদ"], start=1)]
+NAME_MCQS = {"questions": [
+    mcq("f1", "বাংলাদেশ ব্যাংকের গভর্নর কে?", ["আহসান এইচ মনসুর", "আবদুর রউফ তালুকদার", "ফজলে কবির", "আতিউর রহমান"], 0),
+    mcq("f2", "কপ৩১ সম্মেলন কোন দেশে অনুষ্ঠিত হয়?", ["তুরস্ক", "ব্রাজিল", "আজারবাইজান", "মিসর"], 0),
+    mcq("f3", "আইসিসির প্রধান কৌঁসুলি কে?", ["করিম খান", "ফাতু বেনসুদা", "লুইস মোরেনো ওকাম্পো", "সার্জ ব্রামার্টজ"], 0),
+    mcq("f4", "নতুন প্রধান বিচারপতি কে?", ["সৈয়দ রেফাত আহমেদ", "ওবায়দুল হাসান", "হাসান ফয়েজ সিদ্দিকী", "মোহাম্মদ আশফাকুল ইসলাম"], 0),
+]}
+
+
+def _key_ok(i, idx=0, **kw):
+    return {"id": f"q{i}", "answer_index": idx, "defensible": [idx], "supported": True, "sure": True, **kw}
+
+
+def test_answer_key_check_drops_ambiguous_questions_and_a_spare_fills_in(settings):
+    def check(request):  # keyed blind: the options arrive already arranged
+        items = request.payload["items"]
+        idx = [it["options"].index(NAME_MCQS["questions"][i]["options"][0]) for i, it in enumerate(items)]
+        answers = [_key_ok(i + 1, idx[i]) for i in range(len(items))]
+        answers[1]["defensible"] = [idx[1], (idx[1] + 1) % 4]  # a second defensible option
+        return {"answers": answers}
+
+    prov = ScriptedProvider([NAME_MCQS, check])
+    out = generate_mcqs_from_pool(build_client(settings, prov, sleep=no_sleep), NAME_FACTS, 3)
+    assert len(prov.requests[1].payload["items"]) == 4  # the three best plus a spare
+    assert [q["fact_id"] for q in out.questions] == ["f1", "f3", "f4"]
+    assert "answer-key check: another option is defensible" in out.reasons
+
+
+def test_rule_checked_questions_ship_when_the_answer_key_check_cannot_run(settings):
+    prov = ScriptedProvider([NAME_MCQS, QuotaExhaustedError("daily quota")])
+    out = generate_mcqs_from_pool(build_client(settings, prov, sleep=no_sleep), NAME_FACTS, 3)
+    assert [q["fact_id"] for q in out.questions] == ["f1", "f2", "f3"] and out.checked_by == ""
+    tight = replace(settings, llm=replace(settings.llm, max_calls_per_run=1))
+    prov = ScriptedProvider([NAME_MCQS])
+    out = generate_mcqs_from_pool(build_client(tight, prov, sleep=no_sleep), NAME_FACTS, 3)
+    assert len(prov.requests) == 1 and len(out.questions) == 3  # no budget left: the check is skipped, not failed
+
+
+def test_check_calls_prefer_the_second_model_and_survive_its_failure():
+    openai = named(ScriptedProvider(['{"from": "openai"}']), "openai")
+    gemini = named(ScriptedProvider(['{"from": "gemini"}', QuotaExhaustedError("daily quota")]), "gemini")
+    fc = FallbackClient([client(openai), client(gemini)])
+    req = LLMRequest(task="mcq_check", system="s", prompt="p", prefer_provider="gemini")
+    assert fc.generate_json(req) == {"from": "gemini"} and fc.last_provider == "gemini"
+    assert fc.generate_json(req) == {"from": "openai"} and fc.last_provider == "openai"  # never fails the run
+    assert not fc.fallback_used and "gemini" in fc.disabled  # no "fallback model" notice for readers
+    usage = fc.usage()
+    assert usage["gemini"]["tasks"] == {"mcq_check": 1} and usage["openai"]["tasks"] == {"mcq_check": 1}
+
+
+def test_pipeline_sends_the_check_calls_to_the_second_model(settings, sources):
+    from app.__main__ import SAMPLE_DIR, offline_article_fetcher
+    from app.state import StateStore
+
+    llm = FallbackClient([build_client(settings, named(MockProvider(), "openai"), sleep=no_sleep),
+                          build_client(settings, named(MockProvider(), "gemini"), sleep=no_sleep)])
+    tg = FakeTelegram()
+    pipe = Pipeline(settings, sources, StateStore(settings.state_path), llm, offline_article_fetcher(settings, SAMPLE_DIR / "articles"),
+                    telegram=tg, offline_feed_dir=SAMPLE_DIR / "feeds")
+    result = pipe.run(now=NOW)
+    assert result.outcome == "delivered" and result.mcqs == 3
+    assert set(result.llm_usage["gemini"]["tasks"]) == {"static_gk_check", "static_gk_audit", "mcq_check"}
+    assert {"static_gk", "mcq", "analysis"} <= set(result.llm_usage["openai"]["tasks"])
+    assert "বিকল্প মডেল" not in "\n".join(tg.sent)
+    single = Pipeline(settings, sources, StateStore(settings.state_path), build_client(settings, MockProvider(), sleep=no_sleep),
+                      offline_article_fetcher(settings, SAMPLE_DIR / "articles"))
+    assert pipe._check_provider() == "gemini" and single._check_provider() == ""
+
+
+def test_check_provider_setting_is_validated(tmp_path):
+    cfg = tmp_path / "config"
+    shutil.copytree(load_settings(env={}).config_dir, cfg)
+    text = (cfg / "settings.toml").read_text(encoding="utf-8")
+    assert 'check_provider = "gemini"' in text
+    (cfg / "settings.toml").write_text(text.replace('check_provider = "gemini"', 'check_provider = "paidthing"'), encoding="utf-8")
+    with pytest.raises(ConfigError):
+        load_settings(config_dir=cfg, env={})
+    (cfg / "settings.toml").write_text(text.replace('check_provider = "gemini"', 'check_provider = ""'), encoding="utf-8")
+    assert load_settings(config_dir=cfg, env={}).llm.check_provider == ""

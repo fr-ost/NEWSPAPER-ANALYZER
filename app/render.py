@@ -21,7 +21,9 @@ BN_MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি",
 OPTION_LABELS = ["ক", "খ", "গ", "ঘ"]
 FOCUS_LABELS = {"prelims": "প্রিলি", "written": "লিখিত", "both": "প্রিলি + লিখিত"}
 WORDS_PER_MINUTE = 150  # conservative for mixed Bengali/English reading on a phone
-GK_NOTE = "প্রতিবেদনের বাইরের তথ্য; AI দুইবার আলাদাভাবে মিলিয়ে দেখেছে, তবু মূল সূত্রে যাচাই করুন"
+# Honest about where the GK comes from: the model's own knowledge, not the
+# article, and not a source anyone can cite.
+GK_NOTE = "AI-র সাধারণ জ্ঞান থেকে, প্রতিবেদনের বাইরে; পরীক্ষার আগে বই মিলিয়ে নিন"
 FOOTER = (
     "AI-সহায়িত নোট। 'প্রতিবেদন থেকে' অংশগুলো মূল লেখার উদ্ধৃতির সঙ্গে মিলিয়ে রাখা হয়েছে; "
     "'AI বিশ্লেষণ' ও 'পটভূমি' ব্যাখ্যামূলক; 'প্রাসঙ্গিক সাধারণ জ্ঞান' প্রতিবেদনের বাইরের। "
@@ -353,16 +355,21 @@ def _pdf_story(n: int, story: dict, sources: list[Source]) -> str:
 
 
 def _pdf_weekly(weekly: dict) -> str:
+    from .questions import explanation_with_source
+    from .revision import checked_gk  # revision imports this module
+
     first, last = date.fromisoformat(weekly["from"]), date.fromisoformat(weekly["to"])
     parts = [f'<div class="revision"><h2 class="section-title">📅 সাপ্তাহিক রিভিশন — {bn_date(first)} থেকে {bn_date(last)}</h2>']
     for i, (day, s) in enumerate(weekly["entries"], start=1):
-        items = "".join(f"<li>{esc(f)}</li>" for f in s.get("f", [])) + "".join(f"<li>📚 {esc(g)}</li>" for g in s.get("g", []))
+        # Stored GK is re-checked as of the edition date, like the Telegram text.
+        gk = "".join(f"<li>📚 {esc(g[0])}</li>" for g in checked_gk(s, last))
+        items = "".join(f"<li>{esc(f)}</li>" for f in s.get("f", [])) + gk
         parts.append(f"<h3>{bn_num(i)}. {esc(s['h'])} <small>({bn_date(date.fromisoformat(day))})</small></h3><ul>{items}</ul>")
     for i, q in enumerate(weekly.get("mcqs") or [], start=1):
         opts = "".join(f"<div>({OPTION_LABELS[j]}) {esc(o)}</div>" for j, o in enumerate(q["options"]))
         ans = f"({OPTION_LABELS[q['answer_index']]}) {q['options'][q['answer_index']]}"
         parts.append(f'<div class="mcq"><b>প্রশ্ন {bn_num(i)}.</b> {esc(q["question"])}<div class="opts">{opts}</div>'
-                     f'<div class="sources">✅ উত্তর: {esc(ans)}</div></div>')
+                     f'<div class="sources">✅ উত্তর: {esc(ans)}<br>💡 {esc(explanation_with_source(q))}</div></div>')
     parts.append("</div>")
     return "".join(parts)
 

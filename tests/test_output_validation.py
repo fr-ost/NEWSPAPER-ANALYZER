@@ -132,12 +132,17 @@ FACTS = [
     {"fact_id": "f1", "story": "s", "fact": "রিজার্ভ ২৭.৩ বিলিয়ন ডলার", "evidence": "Reserves stood at $27.3 billion", "subject": "economy", "event_id": "e1", "url": "https://example.com/1", "source_name": "X"},
     {"fact_id": "f2", "story": "s", "fact": "রেমিট্যান্স ২.৪১ বিলিয়ন ডলার", "evidence": "sent home $2.41 billion", "subject": "economy", "event_id": "e1", "url": "https://example.com/1", "source_name": "X"},
     {"fact_id": "f3", "story": "s", "fact": "মাতৃত্বকালীন ছুটি ১২০ দিন", "evidence": "increased from 112 days to 120 days", "subject": "bangladesh_affairs", "event_id": "e2", "url": "https://example.com/2", "source_name": "Y"},
+    {"fact_id": "f4", "story": "t", "fact": "মানব উন্নয়ন সূচকে বাংলাদেশ ১৩০তম", "evidence": "Bangladesh ranked 130th on the Human Development Index", "subject": "international_affairs", "event_id": "e3", "url": "https://example.com/3", "source_name": "Z"},
+    {"fact_id": "f5", "story": "u", "fact": "বাংলাদেশ ক্রিকেট দলের নতুন অধিনায়ক নাজমুল হোসেন", "evidence": "Najmul Hossain was named the new captain", "subject": "bangladesh_affairs", "event_id": "e4", "url": "https://example.com/4", "source_name": "Z"},
 ]
+# Stems without stray digits: a number in the stem must come from the fact.
+STEMS = {"f1": "রিজার্ভের পরিমাণ কত?", "f2": "রেমিট্যান্সের পরিমাণ কত?", "f3": "মাতৃত্বকালীন ছুটি কত দিন?",
+         "f4": "মানব উন্নয়ন সূচকে বাংলাদেশের অবস্থান কত?", "f5": "বাংলাদেশ ক্রিকেট দলের নতুন অধিনায়ক কে?"}
 
 
 def q(fact_id="f1", idx=0, options=None, question=None, **kw):
     return {
-        "question": question or f"প্রশ্ন {fact_id}?",
+        "question": question or STEMS.get(fact_id, "কোনটি সঠিক?"),
         "options": options or ["২৭.৩ বিলিয়ন", "৩০ বিলিয়ন", "২০ বিলিয়ন", "২৫ বিলিয়ন"],
         "answer_index": idx,
         "explanation": "ব্যাখ্যা",
@@ -148,11 +153,24 @@ def q(fact_id="f1", idx=0, options=None, question=None, **kw):
 
 
 def test_valid_mcqs_pass():
-    raw = {"questions": [q("f1"), q("f2", options=["৩ বিলিয়ন", "২.৪১ বিলিয়ন", "৪ বিলিয়ন", "৫ বিলিয়ন"], idx=1),
-                         q("f3", options=["৯০ দিন", "১১২ দিন", "১২০ দিন", "১৮০ দিন"], idx=2)]}
+    raw = {"questions": [q("f1"), q("f4", options=["১২৯তম", "১৩০তম", "১৩৩তম", "১৩৬তম"], idx=1),
+                         q("f5", options=["লিটন দাস", "নাজমুল হোসেন", "মেহেদী হাসান মিরাজ", "তাসকিন আহমেদ"], idx=1)]}
     out = validate_mcqs(raw, FACTS, 3)
     assert len(out.questions) == 3 and out.rejected == 0
     assert out.questions[0]["source_url"] == "https://example.com/1"
+
+
+def test_only_one_figure_and_only_headline_indicators():
+    """A second 'how much' question waits for a better one (no thin-day
+    fallback any more), and a figure must be a headline indicator: the
+    reserves count, a maternity-leave length does not."""
+    facts = FACTS + [{**FACTS[1], "fact_id": "f6", "event_id": "e5"}]  # the remittance figure in another story
+    raw = {"questions": [q("f1"), q("f6", question=STEMS["f2"], options=["৩ বিলিয়ন", "২.৪১ বিলিয়ন", "৪ বিলিয়ন", "৫ বিলিয়ন"], idx=1),
+                         q("f3", options=["৯০ দিন", "১১২ দিন", "১২০ দিন", "১৮০ দিন"], idx=2)]}
+    out = validate_mcqs(raw, facts, 3)
+    assert [x["fact_id"] for x in out.questions] == ["f1"]
+    assert "a figure that is not a headline indicator" in out.reasons
+    assert "enough 'how much' questions from the news" in out.reasons
 
 
 @pytest.mark.parametrize(
@@ -176,7 +194,7 @@ def test_invalid_mcqs_rejected(bad):
 
 
 def test_duplicate_questions_and_reused_facts_rejected():
-    raw = {"questions": [q("f1"), q("f1", question="অন্য প্রশ্ন?"), q("f2", question="প্রশ্ন f1?", options=["৩", "২.৪১", "৪", "৫"], idx=1)]}
+    raw = {"questions": [q("f1"), q("f1", question="অন্য প্রশ্ন?"), q("f2", question=STEMS["f1"], options=["৩", "২.৪১", "৪", "৫"], idx=1)]}
     out = validate_mcqs(raw, FACTS, 3)
     assert len(out.questions) == 1 and out.rejected == 2
 
