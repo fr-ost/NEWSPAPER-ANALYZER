@@ -133,7 +133,7 @@ After the messages and polls, each subscriber also receives `BCS-Briefing-<date>
 | Feedback poll | Anonymous "which stories helped?" poll. Results land in the owner's Friday report. |
 | PDF edition | Headless Chrome, Noto fonts for Bengali, sent after the text. Best effort: if it fails, the text edition still goes out. |
 | Friday and the 1st | Weekly revision (15 stories, 10 MCQs) and a monthly PDF of the previous month. |
-| Held until 08:00 | Built once a tick lands after 05:00, released at 08:00 Asia/Dhaka, at most once a day. |
+| Sent at 08:00 | An overnight wait on GitHub's runner builds the edition at 07:15 with the morning's news and sends it at 08:00 Asia/Dhaka, at most once a day, however late GitHub starts its timers. |
 | OpenAI, then Gemini | Prepaid OpenAI by default. Free-tier Gemini takes over when credit, the key, or the model fails. |
 | Public bot, optional channel | `/start` subscribes. An invite code can close it. A channel post reaches any number of readers at once. |
 
@@ -253,7 +253,7 @@ When this happens mid-run:
 ## The newsroom · Architecture
 
 ```
-        ┌──── GitHub Actions: 30-min ticks → gate → build ≥05:00, send at 08:00 ─┐
+        ┌──── GitHub Actions: ticks → gate → overnight wait → build 07:15, 08:00 ┐
         │                                                                       │
  RSS ──▶│ A. collector.py   fetch feeds (robots.txt, timeouts, size caps)       │
  feeds  │        │          normalise URLs, parse dates safely                  │
@@ -307,7 +307,7 @@ A normal day is about **19–26 model requests**: up to **4** screening calls (1
 | `app/revision.py` | Weekly revision and the monthly PDF, from stored digests |
 | `app/telegram_delivery.py` | Chunking, sending, retries |
 | `app/subscribers.py` | `/start`, `/stop`, optional invite code, subscriber list |
-| `app/schedule_gate.py` | What a 30-minute tick should do. Standard library only. |
+| `app/schedule_gate.py` | What a tick should do, and the overnight wait (sleep, wake, hand over). Standard library only. |
 | `app/pipeline.py` | Orchestration, checkpoints, idempotency |
 | `app/state.py` | Versioned JSON state store |
 | `app/prompts.py` | Prompts with untrusted-content guards |
@@ -589,18 +589,16 @@ After `verify-sources`, edit `config/sources.toml`: set `enabled = false` for an
 
 ### Step 7 — Let the schedule run
 
-**How 08:00 delivery works.** GitHub's built-in timer is unreliable. On this repository, scheduled runs have started **4–6 hours late every day** (a run set for 08:00 started at 11:00–13:00), by a different amount each day, so a fixed clock time cannot hit 08:00. The workflow therefore fires a cheap **tick every 30 minutes**, from 00:07 to 08:37 Dhaka nominal time (18 cron lines, 18:07–02:37 UTC). Each tick starts hours late, and that is fine.
+**How 08:00 delivery works.** GitHub's built-in timer is unreliable. On this repository scheduled runs started **4–6 hours late** in November and **13–22 hours late** in December, by a different amount every time, so no cron time can be trusted to land near 08:00. The workflow therefore fires many cheap **ticks** (21 cron lines) and lets each one decide what to do when it finally starts.
 
 Each tick first runs a tiny **gate** (`app/schedule_gate.py`). It takes a few seconds, needs no `pip install`, and reads the saved state and the Dhaka clock:
 
 | Dhaka time when the tick actually starts | Today's edition | What happens |
 |---|---|---|
-| before 05:00 | — | nothing (tonight's news is not in yet) |
-| 05:00–08:00 | not built | **build** it (collect, analyse, text + PDF) and **hold** it |
-| 05:00–08:00 | built, 08:00 more than 30 min away | nothing |
-| 07:30–08:00 | built (or built now) | the job **waits** and sends at **08:00** |
-| 08:00–22:00 | built, or not yet built | **send** (building first if needed) |
-| any | already sent, or 5 failed runs already today | nothing |
+| 21:00 (the evening before) – 07:15 | not sent | **overnight wait**: the `wait` job sleeps on GitHub's runner until **07:15**, then the briefing job builds the edition with the morning's news and sends it at **08:00** |
+| 07:15–08:00 | not sent | **build** now (or use the built edition), wait in the job, send at **08:00** |
+| 08:00–22:00 | not sent | **send** now, building first if needed (the fallback) |
+| any other time, or already sent, or 5 failed runs today | — | collect the feeds if due, otherwise nothing |
 
 The rows above, drawn as the desk clock.
 
@@ -608,29 +606,32 @@ The rows above, drawn as the desk clock.
 %%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#F4EFE6', 'primaryTextColor': '#1C1917', 'primaryBorderColor': '#6B4F3A', 'lineColor': '#6B4F3A', 'secondaryColor': '#E7D7C1', 'tertiaryColor': '#F7F3EB'}}}%%
 flowchart TD
     tick["A tick starts"] --> gate{"Dhaka time, and today's edition"}
-    gate -->|"before 05:00"| early["Nothing"]
-    gate -->|"05:00 to 08:00, not built"| hold["Build and hold"]
-    gate -->|"built, and 08:00 is over 30 min away"| held["Nothing"]
-    gate -->|"07:30 to 08:00, built"| wait["Wait, then send at 08:00"]
-    gate -->|"08:00 to 22:00"| send["Send, building first if needed"]
-    gate -->|"already sent, or 5 failed runs"| done["Nothing"]
+    gate -->|"21:00 to 07:15, not sent"| wait["Wait job sleeps until 07:15"]
+    wait -->|"over 5 h 30 min to go"| relay["Hand over to a fresh run"]
+    relay --> wait
+    wait -->|"07:15"| build["Build, wait, send at 08:00"]
+    gate -->|"07:15 to 08:00, not sent"| build
+    gate -->|"08:00 to 22:00, not sent"| send["Send now"]
+    gate -->|"otherwise"| collect["Collect feeds if due, else nothing"]
 ```
 
-- Ticks with nothing to do stop after the gate: no Python setup, no state commit, one billed Actions minute.
-- **Collecting through the day.** Feeds only show their newest ~10–60 items, so reading them once a morning missed most of the day's news. A tick with no briefing work instead runs `collect` (feeds into state, no AI calls) when the last collection is at least `schedule.collect_every_hours` (4) old. Three extra daytime ticks (13:07, 17:07, 21:07 Dhaka nominal) make sure that happens. Those runs also read new `/start` messages, so welcomes go out within a few hours.
+- **The overnight wait.** Any tick that lands between 21:00 and 07:15 starts it, so the edition no longer depends on a tick landing near 08:00. In December every night had at least two such ticks. GitHub stops a job after 6 hours, so a wait longer than `schedule.max_sleep_minutes` (5 h 30 min) **hands over**: the job starts a fresh run of the workflow in `relay` mode and stops, and that run waits the rest. A hand-over run also collects the feeds. Waits only happen in that window and only while the edition is unsent, so the chain always ends at 07:15, and a job that woke without having waited at least 30 minutes never hands over. One wait runs at a time; a later tick's wait queues behind it as a backup, and a newer backup replaces an older one, which then shows as **cancelled** in the Actions list. That is expected.
+- **Public repositories only.** Waiting keeps one GitHub runner busy for up to about 10 hours a night. On a public repository that costs nothing. On a private one it would use up the 2,000 free minutes a month within days, so the gate checks the repository's visibility and, when it isn't public, falls back to the old behaviour (build at the first tick after 05:00, send at 08:00 only if a tick lands within the hour before). The repository variable **`OVERNIGHT_WAIT`** overrides this: `off` stops overnight waits, `on` forces them.
+- **Freshness.** The edition is built at **07:15**, so it carries the night's and the morning's news, and the wait until 08:00 happens in the same job.
+- **Collecting through the day.** Feeds only show their newest ~10–60 items, so reading them once a morning missed most of the day's news. A tick with no other work runs `collect` (feeds into state, no AI calls) when the last collection is at least `schedule.collect_every_hours` (4) old. Those runs also read new `/start` messages, so welcomes go out within a few hours.
 - The edition is still sent **at most once per day**. The briefing job always reads the latest saved state (not the commit it was queued with), so a late or queued run cannot send it twice.
-- A persistent failure stops after `schedule.max_runs_per_day` (5) failed runs. A built edition gets twice that many tries to go out. Subscribers get a crash notice only on the day's last chance, or once it is 2+ hours past 08:00.
-- The gate writes a notice on every tick, for example `RUN: deliver the held edition [tick '7 21 * * *' started 02:11 UTC (08:11 local), 5 h 04 min after it was due]`. Runs record their lag in `state.json` (`schedule.days`). That is how you see how late GitHub is.
+- A persistent failure stops after `schedule.max_runs_per_day` (5) failed runs. A built edition gets twice that many tries to go out. A build after an overnight wait that crashes is reported to the owner at once.
+- The gate writes a notice on every tick, for example `WAIT: overnight wait: a job waits until the build time (07:15), then builds and sends at 08:00 [tick '37 21 * * *' started 22:02 UTC (04:02 local), …]`, and the wait job writes how long it waits and what it does next (`BUILD NOW`, `HAND OVER`, or `stop`). Runs record GitHub's lag in `state.json` (`schedule.days`).
+- Check that hand-overs work with the manual mode **`test-relay`**: it waits 20 seconds, then starts a `status` run (which changes nothing). If that `status` run appears under Actions, hand-overs work.
 - Times and limits live in `config/settings.toml` under `[schedule]`.
-- **Actions minutes:** about 21 gate minutes, ~5 one-minute collections, and ~10–35 minutes of briefing work and waiting a day, ≈ **1,100–1,800** of the 2,000 free minutes a month on a private repository. Lower `collect_every_hours` costs more. Set it to `0` to turn collection off.
 
-With GitHub alone, the briefing arrives at 08:00 when a tick lands in the half hour before 08:00 (normally every day, with ticks every 30 minutes). Otherwise it arrives on the first tick after 08:00. **For 08:00 every single day, add the free external trigger below.** Manual and API-started runs are not delayed the way scheduled ones are.
+With GitHub alone, the briefing now arrives at 08:00 whenever a tick lands between 21:00 and 07:15 and GitHub's API accepts the hand-over. If neither happens, it arrives on the first tick after 08:00. **The free external trigger below is still the most exact option**, and it needs no waiting job. Manual and API-started runs are not delayed the way scheduled ones are.
 
 If you sent a manual edition before the scheduled one and nothing new has appeared since, the scheduled run does not message anyone.
 
 ### Exact 08:00 with a free external trigger (recommended)
 
-[cron-job.org](https://cron-job.org) is free and fires on the minute. It calls GitHub's API to start the workflow in `deliver` mode. That run builds the edition if no tick has yet, waits until 08:00 if it is a little early, and sends it.
+[cron-job.org](https://cron-job.org) is free and fires on the minute. It calls GitHub's API to start the workflow in `deliver` mode. That run builds the edition (or uses the one already built), waits until 08:00, and sends it.
 
 1. **Create a GitHub token that can only start this workflow.**
    - GitHub → your avatar → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
@@ -640,7 +641,7 @@ If you sent a manual edition before the scheduled one and nothing new has appear
    - Generate, then copy the token (it starts with `github_pat_`).
 2. **Create the timer at cron-job.org.** Sign up (free), then **Create cronjob**:
    - **URL:** `https://api.github.com/repos/fr-ost/NEWSPAPER-ANALYZER/actions/workflows/daily-briefing.yml/dispatches` (use the repository's current name; if you rename it, update this URL)
-   - **Schedule:** every day at **07:45**, time zone **Asia/Dhaka**. If the edition is already built, the run waits and sends it at 08:00. If not, it builds it (3–5 minutes), then waits and sends it at 08:00.
+   - **Schedule:** every day at **07:15**, time zone **Asia/Dhaka**. The run builds the edition with the morning's news (3–5 minutes), then waits and sends it at 08:00. If an overnight wait is already building it, the run queues behind it and does nothing.
    - **Advanced → Request method:** `POST`
    - **Headers:**
      - `Authorization`: `Bearer github_pat_…your token…`
@@ -648,7 +649,7 @@ If you sent a manual edition before the scheduled one and nothing new has appear
      - `X-GitHub-Api-Version`: `2022-11-28`
    - **Request body:** `{"ref":"main","inputs":{"mode":"deliver"}}`
    - Save, then use **Test run**. GitHub returns **204 No Content** when it works, and a `deliver` run appears under Actions. That run does nothing if today's edition was already sent, so testing is safe.
-3. The GitHub ticks stay as backups. If cron-job.org is down, the next tick still sends the edition.
+3. The GitHub ticks and the overnight wait stay as backups. If cron-job.org is down, they still send the edition.
 
 The token can only start or read workflow runs in this one repository. It cannot read your code or secrets. If it leaks, delete it under Developer settings and make a new one.
 
@@ -729,8 +730,9 @@ Do not run `python -m app run`, `subscribers`, or `test-telegram` locally *and* 
 | Command | Effect |
 |---|---|
 | `python -m app run` | Register new subscribers, build today's edition, and deliver it (text + PDF). No-op if today's edition was already delivered. Skips building (no model calls, no cost) when nobody has subscribed. |
-| `python -m app run --hold` | Prepare today's edition and hold it until `edition.delivery_time` (08:00). A later run sends it. If 08:00 is at most `schedule.max_wait_minutes` (30) away, it waits and sends on time. After 08:00 it sends at once. Used by scheduled ticks and `deliver`. |
+| `python -m app run --hold` | Prepare today's edition and hold it until `edition.delivery_time` (08:00). If 08:00 is at most `schedule.max_wait_minutes` (60) away, it waits and sends on time; otherwise a later run sends it. After 08:00 it sends at once. Used by scheduled runs and `deliver`. |
 | `python3 -m app.schedule_gate check` | What a scheduled tick would do now. Standard library only. Reads `state/state.json`. Add `--now 2026-10-31T01:45:00+00:00` to try another time. |
+| `python3 -m app.schedule_gate sleep` / `wake --slept N` | The overnight wait job's two steps: sleep until the build time (at most `max_sleep_minutes`), then decide `go` / `handover` / stop. Both take `--now`. |
 | `python -m app run --manual` | Extra edition with whatever is new since the last one. Any number of times. The workflow's manual `live` mode uses this. |
 | `python -m app run --no-pdf` | Do not create or send the PDF. |
 | `python -m app run --dry-run` | Real feeds and a real model. **Never sends.** Uses `output/dry-run-state.json` (fresh each time), so production state is untouched. |
@@ -896,8 +898,11 @@ Edit and commit. Defaults below are the values in this repository.
 | `revision.weekly_stories` / `weekly_mcqs` | 15 / 10 | Size of the weekly revision. |
 | `revision.monthly_pdf` | true | Previous month's PDF on the 1st. |
 | `revision.keep_days` | 40 | Compact per-edition digests kept for the revisions. |
-| `schedule.prepare_from` / `deliver_until` | `05:00` / `22:00` | Window in which a tick may build or send. |
-| `schedule.max_wait_minutes` | 30 | A tick this close to 08:00 waits and sends on time. |
+| `schedule.build_lead_minutes` | 45 | The edition is built this long before 08:00 (07:15). |
+| `schedule.max_wait_minutes` | 60 | A run this close to 08:00 waits in the job and sends on time. |
+| `schedule.overnight_from` | `21:00` | Ticks from this time the evening before start an overnight wait (public repositories; `""` = off; the `OVERNIGHT_WAIT` variable overrides). |
+| `schedule.max_sleep_minutes` | 330 | Longest wait in one job before it hands over to a fresh run (GitHub stops jobs at 6 h). |
+| `schedule.prepare_from` / `deliver_until` | `05:00` / `22:00` | Without the overnight wait, the first tick after 05:00 builds; an edition unsent at 22:00 is skipped. |
 | `schedule.max_runs_per_day` | 5 | Failed runs today before ticks stop trying. |
 | `schedule.collect_every_hours` | 4 | Collection between briefings (no AI calls). `0` = off. |
 | `filters.exclude_url_paths` / `exclude_title_patterns` | sections list | Dropped before any AI call. |

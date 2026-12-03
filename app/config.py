@@ -55,11 +55,25 @@ class EditionConfig:
 class ScheduleConfig:
     """Scheduled-tick gate (see app/schedule_gate.py). Times are edition.timezone."""
 
-    # Ticks earlier than this do nothing: the morning's news isn't in yet.
+    # Without the overnight wait: ticks earlier than this do nothing (the
+    # morning's news isn't in yet); the first tick after it builds and holds.
     prepare_from: str = "05:00"
-    # A tick that finds the edition built this close to delivery_time waits in
-    # the job and sends it on time instead of relying on a later tick.
-    max_wait_minutes: int = 30
+    # The edition is built this many minutes before delivery_time, so it
+    # carries the morning's news; the job then waits and sends it on time.
+    build_lead_minutes: int = 45
+    # A run that finds the edition built (or builds it) this close to
+    # delivery_time waits in the job and sends it on time instead of relying
+    # on a later tick. Must be >= build_lead_minutes.
+    max_wait_minutes: int = 60
+    # Overnight wait (public repositories, whose Actions minutes are free): a
+    # tick from this time on (local, the evening before) starts a job that
+    # waits on GitHub's runner until the build time, so the edition no longer
+    # depends on a late tick landing near delivery_time. "" turns it off; the
+    # OVERNIGHT_WAIT repository variable ("off"/"on") overrides it.
+    overnight_from: str = "21:00"
+    # Longest wait in one job; a longer wait is handed over to a fresh run.
+    # GitHub stops a job after 6 hours.
+    max_sleep_minutes: int = 330
     # Outside the briefing, a tick collects feeds (and reads /start messages)
     # when the last collection is at least this old. Feeds only show their
     # newest ~10 items, so one read a day missed most of the news. 0 = off.
@@ -330,13 +344,24 @@ def load_settings(config_dir: Path | None = None, env: dict[str, str] | None = N
     if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", edition.delivery_time):
         raise ConfigError("edition.delivery_time must be HH:MM (24-hour)")
     schedule = _section(ScheduleConfig, data, "schedule")
-    for name in ("prepare_from", "deliver_until"):
+    for name in ("prepare_from", "deliver_until") + (("overnight_from",) if schedule.overnight_from else ()):
         if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", getattr(schedule, name)):
             raise ConfigError(f"schedule.{name} must be HH:MM (24-hour)")
     if not schedule.prepare_from < edition.delivery_time < schedule.deliver_until:
         raise ConfigError("Need schedule.prepare_from < edition.delivery_time < schedule.deliver_until")
-    if not (0 <= schedule.max_wait_minutes <= 30) or schedule.max_runs_per_day < 1:
-        raise ConfigError("schedule.max_wait_minutes must be 0-30 and schedule.max_runs_per_day >= 1")
+    if not (0 <= schedule.max_wait_minutes <= 90) or schedule.max_runs_per_day < 1:
+        raise ConfigError("schedule.max_wait_minutes must be 0-90 and schedule.max_runs_per_day >= 1")
+    if not (5 <= schedule.build_lead_minutes <= schedule.max_wait_minutes):
+        raise ConfigError("schedule.build_lead_minutes must be at least 5 and at most schedule.max_wait_minutes")
+    hh, mm = (int(x) for x in edition.delivery_time.split(":"))
+    build_minute = hh * 60 + mm - schedule.build_lead_minutes
+    if build_minute < 0:
+        raise ConfigError("schedule.build_lead_minutes reaches back before midnight")
+    build_hhmm = f"{build_minute // 60:02d}:{build_minute % 60:02d}"
+    if schedule.overnight_from and build_hhmm <= schedule.overnight_from <= edition.delivery_time:
+        raise ConfigError(f"schedule.overnight_from must be before the build time ({build_hhmm}) or after edition.delivery_time")
+    if not (30 <= schedule.max_sleep_minutes <= 340):
+        raise ConfigError("schedule.max_sleep_minutes must be 30-340 (GitHub stops a job after 6 hours)")
     invite = env.get("BOT_INVITE_CODE", "").strip()
     if invite and not re.fullmatch(r"[A-Za-z0-9_-]{8,64}", invite):
         raise ConfigError("BOT_INVITE_CODE must be 8-64 characters of A-Z, a-z, 0-9, _ or - (Telegram start-link rules)")

@@ -2,18 +2,24 @@ name: Daily BCS briefing
 
 on:
   schedule:
-    # GitHub cron is UTC (Asia/Dhaka = UTC+6, no DST). GitHub starts scheduled
-    # runs late: on this repository 4-6 hours late, by a different amount each
-    # day, so fixed run times can't hit 08:00. Instead the workflow fires a
-    # cheap "tick" every 30 minutes through the night and morning. Each tick
-    # runs a gate (app/schedule_gate.py, seconds) that reads the saved state
-    # and the Dhaka clock: it builds today's edition once a tick lands after
-    # 05:00, holds it, and releases it at 08:00 (a tick landing shortly before
-    # 08:00 waits in the job and sends on time). Ticks with nothing to do stop
-    # after the gate. The comments show each tick's nominal time; it usually
-    # starts hours later. The edition is still sent at most once a day.
-    # For an exact 08:00, also add the free external trigger in the README
-    # ("deliver" mode at 07:58): manual/API runs are not delayed.
+    # GitHub cron is UTC (Asia/Dhaka = UTC+6, no DST). GitHub starts this
+    # repository's scheduled runs hours late (4-6 h in November, 13-22 h in
+    # December, different every time), so no cron time can be trusted to land
+    # near 08:00. Instead many cheap "ticks" fire through the day; each runs a
+    # gate (app/schedule_gate.py, seconds) that reads the saved state and the
+    # Dhaka clock:
+    #   - from 21:00 until the build time (07:15) a tick starts an overnight
+    #     wait: the "wait" job sleeps on GitHub's runner until 07:15 (handing
+    #     over to a fresh run before GitHub's 6-hour job limit), then the
+    #     briefing job builds the edition with the morning's news and sends it
+    #     at 08:00 (public repositories only: their Actions minutes are free);
+    #   - 07:15-08:00: build now, wait in the job, send at 08:00;
+    #   - 08:00-22:00: send today's edition now if it hasn't gone out;
+    #   - otherwise collect the feeds (no AI calls) at most every 4 hours.
+    # The comments show each tick's nominal time; it usually starts hours
+    # later. The edition is still sent at most once a day.
+    # For an exact 08:00 without any waiting job, add the free external trigger
+    # in the README ("deliver" mode at 07:15): manual/API runs are not delayed.
     - cron: "7 18 * * *"   # 00:07 Dhaka
     - cron: "37 18 * * *"   # 00:37 Dhaka
     - cron: "7 19 * * *"   # 01:07 Dhaka
@@ -47,16 +53,19 @@ on:
           - offline         # sample data + mock model: no API calls at all
           - dry-run         # real feeds + real model (OpenAI, Gemini fallback), no Telegram, state untouched
           - live            # send now: an extra edition with anything new (any number of times a day)
-          - deliver         # today's scheduled edition: sent at 08:00 (waits if <=30 min early), at once if later
+          - deliver         # today's scheduled edition: sent at 08:00 (waits if <=60 min early), at once if later
           - subscribers     # register new /start and /stop now, list subscribers
           - test-telegram   # register new subscribers, send each a test message
           - collect         # read the feeds into state and answer /start (no AI calls)
           - verify-sources  # check every configured feed live
           - check-model     # check the OpenAI and Gemini model ids work with your keys
           - status          # print a summary of the saved state
+          - test-relay      # check the overnight wait can start its follow-up run (starts a 'status' run)
+          - relay           # overnight wait until 07:15, then build and send at 08:00 (started by the workflow itself)
 
-# Least privilege: the only write is committing state/state.json
-# (news history and the subscriber list).
+# Least privilege: the only write is committing the saved state (news
+# history and the encrypted subscriber list). The wait job may also start a
+# run of this workflow (actions: write) to hand over a long overnight wait.
 permissions:
   contents: write
 
@@ -72,6 +81,7 @@ jobs:
       run: ${{ steps.gate.outputs.run }}
       collect: ${{ steps.gate.outputs.collect }}
       notify: ${{ steps.gate.outputs.notify }}
+      sleep: ${{ steps.gate.outputs.sleep }}
       lag_minutes: ${{ steps.gate.outputs.lag_minutes }}
     steps:
       - name: Check out the latest saved state
@@ -79,30 +89,112 @@ jobs:
         with:
           # The branch tip, not the commit this (possibly hours-late) tick was queued at.
           ref: ${{ github.ref }}
+      - name: Check repository visibility
+        # Overnight waits only run on a public repository (free Actions minutes).
+        # Needs only the always-granted metadata permission.
+        id: repo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "visibility=$(gh api "repos/${GITHUB_REPOSITORY}" --jq .visibility 2>/dev/null || echo unknown)" >> "$GITHUB_OUTPUT"
       - name: Decide what this tick does
         id: gate
         env:
           TICK_CRON: ${{ github.event.schedule }}
+          REPO_VISIBILITY: ${{ steps.repo.outputs.visibility }}
+          # Optional repository variable: "off" stops overnight waits, "on" forces them.
+          OVERNIGHT_WAIT: ${{ vars.OVERNIGHT_WAIT }}
         # System Python, standard library only: no setup or pip install needed.
         run: python3 -m app.schedule_gate check
 
-  briefing:
+  wait:
+    # Overnight wait: sleep on GitHub's runner until the build time (07:15),
+    # then the briefing job below builds and sends at 08:00. GitHub stops a job
+    # after 6 hours, so a longer wait hands over to a fresh run of this
+    # workflow ("relay" mode) before it stops. Waits happen only between 21:00
+    # and 07:15 and only while the edition is unsent, so the chain always ends.
     needs: gate
-    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.gate.outputs.run == 'true' || needs.gate.outputs.collect == 'true') }}
+    if: ${{ !cancelled() && (needs.gate.outputs.sleep == 'true' || inputs.mode == 'relay' || inputs.mode == 'test-relay') }}
     runs-on: ubuntu-latest
-    # Building takes ~3-5 min; a run that lands just before 08:00 may wait up to
-    # schedule.max_wait_minutes (30) before sending; sending to a large public
-    # audience takes about 6-7 min per 1,000 subscribers.
-    timeout-minutes: 90
-    # Never let two runs touch state at the same time. Queued runs wait.
+    # schedule.max_sleep_minutes (at most 340) plus a few minutes to hand over.
+    timeout-minutes: 355
+    # One wait at a time. A later tick's wait queues behind it as a backup (a
+    # newer one replaces an older queued one, which shows as "cancelled").
     concurrency:
-      group: bcs-briefing-state
+      group: bcs-overnight-wait
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: write   # start the next run of this workflow (hand-over)
+    outputs:
+      go: ${{ steps.wake.outputs.go }}
+      handover: ${{ steps.wake.outputs.handover }}
+      relayed: ${{ steps.relay.outputs.relayed }}
+    steps:
+      - name: Check out the code and the latest saved state
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+      - name: Wait until the build time
+        id: sleep
+        env:
+          OVERNIGHT_WAIT: ${{ vars.OVERNIGHT_WAIT }}
+        run: python3 -m app.schedule_gate sleep ${{ inputs.mode == 'test-relay' && '--test' || '' }}
+      - name: Read the state saved meanwhile
+        run: |
+          git fetch --depth=1 origin "${GITHUB_REF_NAME}"
+          git checkout FETCH_HEAD -- state/state.json || echo "No saved state on ${GITHUB_REF_NAME}."
+      - name: Build now, hand over, or stop
+        id: wake
+        env:
+          OVERNIGHT_WAIT: ${{ vars.OVERNIGHT_WAIT }}
+        run: python3 -m app.schedule_gate wake --slept "${{ steps.sleep.outputs.slept }}" ${{ inputs.mode == 'test-relay' && '--test' || '' }}
+      - name: Hand over to a fresh run
+        id: relay
+        if: steps.wake.outputs.handover == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEXT_MODE: ${{ inputs.mode == 'test-relay' && 'status' || 'relay' }}
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/daily-briefing.yml/dispatches" \
+                 -f ref="${GITHUB_REF_NAME}" -f "inputs[mode]=${NEXT_MODE}"; then
+              echo "Started a fresh '${NEXT_MODE}' run of this workflow on ${GITHUB_REF_NAME}."
+              echo "relayed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "Could not start the next run (attempt ${attempt} of 5); retrying."
+            sleep $((attempt * 15))
+          done
+          echo "::error::Could not hand the overnight wait over to a fresh run (does the workflow have 'actions: write'?). The next tick starts a new wait; failing that, the first tick after 08:00 sends the edition."
+          exit 1
+
+  briefing:
+    needs: [gate, wait]
+    # Runs right away for manual/API runs and for ticks with work now; after an
+    # overnight wait, at the build time (or, on a hand-over, to collect feeds).
+    if: >-
+      ${{ !cancelled() && (
+        needs.wait.outputs.go == 'true' ||
+        (needs.wait.outputs.handover == 'true' && inputs.mode != 'test-relay') ||
+        (github.event_name == 'schedule' && needs.gate.outputs.sleep != 'true' && (needs.gate.outputs.run == 'true' || needs.gate.outputs.collect == 'true')) ||
+        (github.event_name == 'workflow_dispatch' && inputs.mode != 'relay' && inputs.mode != 'test-relay')
+      ) }}
+    runs-on: ubuntu-latest
+    # Building takes ~3-5 min; a run that builds before 08:00 waits up to
+    # schedule.max_wait_minutes (60) before sending; sending to a large public
+    # audience takes about 6-7 min per 1,000 subscribers.
+    timeout-minutes: 120
+    # Never let two runs touch the saved state at the same time: queued runs
+    # wait. Read-only modes don't queue (and never displace a queued delivery).
+    concurrency:
+      group: ${{ github.event_name == 'workflow_dispatch' && contains(fromJSON('["offline", "dry-run", "verify-sources", "check-model", "status"]'), inputs.mode) && format('bcs-readonly-{0}', github.run_id) || 'bcs-briefing-state' }}
       cancel-in-progress: false
     env:
-      MODE: ${{ github.event_name == 'schedule' && (needs.gate.outputs.run == 'true' && 'scheduled' || 'collect') || inputs.mode }}
-      # Crash notices to subscribers: scheduled runs only on the day's last chance
-      # (decided by the gate); manual/external runs always.
-      NOTIFY_ON_FAILURE: ${{ github.event_name != 'schedule' || needs.gate.outputs.notify == 'true' }}
+      MODE: ${{ needs.wait.outputs.go == 'true' && 'scheduled' || needs.wait.outputs.handover == 'true' && 'collect' || github.event_name == 'schedule' && (needs.gate.outputs.run == 'true' && 'scheduled' || 'collect') || inputs.mode }}
+      # Crash notices (to the owner; to subscribers only when no owner chat is
+      # set): manual/external runs and builds after an overnight wait always;
+      # other scheduled runs only on the day's last chance (decided by the gate).
+      NOTIFY_ON_FAILURE: ${{ github.event_name != 'schedule' || needs.gate.outputs.notify == 'true' || needs.wait.outputs.go == 'true' }}
       PIPELINE_MODES: " scheduled deliver live dry-run offline "
       PYTHONUNBUFFERED: "1"
     steps:
@@ -165,8 +257,8 @@ jobs:
           TELE_OWNER_CHAT_ID: ${{ vars.TELE_OWNER_CHAT_ID }}
         run: |
           case "$MODE" in
-            scheduled)      python -m app run --hold ;;   # tick: build + hold, or send at/after 08:00
-            deliver)        python -m app run --hold ;;   # same, on demand (external 07:58 trigger)
+            scheduled)      python -m app run --hold ;;   # build (07:15+), wait, send at 08:00; at once if later
+            deliver)        python -m app run --hold ;;   # same, on demand (external 07:15 trigger)
             live)           python -m app run --manual ;; # manual: extra edition with anything new
             dry-run)        python -m app run --dry-run ;;
             offline)        python -m app run --offline ;;

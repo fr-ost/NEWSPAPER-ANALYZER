@@ -17,14 +17,27 @@ freshness_hours = 36
 mcq_count = 3
 
 [schedule]
-# GitHub starts scheduled workflows late (here 4-6 hours, varying), so the
-# workflow fires a cheap "tick" every 30 minutes through the night and this
-# gate decides what each tick does (app/schedule_gate.py). Local times.
-# Ticks before this time do nothing (the morning's news isn't in yet).
+# GitHub starts this repository's scheduled workflows hours late (4-6 h in
+# November, 13-22 h in December, varying), so the workflow fires many cheap
+# "ticks" and this gate decides what each one does (app/schedule_gate.py).
+# Local times (edition.timezone).
+# The edition is built this many minutes before delivery_time (07:15 for
+# 08:00), so it carries the morning's news; the job then waits and sends it.
+build_lead_minutes = 45
+# A run that builds the edition (or finds it built) this close to
+# delivery_time waits in the job and sends on time. >= build_lead_minutes.
+max_wait_minutes = 60
+# Overnight wait (public repository only: its Actions minutes are free): a
+# tick from this time the evening before starts a job that sleeps on GitHub's
+# runner until the build time, so delivery no longer depends on a (late) tick
+# landing near 08:00. Waits longer than max_sleep_minutes hand over to a fresh
+# run (GitHub stops a job after 6 hours). "" turns it off; the OVERNIGHT_WAIT
+# repository variable ("off" / "on") overrides this without a code change.
+overnight_from = "21:00"
+max_sleep_minutes = 330
+# Without the overnight wait: ticks before this time do nothing (the morning's
+# news isn't in yet); the first tick after it builds and holds the edition.
 prepare_from = "05:00"
-# A tick landing this close to delivery_time waits and sends on time. Matches
-# the 30-minute tick spacing, so some tick always lands inside the window.
-max_wait_minutes = 30
 # If today's edition still hasn't gone out by this time, skip it.
 deliver_until = "22:00"
 # A persistent failure stops after this many failed runs in a day.
