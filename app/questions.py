@@ -619,13 +619,16 @@ def _index(value: object) -> int | None:
         return None
     if isinstance(value, int):
         return value
-    if isinstance(value, str) and value.strip().isdigit():
+    if isinstance(value, str) and value.strip().isdecimal():  # not '²', which int() refuses
         return int(value.strip())
     return None
 
 
 def _indices(value: object) -> set[int] | None:
-    """The 'defensible' indices (a list, or one bare index); None if unreadable."""
+    """The 'defensible' indices (a list, one bare index, or a list written as
+    a string, "[0, 2]"); None if unreadable."""
+    if isinstance(value, str) and re.fullmatch(r"\s*(?:\[\s*(?:\d+(?:\s*,\s*\d+)*)?\s*\]|\d+(?:\s*,\s*\d+)*)\s*", value, re.ASCII):
+        value = re.findall(r"\d+", value)
     found = {_index(v) for v in (value if isinstance(value, list) else [value])}
     return None if None in found else found
 

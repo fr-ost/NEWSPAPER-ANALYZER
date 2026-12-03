@@ -699,6 +699,8 @@ KEYS = [{"answer_index": 0}, {"answer_index": 3}, {"answer_index": 1}]
     lambda i, k: {"id": f"q{i}", "answer_index": k, "defensible": [k], "sure": True},  # 'supported' left out
     lambda i, k: {"id": f"q{i}", "answer_index": k, "supported": "true", "sure": "true"},  # 'defensible' left out
     lambda i, k: {"id": f"q{i}", "answer_index": k + 1, "defensible": [k + 1], "supported": True, "sure": True},  # from 1
+    lambda i, k: {"id": f"q{i}", "answer_index": k, "defensible": f"[{k}]", "supported": True, "sure": True},  # a string
+    lambda i, k: {"id": f"q{i}", "answer_index": k, "defensible": "[]", "supported": True, "sure": True},
 ])
 def test_answer_key_check_reads_format_slips_as_meant(entry):
     """A systematic slip in the check's reply once emptied both quizzes (review of 12-04)."""
@@ -724,6 +726,7 @@ def test_answer_key_check_still_rejects_what_it_disputes():
 @pytest.mark.parametrize("reply", [
     {"answers": [{"id": "x", "answer_index": 0}]}, {"answers": [{"id": "q1", "answer_index": None}]}, {"answers": []},
     {"answers": [_key_ok(7)]},  # ids that are not on the shortlist
+    {"answers": [{"id": "q1", "answer_index": "²"}]},  # a digit int() refuses: unreadable, not a crash
 ])
 def test_an_answer_key_reply_with_nothing_usable_is_an_invalid_response(reply):
     with pytest.raises(InvalidResponseError):
