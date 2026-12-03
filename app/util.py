@@ -198,12 +198,17 @@ _MEASURES = [
     (re.compile(rf"{_AMOUNT}\s*(?:MW|megawatts?)(?![A-Za-z])"), "মেগাওয়াট"),
 ]
 # Bangladesh's fiscal year runs July-June: FY26 is 2025-26.
-_FY = re.compile(r"\bFY\s?'?(\d{4}|\d{2})(?!\d)(?:\s?[-–/]\s?(\d{4}|\d{2})(?!\d))?(\s*অর্থবছর)?")
+_FY = re.compile(
+    r"\bFY\s?'?(\d{4}|\d{2})(?!\d)(?:\s?[-–/]\s?(\d{4}|\d{2})(?!\d))?"
+    r"(\s*অর্থবছর|[-\s]?(?:এর|এ)(?![\u0980-\u09FF]))?"
+)
+_FY_SUFFIX = {"এর": " অর্থবছরের", "এ": " অর্থবছরে"}
 _ASCII_RUN = re.compile(r"[0-9]+")
 
 
 def _fy(m: re.Match) -> str:
-    a, b, word = m.group(1), m.group(2), m.group(3) or " অর্থবছর"
+    a, b, tail = m.group(1), m.group(2), m.group(3) or ""
+    word = _FY_SUFFIX.get(tail.lstrip("- "), tail if "অর্থবছর" in tail else " অর্থবছর")
     start = int(a) if len(a) == 4 else 2000 + int(a)
     if b:  # FY2025-26 / FY25-26: the first year is the start
         end = int(b[-2:])

@@ -41,9 +41,10 @@ _RELATIVE_TIME = _rx(
     r"আজ[ ,।]|গতকাল|আগামীকাল|(?:শনি|রবি|রোব|সোম|মঙ্গল|বুধ|বৃহস্পতি|শুক্র)বার|চলতি (?:বছর|মাস)"
     r"|গত (?:বছর|মাস|সপ্তাহ)|এ বছর|টার দিকে"
 )
-# Not durable knowledge: procedure, casualty counts, what someone said, forecasts and hedges.
+# Not durable knowledge: procedure, one person's age (not an age group such as ১০-২৪), casualty
+# counts, what someone said, forecasts and hedges.
 _NOT_DURABLE = _rx(
-    r"পৃষ্ঠা|সাক্ষাৎকার|নমুনা|বছর বয়সী|ভোট দেন|নিহত|আহত|নিখোঁজ|বাস্তুচ্যুত|বলেছেন|বলেছে|বলেন|জানিয়েছে"
+    r"পৃষ্ঠা|সাক্ষাৎকার|নমুনা|(?<![\d০-৯\-–])[\d০-৯]+ বছর বয়সী|ভোট দেন|নিহত|আহত|নিখোঁজ|বাস্তুচ্যুত|বলেছেন|বলেছে|বলেন|জানিয়েছে"
     r"|জানান|দাবি|অভিযোগ|আশঙ্কা|সূত্র(?!পাত)|মন্তব্য|বর্ণনা করা হয়েছে|হতে পারে|পারত|প্রাক্কলন|পূর্বাভাস"
     r"|অনুমান|আশা কর"
 )
@@ -51,7 +52,7 @@ _NOT_DURABLE = _rx(
 _DEICTIC_START = _rx(r"^(?:এটি|এটা|এই |এ |এতে|তিনি|তারা|তাঁরা|তাদের|তাঁদের|তাঁর|তার |বিষয়টি|ঘটনাটি|ওই|উক্ত)")
 _NO_COMMENT = _rx(r"মন্তব্য করেনি|মন্তব্য করেননি|মন্তব্য পাওয়া যায়নি|সাড়া দেয়নি|সাড়া দেননি|মন্তব্য করতে রাজি")
 _YEAR_ANY = re.compile(r"(?<!\d)(?:1[89]|2[01])\d\d(?!\d)")
-_BRACKETS = re.compile(r"\([^)]*\)")
+_BRACKETS = re.compile(r"\([^)]*\)|\[[^\]]*\]")
 _LATIN_WORD = re.compile(r"(?<![A-Za-z])[a-z][a-z'-]{2,}(?![A-Za-z])")
 _GROUPED = re.compile(r"\d+(?:,\d+)+")
 _GROUPING_OK = re.compile(r"\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3}")  # 1,234,567 or 12,34,567

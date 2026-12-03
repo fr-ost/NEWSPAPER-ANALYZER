@@ -8,6 +8,7 @@ import random
 import re
 from dataclasses import dataclass, field
 
+from .analysis import standalone
 from .config import SUBJECTS
 from .grounding import clean_model_text
 from .llm import InvalidResponseError, LLMClient, LLMRequest
@@ -69,8 +70,10 @@ def build_fact_pool(stories: list[dict]) -> list[dict]:
     per_story: list[list[dict]] = []
     for story in stories:
         note = story["analysis"]
-        prelims = [f for f in note["key_facts"] if f.get("prelims")]
-        others = [f for f in note["key_facts"] if not f.get("prelims")]
+        # A fact with "আজ" or "তিনি" in it gives a wrong or unanswerable question out of context.
+        usable = [f for f in note["key_facts"] if standalone(f["fact"])]
+        prelims = [f for f in usable if f.get("prelims")]
+        others = [f for f in usable if not f.get("prelims")]
         article = (prelims + others)[:ARTICLE_FACTS_PER_STORY]
         gk = (note.get("static_gk") or [])[:GK_FACTS_PER_STORY]
         # Alternate the story's best article facts with its verified GK, so the

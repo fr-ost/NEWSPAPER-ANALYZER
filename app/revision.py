@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 from datetime import date, timedelta
 
+from .analysis import standalone
 from .config import SUBJECTS
 from .render import OPTION_LABELS, bn_date, bn_month, bn_num, esc, link
 
@@ -21,9 +22,16 @@ FACTS_PER_STORY = 3
 GK_PER_STORY = 2
 
 
+def _standalone(facts: list[str]) -> list[str]:
+    """Facts that still read correctly a week later ("আজ", "তিনি" don't).
+    Applied when reading too, so digests saved before this check are cleaned."""
+    return [f for f in facts if isinstance(f, str) and standalone(f)]
+
+
 def digest_story(story: dict) -> dict:
     note = story["analysis"]
-    facts = [f["fact"] for f in note.get("key_facts", []) if f.get("prelims")] or [f["fact"] for f in note.get("key_facts", [])][:2]
+    key_facts = [f for f in note.get("key_facts", []) if standalone(f["fact"])]
+    facts = [f["fact"] for f in key_facts if f.get("prelims")] or [f["fact"] for f in key_facts][:2]
     return {
         "h": note["headline_bn"],
         "topic": note.get("syllabus_label") or note.get("syllabus_topic") or "",
@@ -75,7 +83,7 @@ def weekly_fact_pool(entries: list[tuple[str, dict]], limit: int = 40) -> list[d
     for depth in range(max(FACTS_PER_STORY, GK_PER_STORY)):
         for day, s in entries:
             story_id = "w" + hashlib.sha256((day + s["h"]).encode("utf-8")).hexdigest()[:10]
-            for basis, items in (("article", s.get("f", [])), ("gk", s.get("g", []))):
+            for basis, items in (("article", _standalone(s.get("f", []))), ("gk", s.get("g", []))):
                 if depth < len(items) and len(pool) < limit:
                     pool.append(
                         {
@@ -105,7 +113,7 @@ def render_weekly(entries: list[tuple[str, dict]], first: date, last: date, mcqs
     sections = ["\n".join(lines)]
     for i, (day, s) in enumerate(entries, start=1):
         block = [f"<b>{bn_num(i)}. {esc(s['h'])}</b> <i>({bn_date(date.fromisoformat(day))})</i>"]
-        block.extend(f"• {esc(f)}" for f in s.get("f", []))
+        block.extend(f"• {esc(f)}" for f in _standalone(s.get("f", [])))
         block.extend(f"• 📚 {esc(g)}" for g in s.get("g", []))
         sections.append("\n".join(block))
     if mcqs:
@@ -141,7 +149,7 @@ def render_monthly_pdf_html(month: str, entries: list[tuple[str, dict]], css: st
     for subject in order:
         body.append(f'<h2 class="section-title">{esc(SUBJECTS.get(subject, "অন্যান্য"))}</h2>')
         for day, s in by_subject[subject]:
-            items = "".join(f"<li>{esc(f)}</li>" for f in s.get("f", [])) + "".join(f"<li>📚 {esc(g)}</li>" for g in s.get("g", []))
+            items = "".join(f"<li>{esc(f)}</li>" for f in _standalone(s.get("f", []))) + "".join(f"<li>📚 {esc(g)}</li>" for g in s.get("g", []))
             source = f' · {link(s["u"], s.get("src") or "সূত্র")}' if s.get("u") else ""
             body.append(
                 f'<section class="story"><h3>{esc(s["h"])}</h3>'

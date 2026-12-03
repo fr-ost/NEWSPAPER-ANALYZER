@@ -96,6 +96,9 @@ def test_bengali_figures_and_dated_facts_survive_validation(profile):
     ("সমন্বিত খাদ্যনিরাপত্তা স্তর শ্রেণিবিন্যাস (Integrated Food Security Phase Classification) প্রকাশিত", "other", True),
     ("বিশ্বব্যাংকের পূর্বাভাস অনুযায়ী প্রবৃদ্ধি ৪.৮ শতাংশ", "number", False),
     ("বুধ গ্রহের কক্ষপথে প্রবেশ করেছে বেপিকলম্বো", "other", True),  # বুধ the planet, not বুধবার
+    ("বাংলাদেশের জনসংখ্যার ২৮ শতাংশ ১০-২৪ বছর বয়সী", "number", True),  # an age group is data
+    ("৪৫ বছর বয়সী এক ব্যক্তি গ্রেপ্তার", "other", False),  # one person's age is not
+    ("গ্রহাণু প্রতিরক্ষা [planetary defence] মিশনের প্রথম পর্যায় শেষ", "other", True),
 ])
 def test_prelims_flag_only_for_durable_standalone_facts(text, kind, ok):
     assert prelims_ok(text, kind) is ok
@@ -201,6 +204,7 @@ def test_no_meta_text_or_topic_ids_reach_readers(profile):
     ("মূল্যস্ফীতি 32.78 percent", "মূল্যস্ফীতি ৩২.৭৮ শতাংশ"),
     ("FY25 বাজেট", "২০২৪-২৫ অর্থবছর বাজেট"),
     ("FY2025-26 অর্থবছরে", "২০২৫-২৬ অর্থবছরে"),
+    ("FY26-এর লক্ষ্য", "২০২৫-২৬ অর্থবছরের লক্ষ্য"),
     ("Tk ২২,২১৩ কোটির প্রকল্প", "২২,২১৩ কোটি টাকার প্রকল্প"),
     ("১৫০ yards এর মধ্যে", "১৫০ গজ এর মধ্যে"),
     ("১৭,000 জন", "১৭,০০০ জন"),
@@ -216,3 +220,21 @@ def test_facts_are_written_in_bengali_digits_and_units(profile):
     note = validate(raw_note([english]), profile)
     assert note["key_facts"][0]["fact"] == "চলমান ঋণ ১৮.৫৬ লাখ কোটি টাকা"
     assert note["key_facts"][0]["evidence"] == LOANS["evidence"]  # the quote stays verbatim
+
+
+def test_quiz_and_weekly_revision_skip_facts_that_do_not_stand_alone():
+    from datetime import date
+
+    from app.questions import build_fact_pool
+    from app.revision import digest_story, render_weekly, weekly_fact_pool
+
+    relative, dated = "আজ নিরাপত্তা পরিষদ জরুরি বৈঠক করবে", "২০২৬ সালের নভেম্বরে রপ্তানি ৪ বিলিয়ন ডলার"
+    story = {"event_id": "e1", "primary_url": "https://example.com/a", "primary_source": "X",
+             "analysis": {"headline_bn": "h", "categories": ["economy"], "key_facts": [
+                 {"fact": relative, "evidence": "x", "prelims": True}, {"fact": dated, "evidence": "y", "prelims": True}]}}
+    assert [f["fact"] for f in build_fact_pool([story])] == [dated]
+    assert digest_story(story)["f"] == [dated]
+    # Digests saved before the check are cleaned when read.
+    old = [("2026-11-25", {"h": "h", "f": [relative, dated], "g": [], "score": 9})]
+    assert relative not in "\n".join(render_weekly(old, date(2026, 11, 22), date(2026, 11, 28), []))
+    assert [f["fact"] for f in weekly_fact_pool(old)] == [dated]
