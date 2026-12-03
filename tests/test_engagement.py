@@ -83,6 +83,11 @@ def test_poll_votes_are_recorded_and_reported(full):
     assert "Quiz: 3/4 answers correct (75%)" in report and "Most useful" in report and "2 — ১." in report
 
 
+def test_the_health_report_skips_a_damaged_digest(full):
+    state = {"digest": {"a": "x", "b": {"date": None}, "c": {"date": NOW.date().isoformat(), "stories": [{"h": "x", "g": ["জিকে"]}, "y"]}}}
+    assert "Static GK: 1/1 stories had verified GK" in health_report(state, NOW.date(), full)
+
+
 def test_channel_gets_every_item_and_its_failure_never_blocks_subscribers(full):
     with_channel = replace(full, telegram=replace(full.telegram, channel_id="@bcs_test_ch"))
     tg = FakeTelegram(subscribers=2)

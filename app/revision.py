@@ -89,8 +89,9 @@ def _nfc_rx(pattern: str, flags: int = 0) -> re.Pattern:
 # turns (the December monthly goes out on 1 January; "আগামী জানুয়ারি" in a
 # December story is then this month, or a year away).
 _PERIOD = r"(?:সপ্তাহ|মাস|বছর)(?:ে|ের|েই|েরই|টি|টিতে|জুড়ে|ব্যাপী)?"
+# A stated year keeps it true ("আগামী জানুয়ারি ২০২৭ থেকে").
 _NEXT_MONTH = (r"আগামী\s+(?:জানুয়ারি|ফেব্রুয়ারি|মার্চ|এপ্রিল|মে|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর)"
-               r"(?:ে|ের|র|েই|রই|তে)?")
+               r"(?:ে|ের|র|েই|রই|তে|তেই|য়ে|য়ের|য়েই)?(?![ঀ-৿])(?!\s*,?\s*[০-৯0-9]{4})")
 _RELATIVE_WORD = _nfc_rx(
     rf"(?<![{_BN}])(?:আজ(?:কের|কে)?|গতকাল(?:ের|কের|কে)?|আগামীকাল(?:ের|কের|কে)?|(?:এই|এ|চলতি|আগামী|গত)\s+{_PERIOD}"
     rf"|{_NEXT_MONTH})(?![{_BN}])"
@@ -108,6 +109,10 @@ _ENGLISH_UNIT = re.compile(r"(?<![A-Za-z])(?:Tk|crore|lakh|million|billion|trill
 # once a newer one says what happened (the ICJ's ruling, the High Court's stay).
 _PROSPECTIVE = _nfc_rx(rf"(?:[{_BN}]বেন?|যাচ্ছেন?|হচ্ছে|পারেন?)\s*[।.!]?\s*$")
 _ASIDE = re.compile(r"\([^)]*\)|\[[^\]]*\]")
+# A capitalised word (a name: 'Bank Resolution Act', 'Meta') and a quoted title
+# ('‘The End of Everything’') are not English left in a Bengali fact.
+_NAME_WORD = re.compile(r"(?<![A-Za-z])[A-Z][A-Za-z0-9&.'’-]*")
+_QUOTED = re.compile(r"[‘“][^’”]*[’”]|'[^']*'|\"[^\"]*\"")
 # A figure and the percent sign or word after it (in util.fold_number_words
 # output, where Bengali digits are ASCII and place-value words are folded).
 _FIGURE = re.compile(r"(\d+(?:[.,]\d+)*)(\s*(?:%|percent\b|per\s+cent\b|শতাংশ))?", re.I)
@@ -284,11 +289,25 @@ def record_digest(state: dict, edition: dict, stories: list[dict], keep_days: in
     if not stories:
         return
     day = edition.get("edition_date") or edition["date"][:10]
-    digests = state.setdefault("digest", {})
+    if not isinstance(state.get("digest"), dict):
+        state["digest"] = {}
+    digests = state["digest"]
     digests[edition["date"]] = {"date": day, "stories": [digest_story(s) for s in stories]}
     cutoff = (date.fromisoformat(day) - timedelta(days=keep_days)).isoformat()
-    for key in [k for k, v in digests.items() if (v.get("date") or "") < cutoff]:
+    # A damaged record (no date, not a record) goes too: nothing can read it.
+    for key in [k for k, v in digests.items() if not (isinstance(v, dict) and _iso_day(v.get("date"))) or v["date"] < cutoff]:
         del digests[key]
+
+
+def _iso_day(value: object) -> bool:
+    """A YYYY-MM-DD date, as every digest record stores it."""
+    if not (isinstance(value, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value)):
+        return False
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
 
 
 def entries_between(state: dict, first: date, last: date) -> list[tuple[str, dict]]:
@@ -296,7 +315,7 @@ def entries_between(state: dict, first: date, last: date) -> list[tuple[str, dic
     damaged record is skipped: it is read before the guarded weekly code (GK
     memory, the monthly PDF), so it would otherwise stop every edition."""
     digests = state.get("digest") if isinstance(state.get("digest"), dict) else {}
-    records = [(key, d) for key, d in digests.items() if isinstance(d, dict) and isinstance(d.get("date"), str)]
+    records = [(key, d) for key, d in digests.items() if isinstance(d, dict) and _iso_day(d.get("date"))]
     out = []
     for _key, d in sorted(records, key=lambda kv: (kv[1]["date"], str(kv[0]))):
         day = d["date"]
@@ -323,10 +342,12 @@ def _english_leftover(text: str) -> bool:
     MAX_LATIN_SHARE of its letters Latin, or, outside brackets, an English
     number or currency word (Tk, crore, million, percent ...) or two
     lowercase English words (the rule analysis.prelims_ok applies to new
-    facts). Acronyms and names (ICJ, COP31, Meta) and a bracketed English
-    aside are fine."""
+    facts). Acronyms and names (ICJ, COP31, Meta, Bank Resolution Act), a
+    quoted title and a bracketed English aside are fine: the share is
+    measured without them (the Booker winner's novel was dropped)."""
     bare = _ASIDE.sub(" ", text)
-    return _latin_share(text) > MAX_LATIN_SHARE or bool(_ENGLISH_UNIT.search(bare)) or len(_LATIN_WORD.findall(bare)) >= 2
+    plain = _NAME_WORD.sub(" ", _QUOTED.sub(" ", bare))
+    return _latin_share(plain) > MAX_LATIN_SHARE or bool(_ENGLISH_UNIT.search(bare)) or len(_LATIN_WORD.findall(bare)) >= 2
 
 
 def weekly_facts(facts: object) -> list[str]:
@@ -774,12 +795,13 @@ def render_monthly_pdf_html(
     re-checked as of ``today`` (default: the newest entry's date)."""
     if today is None:
         today = max((date.fromisoformat(day) for day, _s in entries), default=date.today())
+    shown = [(day, s) for day, s in entries if _text(s.get("h"))]  # a damaged story has no headline
     by_subject: dict[str, list[tuple[str, dict]]] = {}
-    for day, s in entries:
-        by_subject.setdefault(s.get("subject") or "", []).append((day, s))
+    for day, s in shown:
+        by_subject.setdefault(_subject(s), []).append((day, s))
     body = [
         '<header class="masthead"><div><h1>মাসিক কারেন্ট অ্যাফেয়ার্স সংকলন</h1>'
-        f'<div class="meta">{bn_month(month)} · {bn_num(len(entries))}টি খবর</div></div></header>',
+        f'<div class="meta">{bn_month(month)} · {bn_num(len(shown))}টি খবর</div></div></header>',
         '<div class="notice info">প্রতিদিনের ব্রিফিংয়ে পাঠানো খবরের মনে রাখার তথ্য (প্রতিবেদন থেকে) ও 📚 প্রাসঙ্গিক সাধারণ জ্ঞান '
         f"({esc(GK_NOTE)})। গুরুত্বপূর্ণ তথ্য মূল সূত্রে মিলিয়ে নিন।</div>",
     ]
@@ -789,11 +811,12 @@ def render_monthly_pdf_html(
         for day, s in by_subject[subject]:
             gk = "".join(f"<li>📚 {esc(g[0])}</li>" for g in checked_gk(s, today, lookup))
             items = "".join(f"<li>{esc(f)}</li>" for f in weekly_facts(s.get("f", []))) + gk
-            source = f' · {link(s["u"], s.get("src") or "সূত্র")}' if s.get("u") else ""
+            source = f' · {link(_text(s.get("u")), _text(s.get("src")) or "সূত্র")}' if _text(s.get("u")) else ""
             body.append(
-                f'<section class="story"><h3>{esc(s["h"])}</h3>'
-                f'<div class="tags">{bn_date(date.fromisoformat(day))} · {esc(s.get("topic", ""))}{source}</div>'
-                f"<ul>{items}</ul></section>"
+                f'<section class="story"><h3>{esc(_text(s.get("h")))}</h3>'
+                f'<div class="tags">{bn_date(date.fromisoformat(day))} · {esc(_text(s.get("topic")))}{source}</div>'
+                + (f"<ul>{items}</ul>" if items else "")  # the headline alone still tells the story
+                + "</section>"
             )
     csp = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:"
     return (

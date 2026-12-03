@@ -204,9 +204,11 @@ _EN_UNITS = (
 _BN_UNITS = r"লাখ\s*কোটি|হাজার\s*কোটি|কোটি|লাখ(?!\s*কোটি)|হাজার(?!\s*কোটি)|ট্রিলিয়ন|বিলিয়ন|মিলিয়ন"
 # A money amount in parts ('Tk 6 lakh 27 thousand', 'Tk 5 crore 50 lakh') is
 # left as written: the currency word would land inside it.
+# Not across a line break, and only a whole unit word ('১০ কোটিপতি' is a count
+# of people); a unit with a case ending ends its amount ('Tk 500 কোটির 200 কোটি').
 _THEN_FIGURE = (
-    r"(?!\s*[0-9০-৯][0-9০-৯,.]*\s*(?:la(?:kh|c)|crore|thousand|hundred|trillion|billion|million"
-    r"|লাখ|কোটি|হাজার|ট্রিলিয়ন|বিলিয়ন|মিলিয়ন))"
+    r"(?![^\S\r\n]*[0-9০-৯][0-9০-৯,.]*[^\S\r\n]*(?:(?:la(?:kh|c)|crore|thousand|hundred|trillion|billion|million)s?"
+    r"(?![A-Za-z])|(?:লাখ|কোটি|হাজার|ট্রিলিয়ন|বিলিয়ন|মিলিয়ন)(?:েরও|ের|ে|রও|র|তে)?(?![\u0980-\u09FF])))"
 )
 # English unit words end at a non-letter ('$400m' and '$7.25b' only when
 # attached; not 'Tk17k', whose figure would read 17000 after the change); a
@@ -216,7 +218,7 @@ _THEN_FIGURE = (
 # look-aheads.
 _UNIT = (
     rf"(?:\s*(?P<en>{_EN_UNITS})(?![A-Za-z]){_THEN_FIGURE}|(?P<abbr>[mb])(?![A-Za-z])"
-    rf"|\s*(?P<bn>{_BN_UNITS})(?P<gen>েরও|ের|ে|রও|র|তে)?(?![\u0980-\u09FF]){_THEN_FIGURE})"
+    rf"|\s*(?P<bn>{_BN_UNITS})(?:(?P<gen>েরও|ের|ে|রও|র|তে)(?![\u0980-\u09FF])|(?![\u0980-\u09FF]){_THEN_FIGURE}))"
 )
 # A money figure is converted only when the amount ends there: an unknown
 # multiplier ('$1.3tr', 'Tk 10-lakh'), a Bengali unit with another ending, or
@@ -252,7 +254,7 @@ _BARE_UNIT = re.compile(rf"{_INSIDE_NUMBER}(?P<n>{_NUM})\s*(?P<en>{_EN_UNITS})(?
 _AMOUNT = rf"{_INSIDE_NUMBER}(?P<n>{_NUM}(?:\s*(?:{_BN_UNITS}))?)"  # "2.5 মিলিয়ন tonnes" after the unit pass
 # A case ending after a hyphen ('১৭%-এ', '45 percent-এর') joins the unit word,
 # which ends in a consonant in every measure below: '১৭ শতাংশে', '৪৫ শতাংশের'.
-_MEASURE_TAIL = r"(?:[-–](?P<hgen>এরও|এর|এ|তে|রও|র)(?![\u0980-\u09FF]))?"
+_MEASURE_TAIL = r"(?:[-–](?P<hgen>এরও|এর|এ|তে|রও|র)(?![\u0980-\u09FFA-Za-z0-9$]))?"  # not glued to more text
 _MEASURE_CASE = {"এরও": "েরও", "এর": "ের", "এ": "ে", "তে": "ে", "রও": "েরও", "র": "ের"}
 _MEASURES = [
     (re.compile(rf"{_AMOUNT}\s*percentage points?(?![A-Za-z]){_MEASURE_TAIL}", re.I), "শতাংশ পয়েন্ট"),

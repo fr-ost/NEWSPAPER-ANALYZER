@@ -1641,7 +1641,7 @@ def health_report(state: dict, today: date, settings) -> str:
     col = (state.get("collection") or {}).get("last") or {}
     if col:
         lines.append(f"Last collection: {esc(col.get('at', '?'))}, {col.get('new_articles', 0)} new articles")
-    stories = [s for d in (state.get("digest") or {}).values() if first.isoformat() <= d.get("date", "") <= today.isoformat() for s in d.get("stories", [])]
+    stories = [s for _day, s in entries_between(state, first, today)]  # damaged records skipped
     if stories:
         with_gk = sum(1 for s in stories if s.get("g"))
         lines.append(f"Static GK: {with_gk}/{len(stories)} stories had verified GK")

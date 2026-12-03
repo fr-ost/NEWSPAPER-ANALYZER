@@ -603,9 +603,26 @@ def test_next_week_is_relative_time_a_masterplan_is_not():
                "দুই নেতা next week বৈঠকে বসবেন।", "রিজার্ভ last month কমেছে।",
                # This year and next <month> are wrong once the year or month turns (review of 12-03).
                "রপ্তানি আয় এই বছর ১০ শতাংশ বেড়েছে।", "সরকার আশা করছে আইএমএফের সঙ্গে আলোচনা আগামী জানুয়ারির মধ্যে শেষ হবে।",
-               "নির্বাচন আগামী ফেব্রুয়ারিতে হবে।", "নির্বাচন পাঁচ ধাপে আগামী জানুয়ারি থেকে মে পর্যন্ত করার পরিকল্পনা আছে"]
-    kept = ["ঢাকার জন্য এই মাস্টারপ্ল্যান ২০৩৫ সাল পর্যন্ত কার্যকর থাকবে।", "আগামী মেয়াদে নতুন সরকার দায়িত্ব নেবে।"]
+               "নির্বাচন আগামী ফেব্রুয়ারিতে হবে।", "নির্বাচন পাঁচ ধাপে আগামী জানুয়ারি থেকে মে পর্যন্ত করার পরিকল্পনা আছে",
+               "নির্বাচন আগামী জুলাইয়ে হবে।", "আলোচনা আগামী জুলাইয়ের মধ্যে শেষ হবে।"]
+    kept = ["ঢাকার জন্য এই মাস্টারপ্ল্যান ২০৩৫ সাল পর্যন্ত কার্যকর থাকবে।", "আগামী মেয়াদে নতুন সরকার দায়িত্ব নেবে।",
+            "নতুন শুল্ক আগামী জানুয়ারি ২০২৭ থেকে কার্যকর হবে।"]  # a stated year keeps it true
     assert weekly_facts(dropped + kept) == kept
+
+
+def test_english_names_and_titles_are_not_english_leftovers():
+    """The Latin share counted names, quoted titles and bracketed glosses: the
+    Booker winner's novel and the Bank Resolution Act were dropped from the
+    weekly and the monthly (review of 12-03). English left in a fact still goes."""
+    kept = ["জন হ্যারিসন ২০২৬ বুকার পুরস্কার জিতেছেন তাঁর উপন্যাস ‘The End of Everything’ এর জন্য।",
+            "বাংলাদেশ ব্যাংক নীতিগতভাবে পদ্মা ব্যাংককে Bank Resolution Act, 2026-এর আওতায় আনার সিদ্ধান্ত নিয়েছে।",
+            "থাইল্যান্ড বাংলাদেশের Regional Comprehensive Economic Partnership (RCEP)-এ যোগদানের আকাঙ্ক্ষাকে সমর্থন জানিয়েছে।",
+            "খসড়া ‘Gram Sarkar Act 2026’ প্রস্তুত করেছে স্থানীয় সরকার বিভাগ।",
+            "পদ্মা ব্যাংকের ঋণের ৮৯ শতাংশ অকার্যকর ঋণ [non-performing] হয়ে গেছে।"]
+    dropped = ["The cabinet approved the draft law on Monday.",
+               "স্টকব্রোকারদের নেগেটিভ ইক্যুইটি ও unrealised losses সমন্বয়ের সময়সীমা 2030 পর্যন্ত বাড়ানো হয়েছে।",
+               "প্রতিবছর ন্যূনতম 25 percent provision রাখতে হবে।", "খেলাপি ঋণ Tk ৬ লাখ ২৭ হাজার ৪০৪ কোটি।"]
+    assert weekly_facts(kept + dropped) == kept
 
 
 def test_the_monthly_pdf_shows_facts_as_the_weekly_does():
@@ -618,6 +635,19 @@ def test_the_monthly_pdf_shows_facts_as_the_weekly_does():
     assert good in html and "এই মাসের মধ্যেই" not in html
 
 
+def test_a_monthly_story_without_facts_or_a_headline():
+    """No empty list under a story whose facts all went; a story with no
+    headline (damaged) is left out and not counted; unknown subjects share one
+    section (review of 12-03)."""
+    entries = [entry("2026-11-26", "বিশ্বে ২০২৫ সালে ৪৭,০০০ নারী ও কন্যাশিশু হত্যা হয়েছে", "x", IA, 70.0, facts=["হামলায় ২৭ জন আহত হয়েছে।"]),
+               ("2026-11-27", {"h": None, "subject": ["x"], "topic": 5, "f": ["বাংলাদেশ ব্যাংক দেশের কেন্দ্রীয় ব্যাংক।"]}),
+               ("2026-11-27", {"h": "অচেনা বিষয় এক", "subject": "nope", "topic": 5, "src": 3, "u": 4, "f": "x"}),
+               ("2026-11-28", {"h": "অচেনা বিষয় দুই", "subject": ["x"], "f": ["বাংলাদেশ ব্যাংক দেশের কেন্দ্রীয় ব্যাংক।"]})]
+    html = render_monthly_pdf_html("2026-11", entries, "", today=date(2026, 12, 1))
+    assert "<ul></ul>" not in html and "৪৭,০০০ নারী" in html
+    assert "৩টি খবর" in html and html.count("অন্যান্য") == 1 and "অচেনা বিষয় দুই" in html
+
+
 def test_a_damaged_digest_record_is_skipped_not_fatal():
     """Read before the guarded weekly code (GK memory, the monthly PDF): one bad
     record stopped every edition (review of 12-03)."""
@@ -626,6 +656,17 @@ def test_a_damaged_digest_record_is_skipped_not_fatal():
                         "d": {"date": "2026-12-01", "stories": ["x", None]}, "e": {"stories": []}}}
     assert [s["h"] for _d, s in entries_between(state, date(2026, 11, 1), date(2026, 12, 3))] == ["ভালো খবর"]
     assert entries_between({"digest": None}, date(2026, 11, 1), date(2026, 12, 3)) == []
+    state["digest"]["f"] = {"date": "2026-11-2", "stories": []}  # not a date the monthly can print
+    state["digest"]["g"] = {"date": "2026-13-45", "stories": []}
+    assert len(entries_between(state, date(2026, 11, 1), date(2026, 12, 3))) == 1
+    # Saving the next edition's digest prunes them instead of failing (the run used to be recorded failed).
+    story = {"event_id": "e9", "primary_url": "https://example.com/9", "primary_source": "X",
+             "analysis": {"headline_bn": "নতুন খবর", "categories": [EC], "score": 70, "key_facts": [], "static_gk": []}}
+    record_digest(state, {"date": "2026-12-03", "edition_date": "2026-12-03"}, [story], 40)
+    assert set(state["digest"]) == {"a", "c", "d", "2026-12-03"}
+    broken = {"digest": ["x"]}
+    record_digest(broken, {"date": "2026-12-03", "edition_date": "2026-12-03"}, [story], 40)
+    assert list(broken["digest"]) == ["2026-12-03"]
 
 
 def test_english_number_words_and_phrases_are_leftovers():
