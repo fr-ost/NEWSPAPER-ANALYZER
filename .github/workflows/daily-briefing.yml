@@ -64,7 +64,7 @@ on:
           - relay           # overnight wait until 07:15, then build and send at 08:00 (started by the workflow itself)
 
 # Least privilege: the only write is committing the saved state (news
-# history and the encrypted subscriber list). The wait job may also start a
+# history, and the subscriber list encrypted in state/state.private.enc). The wait job may also start a
 # run of this workflow (actions: write) to hand over a long overnight wait.
 permissions:
   contents: write
@@ -198,7 +198,14 @@ jobs:
       PIPELINE_MODES: " scheduled deliver live dry-run offline "
       PYTHONUNBUFFERED: "1"
     steps:
-      - name: Warn if repository is public
+      - name: Check out repository (includes saved state)
+        uses: actions/checkout@v5
+        with:
+          # Always the latest commit: a run that waited in the queue must see the
+          # state saved by the run before it, or it could send an edition twice.
+          ref: ${{ github.ref }}
+
+      - name: Repository visibility and subscriber privacy
         # Scheduled runs don't carry repository details in their event payload,
         # so ask the API. Needs only the always-granted metadata permission.
         env:
@@ -207,15 +214,8 @@ jobs:
           visibility="$(gh api "repos/${GITHUB_REPOSITORY}" --jq .visibility 2>/dev/null || echo unknown)"
           echo "Repository visibility: ${visibility}"
           if [ "$visibility" = "public" ]; then
-            echo "::warning::This repository is public. state/state.json (reading history and your subscribers' Telegram chat ids and first names) is committed here. Make the repository private (Settings → General → Danger Zone)."
+            echo "::notice title=Public repository::Subscribers' Telegram chat ids and names are kept encrypted in state/state.private.enc (key: the STATE_KEY secret, else derived from TELE_BOT_TOKEN); state/state.json holds no personal data. Commits from before December 2026 still contain the old plain-text list in the repository history."
           fi
-
-      - name: Check out repository (includes saved state)
-        uses: actions/checkout@v5
-        with:
-          # Always the latest commit: a run that waited in the queue must see the
-          # state saved by the run before it, or it could send an edition twice.
-          ref: ${{ github.ref }}
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -246,6 +246,11 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}   # primary model (paid, prepaid credit)
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # fallback model (free tier)
           TELE_BOT_TOKEN: ${{ secrets.TELE_BOT_TOKEN }}
+          # Keep subscribers' chat ids and names out of the committed state.json:
+          # they go to state/state.private.enc, encrypted (app/privacy.py), with
+          # the STATE_KEY secret if set, else a key derived from the bot token.
+          BCS_ENCRYPT_PRIVATE: "1"
+          STATE_KEY: ${{ secrets.STATE_KEY }}
           # Optional: when set, people can only join via t.me/<bot>?start=<code>.
           BOT_INVITE_CODE: ${{ secrets.BOT_INVITE_CODE }}
           # Optional repository variable (Settings → Variables) to change model without a code change.
@@ -281,6 +286,8 @@ jobs:
         if: failure() && env.NOTIFY_ON_FAILURE == 'true' && (env.MODE == 'scheduled' || env.MODE == 'deliver' || env.MODE == 'live')
         env:
           TELE_BOT_TOKEN: ${{ secrets.TELE_BOT_TOKEN }}
+          BCS_ENCRYPT_PRIVATE: "1"
+          STATE_KEY: ${{ secrets.STATE_KEY }}
           TELE_OWNER_CHAT_ID: ${{ vars.TELE_OWNER_CHAT_ID }}
         run: python -m app notify-failure
 
@@ -304,6 +311,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add state/state.json
+          # The encrypted subscriber file always goes in the same commit as the
+          # state that refers to it.
+          if [ -f state/state.private.enc ]; then git add state/state.private.enc; fi
           if git diff --cached --quiet; then
             echo "State unchanged."
             exit 0
@@ -334,6 +344,7 @@ jobs:
           path: |
             output/
             state/state.json
+            state/state.private.enc
             state/*.corrupt-*
           if-no-files-found: ignore
           retention-days: 7

@@ -278,7 +278,7 @@ def read_state(path) -> dict | None:
 
 def record(settings: Settings, now: datetime, job_status: str, crash_notified: bool, lag_minutes: int | None) -> str:
     """Count a finished gated run in state (committed by the next step)."""
-    from .state import SCHEMA_VERSION, StateStore
+    from .state import SCHEMA_VERSION, write_public_json
 
     path = settings.state_path
     state = read_state(path)
@@ -303,7 +303,9 @@ def record(settings: Settings, now: datetime, job_status: str, crash_notified: b
     cutoff = (date.fromisoformat(key) - timedelta(days=KEEP_DAYS)).isoformat()
     sched["days"] = {k: v for k, v in days.items() if k >= cutoff}
     state["schedule"] = sched
-    StateStore(path).save(state)
+    # Only the run counter changes: the file is rewritten as it is, so an
+    # encrypted subscriber file and its stub are left untouched.
+    write_public_json(path, state)
     return f"run {entry['runs']} today recorded ({entry['last_job_status']}; {_int(entry.get('failed_runs'))} failed of {settings.schedule.max_runs_per_day} allowed)"
 
 

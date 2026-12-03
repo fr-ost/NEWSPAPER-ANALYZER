@@ -218,10 +218,18 @@ class Secrets:
     telegram_bot_token: str = field(default="", repr=False)
     # Optional. When set, people can only subscribe via t.me/<bot>?start=<code>.
     bot_invite_code: str = field(default="", repr=False)
+    # Optional. Key(s) for the encrypted subscriber file (app/privacy.py);
+    # without it the key is derived from the bot token.
+    state_key: str = field(default="", repr=False)
+    # BCS_ENCRYPT_PRIVATE: keep subscribers in the encrypted side file. The
+    # workflow sets it (and commits both files); local runs keep one plain file.
+    encrypt_private: bool = False
 
     def redact(self, text: str) -> str:
         """Remove any secret value that leaked into ``text`` (e.g. an exception)."""
-        for value in (self.gemini_api_key, self.openai_api_key, self.telegram_bot_token, self.bot_invite_code):
+        values = [self.gemini_api_key, self.openai_api_key, self.telegram_bot_token, self.bot_invite_code]
+        values += [v for v in re.split(r"[\s,]+", self.state_key) if v]
+        for value in values:
             if value and len(value) >= 6:
                 text = text.replace(value, "***")
         return text
@@ -416,5 +424,7 @@ def load_settings(config_dir: Path | None = None, env: dict[str, str] | None = N
             openai_api_key=env.get("OPENAI_API_KEY", "").strip(),
             telegram_bot_token=env.get("TELE_BOT_TOKEN", "").strip(),
             bot_invite_code=env.get("BOT_INVITE_CODE", "").strip(),
+            state_key=env.get("STATE_KEY", "").strip(),
+            encrypt_private=env.get("BCS_ENCRYPT_PRIVATE", "").strip().lower() in ("1", "true", "yes", "on"),
         ),
     )

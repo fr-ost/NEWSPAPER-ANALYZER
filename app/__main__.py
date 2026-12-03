@@ -40,6 +40,7 @@ from .http import FetchError, Fetcher, RobotsDisallowed
 from .llm import LLMError, build_llm, build_provider
 from .pdf import make_pdf_builder
 from .pipeline import Pipeline
+from .privacy import masked
 from .sources import load_sources
 from .state import StateError, StateStore, StateVersionError
 from .subscribers import active_subscribers, deactivate, sync_subscribers
@@ -96,8 +97,23 @@ def make_telegram(settings: Settings) -> TelegramClient:
     )
 
 
+def state_cipher(settings: Settings):
+    """The cipher for the encrypted subscriber file, or None when the state is
+    kept as one plain file (local runs; see app/privacy.py)."""
+    if not settings.secrets.encrypt_private:
+        return None
+    from .privacy import Cipher, PrivacyError
+
+    try:
+        return Cipher(settings.secrets.state_key, settings.secrets.telegram_bot_token)
+    except PrivacyError as exc:
+        raise ConfigError(str(exc)) from exc
+    except ImportError as exc:
+        raise ConfigError("The 'cryptography' package is needed to encrypt the subscriber list: pip install -r requirements.txt") from exc
+
+
 def production_store(settings: Settings) -> StateStore:
-    return StateStore(settings.state_path, settings.state.retention_days, settings.state.max_run_history)
+    return StateStore(settings.state_path, settings.state.retention_days, settings.state.max_run_history, cipher=state_cipher(settings))
 
 
 def sync_now(settings: Settings, client: TelegramClient, state: dict):
@@ -150,7 +166,8 @@ def cmd_run(settings: Settings, args) -> int:
             p.unlink(missing_ok=True)  # every dry run starts from a clean scratch state
     else:
         state_path = settings.state_path
-    store = StateStore(state_path, settings.state.retention_days, settings.state.max_run_history)
+    # Dry runs use a throwaway state: nothing personal to protect there.
+    store = StateStore(state_path, settings.state.retention_days, settings.state.max_run_history, cipher=None if dry_run else state_cipher(settings))
 
     try:
         llm = build_llm(settings, provider_name)
@@ -248,7 +265,7 @@ def _print_subscribers(state: dict, show: int = 30) -> None:
     subs = active_subscribers(state)
     print(f"Active subscribers: {len(subs)}")
     for sub in subs[-show:]:  # the newest
-        print(f"  - {sub['name']} ({sub['type']}), joined {sub['joined_at']}")
+        print(f"  - {masked(sub)} ({sub['type']}), joined {sub['joined_at']}")
     if len(subs) > show:
         print(f"  … and {len(subs) - show} more")
 
@@ -297,12 +314,12 @@ def cmd_test_telegram(settings: Settings, args) -> int:
     for sub in subs:
         try:
             client.send_message(sub["chat_id"], "✅ <b>BCS Newspaper Engine</b>\nটেস্ট মেসেজ: টেলিগ্রাম সংযোগ কাজ করছে। (এটি ব্রিফিং নয়)")
-            print(f"  ok   {sub['name']}")
+            print(f"  ok   {masked(sub)}")
         except TelegramError as exc:
             failures += 1
             if exc.recipient_gone:
                 deactivate(state, sub["chat_id"], "unreachable", utcnow())
-            print(f"  FAIL {sub['name']}: {exc}")
+            print(f"  FAIL {masked(sub)}: {exc}")
     store.save(state)
     print(f"Test message delivered to {len(subs) - failures}/{len(subs)} subscribers.")
     return EXIT_OK if failures == 0 else EXIT_FAILED
@@ -435,7 +452,7 @@ def cmd_notify_failure(settings: Settings, args) -> int:
             )
             sent += 1
         except TelegramError as exc:
-            print(f"Could not notify {sub['name']}: {exc}")
+            print(f"Could not notify {masked(sub)}: {exc}")
     print(f"Failure notice sent to {sent}/{len(subs)} subscribers. Details are in the GitHub Actions log.")
     return EXIT_OK
 

@@ -34,7 +34,7 @@
 |---|---|---|
 | One organised edition | Bengali notes, three quizzes, a PDF | Friday revision, and a monthly PDF on the 1st |
 
-> **Make this repository private before the first live run.** The workflow commits `state/state.json`, which records what was read each day **and subscribers' Telegram chat ids and first names**. It contains no credentials, but it must not be public. Private repositories on GitHub Free include 2,000 Actions minutes a month. This schedule uses about **1,100–1,800** of them. See [Cost](#cost).
+> **Public or private, subscribers stay private.** The workflow commits `state/state.json` (what was read each day) and keeps subscribers' Telegram chat ids and first names **encrypted** in `state/state.private.enc`. No subscriber's chat id or name is committed in plain text (older history from before December 2026 aside), and no credentials are ever committed. A **public** repository gets free Actions minutes, which the overnight wait behind reliable 08:00 delivery needs. See [Step 0](#step-0--public-or-private) and [Cost](#cost).
 
 **In this number**
 
@@ -310,6 +310,7 @@ A normal day is about **19–26 model requests**: up to **4** screening calls (1
 | `app/schedule_gate.py` | What a tick should do, and the overnight wait (sleep, wake, hand over). Standard library only. |
 | `app/pipeline.py` | Orchestration, checkpoints, idempotency |
 | `app/state.py` | Versioned JSON state store |
+| `app/privacy.py` | Encrypted subscriber file (Fernet, key rotation), masked names for logs |
 | `app/prompts.py` | Prompts with untrusted-content guards |
 | `app/llm/` | `openai.py`, `gemini.py`, `ollama.py` (local), `mock.py` (offline and tests), shared client in `base.py` |
 | `app/util.py` | Time, hashing, URL and text helpers |
@@ -431,7 +432,8 @@ Daily usage: about 19–26 model requests ≈ **75–120k input + 20–40k outpu
 
 | Service | What's used | Free allowance (verify yourself) |
 |---|---|---|
-| GitHub Actions (private repo, GitHub Free) | ~21 one-minute gate ticks + ~5 collections + ~10–35 min of briefing work a day → ~1,100–1,800 min/month | 2,000 min/month; 500 MB artifact storage |
+| GitHub Actions, public repository | ~21 gate ticks, ~5 collections, ~10–35 min of briefing work, and an overnight wait of up to ~10 h a day | Free and unmetered for public repositories (standard runners); 500 MB artifact storage |
+| GitHub Actions, private repository (GitHub Free) | the same without the overnight wait (it switches itself off) → ~1,100–1,800 min/month | 2,000 min/month |
 | Gemini Developer API (Free tier) | only on fallback days | Per-model RPM/RPD limits per project; resets at midnight Pacific time |
 | Telegram Bot API | about 8–10 messages per subscriber per edition, plus replies | Free (about 1 msg/s per chat, handled automatically; about 30 msg/s overall) |
 | News feeds | a few HTTP requests a day | Free, subject to each publisher's terms |
@@ -487,11 +489,14 @@ flowchart TD
 
 Allow about **20–30 minutes**. Do the steps in order. The cloud workflow does not need your computer. Local install is under [Usage](#usage).
 
-### Step 0 — Make the repository private
+### Step 0 — Public or private?
 
-GitHub → your repository → **Settings → General** → **Danger Zone** → **Change repository visibility** → **Make private**.
+Both work. Subscribers' Telegram chat ids and first names are **never committed in plain text**: the workflow keeps them in `state/state.private.enc`, encrypted, and `state/state.json` (reading history, editions, schedule) holds no personal data. Credentials are never committed either way.
 
-`state/state.json` holds reading history and subscribers' chat ids and first names. No credentials, and still not something to publish.
+- **Public** (recommended): GitHub Actions minutes are free, which the **overnight wait** that makes 08:00 delivery reliable depends on ([Step 7](#step-7)). Anyone can read the code and the news history.
+- **Private** (**Settings → General → Danger Zone → Change repository visibility**): the code and history stay hidden, but the free plan has 2,000 Actions minutes a month, so the overnight wait switches itself off and 08:00 depends on a tick landing near 08:00 or on the [external trigger](#exact-0800-with-a-free-external-trigger-recommended).
+
+If the repository was public **before** the encryption (December 2026), its history still holds the old plain-text subscriber list. Removing it needs a history rewrite (for example with `git filter-repo`, then a force-push), which only the owner should decide on; making the repository private hides it too.
 
 ### Step 1 — Put the code on the default branch
 
@@ -551,6 +556,7 @@ Repository → **Settings → Secrets and variables → Actions**.
 | `GEMINI_API_KEY` | Key from Step 2b (free fallback) |
 | `TELE_BOT_TOKEN` | Token from Step 3 |
 | `BOT_INVITE_CODE` | Only if you close the bot (Step 3). Ignored while it is public. |
+| `STATE_KEY` | Optional. A long random value used to encrypt the subscriber file. Without it the key is derived from `TELE_BOT_TOKEN`. If you ever change the bot token, put the **old** token here first (comma-separated values are all tried; the first one encrypts), or the subscriber list can't be opened. |
 
 Optional, on the **Variables** tab:
 
@@ -560,6 +566,7 @@ Optional, on the **Variables** tab:
 | `GEMINI_MODEL` | `llm.gemini_model` |
 | `TELE_CHANNEL_ID` | Public channel that also receives every edition (`@name`) |
 | `TELE_OWNER_CHAT_ID` | Chat that receives crash notices and the weekly owner report |
+| `OVERNIGHT_WAIT` | `off` stops the overnight wait, `on` forces it on a private repository (see Step 7) |
 
 You can run with one AI key. Without `OPENAI_API_KEY` the app uses Gemini only (free). Without `GEMINI_API_KEY` it uses OpenAI only (no fallback).
 
@@ -586,6 +593,8 @@ Secrets are masked in logs. This app also redacts them from its own messages. Na
 | 7 | `live` | The real thing | Sends an edition (text + PDF) to every subscriber and commits state. Run it **as often as you like**: each manual run sends whatever is new since the last edition |
 
 After `verify-sources`, edit `config/sources.toml`: set `enabled = false` for any source that does not show `OK`, and update its `verification` note. See [News sources](#sources).
+
+<a id="step-7"></a>
 
 ### Step 7 — Let the schedule run
 
@@ -657,7 +666,7 @@ GitHub does not guarantee when scheduled runs start. Here they start hours late.
 
 ### Setup checklist
 
-- [ ] Repository made **private**
+- [ ] Repository **public** (free minutes for the overnight wait) or **private** (Step 0)
 - [ ] Code merged into the **default branch** (`main`)
 - [ ] OpenAI credit added, **auto-recharge off**, API key created; model id and price checked
 - [ ] Gemini key created in a project **without billing**; the model's free-tier status confirmed on Google's pricing page
@@ -761,14 +770,14 @@ Workflow modes (`workflow_dispatch` on **Daily BCS briefing**): `offline`, `dry-
 - **Atomic writes:** temp file → fsync → rename. The previous version is kept as `state.json.bak` during a run.
 - **Validation on startup:** malformed records are dropped individually. A corrupt file is preserved as `state.json.corrupt-<time>` and recovered from the backup, or, as a last resort, a fresh state is started and the run log says so.
 - **Migration:** older schemas are upgraded in steps (v1 → v2 added subscribers). A file from a **newer** schema is never overwritten. The run stops instead.
-- **Subscribers:** chat id, first name, type (private/group), active/inactive, join/leave time, plus the last processed Telegram `update_id` so no `/start` is handled twice.
+- **Subscribers:** chat id, first name, type (private/group), active/inactive, join/leave time, plus the last processed Telegram `update_id` so no `/start` is handled twice. In the workflow the subscriber list and the per-edition delivery records (keyed by chat id) are stored encrypted in `state/state.private.enc` and committed together with `state.json`, which keeps a stub with counts and the file's SHA-256. If the encrypted file is missing or can't be decrypted, the run stops without writing anything. Local runs keep one plain file unless `BCS_ENCRYPT_PRIVATE=1` is set.
 - **Idempotent delivery:** an edition is rendered once and its chunks saved *before* sending. For each subscriber, each chunk's Telegram message id is saved as soon as Telegram confirms it. An edition is marked `delivered` only when **every active subscriber** has **all** chunks. The PDF counts as the last item. A retry sends each person only what they are missing. The scheduled edition for a date is never sent twice. Manual extra editions are stored as `<date>-m1`, `-m2`, … and never repeat a story.
   - Residual risk: if the runner dies in the instant between Telegram accepting a message and the state write, that one chunk could be sent twice on retry. Telegram has no idempotency key to prevent this.
-- **Git:** the workflow commits `state/state.json` with the workflow token (`contents: write` only). On a rejected push it rebases and retries. If the state file itself conflicts, it **stops without overwriting** newer state and keeps this run's state in the workflow artifact. It never force-pushes. A `concurrency` group (`bcs-briefing-state`) ensures only one run touches state at a time.
+- **Git:** the workflow commits `state/state.json` and `state/state.private.enc` in one commit with the workflow token (`contents: write` only). On a rejected push it rebases and retries. If the state file itself conflicts, it **stops without overwriting** newer state and keeps this run's state in the workflow artifact. It never force-pushes. A `concurrency` group (`bcs-briefing-state`) ensures only one run touches state at a time.
 - **If a state commit fails,** the edition was still delivered (or saved in the artifact), the job turns red, and you get a Telegram notice. Download the artifact to recover the state if needed.
 - Old records are pruned after `retention_days` (14). Editions are pruned after 30 days. Compact per-edition digests used by the weekly and monthly revisions are kept for `revision.keep_days` (40), so those revisions never depend on pruned article text and never contain anything that was not already checked and sent.
 
-To **reset** everything: delete `state/state.json` and commit. The next run starts fresh, so it may re-send stories it had already shown you.
+To **reset** everything: delete `state/state.json` and `state/state.private.enc` and commit. The next run starts fresh (with no subscribers until people press Start again), so it may re-send stories it had already shown you.
 
 <a id="logs"></a>
 
@@ -867,11 +876,11 @@ RUN_INTEGRATION=1 GEMINI_API_KEY=… TELE_BOT_TOKEN=… python -m pytest -m inte
 ## The legal notice · Security and privacy
 
 - **No secrets in the repository.** Credentials come only from environment variables and GitHub Secrets. `.env` is git-ignored. `.env.example` holds placeholders.
-- **Subscriber data** (chat ids, first names) lives only in the private repository's state file. The bot is public, so anyone can subscribe. Their data is never shown to other subscribers. When an invite code is used, it is compared in constant time and redacted from logs like the other secrets.
+- **Subscriber data** (chat ids, first names, delivery records) is kept in `state/state.private.enc`, encrypted with Fernet (AES-128 + HMAC-SHA256, the `cryptography` package) under a key from the `STATE_KEY` secret or, without it, derived from `TELE_BOT_TOKEN` (scrypt). `state/state.json` holds only counts. A state that refers to an encrypted file that is missing or can't be decrypted stops the run and is never overwritten, so a wrong key can't wipe the list. Public Actions logs show subscribers masked (`S… #572`). The bot is public, so anyone can subscribe. Their data is never shown to other subscribers. When an invite code is used, it is compared in constant time and redacted from logs like the other secrets.
 - **No secrets in logs.** The OpenAI and Gemini keys travel in headers, never URLs. A logging filter redacts credentials from every log line. urllib3 debug logging (which would print Telegram's token-bearing URL) is suppressed. The bot token is part of Telegram's request URL by their design, so it is never logged.
 - **Web content is untrusted.** Article text is wrapped in delimiters the article cannot forge. The model is told to treat it as data, and the model has no tools. Its output is parsed as JSON and validated. URLs are stripped from model text, all text is HTML-escaped, and links only ever come from our own feed records. A hostile article can at worst get itself rejected.
 - **Network hygiene.** Timeouts on every request, size caps (3 MB) on feeds and pages, `robots.txt` respected, honest user agent, no paywall or anti-bot bypass.
-- **Least privilege.** The workflow token has `contents: write` only, used solely to commit `state/state.json`. No force-push. The optional cron-job.org token is scoped to Actions on this one repository.
+- **Least privilege.** The briefing job's token has `contents: write`, used solely to commit the state files. The overnight wait job has `actions: write` only to start the next run of this workflow, and read access to the code. No force-push. The optional cron-job.org token is scoped to Actions on this one repository.
 - **Data use.** OpenAI states API data is not used for training by default. On Gemini's free tier, Google may use prompts and responses to improve its products. Only public news text is sent to either.
 - **PDF.** Article and model text is escaped. The document's Content-Security-Policy blocks scripts and external loads.
 

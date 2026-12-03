@@ -25,6 +25,13 @@ NOW = datetime(2026, 10, 23, 2, 0, tzinfo=timezone.utc)
 
 
 @pytest.fixture(autouse=True)
+def _isolated_env(monkeypatch):
+    """The workflow's own settings never leak into tests (e.g. encryption)."""
+    for name in ("BCS_ENCRYPT_PRIVATE", "STATE_KEY", "OVERNIGHT_WAIT", "REPO_VISIBILITY", "TICK_CRON", "GITHUB_OUTPUT"):
+        monkeypatch.delenv(name, raising=False)
+
+
+@pytest.fixture(autouse=True)
 def _no_network(monkeypatch):
     """Fail loudly if any test tries a real HTTP request."""
     import requests

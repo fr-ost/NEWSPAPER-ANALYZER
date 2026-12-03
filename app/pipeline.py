@@ -44,6 +44,7 @@ from .llm import (
     QuotaExhaustedError,
     TransientLLMError,
 )
+from .privacy import masked
 from .questions import as_quiz_poll, generate_mcqs, generate_mcqs_from_pool
 from .render import PDF_CSS, bn_date, bn_month, esc, feedback_poll, render_edition, render_failure_notice, render_pdf_html
 from .revision import (
@@ -1122,7 +1123,7 @@ class Pipeline:
                 deactivate(self.state, sub["chat_id"], "unreachable (blocked bot or left)", now)
                 record["status"] = "recipient_gone"
             else:
-                errors.append(f"{sub.get('name', '?')}: {what}: {exc}")
+                errors.append(f"{masked(sub)}: {what}: {exc}")
 
         for item in items:
             idx = str(item["index"])
