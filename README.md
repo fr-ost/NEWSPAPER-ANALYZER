@@ -616,7 +616,7 @@ The rows above, drawn as the desk clock.
 flowchart TD
     tick["A tick starts"] --> gate{"Dhaka time, and today's edition"}
     gate -->|"21:00 to 07:15, not sent"| wait["Wait job sleeps until 07:15"]
-    wait -->|"over 5 h 30 min to go"| relay["Hand over to a fresh run"]
+    wait -->|"every 2-2.5 h until then"| relay["Hand over to a fresh run, collect the feeds"]
     relay --> wait
     wait -->|"07:15"| build["Build, wait, send at 08:00"]
     gate -->|"07:15 to 08:00, not sent"| build
@@ -624,7 +624,7 @@ flowchart TD
     gate -->|"otherwise"| collect["Collect feeds if due, else nothing"]
 ```
 
-- **The overnight wait.** Any tick that lands between 21:00 and 07:15 starts it, so the edition no longer depends on a tick landing near 08:00. In December every night had at least two such ticks. GitHub stops a job after 6 hours, so a wait longer than `schedule.max_sleep_minutes` (5 h 30 min) **hands over**: the job starts a fresh run of the workflow in `relay` mode and stops, and that run waits the rest. A hand-over run also collects the feeds. Waits only happen in that window and only while the edition is unsent, so the chain always ends at 07:15, and a job that woke without having waited at least 30 minutes never hands over. One wait runs at a time; a later tick's wait queues behind it as a backup, and a newer backup replaces an older one, which then shows as **cancelled** in the Actions list. That is expected.
+- **The overnight wait.** Any tick that lands between 21:00 and 07:15 starts it, so the edition no longer depends on a tick landing near 08:00. In December every night had at least two such ticks. GitHub stops a job after 6 hours, so a long wait is split into equal legs of at most `schedule.max_sleep_minutes` (2 h 30 min): after each leg the job **hands over** (starts a fresh run of the workflow in `relay` mode and stops), and that run waits the next leg. Every hand-over also **collects the feeds**, which show only their newest ~10 items, so the night's news is read every couple of hours and the 07:15 build sees all of it. Waits only happen in that window and only while the edition is unsent, so the chain always ends at 07:15, and a job that woke without having waited at least 30 minutes never hands over. One wait runs at a time; a later tick's wait queues behind it as a backup, and a newer backup replaces an older one, which then shows as **cancelled** in the Actions list. That is expected.
 - **Public repositories only.** Waiting keeps one GitHub runner busy for up to about 10 hours a night. On a public repository that costs nothing. On a private one it would use up the 2,000 free minutes a month within days, so the gate checks the repository's visibility and, when it isn't public, falls back to the old behaviour (build at the first tick after 05:00, send at 08:00 only if a tick lands within the hour before). The repository variable **`OVERNIGHT_WAIT`** overrides this: `off` stops overnight waits, `on` forces them.
 - **Freshness.** The edition is built at **07:15**, so it carries the night's and the morning's news, and the wait until 08:00 happens in the same job.
 - **Collecting through the day.** Feeds only show their newest ~10–60 items, so reading them once a morning missed most of the day's news. A tick with no other work runs `collect` (feeds into state, no AI calls) when the last collection is at least `schedule.collect_every_hours` (4) old. Those runs also read new `/start` messages, so welcomes go out within a few hours.
@@ -632,6 +632,7 @@ flowchart TD
 - A persistent failure stops after `schedule.max_runs_per_day` (5) failed runs. A built edition gets twice that many tries to go out. A build after an overnight wait that crashes is reported to the owner at once.
 - The gate writes a notice on every tick, for example `WAIT: overnight wait: a job waits until the build time (07:15), then builds and sends at 08:00 [tick '37 21 * * *' started 22:02 UTC (04:02 local), …]`, and the wait job writes how long it waits and what it does next (`BUILD NOW`, `HAND OVER`, or `stop`). Runs record GitHub's lag in `state.json` (`schedule.days`).
 - Check that hand-overs work with the manual mode **`test-relay`**: it waits 20 seconds, then starts a `status` run (which changes nothing). If that `status` run appears under Actions, hand-overs work.
+- **Branches.** Modes that send to Telegram or change the saved state (`live`, `deliver`, `collect`, `subscribers`, `test-telegram`, `relay`) run only on the default branch; on another branch the run stops with an error. Test a branch with `offline`, `dry-run`, `status`, or `test-relay`, which use their own concurrency groups and never hold up or replace a run on `main`.
 - Times and limits live in `config/settings.toml` under `[schedule]`.
 
 With GitHub alone, the briefing now arrives at 08:00 whenever a tick lands between 21:00 and 07:15 and GitHub's API accepts the hand-over. If neither happens, it arrives on the first tick after 08:00. **The free external trigger below is still the most exact option**, and it needs no waiting job. Manual and API-started runs are not delayed the way scheduled ones are.
@@ -741,7 +742,7 @@ Do not run `python -m app run`, `subscribers`, or `test-telegram` locally *and* 
 | `python -m app run` | Register new subscribers, build today's edition, and deliver it (text + PDF). No-op if today's edition was already delivered. Skips building (no model calls, no cost) when nobody has subscribed. |
 | `python -m app run --hold` | Prepare today's edition and hold it until `edition.delivery_time` (08:00). If 08:00 is at most `schedule.max_wait_minutes` (60) away, it waits and sends on time; otherwise a later run sends it. After 08:00 it sends at once. Used by scheduled runs and `deliver`. |
 | `python3 -m app.schedule_gate check` | What a scheduled tick would do now. Standard library only. Reads `state/state.json`. Add `--now 2026-10-31T01:45:00+00:00` to try another time. |
-| `python3 -m app.schedule_gate sleep` / `wake --slept N` | The overnight wait job's two steps: sleep until the build time (at most `max_sleep_minutes`), then decide `go` / `handover` / stop. Both take `--now`. |
+| `python3 -m app.schedule_gate sleep` / `wake --slept N` | The overnight wait job's two steps: sleep until the build time (in equal legs of at most `max_sleep_minutes`), then decide `go` / `handover` / stop. Both take `--now`. |
 | `python -m app run --manual` | Extra edition with whatever is new since the last one. Any number of times. The workflow's manual `live` mode uses this. |
 | `python -m app run --no-pdf` | Do not create or send the PDF. |
 | `python -m app run --dry-run` | Real feeds and a real model. **Never sends.** Uses `output/dry-run-state.json` (fresh each time), so production state is untouched. |
@@ -759,7 +760,7 @@ Do not run `python -m app run`, `subscribers`, or `test-telegram` locally *and* 
 
 Exit codes: `0` success, dry run, or already delivered; `1` failed; `2` failed but a failure notice was already sent to Telegram; `3` configuration error.
 
-Workflow modes (`workflow_dispatch` on **Daily BCS briefing**): `offline`, `dry-run`, `live`, `deliver`, `subscribers`, `test-telegram`, `collect`, `verify-sources`, `check-model`, `status`. `dry-run` never sends. `deliver` is the on-demand path used by the 07:45 trigger (`python -m app run --hold`).
+Workflow modes (`workflow_dispatch` on **Daily BCS briefing**): `offline`, `dry-run`, `live`, `deliver`, `subscribers`, `test-telegram`, `collect`, `verify-sources`, `check-model`, `status`, `test-relay`, and `relay` (started by the workflow itself). `dry-run` never sends. `deliver` is the on-demand path used by the external 07:15 trigger (`python -m app run --hold`). Only `offline`, `dry-run`, `verify-sources`, `check-model`, `status`, and `test-relay` run on a branch other than the default one.
 
 <a id="state"></a>
 
@@ -910,7 +911,7 @@ Edit and commit. Defaults below are the values in this repository.
 | `schedule.build_lead_minutes` | 45 | The edition is built this long before 08:00 (07:15). |
 | `schedule.max_wait_minutes` | 60 | A run this close to 08:00 waits in the job and sends on time. |
 | `schedule.overnight_from` | `21:00` | Ticks from this time the evening before start an overnight wait (public repositories; `""` = off; the `OVERNIGHT_WAIT` variable overrides). |
-| `schedule.max_sleep_minutes` | 330 | Longest wait in one job before it hands over to a fresh run (GitHub stops jobs at 6 h). |
+| `schedule.max_sleep_minutes` | 150 | Longest leg of an overnight wait (60-340). A longer wait is split into equal legs; each hands over to a fresh run, which also collects the feeds (GitHub stops jobs at 6 h). |
 | `schedule.prepare_from` / `deliver_until` | `05:00` / `22:00` | Without the overnight wait, the first tick after 05:00 builds; an edition unsent at 22:00 is skipped. |
 | `schedule.max_runs_per_day` | 5 | Failed runs today before ticks stop trying. |
 | `schedule.collect_every_hours` | 4 | Collection between briefings (no AI calls). `0` = off. |

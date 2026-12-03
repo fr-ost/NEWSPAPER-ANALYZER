@@ -265,7 +265,9 @@ def _print_subscribers(state: dict, show: int = 30) -> None:
     subs = active_subscribers(state)
     print(f"Active subscribers: {len(subs)}")
     for sub in subs[-show:]:  # the newest
-        print(f"  - {masked(sub)} ({sub['type']}), joined {sub['joined_at']}")
+        # The day only: with a handful of subscribers, an exact time next to a
+        # masked name would still single people out in the public log.
+        print(f"  - {masked(sub)} ({sub['type']}), joined {str(sub.get('joined_at') or '?')[:10]}")
     if len(subs) > show:
         print(f"  … and {len(subs) - show} more")
 

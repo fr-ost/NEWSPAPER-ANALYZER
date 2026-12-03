@@ -30,11 +30,13 @@ max_wait_minutes = 60
 # Overnight wait (public repository only: its Actions minutes are free): a
 # tick from this time the evening before starts a job that sleeps on GitHub's
 # runner until the build time, so delivery no longer depends on a (late) tick
-# landing near 08:00. Waits longer than max_sleep_minutes hand over to a fresh
-# run (GitHub stops a job after 6 hours). "" turns it off; the OVERNIGHT_WAIT
-# repository variable ("off" / "on") overrides this without a code change.
+# landing near 08:00. A wait longer than max_sleep_minutes is split into equal
+# legs (60-340; GitHub stops a job after 6 hours); each leg hands over to a
+# fresh run, which also collects the feeds, so the night's news is read every
+# couple of hours. "" turns it off; the OVERNIGHT_WAIT repository variable
+# ("off" / "on") overrides this without a code change.
 overnight_from = "21:00"
-max_sleep_minutes = 330
+max_sleep_minutes = 150
 # Without the overnight wait: ticks before this time do nothing (the morning's
 # news isn't in yet); the first tick after it builds and holds the edition.
 prepare_from = "05:00"

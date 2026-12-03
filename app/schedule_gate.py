@@ -21,8 +21,10 @@ Overnight wait (``sleep`` and ``wake``, run by the workflow's ``wait`` job):
 the job sleeps on GitHub's runner until the build time, then the briefing job
 builds the edition with the morning's news and sends it at 08:00, so delivery
 no longer depends on a late tick landing near 08:00. A job may run for at most
-6 hours, so a longer wait hands over: after ``schedule.max_sleep_minutes`` the
-job starts a fresh run of the workflow (``relay`` mode) that waits the rest.
+6 hours, so a longer wait is split into equal legs of at most
+``schedule.max_sleep_minutes``: after each leg the job starts a fresh run of the
+workflow (``relay`` mode) that waits the next one, and the hand-over also
+collects the feeds, so the night's news is read every couple of hours.
 Waits happen only inside the overnight window, so a chain always ends at the
 build time, and a job that woke without having slept at least
 ``MIN_SLEEP_BEFORE_HANDOVER`` never hands over (no runaway loop). Waiting jobs
@@ -49,6 +51,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import sys
 import time
@@ -237,7 +240,16 @@ def sleep_plan(now: datetime, settings: Settings, overnight: bool = True) -> tup
     left = (target - local).total_seconds()
     cap = settings.schedule.max_sleep_minutes * 60
     if left > cap:
-        return float(cap), f"the build time ({target:%H:%M}) is {_fmt(timedelta(seconds=left))} away: waiting {_fmt(timedelta(seconds=cap))}, then handing over to a fresh run"
+        # Equal legs of at most the cap: every hand-over also collects the feeds
+        # (they show only their newest ~10 items), so the night's news is read
+        # every couple of hours, and the last leg ends at the build time rather
+        # than handing over just before it. A leg is always longer than cap/2.
+        legs = math.ceil(left / cap)
+        leg = left / legs
+        return leg, (
+            f"the build time ({target:%H:%M}) is {_fmt(timedelta(seconds=left))} away: waiting {_fmt(timedelta(seconds=leg))} "
+            f"(1 of {legs} equal legs), then handing over to a fresh run, which also collects the feeds"
+        )
     return max(left, 0.0), f"waiting {_fmt(timedelta(seconds=left))} until the build time ({target:%H:%M})"
 
 

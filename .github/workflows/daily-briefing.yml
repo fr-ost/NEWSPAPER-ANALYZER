@@ -113,14 +113,23 @@ jobs:
     # workflow ("relay" mode) before it stops. Waits happen only between 21:00
     # and 07:15 and only while the edition is unsent, so the chain always ends.
     needs: gate
-    if: ${{ !cancelled() && (needs.gate.outputs.sleep == 'true' || inputs.mode == 'relay' || inputs.mode == 'test-relay') }}
+    # A relay on another branch would build and send from that branch's stale
+    # state: overnight waits run on the default branch only (test-relay excepted).
+    if: >-
+      ${{ !cancelled() && (
+        needs.gate.outputs.sleep == 'true' ||
+        (inputs.mode == 'relay' && github.ref_name == (github.event.repository.default_branch || 'main')) ||
+        inputs.mode == 'test-relay'
+      ) }}
     runs-on: ubuntu-latest
     # schedule.max_sleep_minutes (at most 340) plus a few minutes to hand over.
     timeout-minutes: 355
     # One wait at a time. A later tick's wait queues behind it as a backup (a
     # newer one replaces an older queued one, which shows as "cancelled").
+    # A test-relay on another branch gets its own group, so it never holds or
+    # displaces the default branch's wait.
     concurrency:
-      group: bcs-overnight-wait
+      group: ${{ (github.event_name == 'schedule' || github.ref_name == (github.event.repository.default_branch || 'main')) && 'bcs-overnight-wait' || format('bcs-overnight-wait-{0}', github.ref_name) }}
       cancel-in-progress: false
     permissions:
       contents: read
@@ -186,11 +195,20 @@ jobs:
     timeout-minutes: 120
     # Never let two runs touch the saved state at the same time: queued runs
     # wait. Read-only modes don't queue (and never displace a queued delivery).
+    # A run on another branch never queues in (or displaces a delivery from)
+    # the default branch's group.
     concurrency:
-      group: ${{ github.event_name == 'workflow_dispatch' && contains(fromJSON('["offline", "dry-run", "verify-sources", "check-model", "status"]'), inputs.mode) && format('bcs-readonly-{0}', github.run_id) || 'bcs-briefing-state' }}
+      group: ${{ github.event_name == 'workflow_dispatch' && contains(fromJSON('["offline", "dry-run", "verify-sources", "check-model", "status"]'), inputs.mode) && format('bcs-readonly-{0}', github.run_id) || (github.event_name == 'schedule' || github.ref_name == (github.event.repository.default_branch || 'main')) && 'bcs-briefing-state' || format('bcs-briefing-state-{0}', github.ref_name) }}
       cancel-in-progress: false
     env:
-      MODE: ${{ needs.wait.outputs.go == 'true' && 'scheduled' || needs.wait.outputs.handover == 'true' && 'collect' || github.event_name == 'schedule' && (needs.gate.outputs.run == 'true' && 'scheduled' || 'collect') || inputs.mode }}
+      # Only read-only modes run on a branch other than the default one: the
+      # others send to real subscribers from that branch's (stale) state, read
+      # their /start messages (which Telegram then forgets) and commit state there.
+      MODE: >-
+        ${{ (github.event_name == 'schedule' || github.ref_name == (github.event.repository.default_branch || 'main') ||
+             contains(fromJSON('["offline", "dry-run", "verify-sources", "check-model", "status"]'), inputs.mode)) &&
+            (needs.wait.outputs.go == 'true' && 'scheduled' || needs.wait.outputs.handover == 'true' && 'collect' || github.event_name == 'schedule' && (needs.gate.outputs.run == 'true' && 'scheduled' || 'collect') || inputs.mode) ||
+            'refused' }}
       # Crash notices (to the owner; to subscribers only when no owner chat is
       # set): manual/external runs and builds after an overnight wait always;
       # other scheduled runs only on the day's last chance (decided by the gate).
@@ -273,6 +291,7 @@ jobs:
             verify-sources) python -m app verify-sources ;;
             check-model)    python -m app check-model ;;
             status)         python -m app status ;;
+            refused)        echo "::error::This mode sends to Telegram or changes the saved state, so it runs only on the default branch (this run is on ${GITHUB_REF_NAME}). Test a branch with offline or dry-run."; exit 3 ;;
             *) echo "::error::Unknown mode '$MODE'"; exit 3 ;;
           esac
 

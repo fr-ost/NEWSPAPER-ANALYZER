@@ -71,9 +71,10 @@ class ScheduleConfig:
     # depends on a late tick landing near delivery_time. "" turns it off; the
     # OVERNIGHT_WAIT repository variable ("off"/"on") overrides it.
     overnight_from: str = "21:00"
-    # Longest wait in one job; a longer wait is handed over to a fresh run.
-    # GitHub stops a job after 6 hours.
-    max_sleep_minutes: int = 330
+    # Longest wait in one job; a longer wait is split into equal legs, each
+    # handed over to a fresh run that also collects the feeds. GitHub stops a
+    # job after 6 hours.
+    max_sleep_minutes: int = 150
     # Outside the briefing, a tick collects feeds (and reads /start messages)
     # when the last collection is at least this old. Feeds only show their
     # newest ~10 items, so one read a day missed most of the news. 0 = off.
@@ -368,8 +369,10 @@ def load_settings(config_dir: Path | None = None, env: dict[str, str] | None = N
     build_hhmm = f"{build_minute // 60:02d}:{build_minute % 60:02d}"
     if schedule.overnight_from and build_hhmm <= schedule.overnight_from <= edition.delivery_time:
         raise ConfigError(f"schedule.overnight_from must be before the build time ({build_hhmm}) or after edition.delivery_time")
-    if not (30 <= schedule.max_sleep_minutes <= 340):
-        raise ConfigError("schedule.max_sleep_minutes must be 30-340 (GitHub stops a job after 6 hours)")
+    if not (60 <= schedule.max_sleep_minutes <= 340):
+        # >= 60: a leg is longer than half of it, and only a job that waited 30
+        # minutes may hand over. <= 340: GitHub stops a job after 6 hours.
+        raise ConfigError("schedule.max_sleep_minutes must be 60-340 (GitHub stops a job after 6 hours)")
     invite = env.get("BOT_INVITE_CODE", "").strip()
     if invite and not re.fullmatch(r"[A-Za-z0-9_-]{8,64}", invite):
         raise ConfigError("BOT_INVITE_CODE must be 8-64 characters of A-Z, a-z, 0-9, _ or - (Telegram start-link rules)")
