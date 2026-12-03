@@ -745,8 +745,10 @@ def generate_mcqs_from_pool(
     )
     valid, reasons = check_mcqs(client.generate_json(request), facts)
     cap = _story_cap(facts, count)
-    # One spare GK and figure question too, in case the check rejects one.
-    shortlist, _ = select_mcqs(valid, count + VERIFY_SPARE, cap, max_gk + 1, max_figures + 1)
+    # Spares in case the check rejects one: a GK and a figure question more,
+    # and a second question per story (a story's GK question must not leave
+    # its news question out). The final pick below applies the real caps.
+    shortlist, _ = select_mcqs(valid, count + VERIFY_SPARE, cap + 1, max_gk + 1, max_figures + 1)
     checked = _blind_check(client, shortlist, facts, prefer, reserve)
     checked_by = ""
     rejected_all = False

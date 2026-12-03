@@ -13,12 +13,31 @@ from __future__ import annotations
 import json
 import re
 import unicodedata
+import zlib
 
 from ..util import extract_numbers, normalize_digits
 from .base import LLMProvider, LLMRequest
 
 _SENTENCE = re.compile(r"(?<=[.!?।])\s+")
 _PERIOD = re.compile(unicodedata.normalize("NFC", "জানুয়ারি|ফেব্রুয়ারি|মার্চ|এপ্রিল|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর|প্রান্তিক"))
+# Letters for digits: mock labels keep numbers out of question text.
+_LETTERS = "কখগঘঙচছজঝঞ"
+_GK_LABEL = re.compile(rf"\(([{_LETTERS}]{{2}})\)")
+
+
+def _gk_label(headline: str) -> str:
+    """Two letters standing for a story's own mock GK year, so stories (and
+    days) get different GK items, as real ones are."""
+    n = zlib.crc32(headline.encode("utf-8")) % 50
+    return _LETTERS[n // 10] + _LETTERS[n % 10]
+
+
+def _gk_year(text: str) -> int:
+    """The mock GK year a question's label stands for (1972 without one)."""
+    m = _GK_LABEL.search(text or "")
+    if not m:
+        return 1972
+    return 1950 + 10 * _LETTERS.index(m.group(1)[0]) + _LETTERS.index(m.group(1)[1])
 
 
 _TOPIC_KEYWORDS = (
@@ -145,32 +164,34 @@ class MockProvider(LLMProvider):
 
     def _mcq_check(self, payload: dict) -> dict:
         """Marks the one option whose numbers all appear in the item's fact
-        (the mock GK answer, 1972, when there is no fact)."""
+        (for GK, the mock year its question's label stands for)."""
         answers = []
         for item in payload.get("items", []):
-            known = extract_numbers(item.get("fact", "১৯৭২"))
+            known = extract_numbers(item["fact"]) if "fact" in item else {str(_gk_year(item.get("question", "")))}
             hits = [i for i, o in enumerate(item.get("options", [])) if extract_numbers(o) <= known]
             answers.append({"id": item["id"], "answer_index": hits[0] if hits else 0, "defensible": hits,
                             "supported": bool(hits), "sure": len(hits) == 1})
         return {"answers": answers}
 
     def _static_gk(self, payload: dict) -> dict:
-        items = [
-            {
+        items = []
+        for st in payload.get("stories", []):
+            label = _gk_label(st.get("headline") or st["id"])
+            year = str(_gk_year(f"({label})"))
+            bn_year = year.translate(str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯"))
+            items.append({
                 "story": st["id"],
-                "statement": f"[মক] নমুনা সাধারণ জ্ঞান ({st['id']}): প্রতিষ্ঠার সাল ১৯৭২।",
-                "question": "[মক] নমুনা প্রশ্ন: প্রতিষ্ঠার সাল কোনটি?",
-                "answer": "১৯৭২",
-                "answer_en": "1972",
+                "statement": f"[মক] নমুনা সাধারণ জ্ঞান ({label}): প্রতিষ্ঠার সাল {bn_year}।",
+                "question": f"[মক] নমুনা প্রশ্ন ({label}): প্রতিষ্ঠার সাল কোনটি?",
+                "answer": bn_year,
+                "answer_en": year,
                 "kind": "year",
-            }
-            for st in payload.get("stories", [])
-        ]
+            })
         return {"items": items}
 
     def _static_gk_check(self, payload: dict) -> dict:
-        return {"answers": [{"id": q["id"], "answer_en": "1972", "sure": True, "static": True, "alternatives": []}
-                            for q in payload.get("questions", [])]}
+        return {"answers": [{"id": q["id"], "answer_en": str(_gk_year(q.get("question", ""))), "sure": True, "static": True,
+                             "alternatives": []} for q in payload.get("questions", [])]}
 
     def _static_gk_audit(self, payload: dict) -> dict:
         return {"items": [{"id": a["id"], "verdict": "true", "static": True, "contested": False, "contradicts_story": False,
