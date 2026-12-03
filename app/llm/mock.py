@@ -12,11 +12,13 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 
 from ..util import extract_numbers, normalize_digits
 from .base import LLMProvider, LLMRequest
 
 _SENTENCE = re.compile(r"(?<=[.!?।])\s+")
+_PERIOD = re.compile(unicodedata.normalize("NFC", "জানুয়ারি|ফেব্রুয়ারি|মার্চ|এপ্রিল|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর|প্রান্তিক"))
 
 
 _TOPIC_KEYWORDS = (
@@ -117,7 +119,11 @@ class MockProvider(LLMProvider):
                 if len(free) < 5:
                     continue
                 label = "".join("কখগঘঙচছজঝঞ"[int(d)] for d in fact["fact_id"][1:])  # distinct stems without digits
-                question, correct = f"[মক] নমুনা প্রশ্ন {label}: সঠিক ক্রমিক সংখ্যা কোনটি?", f"{n}তম"
+                # A fact's month goes in the stem with the story's year, as the real rules require.
+                period = _PERIOD.search(unicodedata.normalize("NFC", fact.get("fact", "")))
+                year = str(fact.get("published", ""))[:4]
+                when = f" ({year} সালের {period.group()})" if period and year.isdigit() else ""
+                question, correct = f"[মক] নমুনা প্রশ্ন {label}{when}: সঠিক ক্রমিক সংখ্যা কোনটি?", f"{n}তম"
                 distractors, extra = [f"{m}তম" for m in free[:3]], [f"{m}তম" for m in free[3:5]]
             idx = len(questions) % 4
             options = distractors[:idx] + [correct] + distractors[idx:]
