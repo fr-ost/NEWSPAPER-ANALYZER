@@ -17,14 +17,15 @@ from datetime import date, timedelta
 
 from .analysis import standalone
 from .config import SUBJECTS
-from .enrichment import gk_problem
+from .enrichment import MAX_PER_STORY, gk_problem
 from .questions import explanation_with_source, quizzable
 from .render import GK_NOTE, OPTION_LABELS, bn_date, bn_month, bn_num, esc, link
 from .util import normalize_text
 
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 FACTS_PER_STORY = 3
-GK_PER_STORY = 2
+# Every GK item the edition showed: the 30-day repeat rule must see them all.
+GK_PER_STORY = MAX_PER_STORY
 
 
 def _standalone(facts: list[str]) -> list[str]:
@@ -85,10 +86,21 @@ def checked_gk(s: dict, today: date, lookup: dict | None = None) -> list[tuple[s
 
 
 def sent_gk(state: dict, first: date, last: date) -> list[tuple[str, str, str, str]]:
-    """GK items in the digests dated first..last, newest first: the repeat
-    rule's memory and the "already sent" list in the GK prompt."""
+    """GK items sent in editions dated first..last, newest first: the repeat
+    rule's memory and the "already sent" list in the GK prompt. Digests saved
+    before they kept every item hold two per story; the events still in state
+    supply the rest."""
     lookup = gk_lookup(state)
-    return [g for _day, s in reversed(entries_between(state, first, last)) for g in gk_items(s, lookup)]
+    out = [g for _day, s in reversed(entries_between(state, first, last)) for g in gk_items(s, lookup)]
+    seen = {normalize_text(g[0]) for g in out}
+    for ev in (state.get("events") or {}).values():
+        if not first.isoformat() <= str(ev.get("included_in") or "")[:10] <= last.isoformat():
+            continue
+        for g in (ev.get("analysis") or {}).get("static_gk") or []:
+            if isinstance(g, dict) and isinstance(g.get("statement"), str) and normalize_text(g["statement"]) not in seen:
+                seen.add(normalize_text(g["statement"]))
+                out.append((g["statement"], g.get("question") or "", g.get("answer") or "", g.get("answer_en") or ""))
+    return out
 
 
 def record_digest(state: dict, edition: dict, stories: list[dict], keep_days: int) -> None:
@@ -144,6 +156,7 @@ def weekly_fact_pool(
                 "url": s.get("u", ""),
                 "source_name": s.get("src", ""),
                 "year": day[:4],
+                "published": day,
             }
             article = [{"fact": f, "evidence": f, "basis": "article"} for f in _standalone(s.get("f", [])) if quizzable(f)]
             gk = [

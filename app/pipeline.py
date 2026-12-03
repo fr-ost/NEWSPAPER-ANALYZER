@@ -435,7 +435,7 @@ class Pipeline:
             converted = [(q, as_quiz_poll(q, i)) for i, q in enumerate(mcqs, start=1)]
             quiz_polls = [p for _, p in converted if p]
             text_mcqs = [q for q, p in converted if p is None]
-        weekly = self._weekly(ed_date, stories, manual)
+        weekly = self._weekly(ed_date, stories, manual, mcqs)
         weekly_sections = render_weekly(
             [tuple(e) for e in weekly["entries"]], date.fromisoformat(weekly["from"]), ed_date, weekly["mcqs"], gk_lookup(self.state)
         ) if weekly else []
@@ -1238,8 +1238,9 @@ class Pipeline:
         return f"BCS-Briefing-{ed_date.isoformat()}{suffix}.pdf"
 
     # ------------------------------------------------------------------ revision
-    def _weekly(self, ed_date: date, stories: list[dict], manual: bool) -> dict | None:
-        """The weekly revision for this edition (on revision.weekly_day)."""
+    def _weekly(self, ed_date: date, stories: list[dict], manual: bool, daily: list[dict] | tuple = ()) -> dict | None:
+        """The weekly revision for this edition (on revision.weekly_day);
+        ``daily`` is this edition's own quiz, which it never repeats."""
         rv = self.s.revision
         if manual or not is_weekly_day(ed_date, rv.weekly_day):
             return None
@@ -1251,9 +1252,13 @@ class Pipeline:
         top = top_entries(entries, rv.weekly_stories)
         mcqs: list[dict] = []
         if rv.weekly_mcqs > 0 and not self.llm_stop_reason and not self.llm.quota_exhausted and getattr(self.llm, "remaining_calls", 1) >= 1:
-            pool = weekly_fact_pool(top, today=ed_date, lookup=gk_lookup(self.state))
-            # Skip facts already quizzed this week, unless that leaves too few.
-            fresh = [f for f in pool if not asked_before(f, recent_mcqs(self.state, ed_date, since=first))]
+            # Today's daily quiz is not in the history yet (it is recorded on
+            # delivery) and is always left out; facts quizzed earlier this week
+            # are skipped too, unless that leaves too few.
+            asked_today = [{"date": ed_date.isoformat(), **q["key"]} for q in daily if isinstance(q.get("key"), dict)]
+            pool = [f for f in weekly_fact_pool(top, today=ed_date, lookup=gk_lookup(self.state)) if not asked_before(f, asked_today)]
+            week = recent_mcqs(self.state, ed_date, since=first)
+            fresh = [f for f in pool if not asked_before(f, week)]
             if len(fresh) >= 2 * rv.weekly_mcqs:
                 pool = fresh
             try:

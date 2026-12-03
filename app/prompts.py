@@ -304,10 +304,13 @@ RULES:
      remittance, exports, budget, an index value) with its period and year, rounded as printed.
 - NEVER ASK: one-off amounts or counts, a single study's estimate or "could have" figure, a proposal, draft, plan,
   demand or claim, anything about a meeting, how long an order lasts.
-- STEM: names its subject and period and stands alone; write a year or date only if the cited fact states it; never
-  "আজ", "চলতি বছর", "সর্বশেষ", "প্রতিবেদন অনুযায়ী" or "এই খবরে"; ask exactly ("কোন সালে প্রতিষ্ঠিত হয়?"), never
-  "X সম্পর্কে কোনটি সঠিক?"; never ask for an abbreviation whose full name is in the stem (ask the full form instead).
-  Do not reveal the answer, and never ask something its own wording answers.
+- STEM: names its subject and period and stands alone. A month or quarter the fact gives without its year gets one
+  ("২০২৬ সালের অক্টোবরে"): the year of the fact's "published" date, or the year before for a month later in the year
+  than that date (December figures come out in January); write a quarter as its months
+  ("২০২৬ সালের জুলাই-সেপ্টেম্বরে"). Write no other year or date the fact does not state. Never "আজ", "চলতি বছর",
+  "সর্বশেষ", "প্রতিবেদন অনুযায়ী" or "এই খবরে"; ask exactly ("কোন সালে প্রতিষ্ঠিত হয়?"), never "X সম্পর্কে কোনটি
+  সঠিক?"; never ask for an abbreviation whose full name is in the stem (ask the full form instead). Do not reveal the
+  answer, and never ask something its own wording answers.
 - OPTIONS: four real, plausible options of one type, form and length (all UN agencies, all Bangladeshi regulators, all
   straits, real people of the same post; never invented names or variants of the answer's words); the same unit,
   qualifier ("প্রায়", "পর্যন্ত") and number style. No "সবগুলো" / "কোনোটিই নয়". Copy numbers exactly as in the fact.
@@ -341,9 +344,12 @@ MCQ_VERIFY_SYSTEM = f"""You are a strict BPSC answer-key reviewer. You see MCQs 
 
 {SECURITY_RULES}
 RULES:
-- If an item has a "fact", judge it only against that fact: supported=false if the question states anything (a year,
-  period, place or name) the fact does not. Otherwise answer from standard Bangladeshi general-knowledge books, and
-  supported=true unless the question itself is unsound.
+- An item with a "fact" is judged only against that fact and its "headline": supported=false if the question states
+  anything (a year, period, place or name) that neither states. A month or quarter the fact gives without a year is in
+  the year of "published", or the year before for a month later in the year than that date (December figures come out
+  in January), and may be written with that year; a quarter may be written as its months.
+- An item without a "fact" is answered from standard Bangladeshi general-knowledge books; supported=true unless the
+  question itself is unsound.
 - answer_index: the option you would mark correct (0-3).
 - defensible: the index of EVERY option a well-read candidate could defend. Count alternative dates (signing, entry
   into force, first session, start of work, retroactive effect), partners or co-owners, former names, partly true

@@ -49,14 +49,22 @@ MAX_ITEMS = 24
 MAX_AVOID = 40  # already-sent statements listed in the prompt
 MEMORY_DAYS = 30  # how far back the repeat rule and the "already sent" list look
 KINDS = ("year", "number", "name", "place", "institution", "law", "other")
-# Question-word overlap at which an item with the same answer as one sent in
-# the last 30 days is a repeat. Question words are left out, or "UN founded
-# 1945" would repeat "UNGA formed 1945" (on the 140 audited items this keeps
-# the 7 true repeats of correct items and drops none of the 4 look-alikes).
-REPEAT_JACCARD = 0.3
-_QUESTION_WORDS = frozenset(
-    normalize_text(w) for w in ("কোন", "কোনটি", "কী", "কি", "কত", "কতটি", "কোথায়", "কবে", "কে", "কার", "সালে", "সাল",
-                                "হয়", "হয়েছে", "হয়েছিল", "ছিল", "আছে", "অবস্থিত", "এর", "ও", "এবং", "বছর", "বছরে", "নাম")
+# Two items with the same answer are one fact when their subjects (the
+# question without its template: 'কোন সালে প্রতিষ্ঠিত হয়?', 'সদর দপ্তর
+# কোথায়?', 'সম্পর্কে কোনটি সঠিক?') share half their words. Used by the
+# 30-day repeat rule here and by the quiz memory. On the 140 audited items
+# this flags every true repeat the full-question overlap did, and separates
+# what that overlap merged: UN, UNESCO and IMF (1945), the WHO, WTO and ILO
+# headquarters (Geneva), Janata Bank and Bangladesh Bank (Dhaka), UN and UNGA.
+REPEAT_JACCARD = 0.5
+_TEMPLATE_WORDS = frozenset(
+    normalize_text(w) for w in (
+        "কোন", "কোনটি", "কী", "কি", "কত", "কতটি", "কোথায়", "কবে", "কে", "কার", "সালে", "সাল", "হয়", "হয়েছে",
+        "হয়েছিল", "ছিল", "আছে", "অবস্থিত", "এর", "ও", "এবং", "বা", "বছর", "বছরে", "নাম", "সম্পর্কে", "নিচের", "সঠিক",
+        "বছরটি", "তথ্য", "অনুযায়ী", "তারিখে", "প্রতি", "শহরে", "প্রতিষ্ঠিত", "প্রতিষ্ঠা", "গঠিত", "গৃহীত", "প্রণীত",
+        "পালিত", "শুরু", "লাভ", "করে", "সদর", "দপ্তর", "প্রধান", "কার্যালয়", "পূর্ণরূপ", "সংক্ষিপ্ত", "রূপ", "সংক্ষেপে",
+        "বলা", "বিশ্ব", "সংস্থা", "সংস্থার", "সংস্থাটি",
+    )
 )
 
 
@@ -75,8 +83,13 @@ HEDGES = tuple(_nfc(h) for h in ("সম্ভবত", "সম্ভাব্য
 _HEDGES_EN = re.compile(r"\b(probably|approximately|around|about|roughly|believed|reportedly)\b", re.I)
 # Not durable textbook facts. From an audit of the 140 items sent in Nov-Dec
 # 2026: these catch the three wrong items, the office-holders, plans and most
-# trivia without dropping a correct item that was not a repeat.
-_TIME = _rx(r"কথা রয়েছে|পরিকল্পনা|(?<!উন্নয়ন )লক্ষ্য|প্রস্তাবিত|নির্ধারিত|বর্তমান|সর্বশেষ|চলতি")
+# trivia without dropping a correct item that was not a repeat. A name with
+# 'পরিকল্পনা' (পরিকল্পনা কমিশন, প্রথম পঞ্চবার্ষিক পরিকল্পনা) and a treaty's
+# goal ('প্যারিস চুক্তির লক্ষ্য') are static; a target or deadline is not.
+_TIME = _rx(
+    r"কথা রয়েছে|(?<!পঞ্চবার্ষিক )পরিকল্পনা(?!\s*(?:কমিশন|মন্ত্র|বিভাগ))|(?<!উন্নয়ন )লক্ষ্যমাত্রা|লক্ষ্য\s*নির্ধারণ"
+    r"|লক্ষ্য[^।]*সালের\s*মধ্যে|প্রস্তাবিত|নির্ধারিত|বর্তমান|সর্বশেষ|চলতি"
+)
 _OFFICE_Q = _rx(r"কোন পদে|পদে আছেন|কোন দেশের (?:প্রেসিডেন্ট|রাষ্ট্রপতি|প্রধানমন্ত্রী)")
 _OFFICE_S = _rx(r"(?:প্রেসিডেন্ট|রাষ্ট্রপতি|প্রধানমন্ত্রী|হাইকমিশনার|মহাসচিব|গভর্নর|চেয়ারম্যান|সভাপতি)\s*।?\s*$")
 _RANKED = _rx(r"সূচক|র[‌‍]?্যাঙ্ক|শ্রেণিতে|অবস্থানে")
@@ -91,16 +104,20 @@ _ACRONYM = re.compile(r"[A-Z]{2,8}")
 _YEAR = re.compile(r"(?<!\d)(1[6-9]\d\d|20\d\d)(?!\d)")
 
 # Sent items that an audit found wrong, garbled or contested and that no rule
-# above catches. Wherever stored GK goes out again they are left out (matched
-# on normalised text); add a distinctive substring to retract another item.
+# above catches. Wherever stored GK goes out again they are left out: an
+# entry matches a statement that contains all of its parts (normalised text).
+# Add distinctive parts to retract another item.
 RETRACTED = tuple(
-    normalize_text(s)
-    for s in (
-        "রোহিঙ্গাদের বিষয়ে জাতিসংঘ সাধারণ পরিষদ",  # garbled: the UNGA (1945) was not formed "about the Rohingya"
-        "আন্তর্জাতিক আদালতের প্রধান বিচারিক সংস্থা",  # garbled and circular
-        "শিল্পঋণের সর্বোচ্চ সীমা",  # garbled: its question asked something else
-        "জেমস ওয়েব স্পেস টেলিস্কোপ নাসার",  # incomplete: NASA with ESA and CSA
-        "বিশ্বব্যাংক ১৯৪৪ সালে প্রতিষ্ঠিত",  # contested: agreed 1944 (Bretton Woods), established 1945
+    tuple(normalize_text(p) for p in parts)
+    for parts in (
+        ("রোহিঙ্গাদের বিষয়ে জাতিসংঘ সাধারণ পরিষদ",),  # garbled: the UNGA (1945) was not formed "about the Rohingya"
+        ("আন্তর্জাতিক আদালতের প্রধান বিচারিক সংস্থা",),  # garbled and circular
+        ("শিল্পঋণের সর্বোচ্চ সীমা",),  # garbled: its question asked something else
+        ("জেমস ওয়েব স্পেস টেলিস্কোপ নাসার",),  # incomplete: NASA with ESA and CSA
+        ("বিশ্বব্যাংক ১৯৪৪ সালে প্রতিষ্ঠিত",),  # contested: agreed 1944 (Bretton Woods), established 1945
+        # Contested, and the prompt says to skip it: the Bangladesh Bank Order
+        # of 1972 took effect from 16 December 1971, as the bank itself states.
+        ("বাংলাদেশ ব্যাংক", "১৯৭২", "প্রতিষ্ঠ"),
     )
 )
 
@@ -149,6 +166,21 @@ def _states(statement: str, answer: str) -> bool:
     return bool(wanted) and (all(any(w.startswith(t) for w in words) for t in wanted) or "".join(wanted) in joined)
 
 
+def subject_words(question: str) -> set[str]:
+    """What a GK question asks about: its words without the template, the
+    genitive 'ের' dropped ('বাংলাদেশ ব্যাংকের সদর দপ্তর' -> বাংলাদেশ, ব্যাংক)."""
+    return {w[:-2] if w.endswith("ের") and len(w) > 3 else w for w in tokens(question)} - _TEMPLATE_WORDS
+
+
+def same_subject(question: str, other: str) -> bool:
+    return jaccard(subject_words(question), subject_words(other)) >= REPEAT_JACCARD
+
+
+def answer_key(answer: str) -> str:
+    """An answer as compared across items ('Washington, D.C.' = 'Washington DC')."""
+    return "".join(tokens(answer))
+
+
 def static_problem(
     statement: str, question: str = "", answer_en: str = "", today: date | None = None, recent: list[tuple[str, str]] | tuple = ()
 ) -> str | None:
@@ -176,18 +208,20 @@ def static_problem(
     answer = answer_en.strip().rstrip(".")
     if answer.lower() == "dhaka" or _DHAKA_S.search(st) or _TRIVIA.search(both):
         return "trivia (Dhaka, a capital everyone knows, a continent or region)"
-    if _ABBR_S.search(st) or (_ABBR_Q.search(q) and _ACRONYM.fullmatch(answer)):
+    # With its question, an item is trivia only if it asks for the acronym
+    # ('COP-এর পূর্ণরূপ কী?' is fine whatever the sentence says); a stored
+    # sentence alone can't tell, so its wording decides.
+    if (_ABBR_Q.search(q) and _ACRONYM.fullmatch(answer)) if q and answer else _ABBR_S.search(st):
         return "abbreviation of a name already written out"
-    key = normalize_text(answer)
-    words = set(tokens(question)) - _QUESTION_WORDS
-    if key and any(key == normalize_text(a) and jaccard(words, set(tokens(rq)) - _QUESTION_WORDS) >= REPEAT_JACCARD for a, rq in recent):
+    key = answer_key(answer)
+    if key and any(key == answer_key(a) and same_subject(question, rq) for a, rq in recent):
         return "repeat of an item sent in the last 30 days"
     return None
 
 
 def retracted(statement: str) -> bool:
     text = normalize_text(statement)
-    return any(r in text for r in RETRACTED)
+    return any(all(p in text for p in parts) for parts in RETRACTED)
 
 
 def gk_problem(statement: object, today: date, question: str = "", answer_en: str = "") -> str | None:

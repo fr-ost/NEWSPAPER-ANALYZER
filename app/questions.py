@@ -22,10 +22,11 @@ from datetime import date, timedelta
 
 from .analysis import standalone
 from .config import SUBJECTS
+from .enrichment import answer_key, same_subject
 from .grounding import clean_model_text
 from .llm import InvalidResponseError, LLMClient, LLMError, LLMRequest
 from .prompts import MCQ_SYSTEM, MCQ_VERIFY_SYSTEM, mcq_prompt, mcq_verify_prompt
-from .util import bengalify, extract_numbers, fold_number_words, jaccard, normalize_digits, normalize_text, one_of, tokens
+from .util import bengalify, extract_numbers, fold_number_words, normalize_digits, normalize_text, one_of, tokens
 
 log = logging.getLogger(__name__)
 
@@ -41,11 +42,9 @@ MAX_GK_QUESTIONS = 2
 MAX_NEWS_FIGURE_QUESTIONS = 1
 # Spare candidates sent to the blind answer-key check, so some may fail it.
 VERIFY_SPARE = 3
-# A fact quizzed within this many days is not asked again.
+# A fact quizzed within this many days is not asked again (a GK question with
+# the same answer and subject counts: enrichment.same_subject).
 MCQ_MEMORY_DAYS = 30
-# Question-word overlap at which a GK question with the same answer counts as
-# asked before (the two ICJ wordings sent in November score 0.7).
-REPEAT_JACCARD = 0.6
 
 
 def _nfc(text: str) -> str:
@@ -96,7 +95,18 @@ _RELATIVE = _rx(
 _PERIOD = _rx(r"জানুয়ারি|ফেব্রুয়ারি|মার্চ|এপ্রিল|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর|প্রান্তিক")
 # A date answer ('১ ডিসেম্বর') is not a figure: its options are other dates.
 _MONTH = _rx(r"জানুয়ারি|ফেব্রুয়ারি|মার্চ|এপ্রিল|(?<![ঀ-৿])মে(?![ঀ-৿])|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর")
+_MONTH_NUMBER = {
+    _nfc(m): i
+    for i, m in enumerate(("জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"), 1)
+}
 _QUALIFIERS = tuple(_nfc(q) for q in ("প্রায়", "পর্যন্ত", "অন্তত", "সর্বোচ্চ", "মাত্র"))
+# A number that names rather than measures ('অনুচ্ছেদ ২২', 'এমআরটি লাইন-৬',
+# '১৫তম সংশোধনী', 'কপ২৯'): its neighbours need not lie within a factor of 3.
+# Matched with ASCII digits, so 'কপ৩০' reads 'কপ30'.
+_LABEL = _rx(
+    r"অনুচ্ছেদ|(?<![ঀ-৿])ধারা|(?<![ঀ-৿])লাইন|সংশোধনী|তফসিল|অধ্যায়|নম্বর|সেকশন|(?<![ঀ-৿])কপ(?![ঀ-৿])"
+    r"|\b(?:cop|article|section|line|amendment)(?![a-z])"
+)
 # A figure from the news is worth asking only as a headline indicator.
 _INDICATOR = _rx(
     r"জিডিপি|প্রবৃদ্ধি|মূল্যস্ফীতি|রিজার্ভ|রেমিট্যান্স|রপ্তানি|আমদানি|বাজেট|রাজস্ব\s*(?:আয়|আদায়)|সূচক|অনুপাত"
@@ -129,7 +139,7 @@ def fact_key(fact: dict) -> dict:
     its verified English answer and question words, a news fact by its text."""
     if fact.get("basis") == "gk" and fact.get("gk_question"):
         answers = fact.get("gk_answers") or [""]
-        return {"a": normalize_text(answers[-1]), "q": " ".join(tokens(fact["gk_question"]))}
+        return {"a": answer_key(answers[-1] or answers[0]), "q": " ".join(tokens(fact["gk_question"]))}
     return {"f": normalize_text(fact.get("fact", ""))}
 
 
@@ -143,17 +153,16 @@ def _answer_in_fact(answer: str, text: str) -> bool:
 
 def asked_before(fact: dict, history: list[dict] | tuple) -> bool:
     key = fact_key(fact)
-    words = set(key.get("q", "").split())
     for h in history:
         if not isinstance(h, dict):
             continue
         if "f" in key and "f" in h and normalize_text(str(h["f"])) == key["f"]:
             return True
-        if key.get("a") and h.get("a") == key["a"] and jaccard(words, set(tokens(str(h.get("q", ""))))) >= REPEAT_JACCARD:
+        if key.get("a") and h.get("a") == key["a"] and same_subject(fact["gk_question"], str(h.get("q", ""))):
             return True
-        if isinstance(h.get("ans"), str):  # a quiz sent before keys were kept: same answer, same question or story
-            if fact.get("basis") == "gk" and fact.get("gk_question"):
-                same = jaccard(set(tokens(fact["gk_question"])), set(tokens(str(h.get("q", ""))))) >= REPEAT_JACCARD
+        if isinstance(h.get("ans"), str):  # a quiz sent before keys were kept: same answer, and same story or subject
+            if "a" in key:  # its stem may be vague ('বাংলাদেশ ব্যাংক সম্পর্কে নিচের কোনটি সঠিক?')
+                same = h.get("story") == fact.get("story") or same_subject(fact["gk_question"], str(h.get("q", "")))
                 if same and _matches_verified(h["ans"], fact.get("gk_answers") or []):
                     return True
             elif h.get("story") == fact.get("story") and _answer_in_fact(h["ans"], fact.get("fact", "")):
@@ -233,6 +242,7 @@ def build_fact_pool(stories: list[dict], history: list[dict] | tuple = ()) -> li
             "url": story["primary_url"],
             "source_name": story["primary_source"],
             "year": (story.get("published_at") or "")[:4],
+            "published": (story.get("published_at") or "")[:10],
         }
         ordered = []
         for i in range(max(len(article), len(gk))):
@@ -268,9 +278,14 @@ def _years(text: str) -> set[int]:
     return {int(y) for y in _YEAR.findall(normalize_digits(text))}
 
 
-def _distractor_problem(correct: str, other: str) -> str | None:
+def _is_label(question: str, correct: str) -> bool:
+    return bool(_LABEL.search(normalize_digits(_nfc(f"{question} {correct}"))))
+
+
+def _distractor_problem(correct: str, other: str, label: bool = False) -> str | None:
     """One distractor against a numeric answer: a number with the same units,
-    qualifiers ('প্রায়', 'পর্যন্ত') and number style, within a factor of 3."""
+    qualifiers ('প্রায়', 'পর্যন্ত') and number style, within a factor of 3
+    unless the number is a label (``label``: an article, a metro line)."""
     if not _has_digit(other):
         return "numeric answer but non-numeric options"
     if _units(other) != _units(correct):
@@ -280,12 +295,12 @@ def _distractor_problem(correct: str, other: str) -> str | None:
     answer, value = _first_number(correct), _first_number(other)
     # Within a factor of 3 ('৪৫.৮৫' among options for '১৩.৫' gives itself
     # away), with slack for small numbers ('১ম' to '৪র্থ').
-    if answer > 0 and not min(answer / 3, answer - 4) <= value <= max(answer * 3, answer + 4):
+    if not label and answer > 0 and not min(answer / 3, answer - 4) <= value <= max(answer * 3, answer + 4):
         return "a distractor is far outside the answer's range"
     return None
 
 
-def option_problem(options: list[str], idx: int) -> str | None:
+def option_problem(options: list[str], idx: int, question: str = "") -> str | None:
     """Options must be the same kind of thing as the correct answer."""
     correct = options[idx]
     others = [o for j, o in enumerate(options) if j != idx]
@@ -293,7 +308,8 @@ def option_problem(options: list[str], idx: int) -> str | None:
         if not all(_is_date(o) for o in others):
             return "date answer but options that are not dates"
     elif _has_digit(correct):
-        problem = next((p for p in (_distractor_problem(correct, o) for o in others) if p), None)
+        label = _is_label(question, correct)
+        problem = next((p for p in (_distractor_problem(correct, o, label) for o in others) if p), None)
         if problem:
             return problem
         if len({frozenset(extract_numbers(o)) for o in options}) != 4:
@@ -324,10 +340,25 @@ def _year_problem(question: str, options: list[str], idx: int, basis: str) -> st
     return f"a distractor year within {window} of the answer" if window and near else None
 
 
+def _months(text: str) -> set[int]:
+    return {_MONTH_NUMBER[m.group()] for m in _MONTH.finditer(_nfc(text)) if m.group() in _MONTH_NUMBER}
+
+
+def _published(fact: dict) -> str:
+    """The story's date ('2026-12-03'), or at least its year, as shown to the models."""
+    return str(fact.get("published") or fact.get("year") or "")
+
+
 def _support(fact: dict) -> set[str]:
-    """Numbers a question may state: the fact, its evidence, the story's headline and year."""
+    """Numbers a question may state: the fact, its evidence, the story's
+    headline and year, and the year before when the fact names a month later
+    in the year than publication (December's figures come out in January)."""
     found = extract_numbers(fact["fact"]) | extract_numbers(fact["evidence"]) | extract_numbers(fact.get("story", ""))
-    return found | ({str(fact["year"])} if fact.get("year") else set())
+    year, published = str(fact.get("year") or ""), str(fact.get("published") or "")
+    if not year.isdigit():
+        return found
+    later = published[5:7].isdigit() and any(m > int(published[5:7]) for m in _months(fact["fact"]))
+    return found | {year} | ({str(int(year) - 1)} if later else set())
 
 
 def stem_problem(question: str, options: list[str], fact: dict) -> str | None:
@@ -341,6 +372,10 @@ def stem_problem(question: str, options: list[str], fact: dict) -> str | None:
     # A month or quarter of the news needs its year; GK dates ('১৬ ডিসেম্বর') don't.
     if fact.get("basis") != "gk" and _PERIOD.search(text) and not _YEAR.search(normalize_digits(text)):
         return "stem names a month or quarter without its year"
+    # ...and may not be dropped: 'মূল্যস্ফীতি কত শতাংশে নেমেছে?' means nothing a
+    # week later. A date answer carries its own month.
+    if fact.get("basis") != "gk" and _PERIOD.search(_nfc(fact["fact"])) and not _PERIOD.search(text) and not all(map(_is_date, options)):
+        return "stem leaves out the month or quarter its fact states"
     if "বৈঠক" in text:
         return "question about a meeting"
     if _VAGUE_STEM.search(text) and all(_PURE_NUMBER.fullmatch(normalize_digits(o).strip()) for o in options):
@@ -404,12 +439,13 @@ def _extra_distractors(raw: object, question: str, options: list[str], idx: int,
         return []
     seen = {normalize_text(o) for o in options}
     numbers = {frozenset(extract_numbers(o)) for o in options}
+    label = _is_label(question, options[idx])
     out = []
     for value in raw[:2]:
         extra = bengalify(clean_model_text(value, 150)) if isinstance(value, str) else ""
         if (
             extra and normalize_text(extra) not in seen and frozenset(extract_numbers(extra)) not in numbers
-            and not _distractor_problem(options[idx], extra) and not _BANNED_OPTION.search(extra)
+            and not _distractor_problem(options[idx], extra, label) and not _BANNED_OPTION.search(extra)
             and not _year_problem(question, [options[idx], extra], 0, basis)
         ):
             seen.add(normalize_text(extra))
@@ -454,7 +490,7 @@ def _check_candidate(item: object, by_id: dict[str, dict]) -> tuple[dict | None,
         words = {t for t in tokens(answer) if t not in _FILLER and len(t) > 1}
         if words and words <= set(tokens(question)):
             return None, "answer is already in the question's wording"
-    problem = option_problem(options, idx) or _year_problem(question, options, idx, basis)
+    problem = option_problem(options, idx, question) or _year_problem(question, options, idx, basis)
     if problem:
         return None, problem
     if not extract_numbers(answer) <= extract_numbers(fact["fact"]) | extract_numbers(fact["evidence"]):
@@ -600,7 +636,9 @@ def _blind_check(client: LLMClient, shortlist: list[dict], facts: list[dict], pr
     for i, c in enumerate(shortlist, start=1):
         entry = {"id": f"q{i}", "question": c["question"], "options": c["options"]}
         if c["basis"] == "article":  # GK is judged from the reviewer's own knowledge
-            entry["fact"] = by_id[c["fact_id"]]["fact"]
+            fact = by_id[c["fact_id"]]
+            # The headline and date support a name or a month's year the fact leaves out.
+            entry.update(fact=fact["fact"], headline=fact["story"], published=_published(fact))
         items.append(entry)
     request = LLMRequest(task="mcq_check", system=MCQ_VERIFY_SYSTEM, prompt=mcq_verify_prompt(items), payload={"items": items}, prefer_provider=prefer)
     try:
@@ -628,6 +666,8 @@ def generate_mcqs_from_pool(
         shown = {k: f[k] for k in ("fact_id", "story", "fact", "evidence", "basis", "subject")}
         if f.get("gk_question"):
             shown.update(question=f["gk_question"], answer=f["gk_answers"][0])
+        else:  # dates a month the fact gives without its year
+            shown["published"] = _published(f)
         model_facts.append(shown)
     wanted = min(count * CANDIDATE_FACTOR, 24)
     request = LLMRequest(
