@@ -124,9 +124,10 @@ class SelectionConfig:
 @dataclass(frozen=True)
 class RevisionConfig:
     # On this weekday (local time) the edition adds a weekly revision of the
-    # past 7 days' must-remember facts and verified GK, plus extra MCQs.
+    # past 7 days' must-remember facts and verified GK, plus extra MCQs:
+    # weekly_stories storylines (a story reported on several days is one).
     weekly_day: str = "Friday"
-    weekly_stories: int = 15
+    weekly_stories: int = 10
     weekly_mcqs: int = 10
     # On the 1st of each month the edition adds a PDF of the previous month.
     monthly_pdf: bool = True

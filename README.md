@@ -72,7 +72,7 @@ Every morning (target **08:00 Asia/Dhaka**) a GitHub Actions job builds one edit
 6. **Write three validated MCQs** from verified facts, sent as **Telegram quiz polls** (tap an answer, see right/wrong and the explanation at once).
 7. **Send one organised edition** to everyone who subscribed (and, optionally, a public channel), then a short "which stories were useful?" poll and a **PDF copy**.
 
-Every **Friday** the edition adds a **weekly revision** of the week's must-remember facts, with **10 extra MCQs**. On the **1st of each month** it also sends a **monthly current-affairs PDF** of the previous month. The owner gets a private weekly health report.
+Every **Friday** the edition adds a **weekly revision**: the week's 10 most important storylines (a story followed over several days appears once) with their must-remember facts, and **10 extra MCQs**. On the **1st of each month** it also sends a **monthly current-affairs PDF** of the previous month. The owner gets a private weekly health report.
 
 Expected model cost: roughly **US$2–8 per month (≈ ৳250–1,000)** of prepaid OpenAI credit, depending on the model. If the credit runs out, the free Gemini fallback takes over, so the briefing keeps coming. GitHub Actions and Telegram are free. Details in [Cost](#cost).
 
@@ -132,7 +132,7 @@ After the messages and polls, each subscriber also receives `BCS-Briefing-<date>
 | Three quiz polls | MCQs must cite a verified fact and pass a blind answer-key check. Telegram shows right/wrong and the explanation. Fewer than three valid questions means fewer are sent. |
 | Feedback poll | Anonymous "which stories helped?" poll. Results land in the owner's Friday report. |
 | PDF edition | Headless Chrome, Noto fonts for Bengali, sent after the text. Best effort: if it fails, the text edition still goes out. |
-| Friday and the 1st | Weekly revision (15 stories, 10 MCQs) and a monthly PDF of the previous month. |
+| Friday and the 1st | Weekly revision (10 storylines, 10 MCQs) and a monthly PDF of the previous month. |
 | Sent at 08:00 | An overnight wait on GitHub's runner builds the edition at 07:15 with the morning's news and sends it at 08:00 Asia/Dhaka, at most once a day, however late GitHub starts its timers. |
 | OpenAI, then Gemini | Prepaid OpenAI by default. Free-tier Gemini takes over when credit, the key, or the model fails. |
 | Public bot, optional channel | `/start` subscribes. An invite code can close it. A channel post reaches any number of readers at once. |
@@ -912,7 +912,7 @@ Edit and commit. Defaults below are the values in this repository.
 | `selection.max_stories_per_subject` | 3 | Stories per subject per edition. `0` = no cap. |
 | `selection.reserve_subjects` | science_technology, bangladesh_affairs, environment_climate | One slot kept for each when a story of it scores ≥ `min_story_score`. Only `sci_*` topics fill the science slot. |
 | `revision.weekly_day` | Friday | Weekly revision day (local). `""` = off. |
-| `revision.weekly_stories` / `weekly_mcqs` | 15 / 10 | Size of the weekly revision. |
+| `revision.weekly_stories` / `weekly_mcqs` | 10 / 10 | Size of the weekly revision: storylines (a story reported on several days is one entry; at most 2 per subject, a slot kept for science, environment and Bangladesh affairs) and MCQs. |
 | `revision.monthly_pdf` | true | Previous month's PDF on the 1st. |
 | `revision.keep_days` | 40 | Compact per-edition digests kept for the revisions. |
 | `schedule.build_lead_minutes` | 45 | The edition is built this long before 08:00 (07:15). |

@@ -109,17 +109,27 @@ def test_channel_gets_every_item_and_its_failure_never_blocks_subscribers(full):
     assert json.loads(other.state_path.read_text())["editions"]["2026-10-23"]["channel_posted"] is False
 
 
+# Three unrelated storylines (the weekly revision shows one entry per
+# storyline, so near-identical seeded headlines would be one entry).
+SEEDED = [
+    ("বাজেট ঘাটতি বাড়ল", "economy", "বাজেট", "ঘাটতি ৪,০৩৭ কোটি টাকা", "জাতীয় রাজস্ব বোর্ড ১৯৭২ সালে গঠিত হয়"),
+    ("পদ্মা সেতুতে রেল চলাচল শুরু", "bangladesh_affairs", "মেগা প্রকল্প", "রেলপথের দৈর্ঘ্য ১৬৯ কিলোমিটার", "পদ্মা সেতুর দৈর্ঘ্য ৬.১৫ কিলোমিটার"),
+    ("নতুন শিক্ষাক্রম চালু", "bangladesh_affairs", "শিক্ষা", "নতুন শিক্ষাক্রমে ১০টি বিষয়", "জাতীয় শিক্ষাক্রম ও পাঠ্যপুস্তক বোর্ড ১৯৮৩ সালে গঠিত হয়"),
+]
+
+
 def seed_digest(settings, days):
     """Earlier delivered editions, as the digest keeps them."""
     settings.state_path.parent.mkdir(parents=True, exist_ok=True)
     store = StateStore(settings.state_path)
     state = store.load()
     for i, day in enumerate(days):
+        headline, subject, topic, fact, gk = SEEDED[i]
         story = {"event_id": f"old{i}", "primary_url": f"https://example.com/{i}", "primary_source": "The Daily Star",
-                 "analysis": {"headline_bn": f"পুরোনো খবর {i}: বাজেট ঘাটতি {4000 + i} কোটি টাকা", "categories": ["economy"],
-                              "score": 80 - i, "syllabus_label": "বাজেট", "likely_question": "?",
-                              "key_facts": [{"fact": f"ঘাটতি {4000 + i} কোটি টাকা", "evidence": "x", "prelims": True}],
-                              "static_gk": [{"statement": f"জাতীয় রাজস্ব বোর্ড ১৯৭২ সালে গঠিত হয় ({i})"}]}}
+                 "analysis": {"headline_bn": f"পুরোনো খবর {i}: {headline}", "categories": [subject],
+                              "score": 80 - i, "syllabus_label": topic, "likely_question": "?",
+                              "key_facts": [{"fact": fact, "evidence": "x", "prelims": True}],
+                              "static_gk": [{"statement": gk}]}}
         record_digest(state, {"date": day, "edition_date": day}, [story], 40)
     store.save(state)
 

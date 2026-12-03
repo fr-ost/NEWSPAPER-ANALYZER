@@ -226,7 +226,9 @@ def test_weekly_quiz_pool_uses_the_verified_question_and_skips_dropped_gk():
     gk = [f for f in pool if f["basis"] == "gk"]
     assert gk and all(f["gk_question"] and f["gk_answers"][0] for f in gk)
     assert not any("টুর্ক" in f["fact"] or "প্রায়" in f["fact"] for f in gk)
-    assert {f["event_id"] for f in pool} == {"t"}  # one syllabus topic, one story-cap group
+    # The story cap counts per thread: top_entries gives each entry its
+    # thread's id; these raw digests (no thread, no event id) are one each.
+    assert len({f["event_id"] for f in pool}) == len({f["story"] for f in pool}) > 1
     # A digest saved before questions were kept offers no GK to the quiz without a lookup.
     assert not [f for f in weekly_fact_pool(_digests(with_questions=False), today=date(2026, 12, 4)) if f["basis"] == "gk"]
 
@@ -590,8 +592,10 @@ def test_the_friday_weekly_never_repeats_that_editions_daily_quiz(make_pipeline,
     friday = NOW.date()  # 2026-10-23
     pipe._weekly(friday, [st], False)
     pipe._weekly(friday, [st], False, [daily])
-    assert [f["gk_question"] for f in pools[0]] == [constitution["question"], NATO["question"]]
-    assert [f["gk_question"] for f in pools[1]] == [NATO["question"]]
+    # The revision shows one GK line per storyline (revision.GK_PER_THREAD) and
+    # quizzes only what it shows: here the constitution item.
+    assert [f["gk_question"] for f in pools[0] if f["basis"] == "gk"] == [constitution["question"]]
+    assert [f["gk_question"] for f in pools[1] if f["basis"] == "gk"] == []
 
 
 # ------------------------------------------------------------------ graceful degradation of the extra calls

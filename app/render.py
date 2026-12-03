@@ -356,15 +356,15 @@ def _pdf_story(n: int, story: dict, sources: list[Source]) -> str:
 
 def _pdf_weekly(weekly: dict) -> str:
     from .questions import explanation_with_source
-    from .revision import checked_gk  # revision imports this module
+    from .revision import weekly_items, weekly_when  # revision imports this module
 
     first, last = date.fromisoformat(weekly["from"]), date.fromisoformat(weekly["to"])
     parts = [f'<div class="revision"><h2 class="section-title">📅 সাপ্তাহিক রিভিশন — {bn_date(first)} থেকে {bn_date(last)}</h2>']
-    for i, (day, s) in enumerate(weekly["entries"], start=1):
-        # Stored GK is re-checked as of the edition date, like the Telegram text.
-        gk = "".join(f"<li>📚 {esc(g[0])}</li>" for g in checked_gk(s, last))
-        items = "".join(f"<li>{esc(f)}</li>" for f in s.get("f", [])) + gk
-        parts.append(f"<h3>{bn_num(i)}. {esc(s['h'])} <small>({bn_date(date.fromisoformat(day))})</small></h3><ul>{items}</ul>")
+    # The same facts and GK as the Telegram text: facts checked when read,
+    # stored GK re-checked as of the edition date, each GK line once.
+    for i, (day, s, facts, gk) in enumerate(weekly_items([tuple(e) for e in weekly["entries"]], last), start=1):
+        items = "".join(f"<li>{esc(f)}</li>" for f in facts) + "".join(f"<li>📚 {esc(g)}</li>" for g in gk)
+        parts.append(f"<h3>{bn_num(i)}. {esc(s['h'])} <small>({weekly_when(day, s)})</small></h3><ul>{items}</ul>")
     for i, q in enumerate(weekly.get("mcqs") or [], start=1):
         opts = "".join(f"<div>({OPTION_LABELS[j]}) {esc(o)}</div>" for j, o in enumerate(q["options"]))
         ans = f"({OPTION_LABELS[q['answer_index']]}) {q['options'][q['answer_index']]}"
