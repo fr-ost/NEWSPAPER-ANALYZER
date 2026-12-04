@@ -83,6 +83,11 @@ def test_poll_votes_are_recorded_and_reported(full):
     assert "Quiz: 3/4 answers correct (75%)" in report and "Most useful" in report and "2 — ১." in report
 
 
+def test_the_health_report_skips_a_damaged_digest(full):
+    state = {"digest": {"a": "x", "b": {"date": None}, "c": {"date": NOW.date().isoformat(), "stories": [{"h": "x", "g": ["জিকে"]}, "y"]}}}
+    assert "Static GK: 1/1 stories had verified GK" in health_report(state, NOW.date(), full)
+
+
 def test_channel_gets_every_item_and_its_failure_never_blocks_subscribers(full):
     with_channel = replace(full, telegram=replace(full.telegram, channel_id="@bcs_test_ch"))
     tg = FakeTelegram(subscribers=2)
@@ -109,17 +114,27 @@ def test_channel_gets_every_item_and_its_failure_never_blocks_subscribers(full):
     assert json.loads(other.state_path.read_text())["editions"]["2026-10-23"]["channel_posted"] is False
 
 
+# Three unrelated storylines (the weekly revision shows one entry per
+# storyline, so near-identical seeded headlines would be one entry).
+SEEDED = [
+    ("বাজেট ঘাটতি বাড়ল", "economy", "বাজেট", "ঘাটতি ৪,০৩৭ কোটি টাকা", "জাতীয় রাজস্ব বোর্ড ১৯৭২ সালে গঠিত হয়"),
+    ("পদ্মা সেতুতে রেল চলাচল শুরু", "bangladesh_affairs", "মেগা প্রকল্প", "রেলপথের দৈর্ঘ্য ১৬৯ কিলোমিটার", "পদ্মা সেতুর দৈর্ঘ্য ৬.১৫ কিলোমিটার"),
+    ("নতুন শিক্ষাক্রম চালু", "bangladesh_affairs", "শিক্ষা", "নতুন শিক্ষাক্রমে ১০টি বিষয়", "জাতীয় শিক্ষাক্রম ও পাঠ্যপুস্তক বোর্ড ১৯৮৩ সালে গঠিত হয়"),
+]
+
+
 def seed_digest(settings, days):
     """Earlier delivered editions, as the digest keeps them."""
     settings.state_path.parent.mkdir(parents=True, exist_ok=True)
     store = StateStore(settings.state_path)
     state = store.load()
     for i, day in enumerate(days):
+        headline, subject, topic, fact, gk = SEEDED[i]
         story = {"event_id": f"old{i}", "primary_url": f"https://example.com/{i}", "primary_source": "The Daily Star",
-                 "analysis": {"headline_bn": f"পুরোনো খবর {i}: বাজেট ঘাটতি {4000 + i} কোটি টাকা", "categories": ["economy"],
-                              "score": 80 - i, "syllabus_label": "বাজেট", "likely_question": "?",
-                              "key_facts": [{"fact": f"ঘাটতি {4000 + i} কোটি টাকা", "evidence": "x", "prelims": True}],
-                              "static_gk": [{"statement": f"জাতীয় রাজস্ব বোর্ড ১৯৭২ সালে গঠিত হয় ({i})"}]}}
+                 "analysis": {"headline_bn": f"পুরোনো খবর {i}: {headline}", "categories": [subject],
+                              "score": 80 - i, "syllabus_label": topic, "likely_question": "?",
+                              "key_facts": [{"fact": fact, "evidence": "x", "prelims": True}],
+                              "static_gk": [{"statement": gk}]}}
         record_digest(state, {"date": day, "edition_date": day}, [story], 40)
     store.save(state)
 
@@ -232,14 +247,28 @@ def test_second_gk_round_fills_stories_left_without(settings):
 
     item = {"statement": "জাতিসংঘ ১৯৪৫ সালে প্রতিষ্ঠিত হয়।", "question": "জাতিসংঘ কোন সালে প্রতিষ্ঠিত হয়?", "answer": "১৯৪৫", "answer_en": "1945", "kind": "year"}
     item2 = {"statement": "বিশ্বব্যাংকের সদর দপ্তর ওয়াশিংটন ডিসিতে।", "question": "বিশ্বব্যাংকের সদর দপ্তর কোথায়?", "answer": "ওয়াশিংটন ডিসি", "answer_en": "Washington", "kind": "place"}
+    audit_ok = {"items": [{"id": "a1", "verdict": "true", "static": True, "contested": False, "contradicts_story": False, "restates_story": False}]}
     prov = ScriptedProvider([
-        {"items": [{**item, "story": "s1"}]}, {"answers": [{"id": "g1", "answer_en": "1945", "sure": True}]},
-        {"items": [{**item2, "story": "s1"}]}, {"answers": [{"id": "g1", "answer_en": "Washington", "sure": True}]},
+        {"items": [{**item, "story": "s1"}]}, {"answers": [{"id": "g1", "answer_en": "1945", "sure": True, "static": True}]}, audit_ok,
+        {"items": [{**item2, "story": "s1"}]}, {"answers": [{"id": "g1", "answer_en": "Washington", "sure": True, "static": True}]}, audit_ok,
     ])
     out = enrich_static_gk(build_client(settings, prov, sleep=no_sleep), [st("a", "জাতিসংঘের অধিবেশন"), st("b", "বিশ্বব্যাংকের ঋণ")])
-    assert [r.task for r in prov.requests] == ["static_gk", "static_gk_check", "static_gk", "static_gk_check"]
-    assert "SECOND TRY" in prov.requests[2].prompt and "জাতিসংঘের অধিবেশন" not in prov.requests[2].prompt
+    assert [r.task for r in prov.requests] == ["static_gk", "static_gk_check", "static_gk_audit"] * 2
+    second = prov.requests[3].prompt
+    assert "SECOND TRY" in second and "জাতিসংঘের অধিবেশন" not in second
+    # The second round no longer asks for the trivia it used to produce.
+    assert "No capitals, headquarters or abbreviations" in second and "(capital," not in second
     assert set(out.items) == {"a", "b"}
+
+
+def test_second_gk_round_needs_budget_for_all_its_calls(settings):
+    """Propose, check and audit, with the MCQs still to come: below five calls
+    left, the stories stay without GK rather than run out mid-way."""
+    st = {"event_id": "a", "primary_url": "https://example.com", "primary_source": "X",
+          "analysis": {"headline_bn": "জাতিসংঘের অধিবেশন", "what_happened": "", "categories": ["economy"], "key_facts": []}}
+    client = build_client(replace(settings, llm=replace(settings.llm, max_calls_per_run=5)), ScriptedProvider([{"items": []}]), sleep=no_sleep)
+    out = enrich_static_gk(client, [st])
+    assert client.calls_made == 1 and out.items == {}
 
 
 def test_cost_estimate_counts_cached_input_cheaper(make_pipeline):

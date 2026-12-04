@@ -9,12 +9,15 @@ from __future__ import annotations
 
 import re
 
-from .util import extract_numbers, normalize_text, tokens
+from .util import extract_numbers, normalize_digits, normalize_text, tokens
 
 _URL = re.compile(r"(https?://\S+|www\.\S+|\b[\w-]+\.(?:com|net|org|bd|io|xyz|info)/\S*)", re.I)
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?।])\s+")
 _QUOTES = str.maketrans({c: " " for c in "\"'“”‘’«»„`"})
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
+# A four-digit year standing alone (not part of a longer number such as 12,026).
+_YEAR = re.compile(r"(?<![\d.,])(\d{4})(?![\d]|[.,]\d)")
 
 EVIDENCE_TOKEN_COVERAGE = 0.85
 MIN_EVIDENCE_TOKENS = 3
@@ -58,24 +61,39 @@ def numbers_supported(text: str, allowed: set[str]) -> bool:
     return extract_numbers(text) <= allowed
 
 
-def filter_unsupported_sentences(text: str, allowed_numbers: set[str]) -> tuple[str, int]:
-    """Drop sentences that contain numbers not present in the allowed set."""
+def filter_unsupported_sentences(
+    text: str, allowed_numbers: set[str], banned: re.Pattern | None = None, years_for=None,
+) -> tuple[str, int]:
+    """Drop sentences that contain numbers not present in the allowed set (or
+    that match ``banned``, e.g. meta text about the syllabus or the article).
+    ``years_for(sentence)`` adds the years that sentence may state unquoted."""
     if not text:
         return "", 0
     kept, dropped = [], 0
     for sentence in _SENTENCE_SPLIT.split(text):
         if not sentence.strip():
             continue
-        if numbers_supported(sentence, allowed_numbers):
+        allowed = allowed_numbers | years_for(sentence) if years_for else allowed_numbers
+        if numbers_supported(sentence, allowed) and not (banned and banned.search(sentence)):
             kept.append(sentence.strip())
         else:
             dropped += 1
     return " ".join(kept), dropped
 
 
-def verify_fact(fact: str, evidence: str, source_text: str) -> bool:
+def verify_fact(fact: str, evidence: str, source_text: str, years: frozenset[str] | set[str] = frozenset()) -> bool:
     """A fact is verified when its evidence quote is in the source and every
-    number in the fact also appears in that evidence quote."""
+    number in the fact also appears in that evidence quote.
+
+    ``years`` (see ``analysis.implied_years``: the publication year, or the
+    year of the publication month or the month before) may appear in the fact
+    without being in the quote, so "২০২৬ সালের নভেম্বরে রপ্তানি ৪ বিলিয়ন
+    ডলার" in a December 2026 story verifies against "...rose to $4 billion":
+    naming the year makes the fact stand alone. Only the year itself is
+    exempt; a fiscal-year suffix ("২০২৬-২৭") must still be in the quote."""
     if not fact or not evidence_supported(evidence, source_text):
         return False
-    return numbers_supported(fact, extract_numbers(evidence))
+    probe = fact
+    if years:
+        probe = _YEAR.sub(lambda m: " " if m.group(1) in years else m.group(0), normalize_digits(fact))
+    return numbers_supported(probe, extract_numbers(evidence))

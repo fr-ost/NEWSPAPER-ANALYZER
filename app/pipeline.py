@@ -22,6 +22,7 @@ import re
 import threading
 import time
 import uuid
+from collections import Counter
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
@@ -32,8 +33,9 @@ from urllib.parse import urlsplit
 from .analysis import AnalysisInput, AnalysisRejected, analyse
 from .collector import FeedItem, SourceReport, collect, load_fixture_items
 from .config import Settings
-from .deduplicator import assign_events, distinctive_numbers, merge_groups, same_story
-from .enrichment import enrich_static_gk
+from .deduplicator import assign_events, distinctive_numbers, merge_groups, same_story, title_signature
+from .enrichment import MEMORY_DAYS as GK_MEMORY_DAYS
+from .enrichment import enrich_static_gk, gk_problem
 from .extractor import FULL, Extraction, choose_analysis_input
 from .llm import (
     FallbackClient,
@@ -43,29 +45,33 @@ from .llm import (
     PermanentLLMError,
     QuotaExhaustedError,
     TransientLLMError,
+    calls_fit,
 )
 from .privacy import masked
-from .questions import as_quiz_poll, generate_mcqs, generate_mcqs_from_pool
+from .questions import as_quiz_poll, asked_before, generate_mcqs, generate_mcqs_from_pool, recent_mcqs, record_mcqs
 from .render import PDF_CSS, bn_date, bn_month, esc, feedback_poll, render_edition, render_failure_notice, render_pdf_html
 from .revision import (
+    digest_links,
     digest_story,
     entries_between,
+    gk_lookup,
     is_weekly_day,
     previous_month,
     record_digest,
     render_monthly_pdf_html,
     render_weekly,
+    sent_gk,
     top_entries,
     weekly_fact_pool,
 )
-from .scoring import rank_stories
-from .screening import screen_events
+from .scoring import EventMatcher, can_fill_reserve, event_signature, rank_stories
+from .screening import NEW_DEVELOPMENTS, screen_events
 from .sources import Source
 from .state import StateStore
 from .syllabus import SyllabusProfile, load_syllabus
 from .subscribers import active_subscribers, deactivate, ensure_structures, sync_subscribers, welcome_text
 from .telegram_delivery import TelegramClient, TelegramError, chunk_sections
-from .util import get_tz, iso, normalize_text, parse_iso, sha256, utcnow
+from .util import get_tz, iso, jaccard, normalize_text, one_of, parse_iso, sha256, utcnow
 
 log = logging.getLogger(__name__)
 
@@ -87,9 +93,59 @@ SOURCE_FAILURE_ALERT_HOURS = 23
 # of them are rejected (genuine follow-ups with a new development are kept).
 RECENT_DAYS = 7
 MAX_RECENT = 60
+# A story whose headline shares this much of its wording (Jaccard) with one
+# sent in the last RECENT_DAYS days is a repeat, whatever its syllabus topic.
+HEADLINE_REPEAT = 0.5
+# selection.max_stories_per_topic_week counts the editions of this many days,
+# the edition's own date included.
+TOPIC_WEEK_DAYS = 7
+# Analysis queue: a candidate that is the same event, on the same screening
+# topic, as a story analysed or sent within this many hours costs no analysis
+# call. A skipped story can never be sent, so the queue wants more than the
+# ranking does: the shared rare words must include title words
+# (scoring.TITLE_SHARED_TO_SKIP) and the topic must agree (across topics,
+# shared rare words linked "New Zealand PM Luxon loses majority" to "PM orders
+# third-party assessment of project costs"). Two reports waiting in the same
+# run are both analysed: the ranking keeps the better-scored one, and the
+# lost-before rule keeps the other out the next day. A Bengali and an English
+# report share no title word, so a late second report in the other language
+# costs one call; screening's "Recently sent" block is the check against it.
+ANALYSED_RECENTLY_HOURS = 48
+# One analysis call each is kept for the best item on these topic families
+# (screening priority >= the minimum): they rank low on priority but are
+# full prelims subjects.
+RESERVED_ANALYSIS_TOPICS = ("sci_", "env_")
+RESERVED_ANALYSIS_MIN_PRIORITY = 5
+# Ranking points lost by a story that already competed in the last delivered
+# edition and lost (it would otherwise come back a day late). One that is the
+# same event as a story sent there is dropped instead.
+LOST_BEFORE_PENALTY = 6
 
 ArticleFetcher = Callable[[str], Extraction]
 PdfBuilder = Callable[[str], bytes]  # HTML -> PDF bytes
+
+
+def _timestamp(value: str | None) -> float:
+    """Seconds since the epoch for a stored ISO time (0 when missing)."""
+    dt = parse_iso(value)
+    return dt.timestamp() if dt else 0.0
+
+
+def _priority(ev: dict) -> float:
+    return (ev.get("screening") or {}).get("priority", 0)
+
+
+def _screen_topic(ev: dict) -> str:
+    return (ev.get("screening") or {}).get("topic") or ""
+
+
+def _accepted_followup(screening: dict) -> bool:
+    """Screening let it through as a follow-up with a real development
+    (NEW_DEVELOPMENTS); screenings made before development_kind existed keep
+    the old blanket exemption."""
+    if not screening.get("followup_of"):
+        return False
+    return "development_kind" not in screening or one_of(screening["development_kind"], NEW_DEVELOPMENTS)
 
 
 @dataclass
@@ -138,6 +194,9 @@ class Pipeline:
         self.pdf_builder = pdf_builder
         self.profile = profile or load_syllabus(settings.config_dir)
         self._title_filters = [re.compile(p, re.I) for p in settings.filters.exclude_title_patterns]
+        unknown = sorted(set(settings.screening.max_candidates_per_source) - set(self.sources_by_id))
+        if unknown:
+            log.warning("screening.max_candidates_per_source names unknown sources (ignored): %s", unknown)
         self.prefiltered = 0
         self.screen_stats: dict[str, int] = {}
         self._pdf_cache: dict[str, bytes | None] = {}
@@ -333,10 +392,11 @@ class Pipeline:
         self._analyse(now)
         self._save()
         stories = self._select(now)
-        self._enrich(stories)
+        weekly_quiz = self._weekly_quiz_due(ed_date, manual)  # one more quiz and check later in this run
+        self._enrich(stories, ed_date, weekly_quiz)
         self._save()
         self._log_selection(stories)
-        mcqs, mcq_problem = self._questions(stories)
+        mcqs, mcq_problem = self._questions(stories, ed_date, weekly_quiz)
 
         unprocessed = self._unprocessed_count(now)
         partial_reasons: list[str] = []
@@ -378,10 +438,16 @@ class Pipeline:
             converted = [(q, as_quiz_poll(q, i)) for i, q in enumerate(mcqs, start=1)]
             quiz_polls = [p for _, p in converted if p]
             text_mcqs = [q for q, p in converted if p is None]
-        weekly = self._weekly(ed_date, stories, manual)
-        weekly_sections = render_weekly(
-            [tuple(e) for e in weekly["entries"]], date.fromisoformat(weekly["from"]), ed_date, weekly["mcqs"]
-        ) if weekly else []
+        weekly = self._weekly(ed_date, stories, manual, mcqs)
+        weekly_sections = []
+        if weekly:
+            try:
+                weekly_sections = render_weekly(
+                    [tuple(e) for e in weekly["entries"]], date.fromisoformat(weekly["from"]), ed_date, weekly["mcqs"], gk_lookup(self.state)
+                )
+            except Exception as exc:  # optional: the edition still goes out, without its weekly revision
+                self._error(f"Weekly revision skipped: {type(exc).__name__}: {exc}")
+                weekly = None
         sections = render_edition(
             ed_date,
             stories,
@@ -548,7 +614,7 @@ class Pipeline:
             if (ev["status"] == "new" or self._legacy_screening(ev)) and self._fresh(self._event_time(ev), now)
         ]
         events.sort(key=lambda ev: (self._event_time(ev) or "", ev["event_id"]), reverse=True)
-        events = events[: self.s.screening.max_candidates]
+        events = self._cap_per_source(events)[: self.s.screening.max_candidates]
         if not events:
             return
         payload = []
@@ -563,7 +629,7 @@ class Pipeline:
                     "published_at": primary.get("published_at"),
                 }
             )
-        recent = [{k: r[k] for k in ("event_id", "date", "headline", "title")} for r in self._recent_sent(now)]
+        recent = [{k: r[k] for k in ("event_id", "date", "headline", "title", "hook")} for r in self._recent_sent(now)]
         outcome = None
         try:
             outcome = screen_events(
@@ -602,6 +668,27 @@ class Pipeline:
             self.screen_stats[reason] = self.screen_stats.get(reason, 0) + 1
             ev["updated_at"] = iso(now)
 
+    def _cap_per_source(self, events: list[dict]) -> list[dict]:
+        """screening.max_candidates_per_source: of the events that come only
+        from a capped feed, keep the newest N (``events`` is newest first). The
+        rest stay "new" and cost no model call; an event another feed also
+        reported is never capped."""
+        caps = self.s.screening.max_candidates_per_source
+        if not caps:
+            return events
+        kept, taken = [], Counter()
+        for ev in events:
+            feeds = {a["source_id"] for a in self._articles_of(ev)}
+            feed = feeds.pop() if len(feeds) == 1 else None
+            if feed in caps:
+                if taken[feed] >= caps[feed]:
+                    continue
+                taken[feed] += 1
+            kept.append(ev)
+        if len(kept) < len(events):
+            log.info("Screening: %d candidates over per-source caps left out", len(events) - len(kept))
+        return kept
+
     def _recent_sent(self, now: datetime) -> list[dict]:
         """Stories delivered in the last RECENT_DAYS days, newest first."""
         tz = get_tz(self.s.edition.timezone)
@@ -624,6 +711,7 @@ class Pipeline:
                         "date": day,
                         "headline": note["headline_bn"],
                         "title": arts[0]["title"] if arts else "",
+                        "hook": (ev.get("screening") or {}).get("exam_hook") or "",
                         "topic": note.get("syllabus_topic"),
                         "numbers": distinctive_numbers([f["fact"] for f in note.get("key_facts", [])] + [note.get("what_happened", "")]),
                     }
@@ -637,6 +725,8 @@ class Pipeline:
 
     def _apply_merges(self, merges: list[tuple[str, str]], decided: dict[str, dict]) -> None:
         events = self.state["events"]
+        matcher = self._event_matcher()
+        merges = [(a, b) for a, b in merges if self._plausible_merge(a, b, decided, matcher)]
         groups = {
             eid: events[eid]["article_ids"]
             for pair in merges for eid in pair
@@ -661,16 +751,99 @@ class Pipeline:
                 del events[eid]
             log.info("Model grouped %s into %s", absorbed, root)
 
+    def _plausible_merge(self, a: str, b: str, decided: dict[str, dict], matcher: EventMatcher) -> bool:
+        """A model merge is applied only when both screenings chose the same
+        syllabus topic, the titles share a rare word, or titles and exam hooks
+        pass the same-event test (a Bengali and an English report share no
+        title word, but their English hooks do): a court stay and a UK
+        toxic-waste report must never become one event."""
+        topic = (decided.get(a) or {}).get("topic")
+        if topic and topic == (decided.get(b) or {}).get("topic"):
+            return True
+        events = self.state["events"]
+        if a not in events or b not in events:
+            return False
+        titles = [" ".join(art["title"] for art in self._articles_of(events[e])) for e in (a, b)]
+        if matcher.rare_shared(title_signature(titles[0]), title_signature(titles[1])):
+            return True
+        hooks = [(decided.get(e) or {}).get("exam_hook") or "" for e in (a, b)]
+        if matcher.same(event_signature(titles[0], hooks[0]), event_signature(titles[1], hooks[1])):
+            return True
+        log.info("Ignored the model's merge of %s and %s: different topics and too little in common", a, b)
+        return False
+
     # ------------------------------------------------------------------ Stage D-F
     def _pending_analysis(self, now: datetime) -> list[dict]:
+        """Events still to analyse, in the order the per-run budget is spent."""
         maxa = self.s.analysis.max_attempts_per_story
         pending = [
             ev for ev in self.state["events"].values()
             if ev["status"] in ("selected", "maybe") and ev.get("attempts", 0) < maxa and self._fresh(self._event_time(ev), now)
+            and self._could_be_picked(ev)
         ]
-        # Highest expected exam value first; at equal priority, "select" before "maybe".
-        pending.sort(key=lambda ev: (-(ev.get("screening") or {}).get("priority", 0), ev["status"] != "selected", ev["event_id"]))
-        return pending
+        # Highest expected exam value first; at equal priority "select" before "maybe", then the newest.
+        pending.sort(key=lambda ev: (-_priority(ev), ev["status"] != "selected", -_timestamp(self._event_time(ev)), ev["event_id"]))
+        if not pending:
+            return pending
+        matcher = self._event_matcher()
+        done = [(ev["event_id"], _screen_topic(ev), self._event_signature(ev), self._title_words(ev)) for ev in self._recently_done(now)]
+        queue = []
+        for ev in pending:
+            topic, sig, words = _screen_topic(ev), self._event_signature(ev), self._title_words(ev)
+            if topic and not _accepted_followup(ev.get("screening") or {}) and any(
+                eid != ev["event_id"] and topic == t and matcher.same_by_titles(sig, other, words, other_words)
+                for eid, t, other, other_words in done
+            ):
+                continue  # a second report of an event analysed or sent lately
+            queue.append(ev)
+        return self._reserve_analysis_calls(queue)
+
+    def _could_be_picked(self, ev: dict) -> bool:
+        """Ranking gives a normal slot only from selection.min_priority_normal;
+        below it a story can only take a reserved subject's slot, so it gets an
+        analysis call only when its screening topic can fill one."""
+        sel = self.s.selection
+        if _priority(ev) >= sel.min_priority_normal:
+            return True
+        topic = self.profile.topics.get(_screen_topic(ev))
+        return topic is not None and can_fill_reserve(topic.id, topic.subject, sel.reserve_subjects)
+
+    def _recently_done(self, now: datetime) -> list[dict]:
+        """Events analysed, or sent, in the last ANALYSED_RECENTLY_HOURS hours."""
+        since = now - timedelta(hours=ANALYSED_RECENTLY_HOURS)
+        sent = {
+            eid for ed in self.state["editions"].values()
+            if ed.get("status") == "delivered" and _timestamp(ed.get("delivered_at")) >= since.timestamp()
+            for eid in ed.get("story_event_ids") or []
+        }
+        return [
+            ev for ev in self.state["events"].values()
+            if ev["event_id"] in sent or (ev.get("analysis") and _timestamp(ev.get("analysed_at")) >= since.timestamp())
+        ]
+
+    def _reserve_analysis_calls(self, queue: list[dict]) -> list[dict]:
+        """Bring the best item of each RESERVED_ANALYSIS_TOPICS family (with
+        enough priority) inside the analysis budget when the budget would miss
+        it; the weakest other item in the budget makes way."""
+        budget = self.s.analysis.max_analyses_per_run
+        head, rest = queue[:budget], queue[budget:]
+        present = {f: next((ev for ev in head if _screen_topic(ev).startswith(f)), None) for f in RESERVED_ANALYSIS_TOPICS}
+        keep = {ev["event_id"] for ev in present.values() if ev}  # a family's own item never makes way
+        for family in RESERVED_ANALYSIS_TOPICS:
+            if present[family]:
+                continue
+            best = next(
+                (ev for ev in rest if _screen_topic(ev).startswith(family) and _priority(ev) >= RESERVED_ANALYSIS_MIN_PRIORITY), None
+            )
+            movable = [ev for ev in head if ev["event_id"] not in keep]
+            if best is None or not movable:
+                continue
+            head.remove(movable[-1])
+            rest.insert(0, movable[-1])
+            rest.remove(best)
+            head.append(best)
+            keep.add(best["event_id"])
+        return head + rest
 
     def _unprocessed_count(self, now: datetime) -> int:
         return sum(1 for ev in self._pending_analysis(now) if ev["status"] == "selected")
@@ -713,7 +886,15 @@ class Pipeline:
             art = self.state["articles"][inp.article_id]
             ev["attempts"] = ev.get("attempts", 0) + 1
             screening = ev.get("screening") or {}
-            followup = {**screening["followup_of"], "new_development": screening.get("new_development", "")} if screening.get("followup_of") else None
+            followup = None
+            if isinstance(screening.get("followup_of"), dict):
+                # The earlier story's facts, so the follow-up adds to them instead of repeating them.
+                earlier = (self.state["events"].get(screening["followup_of"].get("event_id")) or {}).get("analysis") or {}
+                followup = {
+                    **screening["followup_of"],
+                    "new_development": screening.get("new_development", ""),
+                    "facts": [f["fact"] for f in earlier.get("key_facts", []) if isinstance(f, dict) and f.get("fact")],
+                }
             try:
                 note = analyse(
                     self.llm, inp, art["title"], art["source_name"], art.get("published_at"), self.s.weights,
@@ -767,6 +948,7 @@ class Pipeline:
             if a["source_name"] not in names and len(links) < MAX_LINKS_PER_STORY:
                 names.append(a["source_name"])
                 links.append((a["source_name"], a["url"]))
+        screening = ev.get("screening") or {}
         return {
             "event_id": ev["event_id"],
             "analysis": ev["analysis"],
@@ -777,10 +959,66 @@ class Pipeline:
             "links": links,
             "primary_url": analysed["url"],
             "primary_source": analysed["source_name"],
+            # For ranking: the same-event test and the priority gates.
+            "title": arts[0]["title"],
+            "hook": screening.get("exam_hook") or "",
+            "priority": float(screening.get("priority") or 0),
+            # The weekly revision groups a follow-up with the story it follows.
+            "followup_of": screening.get("followup_of"),
         }
+
+    def _event_signature(self, ev: dict) -> set[str]:
+        arts = self._articles_of(ev)
+        return event_signature(arts[0]["title"] if arts else "", (ev.get("screening") or {}).get("exam_hook") or "")
+
+    def _title_words(self, ev: dict) -> set[str]:
+        arts = self._articles_of(ev)
+        return title_signature(arts[0]["title"]) if arts else set()
+
+    def _event_matcher(self) -> EventMatcher:
+        """Same-event test, with word rarity measured over every event kept in
+        state (about two weeks of news)."""
+        return EventMatcher(self._event_signature(ev) for ev in self.state["events"].values())
+
+    def _last_delivered(self) -> dict | None:
+        done = [ed for ed in self.state["editions"].values() if ed.get("status") == "delivered" and ed.get("delivered_at")]
+        return max(done, key=lambda ed: _timestamp(ed["delivered_at"]), default=None)
+
+    @staticmethod
+    def _lost_before(ev: dict, last: dict | None) -> bool:
+        """Analysed in time for the last delivered edition (by the run that
+        built it, or earlier) but not sent in it: it competed and lost. Compared
+        with the edition's build time, which comes from the same run clock as
+        analysed_at; only the building run analyses between build and send."""
+        analysed = parse_iso(ev.get("analysed_at"))
+        if not last or analysed is None:
+            return False
+        built = parse_iso(last.get("created_at"))
+        if built is not None:
+            return analysed <= built
+        sent = parse_iso(last.get("delivered_at"))
+        return sent is not None and analysed < sent
+
+    def _week_topic_counts(self, now: datetime) -> Counter:
+        """Stories per syllabus topic in the editions delivered over the last
+        TOPIC_WEEK_DAYS days, today's included (all of them: no MAX_RECENT cut)."""
+        first = (now.astimezone(get_tz(self.s.edition.timezone)).date() - timedelta(days=TOPIC_WEEK_DAYS - 1)).isoformat()
+        counts: Counter = Counter()
+        for ed in self.state["editions"].values():
+            if ed.get("status") != "delivered" or (ed.get("edition_date") or ed["date"][:10]) < first:
+                continue
+            for eid in ed.get("story_event_ids") or []:
+                topic = ((self.state["events"].get(eid) or {}).get("analysis") or {}).get("syllabus_topic")
+                if topic:
+                    counts[topic] += 1
+        return counts
 
     def _select(self, now: datetime) -> list[dict]:
         recent = self._recent_sent(now)
+        last = self._last_delivered()
+        matcher = self._event_matcher()
+        last_ids = (last or {}).get("story_event_ids") or []
+        last_sent = [self._event_signature(self.state["events"][eid]) for eid in last_ids if eid in self.state["events"]]
         stories = []
         for ev in self.state["events"].values():
             if not (
@@ -794,54 +1032,112 @@ class Pipeline:
                 ev["last_error"] = f"Repeat of a story already sent on {earlier['date']}: {earlier['headline'][:80]}"
                 log.info("Skipping repeat: %s (sent %s)", ev["analysis"]["headline_bn"][:80], earlier["date"])
                 continue
-            stories.append(self._story_for_event(ev))
+            story = self._story_for_event(ev)
+            if self._lost_before(ev, last):
+                # It lost in the last edition. A second report of an event sent
+                # there stays out (the ranking held it out as one, whatever its
+                # topic); anything else brings day-old news, so it must clearly win.
+                if any(matcher.same(self._event_signature(ev), sig) for sig in last_sent):
+                    log.info("Skipping %s: same event as a story sent in %s", ev["analysis"]["headline_bn"][:80], last["date"])
+                    continue
+                story["score"] = round(story["score"] - LOST_BEFORE_PENALTY, 1)
+            stories.append(story)
         sel = self.s.selection
+        words = {st["event_id"]: event_signature(st["title"], st["hook"]) for st in stories}
         return rank_stories(
             stories, self.s.edition.min_story_score, self.s.edition.max_stories, sel.max_stories_per_topic,
             sel.max_stories_per_subject, sel.reserve_subjects,
+            min_priority_normal=sel.min_priority_normal,
+            same_event=lambda a, b: matcher.same(words[a["event_id"]], words[b["event_id"]]),
+            week_counts=self._week_topic_counts(now),
+            max_per_topic_week=sel.max_stories_per_topic_week,
         )
 
     @staticmethod
     def _repeat_of_sent(ev: dict, recent: list[dict]) -> dict | None:
-        """Safety net behind the screening model: same syllabus topic and the
-        same distinctive figures as a story already sent. Accepted follow-ups
-        (screening named a new development) are never blocked."""
-        if (ev.get("screening") or {}).get("followup_of"):
+        """Safety net behind the screening model: a story already sent with
+        the same syllabus topic and distinctive figures, or with nearly the
+        same headline on any topic. A follow-up is exempt only when screening
+        named a real development (NEW_DEVELOPMENTS); screenings made before
+        development_kind existed keep the old blanket exemption."""
+        if _accepted_followup(ev.get("screening") or {}):
             return None
         note = ev["analysis"]
         numbers = distinctive_numbers([f["fact"] for f in note.get("key_facts", [])] + [note.get("what_happened", "")])
+        headline = title_signature(note["headline_bn"])
         for r in recent:
-            if r["event_id"] != ev["event_id"] and r["topic"] == note.get("syllabus_topic") and same_story(numbers, note["headline_bn"], r["numbers"], r["headline"]):
+            if r["event_id"] == ev["event_id"]:
+                continue
+            if r["topic"] == note.get("syllabus_topic") and same_story(numbers, note["headline_bn"], r["numbers"], r["headline"]):
+                return r
+            if jaccard(headline, title_signature(r["headline"])) >= HEADLINE_REPEAT:
                 return r
         return None
 
     # ------------------------------------------------------------------ Stage F2
-    def _enrich(self, stories: list[dict]) -> None:
-        """Related static GK for the stories being sent (optional extra: two
-        calls, the second a blind check). Never blocks or delays the edition."""
+    def _check_provider(self) -> str:
+        """The provider for check calls (llm.check_provider) when its key is
+        configured, else "" (normal order)."""
+        name = self.s.llm.check_provider
+        return name if name and name in getattr(self.llm, "provider_names", []) else ""
+
+    def _weekly_quiz_due(self, ed_date: date, manual: bool) -> bool:
+        """Whether this run also writes the weekly quiz (see _weekly)."""
+        rv = self.s.revision
+        return not manual and rv.weekly_mcqs > 0 and is_weekly_day(ed_date, rv.weekly_day)
+
+    def _enrich(self, stories: list[dict], ed_date: date, weekly_quiz: bool = False) -> None:
+        """Related static GK for the stories being sent (optional extra:
+        propose, blind check, audit). GK stored with a story from an earlier
+        run is re-checked under today's rules first. Never blocks or delays
+        the edition."""
+        for st in stories:
+            stored = st["analysis"].get("static_gk")
+            if stored:
+                st["analysis"]["static_gk"] = [
+                    g for g in stored
+                    if isinstance(g, dict) and not gk_problem(g.get("statement"), ed_date, g.get("question") or "", g.get("answer_en") or "")
+                ]
         todo = [st for st in stories if "static_gk" not in st["analysis"]]
         if not todo or self.llm_stop_reason or self.llm.quota_exhausted:
             return
-        if getattr(self.llm, "remaining_calls", 3) < 3:  # keep one call for the MCQs
+        # Optional, so it leaves room for what follows: the proposal and the
+        # quiz (and the weekly quiz on its day) on the main model; the GK check
+        # and audit and each quiz's answer-key check on the check model (or the
+        # main one when they run there).
+        later = int(weekly_quiz)
+        if not calls_fit(self.llm, own=2 + later, checks=3 + later, prefer=self._check_provider()):
             log.info("Static GK skipped: model call budget nearly used")
             return
+        sent = sent_gk(self.state, ed_date - timedelta(days=GK_MEMORY_DAYS), ed_date)
         try:
-            outcome = enrich_static_gk(self.llm, todo)
+            outcome = enrich_static_gk(
+                self.llm, todo, today=ed_date, recent=[(a_en, q) for _st, q, _a, a_en in sent if q and a_en],
+                avoid=list(dict.fromkeys(g[0] for g in sent)), prefer=self._check_provider(), reserve=later,
+            )
         except Exception as exc:  # an optional section must never cost the edition
             self._error(f"Static GK skipped: {type(exc).__name__}: {exc}")
             return
+        log.info("Static GK: proposed by %s, checked by %s, audited by %s",
+                 outcome.proposed_by or "-", outcome.checked_by or "-", outcome.audited_by or "-")
+        if outcome.checked_by and outcome.checked_by == outcome.proposed_by and len(getattr(self.llm, "provider_names", [])) > 1:
+            log.warning("Static GK check ran on the proposer's model (%s)", outcome.checked_by)
         for st in todo:
             st["analysis"]["static_gk"] = outcome.items.get(st["event_id"], [])
 
     # ------------------------------------------------------------------ Stage G
-    def _questions(self, stories: list[dict]) -> tuple[list[dict], str | None]:
+    def _questions(self, stories: list[dict], ed_date: date, weekly_quiz: bool = False) -> tuple[list[dict], str | None]:
         count = self.s.edition.mcq_count
         if not stories or count <= 0:
             return [], None
         if self.llm_stop_reason or self.llm.quota_exhausted:
             return [], "AI কোটা/ত্রুটির কারণে MCQ তৈরি করা যায়নি।"
         try:
-            outcome = generate_mcqs(self.llm, stories, count)
+            # Facts quizzed in the last 30 days are not asked again.
+            # On the weekly quiz's day the answer-key check is skipped rather
+            # than take the main-model call that quiz needs.
+            outcome = generate_mcqs(self.llm, stories, count, history=recent_mcqs(self.state, ed_date),
+                                    prefer=self._check_provider(), reserve=int(weekly_quiz))
         except QuotaExhaustedError as exc:
             self.llm_stop_reason = "quota"
             self._error(f"MCQ generation stopped: {exc}")
@@ -849,6 +1145,9 @@ class Pipeline:
         except Exception as exc:  # LLMError, or a reply our checks didn't expect
             self._error(f"MCQ generation failed: {type(exc).__name__}: {exc}")
             return [], "MCQ তৈরিতে ত্রুটি হয়েছে।"
+        log.info("MCQs: %d chosen; answer key checked by %s", len(outcome.questions), outcome.checked_by or "the rules only")
+        if outcome.check_rejected_all:
+            self._error(f"MCQ answer-key check ({outcome.checked_by or '?'}) rejected every shortlisted question")
         return outcome.questions, None
 
     # ------------------------------------------------------------------ delivery
@@ -877,7 +1176,8 @@ class Pipeline:
         if self.pdf_builder is None:
             return None
         try:
-            html = render_pdf_html(ed_date, stories, mcqs, partial_reasons, self.sources, extra=extra, weekly=edition.get("weekly"))
+            html = render_pdf_html(ed_date, stories, mcqs, partial_reasons, self.sources, extra=extra, weekly=edition.get("weekly"),
+                                   gk_lookup=gk_lookup(self.state))
             pdf = self.pdf_builder(html)
             if not pdf.startswith(b"%PDF"):
                 raise ValueError("builder did not return a PDF")
@@ -965,21 +1265,41 @@ class Pipeline:
         return f"BCS-Briefing-{ed_date.isoformat()}{suffix}.pdf"
 
     # ------------------------------------------------------------------ revision
-    def _weekly(self, ed_date: date, stories: list[dict], manual: bool) -> dict | None:
-        """The weekly revision for this edition (on revision.weekly_day)."""
+    def _weekly(self, ed_date: date, stories: list[dict], manual: bool, daily: list[dict] | tuple = ()) -> dict | None:
+        """The weekly revision for this edition (on revision.weekly_day);
+        ``daily`` is this edition's own quiz, which it never repeats. Optional:
+        on any error the edition goes out without it."""
         rv = self.s.revision
         if manual or not is_weekly_day(ed_date, rv.weekly_day):
             return None
-        first = ed_date - timedelta(days=6)
-        entries = entries_between(self.state, first, ed_date - timedelta(days=1))
-        entries += [(ed_date.isoformat(), digest_story(st)) for st in stories]
-        if not entries:
+        try:
+            first = ed_date - timedelta(days=6)
+            entries = entries_between(self.state, first, ed_date - timedelta(days=1))
+            entries += [(ed_date.isoformat(), digest_story(st)) for st in stories]
+            if not entries:
+                return None
+            top = top_entries(entries, rv.weekly_stories, today=ed_date, lookup=gk_lookup(self.state), links=digest_links(self.state))
+        except Exception as exc:  # optional: the edition still goes out, without its weekly revision
+            self._error(f"Weekly revision skipped: {type(exc).__name__}: {exc}")
             return None
-        top = top_entries(entries, rv.weekly_stories)
         mcqs: list[dict] = []
-        if rv.weekly_mcqs > 0 and not self.llm_stop_reason and not self.llm.quota_exhausted and getattr(self.llm, "remaining_calls", 1) >= 1:
+        if rv.weekly_mcqs > 0 and not self.llm_stop_reason and not self.llm.quota_exhausted and calls_fit(self.llm, own=1):
             try:
-                mcqs = generate_mcqs_from_pool(self.llm, weekly_fact_pool(top), rv.weekly_mcqs, max_gk=rv.weekly_mcqs // 2, max_figures=2).questions
+                # Today's daily quiz is not in the history yet (it is recorded on
+                # delivery) and is always left out; facts quizzed earlier this week
+                # are skipped too, unless that leaves too few.
+                asked_today = [{"date": ed_date.isoformat(), **q["key"]} for q in daily if isinstance(q.get("key"), dict)]
+                pool = [f for f in weekly_fact_pool(top, today=ed_date, lookup=gk_lookup(self.state)) if not asked_before(f, asked_today)]
+                week = recent_mcqs(self.state, ed_date, since=first)
+                fresh = [f for f in pool if not asked_before(f, week)]
+                if len(fresh) >= 2 * rv.weekly_mcqs:
+                    pool = fresh
+                outcome = generate_mcqs_from_pool(
+                    self.llm, pool, rv.weekly_mcqs, max_gk=rv.weekly_mcqs // 2, max_figures=1, prefer=self._check_provider()
+                )
+                mcqs = outcome.questions
+                if outcome.check_rejected_all:
+                    self._error(f"Weekly MCQ answer-key check ({outcome.checked_by or '?'}) rejected every shortlisted question")
             except Exception as exc:  # optional: the revision still goes out without its quiz
                 self._error(f"Weekly MCQs skipped: {type(exc).__name__}: {exc}")
         return {"from": first.isoformat(), "to": ed_date.isoformat(), "entries": [list(e) for e in top], "mcqs": mcqs}
@@ -1223,6 +1543,9 @@ class Pipeline:
                 self.state["events"][eid]["status"] = "included"
                 self.state["events"][eid]["included_in"] = key
         self._record_digest(edition)
+        # Only quizzes that actually went out are remembered (30 days).
+        record_mcqs(self.state, edition.get("edition_date") or key[:10],
+                    list(edition.get("mcqs") or []) + list((edition.get("weekly") or {}).get("mcqs") or []))
         self.state["last_successful_edition"] = key
         self._save()
         result.outcome = "delivered"
@@ -1318,7 +1641,7 @@ def health_report(state: dict, today: date, settings) -> str:
     col = (state.get("collection") or {}).get("last") or {}
     if col:
         lines.append(f"Last collection: {esc(col.get('at', '?'))}, {col.get('new_articles', 0)} new articles")
-    stories = [s for d in (state.get("digest") or {}).values() if first.isoformat() <= d.get("date", "") <= today.isoformat() for s in d.get("stories", [])]
+    stories = [s for _day, s in entries_between(state, first, today)]  # damaged records skipped
     if stories:
         with_gk = sum(1 for s in stories if s.get("g"))
         lines.append(f"Static GK: {with_gk}/{len(stories)} stories had verified GK")

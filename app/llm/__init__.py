@@ -7,6 +7,7 @@ import logging
 from ..config import Settings
 from .base import (
     BudgetExceededError,
+    CallsKeptError,
     FallbackClient,
     InvalidResponseError,
     LLMClient,
@@ -18,12 +19,14 @@ from .base import (
     QuotaExhaustedError,
     RateLimitError,
     TransientLLMError,
+    calls_fit,
 )
 
 log = logging.getLogger(__name__)
 
 __all__ = [
     "BudgetExceededError",
+    "CallsKeptError",
     "FallbackClient",
     "InvalidResponseError",
     "LLMClient",
@@ -38,6 +41,7 @@ __all__ = [
     "build_provider",
     "build_client",
     "build_llm",
+    "calls_fit",
 ]
 
 

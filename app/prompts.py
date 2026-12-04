@@ -69,7 +69,8 @@ ALWAYS REJECT (choose the matching story_type):
 - sports_entertainment, lifestyle, religion_culture_local, other_low_value.
 When unsure between select and reject, reject. A thin edition is better than a padded one.
 
-decision: "select" (clearly passes), "maybe" (passes but weaker; only analysed if priority >= 7), "reject".
+decision: "select" (clearly passes; dropped below priority 5), "maybe" (passes but weaker; only analysed if priority >= 7,
+or >= 6 for sci_ and env_ topics), "reject".
 priority (0-10): expected exam value. Be strict: a typical day's news is mostly 0-4.
   9-10: constitutional or legal change of national scope; the national budget or monetary policy; a treaty or agreement
         signed by Bangladesh; a state visit's outcomes; a new head of state/government in Bangladesh or a major country;
@@ -78,9 +79,17 @@ priority (0-10): expected exam value. Be strict: a typical day's news is mostly 
   7-8:  official national statistics (growth, inflation, revenue, reserves, remittance, exports); cabinet-approved laws
         and policies; mega-project milestones; flagship UN agency reports with global figures; national elections or
         government changes in major or neighbouring countries; major international decisions and summits; named major
-        disasters; heads of major institutions appointed.
-  5-6:  sectoral data, negotiations still in progress, regional developments of moderate importance.
-  0-4:  everything else.
+        disasters; heads of major institutions appointed; space-agency mission milestones (launch, orbit insertion,
+        landing, sample return, a country's first astronaut or satellite, record distance); WHO declarations, disease
+        elimination or outbreak emergencies; national ICT/AI/data laws; national firsts (first orange or sovereign bond,
+        first EV plant, UNESCO or GI recognition); BBS/DGHS/IEDCR survey results; reports quantifying Bangladesh's
+        climate losses.
+  5-6:  sectoral data, negotiations still in progress, regional developments of moderate importance; peer-reviewed
+        discoveries with a durable fact, reported by a major outlet.
+  0-4:  everything else, including: a single attack, strike, downing, casualty count, warning, threat or denial in an
+        ongoing war; sub-national elections; one-off fees; a single BB or ministry circular; may/plans/likely statements
+        by ministers or the governor; demands, recommendations and reactions; digests and live blogs without a decision;
+        lab or mouse studies, pop-science, image-of-the-day, agency internal programmes.
 same_event_as: other candidate ids reporting the SAME specific event (also across languages). Leave empty when unsure.
 """
 
@@ -89,8 +98,13 @@ RECENT_RULES = """ALREADY SENT: the reader already received the stories listed u
 For every candidate set repeat_of to the id (r1, r2, ...) of a recently sent story about the SAME specific event,
 decision, visit, report or data release, else "". Different outlets or languages reporting it later, or a reaction to it,
 still count as the same story. If it is the same story, set new_development to one short sentence naming what is
-genuinely new and exam-relevant (a decision taken, an agreement signed, a law passed, new official figures, an outcome);
-leave it "" if the candidate only repeats, recaps or adds colour. A repeat without a new development is never selected.
+genuinely new and exam-relevant (a decision taken, an agreement signed, a law passed, new official figures, an outcome,
+a project or mission reaching its next stage); leave it "" if the candidate only repeats, recaps or adds colour. A
+repeat without a new development is never selected.
+Set development_kind to one of: decision, law_passed, agreement_signed, court_ruling, official_data, final_outcome,
+appointment, milestone (a project or mission reaches a new stage: a test, commissioning, opening, launch or landing),
+reaction, demand, negotiation_ongoing, analysis, recap. Reactions, criticism, calls to revoke, sector or owner/worker
+views, negotiations still in progress, explainers and trivia about an outcome already sent are NOT new developments.
 """
 
 
@@ -119,7 +133,7 @@ Return JSON exactly in this shape:
 {{"results": [{{"id": "c1", "story_type": "policy_decision", "topic": "bd_budget_fiscal", "decision": "select|maybe|reject",
   "categories": ["economy"], "exam_hook": "the fact or issue an exam could ask about, one short sentence",
   "rationale": "one short sentence", "exam_focus": "prelims|written|both|none", "priority": 0-10, "same_event_as": ["c7"],
-  "repeat_of": "", "new_development": ""}}]}}
+  "repeat_of": "", "new_development": "", "development_kind": ""}}]}}
 Include one result per candidate.
 
 Candidates:
@@ -155,20 +169,33 @@ WHAT TO EXTRACT:
 - key_facts: 3-6 facts about the MAIN event of the headline only: the decision, figures, names, institutions, places,
   dates, rankings and legal or policy details an examiner could ask. Leave out remarks on other subjects made in the same
   speech, briefing or article (e.g. a minister's comments on an unrelated incident), procedure (venue, who attended, who
-  spoke) and anything that will not matter in a year. Order them by exam value, most important first.
+  spoke) and anything that will not matter in a year. Order them by exam value: key_facts[0] states the headline's core
+  fact with the same figure, and every number in headline_bn appears in some key fact.
+- A key fact is in the reporter's voice: what happened, or what an official decision, law or dataset says. Never put
+  "X বলেছেন/জানান/দাবি করেছে/আশঙ্কা প্রকাশ করেছে", an unnamed সূত্র, "did not comment", or a label such as
+  "রাজনৈতিক জয়" in key_facts. Each fact must make sense alone, read on another day: name its subject, and never start
+  with এটি, এই, তিনি, তারা, তাদের or বিষয়টি.
 - kind of each fact: number | name | date | place | institution | rank | law_policy | other.
-- prelims=true for AT MOST 3 facts: those a BPSC MCQ could ask as durable knowledge — who was appointed or elected,
-  which country or organisation, a headline national or global indicator (growth, inflation, budget size, reserves,
-  an index rank), a first-ever or record, the name/number of a law, treaty, project or amendment, the date or place of a
-  major event. Not one-off amounts (one month's collection, a contract value) unless it is the story's headline figure.
+- prelims=true for 0-3 facts a BPSC MCQ could still ask a year from now: who was appointed, elected or won; a summit's
+  host city or next host; a first-ever or record; the name, year, number or section of a law, treaty, project or
+  amendment; an official indicator with its period (growth, inflation, reserves, budget size, rank "X of Y"); a
+  government target in a budget or plan. NEVER flag: weekdays or clock times; meeting, hearing or deadline dates; page,
+  interview or sample counts; vote tallies; ages; death, injury or displacement counts; one agency's estimate or
+  forecast; hopes, warnings or "may/could"; daily prices or exchange rates; what someone said; venue or attendance.
+  Zero is fine.
 - attributed_claims: at most 2, only claims central to the main event. "claim" is the claim itself in Bengali; put the
-  speaker only in "attributed_to" (name and post, short), never repeat it inside "claim".
-- why_it_matters: 1-2 specific sentences naming the syllabus area and what an examiner could ask. Never generic
-  ("এটি বিসিএস-এর জন্য গুরুত্বপূর্ণ").
-- written_points: 2-3 short points a candidate could use in a written answer (significance, causes, effects,
-  challenges, way forward), based on the article; no figures that are not in the source.
-- likely_question: one BPSC-style written question in Bengali (e.g. "...আলোচনা করুন।", "...ব্যাখ্যা করুন।").
-- whats_new: only when the request names an earlier story this one follows up: one sentence on what this article adds.
+  speaker only in "attributed_to", never repeat it inside "claim". attributed_to is a named person or body with the
+  post in Bengali ("মার্কো রুবিও, মার্কিন পররাষ্ট্রমন্ত্রী"), never a report, a city or a document.
+- why_it_matters: 1-2 sentences naming the exact syllabus area in Bengali and the concept to understand (e.g.
+  "প্রতিশ্রুতি ও অর্থছাড়ের পার্থক্য"). Never write সিলেবাস, a topic id, or "বিসিএস-এ প্রশ্ন আসতে পারে".
+- written_points: 2-3 short points a candidate could use in a written answer, based on the article: each names one
+  concrete element of the article and what it implies (significance, causes, effects, challenges); at least one is a
+  Bangladesh implication or way forward. State the content, never "...তা দেখানো/ব্যাখ্যা করা যায়"; no figures that are
+  not in the source.
+- likely_question: one BPSC-style written question in Bengali on the underlying issue, never on "the news/report/
+  article" or an outlet. Vary the form: "...ব্যাখ্যা করুন।", "...বিশ্লেষণ করুন।", "...মূল্যায়ন করুন।", or
+  "(ক) ... কী? (খ) বাংলাদেশের জন্য এর তাৎপর্য লিখুন।"
+- whats_new: only when the request names an earlier story this one follows up: one sentence naming the new facts.
 
 GROUNDING RULES:
 - Use ONLY facts stated in the provided source text. Never invent statistics, dates, quotations, treaty details or institutional positions.
@@ -176,6 +203,13 @@ GROUNDING RULES:
   Write the unit words in Bengali (percent → শতাংশ, tonnes → টন, days → দিন, crore → কোটি, billion → বিলিয়ন,
   Tk → টাকা, $ → ডলার), e.g. "$20.7 billion" → "২০.৭ বিলিয়ন ডলার"; the value itself never changes.
 - Every key fact MUST include "evidence": a short verbatim quote copied character-for-character from the source text that supports it.
+  The quote must contain every number and month the fact states, apart from a year you added under the next rule.
+- Dates: copy a date as the source gives it. When the source leaves out the year of the month of Published or of the
+  month before it, add that month's year ("in November" in a December 2026 story → "২০২৬ সালের নভেম্বরে"; December in a
+  January story is the year before). For any other month, write the year only if the source gives it: "from January"
+  in a December story may be next year. "this month", "last month", "this year", "last year" and "next year" may become
+  the month or year they mean, counted from Published (keep those words in the quote). Never use আজ, গতকাল, আগামীকাল, a weekday, চলতি বছর, গত মাসে or এ বছর in key facts, and never work out a
+  day number the source does not state: leave the day out instead.
 - Claims made by a person or party go in attributed_claims with who made them, not in key_facts.
 - why_it_matters, written_points and whats_new are your analysis: base them on the source; do not add new figures.
 - background_context is optional general background that is NOT from the article; keep it brief, qualitative and free of numbers.
@@ -184,10 +218,13 @@ GROUNDING RULES:
 
 STYLE: Simple Bengali (বাংলা), with English technical terms in brackets where useful. Plain text only, short sentences.
 Write every fact, summary and point fully in Bengali even when the source is English: translate phrases such as
-"UN-backed food security monitor" (জাতিসংঘ-সমর্থিত খাদ্যনিরাপত্তা পর্যবেক্ষক); keep in English only proper names,
-report titles and abbreviations, in brackets after the Bengali where useful, e.g. "সমন্বিত খাদ্যনিরাপত্তা স্তর
-শ্রেণিবিন্যাস (IPC)". The evidence field stays a verbatim quote in the source's own language.
-The headline states the core fact (who did what), not a topic label.
+"food security monitor" (খাদ্যনিরাপত্তা পর্যবেক্ষক); keep in English only proper names, report titles and
+abbreviations, in brackets after the Bengali where useful, e.g. "সমন্বিত খাদ্যনিরাপত্তা স্তর শ্রেণিবিন্যাস (IPC)".
+Use standard Bengali forms: বুধ গ্রহ, লোকসভা, হরমুজ প্রণালি, লোহিত সাগর, ফৌজদারি কার্যবিধি, ধারা ১৯০(১)(গ),
+সীমানা পুনর্নির্ধারণ (delimitation), সদস্যসংখ্যা (never শক্তি for strength), ঋণ পুনর্গঠন. Write names in Bengali
+script in every field, attributed_to included, spelled the same way each time (তারেক রহমান, আন্তোনিও গুতেরেস).
+The evidence field stays a verbatim quote in the source's own language.
+The headline states the core fact (who did what) with its key figure, not a topic label.
 """
 
 ANALYSIS_SHAPE = """{
@@ -221,10 +258,17 @@ def analysis_prompt(
     catalog = profile.catalog_text() if profile else ""
     follow = ""
     if followup:
-        earlier = {"sent_on": followup.get("date", ""), "headline": followup.get("headline", ""), "new": followup.get("new_development", "")}
+        earlier = {
+            "sent_on": followup.get("date", ""),
+            "headline": followup.get("headline", ""),
+            "new": followup.get("new_development", ""),
+            "facts_already_sent": list(followup.get("facts") or [])[:8],
+        }
         follow = f"""
-FOLLOW-UP: the reader already received an earlier story on this subject (below). Focus key_facts on what this article
-adds, put that in whats_new, and do not repeat facts the earlier story already gave.
+FOLLOW-UP: the reader already received an earlier story on this subject (below) and has every fact in
+facts_already_sent. Output only key_facts that are not in that list (at least 2: the development and its key
+details); a changed figure counts as new only if you also give the old value. whats_new names only those new facts.
+If nothing is new, set relevant=false with rejection_reason "no new development".
 {wrap_untrusted(earlier)}
 """
     return f"""Analyse this news item for BCS preparation.
@@ -253,24 +297,35 @@ MCQ_SYSTEM = f"""You are a BPSC question setter writing BCS preliminary-style mu
 RULES:
 - Base every question on exactly one of the verified facts provided and cite its fact_id. The correct answer must be
   directly supported by that fact. Never use outside knowledge for the correct answer.
-- Ask what a BPSC paper would ask: who, what, which country or organisation, where, when, which rank, which law, treaty,
-  project or amendment, a headline national or global figure. Never ask about one-off amounts of minor interest,
-  venues, who attended a meeting, or wording details.
-- Each question must stand alone: name its subject (e.g. "বিশ্ব আবহাওয়া সংস্থার (WMO) বুলেটিন অনুযায়ী ..."), never
-  "প্রতিবেদন অনুযায়ী" or "এই খবরে". Do not reveal the answer in the question, and never ask something its own
-  wording answers (e.g. "International Court of Justice is a ...?" → "a court").
-- Exactly four options of the same kind as the answer: all years, all percentages, all countries, all organisations,
-  all with the same unit. Distractors must be plausible (nearby figures, related organisations or places) yet clearly
-  wrong according to the fact. Keep options similar in length. No "সবগুলো" / "কোনোটিই নয়". Exactly one correct option.
-- Mix the kinds of question the way BPSC does. Facts with basis "gk" are verified background knowledge (years,
-  founding, headquarters, amendments, capitals): write at least two candidates from them when they exist. From the news
-  facts prefer who/which/where questions (a name, organisation, place, rank, law or project). At most one candidate may
-  ask for a bare figure from the news (an amount, a count, a percentage), and only if it is the story's headline
-  indicator; never ask for a casualty count or a single report's estimate.
+- CHOOSE FACTS IN THIS ORDER; skip a fact rather than force a weak question:
+  1. basis "gk": copy its "question" exactly; its "answer" is the correct option; write only the three distractors.
+  2. News facts that stay true: who was elected, appointed or filed a case; which country, organisation or court acted;
+     where a summit or event was held; a rank in a named report (give the report and year); the name of a law, treaty,
+     mission or project; a first-ever.
+  3. At most ONE figure question in the set: a national or global headline indicator (growth, inflation, reserves,
+     remittance, exports, budget, an index value) with its period and year, rounded as printed.
+- NEVER ASK: one-off amounts or counts, a single study's estimate or "could have" figure, a proposal, draft, plan,
+  demand or claim, anything about a meeting, how long an order lasts.
+- STEM: names its subject and period and stands alone. A month the fact gives without its year gets one only when it
+  is the month of the fact's "published" date or the month before it: that month's year ("২০২৬ সালের নভেম্বরে" in a
+  December 2026 story; December in a January story is the year before). Do not ask about any other month whose year
+  the fact does not state. A quarter keeps the year the fact gives it, written as its months if you like ("২০২৬ সালের
+  জুলাই-সেপ্টেম্বরে"); never add a year to a quarter. Write no other year or date the fact does not state. Never "আজ", "চলতি বছর",
+  "সর্বশেষ", "প্রতিবেদন অনুযায়ী" or "এই খবরে"; ask exactly ("কোন সালে প্রতিষ্ঠিত হয়?"), never "X সম্পর্কে কোনটি
+  সঠিক?"; never ask for an abbreviation whose full name is in the stem (ask the full form instead). Do not reveal the
+  answer, and never ask something its own wording answers.
+- OPTIONS: four real, plausible options of one type, form and length (all UN agencies, all Bangladeshi regulators, all
+  straits, real people of the same post; never invented names or variants of the answer's words); the same unit,
+  qualifier ("প্রায়", "পর্যন্ত") and number style. No "সবগুলো" / "কোনোটিই নয়". Copy numbers exactly as in the fact.
+- Exactly one option defensible: for a founding or start year no distractor within two years of the answer (signing,
+  entry into force, first session, start of work and retroactive effect often differ by a year); never a partner or
+  co-owner of the subject (ESA for the James Webb telescope); never another true figure from the same story.
+- extra_distractors: for a figure answer, one smaller and one larger plausible value in the same form (the answer must
+  not always sit in the middle); otherwise [].
 - At most one question per story unless there are fewer stories than questions.
-- Copy numbers exactly as they appear in the fact.
-- Order questions from best to weakest. Return fewer if fewer good questions are possible; never invent facts.
-- explanation: one short Bengali sentence stating the fact behind the answer.
+- explanation: one short Bengali sentence giving the fact with its source and year, e.g. "UNDP-এর মানব উন্নয়ন
+  প্রতিবেদন ২০২৬ অনুযায়ী বাংলাদেশ ১৩৪তম।"; nothing beyond the fact.
+- Order questions from best to weakest. Return fewer rather than weak questions; never invent facts.
 """
 
 
@@ -281,10 +336,42 @@ Allowed subject tags: {SUBJECT_LIST}
 
 Return JSON exactly in this shape:
 {{"questions": [{{"question": "Bengali question", "options": ["A", "B", "C", "D"], "answer_index": 0,
-  "explanation": "one short Bengali sentence", "subject": "economy", "fact_id": "f1"}}]}}
+  "extra_distractors": [], "explanation": "one short Bengali sentence", "subject": "economy", "fact_id": "f1"}}]}}
 
 Verified facts:
 {wrap_untrusted(facts)}
+"""
+
+
+MCQ_VERIFY_SYSTEM = f"""You are a strict BPSC answer-key reviewer. You see MCQs without their key.
+
+{SECURITY_RULES}
+RULES:
+- An item with a "fact" is judged only against that fact and its "headline": supported=false if the question states
+  anything (a year, period, place or name) that neither states. A month the fact gives without a year may be written
+  with a year only when it is the month of "published" or the month before it, and only with that month's year
+  (December in a January story is the year before); any other year for it is unsupported. A quarter may be written as
+  its months, with the year the fact gives it; a year the fact does not give a quarter is unsupported.
+- An item without a "fact" is answered from standard Bangladeshi general-knowledge books; supported=true unless the
+  question itself is unsound.
+- answer_index: the option you would mark correct, counted from 0 (the first option is 0, the last is 3).
+- answer: the text of that option, copied exactly.
+- defensible: the index of EVERY option a well-read candidate could defend. Count alternative dates (signing, entry
+  into force, first session, start of work, retroactive effect), partners or co-owners, former names, partly true
+  options.
+- sure=true only if exactly one option is defensible and you are certain.
+"""
+
+
+def mcq_verify_prompt(items: list[dict]) -> str:
+    return f"""Mark the answer key for every MCQ.
+
+Return JSON exactly in this shape:
+{{"answers": [{{"id": "q1", "answer_index": 0, "answer": "the first option's text", "defensible": [0], "supported": true,
+  "sure": true}}]}}
+
+MCQs:
+{wrap_untrusted(items)}
 """
 
 
@@ -293,16 +380,25 @@ STATIC general-knowledge facts a BCS candidate should connect it to: the textboo
 
 {SECURITY_RULES}
 RULES:
-- Background only: facts that were already true before this news and will stay true — founding year, headquarters,
-  founder or first holder, constitutional article or amendment, treaty/convention name and year, membership, official
-  definitions and criteria, locations, long-established firsts and records.
-- Never restate, summarise or predict the news itself. Never give the current holder of an office, current statistics,
-  prices, rankings or anything that changes from year to year. No opinions.
+- Background only: facts that were already true before this news and will stay true. Prefer: the founding law or
+  order and its year, a constitutional article or amendment, the first holder of an office, a treaty or convention and
+  its year, the number of members fixed by a charter, the headquarters of an international body, official definitions
+  and criteria, long-established firsts and records.
+- Your knowledge may be out of date; the story facts are newer: never contradict or repeat them. Never restate,
+  summarise or predict the news itself. No opinions.
+- Never: a current office-holder; a ranking, index category or statistic; anything scheduled, planned, targeted or
+  due; anything from the last 3 years; any length, area, population or distance (Bangladeshi official figures differ
+  from foreign ones); the origins or causes of a crisis.
+- Skip a founding year that sources print two ways (e.g. Bangladesh Bank 1971/1972, World Bank 1944/1945).
+- No trivia: no answer that is Dhaka, no capital of Bangladesh or the USA, no continent or region, no abbreviation of
+  a name you just wrote out (the full form of an abbreviation is fine).
 - Only facts you are certain of, of the kind printed in standard Bangladeshi general-knowledge books. If you are not
   certain, leave it out: an empty list is better than one wrong fact.
 - At most the requested number of items per story, the most exam-relevant first. Skip a story with nothing solid.
-- statement: one short Bengali sentence stating the fact; it must contain the answer.
-- question: the same fact asked as a direct Bengali question; it must not reveal the answer.
+- statement: one short sentence in textbook Bengali (বুধ, not মার্কিউরি) that asserts exactly the question's fact,
+  with no extra clause; it must contain the answer.
+- question: the same fact asked as a direct Bengali question that names what is asked ("কোন সালে প্রতিষ্ঠিত হয়?");
+  it must not reveal the answer.
 - answer: the shortest exact answer in Bengali (a year, number, name or place).
 - answer_en: the same answer in English (Latin script, numbers as digits, e.g. "1996", "13th", "Geneva").
 - kind: year | number | name | place | institution | law | other.
@@ -313,21 +409,42 @@ GK_VERIFY_SYSTEM = f"""You are a careful general-knowledge examiner. Answer each
 {SECURITY_RULES}
 RULES:
 - answer_en: the shortest exact answer in English (Latin script, numbers as digits, e.g. "1996", "13th", "Geneva").
-- sure=true only if you are certain the answer is correct and the question has exactly one clear answer. Otherwise set
-  sure=false (still give your best answer). Never guess.
+- sure=true only if you are certain, the question has exactly one accepted answer, and Bangladeshi general-knowledge
+  books and the BPSC answer key print the same value. Otherwise sure=false (still give your best answer). Never guess.
+- alternatives: other values commonly printed for this question (conference vs entry-into-force vs first-session year;
+  order date vs effective date; Bangladeshi vs foreign figures); [] if there are none.
+- static=false if the answer is an office-holder, a ranking, category or statistic, a plan, target or schedule, or
+  could have changed in the last 5 years (your knowledge may be out of date); otherwise static=true.
+"""
+
+GK_AUDIT_SYSTEM = f"""You are a strict BPSC answer-key reviewer. You check Bengali general-knowledge sentences before they are
+printed for BCS candidates, each next to the facts of the news story it was written for.
+
+{SECURITY_RULES}
+RULES:
+- Read each statement literally and in full: every clause, not only its number or name.
+- verdict: "true" only if the whole sentence is correct as written and matches what a BPSC answer key prints; "false"
+  if any part is wrong, garbled, incomplete or misleading; "unsure" otherwise.
+- static: false if it could have changed in the last 5 years (office-holders, rankings, categories, statistics, plans,
+  targets, schedules); your knowledge may be out of date.
+- contested: true if standard sources print different values (founding vs effective date, signing vs entry into force).
+- contradicts_story: true if it contradicts any fact of its story (the story facts are newer than your knowledge).
+- restates_story: true if it repeats or paraphrases the news itself rather than giving background.
 """
 
 
-def gk_prompt(stories: list[dict], per_story: int, retry: bool = False) -> str:
+def gk_prompt(stories: list[dict], per_story: int, retry: bool = False, avoid: list[str] | None = None) -> str:
     focus = (
-        "\nSECOND TRY for stories that got nothing usable: give only the most basic, widely printed facts about the main"
-        " country, organisation, law, project or place in the story (capital, founding year, headquarters, full name,"
-        " founding members, the amendment or article number). Skip a story rather than guess.\n"
+        "\nSECOND TRY for stories that got nothing usable: give only the most widely printed textbook fact about the"
+        " main law, treaty, organisation or institution in the story (its founding law or year, the constitutional"
+        " article or amendment, the first holder). No capitals, headquarters or abbreviations. Skip a story rather"
+        " than guess.\n"
         if retry
         else ""
     )
+    sent = f"\nAlready sent in the last 30 days, do not repeat:\n{wrap_untrusted(avoid)}\n" if avoid else ""
     return f"""List the related static general knowledge for these stories (at most {per_story} items per story).
-{focus}
+{focus}{sent}
 Return JSON exactly in this shape:
 {{"items": [{{"story": "s1", "statement": "Bengali sentence", "question": "Bengali question?", "answer": "Bengali answer",
   "answer_en": "English answer", "kind": "year"}}]}}
@@ -341,8 +458,20 @@ def gk_verify_prompt(questions: list[dict]) -> str:
     return f"""Answer every question.
 
 Return JSON exactly in this shape:
-{{"answers": [{{"id": "g1", "answer_en": "short answer", "sure": true}}]}}
+{{"answers": [{{"id": "g1", "answer_en": "short answer", "sure": true, "static": true, "alternatives": []}}]}}
 
 Questions:
 {wrap_untrusted(questions)}
+"""
+
+
+def gk_audit_prompt(stories: list[dict], items: list[dict]) -> str:
+    return f"""Review every statement against standard textbooks and its story's facts.
+
+Return JSON exactly in this shape:
+{{"items": [{{"id": "a1", "verdict": "true", "static": true, "contested": false, "contradicts_story": false,
+  "restates_story": false}}]}}
+
+Stories and statements:
+{wrap_untrusted({"stories": stories, "statements": items})}
 """

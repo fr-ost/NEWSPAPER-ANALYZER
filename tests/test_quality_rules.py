@@ -37,10 +37,10 @@ def screen_item(cid, **kw):
 
 def test_repeat_of_a_sent_story_is_rejected_unless_something_is_new(profile):
     shown, rmap = build_recent([{"event_id": "ev_old", "date": "2026-10-29", "headline": "এনবিআরের রাজস্ব ঘাটতি", "title": "NBR shortfall"}])
-    assert shown == [{"id": "r1", "sent": "2026-10-29", "headline": "এনবিআরের রাজস্ব ঘাটতি", "title": "NBR shortfall"}]
+    assert shown == [{"id": "r1", "sent": "2026-10-29", "headline": "এনবিআরের রাজস্ব ঘাটতি", "title": "NBR shortfall", "hook": ""}]
     raw = {"results": [
         screen_item("c1", repeat_of="r1", new_development=""),                                  # same story again
-        screen_item("c2", repeat_of="r1", new_development="সরকার রাজস্ব লক্ষ্য কমানোর সিদ্ধান্ত নিয়েছে"),  # real follow-up
+        screen_item("c2", repeat_of="r1", new_development="সরকার রাজস্ব লক্ষ্য কমানোর সিদ্ধান্ত নিয়েছে", development_kind="decision"),  # real follow-up
         screen_item("c3", repeat_of="r9", new_development=""),                                  # unknown id: ignored
     ]}
     out = validate_screening(raw, {"c1": "e1", "c2": "e2", "c3": "e3"}, profile, recent_map=rmap)
@@ -77,8 +77,15 @@ def test_pipeline_skips_a_story_already_sent_on_an_earlier_day(make_pipeline, se
     recent = pipe._recent_sent(NOW + timedelta(days=1))
     assert {r["event_id"] for r in recent} == {e["event_id"] for e in sent}
     assert pipe._repeat_of_sent(pipe.state["events"]["ev_clone"], recent)["event_id"] == sent[0]["event_id"]
-    # An accepted follow-up is never blocked by the safety net.
-    pipe.state["events"]["ev_clone"]["screening"]["followup_of"] = {"event_id": sent[0]["event_id"]}
+    # An accepted follow-up (a real development) is never blocked by the safety net.
+    screening = pipe.state["events"]["ev_clone"]["screening"]
+    screening.update(followup_of={"event_id": sent[0]["event_id"]}, development_kind="decision")
+    assert pipe._repeat_of_sent(pipe.state["events"]["ev_clone"], recent) is None
+    # A reaction to the story is not a development; a screening made before
+    # development_kind existed keeps the old exemption.
+    screening["development_kind"] = "reaction"
+    assert pipe._repeat_of_sent(pipe.state["events"]["ev_clone"], recent)["event_id"] == sent[0]["event_id"]
+    del screening["development_kind"]
     assert pipe._repeat_of_sent(pipe.state["events"]["ev_clone"], recent) is None
 
 
@@ -114,9 +121,9 @@ def note_raw(**kw):
         "what_happened": "বাংলাদেশ ব্যাংক নীতি সুদহার 10 percent করেছে।", "why_it_matters": "মুদ্রানীতি ও মূল্যস্ফীতি।",
         "key_facts": [
             {"fact": "নীতি সুদহার 10 percent", "evidence": "raised the policy rate to 10 percent", "kind": "number", "prelims": True},
-            {"fact": "সেপ্টেম্বরে মূল্যস্ফীতি 9.2 percent", "evidence": "citing inflation of 9.2 percent in September", "kind": "number", "prelims": True},
-            {"fact": "জানুয়ারিতে নতুন মুদ্রানীতি বিবৃতি", "evidence": "publish a new monetary policy statement in January", "kind": "date", "prelims": True},
-            {"fact": "বাংলাদেশ ব্যাংক সিদ্ধান্ত নিয়েছে সোমবার", "evidence": "Bangladesh Bank raised the policy rate", "kind": "weird", "prelims": True},
+            {"fact": "মূল্যস্ফীতি 9.2 percent", "evidence": "citing inflation of 9.2 percent in September", "kind": "number", "prelims": True},
+            {"fact": "বাংলাদেশ ব্যাংক নতুন মুদ্রানীতি বিবৃতি প্রকাশ করবে", "evidence": "publish a new monetary policy statement in January", "kind": "other", "prelims": True},
+            {"fact": "বাংলাদেশ ব্যাংক নীতি সুদহার বাড়িয়েছে", "evidence": "Bangladesh Bank raised the policy rate", "kind": "weird", "prelims": True},
         ],
         "attributed_claims": [], "written_points": ["মূল্যস্ফীতি নিয়ন্ত্রণে সুদহার বাড়ানো হয়।", "বিনিয়োগ কমতে পারে 50 percent।", "বিনিয়োগে প্রভাব পড়ে।"],
         "whats_new": "নতুন তথ্য।", "background_context": "", "institutions": [],
@@ -184,24 +191,53 @@ def test_gk_shape_rules():
     ("World Health Organization", "ডব্লিউএইচও", "World Meteorological Organization", False),
     ("United Nations", "জাতিসংঘ", "United Nations Development Programme", False),
     ("World Meteorological Organization", "ডব্লিউএমও", "world meteorological organization", True),
+    # The same figures with another month or name are another answer (review of 12-04).
+    ("5 July", "৫ জুলাই", "5 June", False),
+    ("24 November", "২৪ নভেম্বর", "24 October", False),
+    ("5 July", "৫ জুলাই", "৫ জুন", False),
+    ("Registration Act, 1908", "নিবন্ধন আইন, ১৯০৮", "Code of Civil Procedure, 1908", False),
+    ("5 June", "৫ জুন", "June 5th", True),
+    ("16 December 1971", "১৬ ডিসেম্বর ১৯৭১", "December 16, 1971", True),
+    ("The Registration Act, 1908", "নিবন্ধন আইন, ১৯০৮", "Registration Act 1908", True),
+    ("Article 22", "অনুচ্ছেদ ২২", "Article 22 of the Constitution", True),
+    ("4,156 km", "৪,১৫৬ কিলোমিটার", "4156 kilometres", True),
+    ("1908", "১৯০৮", "The Registration Act, 1908", True),
+    # The same answer spelled another common way (review of 12-03).
+    ("Bangladesh Labour Act, 2006", "বাংলাদেশ শ্রম আইন, ২০০৬", "Bangladesh Labor Act, 2006", True),
+    ("Article 39", "অনুচ্ছেদ ৩৯", "Art. 39", True),
+    ("1 December", "১ ডিসেম্বর", "Dec 1", True),
+    ("Section 144", "ধারা ১৪৪", "Sec. 144", True),
+    ("1 December", "১ ডিসেম্বর", "Nov 1", False),
 ])
 def test_blind_answers_must_agree(claimed_en, claimed_bn, got, agree):
     assert answers_agree(claimed_en, claimed_bn, got) is agree
 
 
 def test_verify_keeps_only_sure_agreeing_items():
-    items = [gk(), gk(answer_en="Geneva", answer="জেনেভা"), gk(answer_en="2011", answer="২০১১")]
-    raw = {"answers": [{"id": "g1", "answer_en": "1996", "sure": True}, {"id": "g2", "answer_en": "Geneva", "sure": False},
-                       {"id": "g3", "answer_en": "2009", "sure": True}]}
+    items = [gk(), gk(answer_en="Geneva", answer="জেনেভা"), gk(answer_en="2011", answer="২০১১"), gk(), gk(), gk()]
+    raw = {"answers": [{"id": "g1", "answer_en": "1996", "sure": True, "static": True, "alternatives": ["1996"]},
+                       {"id": "g2", "answer_en": "Geneva", "sure": False, "static": True},
+                       {"id": "g3", "answer_en": "2009", "sure": True, "static": True},
+                       {"id": "g4", "answer_en": "1996", "sure": True, "static": False},       # could change: not static
+                       {"id": "g5", "answer_en": "1996", "sure": True, "static": True, "alternatives": ["1995"]},  # printed two ways
+                       {"id": "g6", "answer_en": "1996", "sure": True}]}                       # no static verdict
     kept, reasons = verify_gk(raw, items)
-    assert kept == [items[0]] and len(reasons) == 2
+    assert kept == [items[0]] and len(reasons) == 5
+    assert "checker: not static" in reasons and any(r.startswith("sources print another value") for r in reasons)
 
 
-def test_enrich_runs_two_calls_and_maps_items_to_events(settings):
-    prov = ScriptedProvider([{"items": [gk()]}, {"answers": [{"id": "g1", "answer_en": "1996", "sure": True}]}])
+AUDIT_OK = {"verdict": "true", "static": True, "contested": False, "contradicts_story": False, "restates_story": False}
+
+
+def test_enrich_proposes_checks_and_audits_then_maps_items_to_events(settings):
+    prov = ScriptedProvider([{"items": [gk()]}, {"answers": [{"id": "g1", "answer_en": "1996", "sure": True, "static": True}]},
+                             {"items": [{"id": "a1", **AUDIT_OK}]}])
     out = enrich_static_gk(build_client(settings, prov, sleep=no_sleep), [story()])
-    assert [r.task for r in prov.requests] == ["static_gk", "static_gk_check"]
+    assert [r.task for r in prov.requests] == ["static_gk", "static_gk_check", "static_gk_audit"]
     assert "১৯৯৬" not in prov.requests[1].prompt  # the checker never sees the claimed answer
+    # The audit reads the exact sentence that would be published, next to the story's facts.
+    assert prov.requests[2].payload["statements"][0]["statement"] == gk()["statement"]
+    assert prov.requests[2].payload["stories"][0]["facts"] == ["রাজস্ব ঘাটতি ৪১,৮৭৯ কোটি টাকা"]
     assert out.items == {"e1": [{k: gk()[k] for k in ("statement", "question", "answer", "answer_en", "kind")}]}
 
 
@@ -210,11 +246,14 @@ FACTS = [
     {"fact_id": "f1", "story": "a", "fact": "নীতি সুদহার ১০ শতাংশ", "evidence": "policy rate to 10 percent", "basis": "article",
      "subject": "economy", "event_id": "e1", "url": "https://example.com/1", "source_name": "X"},
     {"fact_id": "f2", "story": "b", "fact": "তত্ত্বাবধায়ক সরকার ১৯৯৬ সালে যুক্ত হয়", "evidence": "তত্ত্বাবধায়ক সরকার ১৯৯৬ সালে যুক্ত হয়",
-     "basis": "gk", "subject": "constitution_governance", "event_id": "e2", "url": "https://example.com/2", "source_name": "Y"},
+     "basis": "gk", "subject": "constitution_governance", "event_id": "e2", "url": "https://example.com/2", "source_name": "Y",
+     "gk_question": "তত্ত্বাবধায়ক সরকার ব্যবস্থা কোন সালে সংবিধানে যুক্ত হয়?", "gk_answers": ["১৯৯৬", "1996"]},
     {"fact_id": "f3", "story": "b", "fact": "ত্রয়োদশ সংশোধনী", "evidence": "ত্রয়োদশ সংশোধনী", "basis": "gk",
-     "subject": "constitution_governance", "event_id": "e2", "url": "https://example.com/2", "source_name": "Y"},
+     "subject": "constitution_governance", "event_id": "e2", "url": "https://example.com/2", "source_name": "Y",
+     "gk_question": "কোন সংশোধনীতে তত্ত্বাবধায়ক সরকার যুক্ত হয়?", "gk_answers": ["ত্রয়োদশ", "13th"]},
     {"fact_id": "f4", "story": "c", "fact": "মেট্রোরেল লাইন ১", "evidence": "Metro Line 1", "basis": "gk",
-     "subject": "bangladesh_affairs", "event_id": "e3", "url": "https://example.com/3", "source_name": "Z"},
+     "subject": "bangladesh_affairs", "event_id": "e3", "url": "https://example.com/3", "source_name": "Z",
+     "gk_question": "কোন মেট্রোরেল লাইন মেট্রোরেল লাইন ১ নামে পরিচিত?", "gk_answers": ["মেট্রোরেল লাইন ১", "Metro Line 1"]},
 ]
 
 
@@ -262,42 +301,52 @@ def test_fact_pool_interleaves_stories_and_includes_verified_gk():
     assert [p["basis"] for p in pool] == ["article", "gk", "article"]  # GK is not pushed past the cap
 
 
-def test_news_figure_questions_are_limited_while_alternatives_exist():
-    def fact(fid, eid, text, basis="article"):
-        return {"fact_id": fid, "story": eid, "fact": text, "evidence": text, "basis": basis, "subject": "economy",
-                "event_id": eid, "url": "https://example.com/" + eid, "source_name": "X"}
+WMO_GK = {"gk_question": "বিশ্ব আবহাওয়া সংস্থা কোন সালে প্রতিষ্ঠিত হয়?", "gk_answers": ["১৯৫০", "1950"]}
 
-    facts = [fact("f1", "e1", "রাজস্ব ঘাটতি ৪১,৮৭৯ কোটি টাকা"), fact("f2", "e2", "রপ্তানি ৫.২ বিলিয়ন ডলার"),
-             fact("f3", "e3", "ডব্লিউএমও প্রতিষ্ঠিত ১৯৫০ সালে", "gk"), fact("f4", "e4", "সদর দপ্তর জেনেভা")]
+
+def _fact(fid, eid, text, basis="article", **kw):
+    return {"fact_id": fid, "story": eid, "fact": text, "evidence": text, "basis": basis, "subject": "economy",
+            "event_id": eid, "url": "https://example.com/" + eid, "source_name": "X", "year": "2026", **kw}
+
+
+def test_news_figure_questions_are_limited_while_alternatives_exist():
+    # Stories of early October: September (the month before) gets the story's year in a stem.
+    facts = [_fact("f1", "e1", "রেমিট্যান্স ২.৪১ বিলিয়ন ডলার", published="2026-10-05"),
+             _fact("f2", "e2", "রপ্তানি ৫.২ বিলিয়ন ডলার", published="2026-10-05"),
+             _fact("f3", "e3", "ডব্লিউএমও প্রতিষ্ঠিত ১৯৫০ সালে", "gk", **WMO_GK), _fact("f4", "e4", "সদর দপ্তর জেনেভা")]
     raw = [
-        mcq("f1", ("৪১,৮৭৯ কোটি টাকা", "৩৯,৮৭৯ কোটি টাকা", "৪৩,৮৭৯ কোটি টাকা", "৪৫,৮৭৯ কোটি টাকা"), 0, "প্রথম প্রান্তিকে এনবিআরের রাজস্ব ঘাটতি কত?"),
-        mcq("f2", ("৫.২ বিলিয়ন ডলার", "৪.২ বিলিয়ন ডলার", "৬.২ বিলিয়ন ডলার", "৩.২ বিলিয়ন ডলার"), 0, "সেপ্টেম্বরে রপ্তানি আয় কত?"),
+        mcq("f1", ("২.৪১ বিলিয়ন ডলার", "১.৯১ বিলিয়ন ডলার", "২.৮১ বিলিয়ন ডলার", "৩.২১ বিলিয়ন ডলার"), 0, "২০২৬ সালের সেপ্টেম্বরে রেমিট্যান্স কত এসেছে?"),
+        mcq("f2", ("৫.২ বিলিয়ন ডলার", "৪.২ বিলিয়ন ডলার", "৬.২ বিলিয়ন ডলার", "৩.২ বিলিয়ন ডলার"), 0, "২০২৬ সালের সেপ্টেম্বরে রপ্তানি আয় কত?"),
         mcq("f3", ("১৯৫০", "১৯৪৫", "১৯৬০", "১৯৭২"), 0, "বিশ্ব আবহাওয়া সংস্থা কোন সালে প্রতিষ্ঠিত হয়?"),
         mcq("f4", ("জেনেভা", "নিউইয়র্ক", "রোম", "ভিয়েনা"), 0, "বিশ্ব আবহাওয়া সংস্থার সদর দপ্তর কোথায়?"),
     ]
     out = validate_mcqs({"questions": raw}, facts, 3)
     assert [q["fact_id"] for q in out.questions] == ["f1", "f3", "f4"]
     assert "enough 'how much' questions from the news" in out.reasons
-    # A thin day with only figures still gets its questions.
+    # A thin day no longer gets a second figure question: fewer, better questions.
     thin = validate_mcqs({"questions": raw[:2]}, facts, 3)
-    assert [q["fact_id"] for q in thin.questions] == ["f1", "f2"]
+    assert [q["fact_id"] for q in thin.questions] == ["f1"]
 
 
-def test_one_verified_gk_question_is_always_kept_when_valid():
-    def fact(fid, eid, text, basis="article"):
-        return {"fact_id": fid, "story": eid, "fact": text, "evidence": text, "basis": basis, "subject": "economy",
-                "event_id": eid, "url": "https://example.com/" + eid, "source_name": "X"}
-
-    facts = [fact("f1", "e1", "ছয় বছর মেয়াদ"), fact("f2", "e2", "সদর দপ্তর ঢাকা"), fact("f3", "e3", "বন্দর চট্টগ্রাম"),
-             fact("f4", "e4", "ডব্লিউএমও প্রতিষ্ঠিত ১৯৫০ সালে", "gk")]
+def test_a_verified_gk_question_replaces_the_weakest_pick():
+    facts = [_fact("f1", "e1", "বাংলাদেশ ব্যাংকের গভর্নর আহসান এইচ মনসুর"), _fact("f2", "e2", "সদর দপ্তর ঢাকা"),
+             _fact("f3", "e3", "বন্দর চট্টগ্রাম"), _fact("f4", "e4", "ডব্লিউএমও প্রতিষ্ঠিত ১৯৫০ সালে", "gk", **WMO_GK)]
     raw = [
-        mcq("f1", ("ছয় বছর", "পাঁচ বছর", "সাত বছর", "আট বছর"), 0, "পরিচালকদের টানা মেয়াদ কত বছর?"),
+        mcq("f1", ("আহসান এইচ মনসুর", "আবদুর রউফ তালুকদার", "ফজলে কবির", "আতিউর রহমান"), 0, "বাংলাদেশ ব্যাংকের গভর্নর কে?"),
         mcq("f2", ("ঢাকা", "খুলনা", "রাজশাহী", "সিলেট"), 0, "সংস্থাটির সদর দপ্তর কোথায়?"),
         mcq("f3", ("চট্টগ্রাম", "মোংলা", "পায়রা", "মাতারবাড়ী"), 0, "দেশের প্রধান সমুদ্রবন্দর কোনটি?"),
         mcq("f4", ("১৯৫০", "১৯৪৫", "১৯৬০", "১৯৭২"), 0, "বিশ্ব আবহাওয়া সংস্থা কোন সালে প্রতিষ্ঠিত হয়?"),
     ]
     out = validate_mcqs({"questions": raw}, facts, 3)
-    assert [q["fact_id"] for q in out.questions] == ["f1", "f2", "f4"]  # model order kept, GK guaranteed
+    assert [q["fact_id"] for q in out.questions] == ["f1", "f2", "f4"]  # model order kept; the weakest pick gave way
+    assert "gave way to a background-knowledge question" in out.reasons
+    # GK never takes a story's slot from a stronger news question (12-02): here
+    # the GK fact belongs to the first story, so nothing is replaced.
+    same_story = facts[:3] + [{**facts[3], "event_id": "e1"}]
+    out = validate_mcqs({"questions": raw}, same_story, 3)
+    assert [q["fact_id"] for q in out.questions] == ["f1", "f2", "f3"]
+    # Nor is a GK question forced in first any more when the model ranked it low.
+    assert validate_mcqs({"questions": [raw[3], *raw[:3]]}, facts, 3).questions[0]["fact_id"] == "f4"
 
 
 def test_answer_position_is_not_always_the_first_option():
@@ -362,13 +411,17 @@ def test_a_crashing_optional_step_never_costs_the_edition(make_pipeline, monkeyp
 
 def test_question_that_answers_itself_is_rejected():
     facts = [{"fact_id": "f1", "story": "a", "fact": "ICJ জাতিসংঘের প্রধান বিচারিক অঙ্গ", "evidence": "ICJ জাতিসংঘের প্রধান বিচারিক অঙ্গ",
-              "basis": "gk", "subject": "international_affairs", "event_id": "e1", "url": "https://example.com/1", "source_name": "X"}]
+              "basis": "article", "subject": "international_affairs", "event_id": "e1", "url": "https://example.com/1", "source_name": "X"}]
     trivial = mcq("f1", ("এটি একটি আদালত", "এটি একটি সামরিক জোট", "এটি একটি ব্যাংক", "এটি একটি উন্নয়ন সংস্থা"), 0,
                   "আন্তর্জাতিক বিচার আদালত (ICJ) সম্পর্কে কোনটি সঠিক?")
     out = validate_mcqs({"questions": [trivial]}, facts, 3)
     assert out.questions == [] and out.reasons == ["answer is already in the question's wording"]
     fair = mcq("f1", ("জাতিসংঘ", "ন্যাটো", "আসিয়ান", "ওআইসি"), 0, "আন্তর্জাতিক বিচার আদালত (ICJ) কোন সংস্থার প্রধান বিচারিক অঙ্গ?")
     assert len(validate_mcqs({"questions": [fair]}, facts, 3).questions) == 1
+    # A GK question is always the verified one: the model's trivial rewording is ignored.
+    gk_facts = [{**facts[0], "basis": "gk", "gk_question": fair["question"], "gk_answers": ["জাতিসংঘ", "United Nations"]}]
+    kept = validate_mcqs({"questions": [{**trivial, "options": fair["options"]}]}, gk_facts, 3).questions
+    assert [k["question"] for k in kept] == [fair["question"]]
 
 
 def test_gk_statement_may_inflect_the_answer():

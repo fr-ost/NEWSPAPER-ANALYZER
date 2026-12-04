@@ -263,11 +263,11 @@ feed_url = "https://feeds.bbci.co.uk/news/technology/rss.xml"
 type = "newspaper"
 language = "en"
 subjects = ["science_technology"]
-enabled = true
+enabled = false
 fetch_articles = true
 timeout_seconds = 20
 max_retries = 2
-verification = "Verified live from GitHub Actions 2026-11-21: HTTP 200, 21 items, newest 2026-11-21."
+verification = "Verified live from GitHub Actions 2026-11-21: HTTP 200, 21 items, newest 2026-11-21. DISABLED 2026-12-03: an audit of 12 editions found UK tech, company and court news (4 of 29 passed screening, none was sent)."
 
 [[source]]
 id = "who_news"
@@ -293,11 +293,11 @@ feed_url = "https://www.nasa.gov/news-release/feed/"
 type = "official"
 language = "en"
 subjects = ["science_technology"]
-enabled = true
+enabled = false
 fetch_articles = true
 timeout_seconds = 20
 max_retries = 2
-verification = "Verified live from GitHub Actions 2026-11-21: HTTP 200, 10 items, newest 2026-11-20 (one HTTP 429 retried)."
+verification = "Verified live from GitHub Actions 2026-11-21: HTTP 200, 10 items, newest 2026-11-20 (one HTTP 429 retried). DISABLED 2026-12-03: an audit of 12 editions found agency programmes and picture-of-the-day items (5 of 49 passed screening, none was sent); major missions reach the general feeds."
 
 [[source]]
 id = "sciencedaily"

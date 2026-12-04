@@ -14,14 +14,16 @@ from pathlib import Path
 
 from .config import SUBJECTS
 from .sources import Source
-from .util import is_valid_http_url, parse_iso, tokens
+from .util import dhaka_time, group_figures, is_valid_http_url, tokens
 
 BN_DIGITS = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
 BN_MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"]
 OPTION_LABELS = ["ক", "খ", "গ", "ঘ"]
 FOCUS_LABELS = {"prelims": "প্রিলি", "written": "লিখিত", "both": "প্রিলি + লিখিত"}
 WORDS_PER_MINUTE = 150  # conservative for mixed Bengali/English reading on a phone
-GK_NOTE = "প্রতিবেদনের বাইরের তথ্য; AI দুইবার আলাদাভাবে মিলিয়ে দেখেছে, তবু মূল সূত্রে যাচাই করুন"
+# Honest about where the GK comes from: the model's own knowledge, not the
+# article, and not a source anyone can cite.
+GK_NOTE = "AI-র সাধারণ জ্ঞান থেকে, প্রতিবেদনের বাইরে; পরীক্ষার আগে বই মিলিয়ে নিন"
 FOOTER = (
     "AI-সহায়িত নোট। 'প্রতিবেদন থেকে' অংশগুলো মূল লেখার উদ্ধৃতির সঙ্গে মিলিয়ে রাখা হয়েছে; "
     "'AI বিশ্লেষণ' ও 'পটভূমি' ব্যাখ্যামূলক; 'প্রাসঙ্গিক সাধারণ জ্ঞান' প্রতিবেদনের বাইরের। "
@@ -74,7 +76,7 @@ def _story_section(n: int, story: dict, official_refs: list[tuple[str, str]]) ->
     cats = " · ".join(SUBJECTS[c] for c in note["categories"] if c in SUBJECTS) or "সাধারণ"
     focus = FOCUS_LABELS.get(note.get("exam_focus"), "প্রিলি")
     lines.append(f"🏷 {esc(cats)} | {focus} | স্কোর {bn_num(int(round(note['score'])))}/১০০")
-    published = parse_iso(story.get("published_at"))
+    published = dhaka_time(story.get("published_at"))  # the date Bangladesh readers saw it
     when = bn_date(published.date()) if published and story.get("date_status") == "ok" else "প্রকাশের তারিখ যাচাই করা যায়নি"
     lines.append(f"📰 {esc(', '.join(story['source_names']))} · {when}")
     if note.get("mode") == "excerpt_only":
@@ -111,7 +113,7 @@ def _story_section(n: int, story: dict, official_refs: list[tuple[str, str]]) ->
             lines.append(f"<b>কারণ ও প্রভাব</b> <i>(AI বিশ্লেষণ)</i>: {esc(note['causes_effects'])}")
     if note.get("static_gk"):
         lines.append(f"<b>📚 প্রাসঙ্গিক সাধারণ জ্ঞান</b> <i>({GK_NOTE})</i>")
-        lines.extend(f"• {esc(g['statement'])}" for g in note["static_gk"])
+        lines.extend(f"• {esc(group_figures(g['statement']))}" for g in note["static_gk"])  # grouped as the quiz shows it
     elif note.get("background_context"):
         lines.append(f"<b>পটভূমি</b> <i>(প্রতিবেদনের বাইরের সাধারণ প্রেক্ষাপট)</i>: {esc(note['background_context'])}")
     if note.get("likely_question"):
@@ -301,7 +303,7 @@ def _pdf_story(n: int, story: dict, sources: list[Source]) -> str:
     note = story["analysis"]
     cats = "".join(f'<span class="chip">{esc(SUBJECTS[c])}</span>' for c in note["categories"] if c in SUBJECTS)
     focus = FOCUS_LABELS.get(note.get("exam_focus"), "প্রিলি")
-    published = parse_iso(story.get("published_at"))
+    published = dhaka_time(story.get("published_at"))  # the date Bangladesh readers saw it
     when = bn_date(published.date()) if published and story.get("date_status") == "ok" else "প্রকাশের তারিখ যাচাই করা যায়নি"
     parts = [
         '<section class="story">',
@@ -340,7 +342,7 @@ def _pdf_story(n: int, story: dict, sources: list[Source]) -> str:
             parts.append(f"<h3>কারণ ও প্রভাব <small>(AI বিশ্লেষণ)</small></h3><p>{esc(note['causes_effects'])}</p>")
     if note.get("static_gk"):
         parts.append(f'<div class="gk"><h3>📚 প্রাসঙ্গিক সাধারণ জ্ঞান <small>({GK_NOTE})</small></h3><ul>'
-                     + "".join(f"<li>{esc(g['statement'])}</li>" for g in note["static_gk"]) + "</ul></div>")
+                     + "".join(f"<li>{esc(group_figures(g['statement']))}</li>" for g in note["static_gk"]) + "</ul></div>")
     elif note.get("background_context"):
         parts.append(f"<h3>পটভূমি <small>(প্রতিবেদনের বাইরের সাধারণ প্রেক্ষাপট)</small></h3><p>{esc(note['background_context'])}</p>")
     if note.get("likely_question"):
@@ -352,17 +354,23 @@ def _pdf_story(n: int, story: dict, sources: list[Source]) -> str:
     return "\n".join(parts)
 
 
-def _pdf_weekly(weekly: dict) -> str:
+def _pdf_weekly(weekly: dict, lookup: dict | None = None) -> str:
+    from .questions import explanation_with_source
+    from .revision import weekly_items, weekly_when  # revision imports this module
+
     first, last = date.fromisoformat(weekly["from"]), date.fromisoformat(weekly["to"])
     parts = [f'<div class="revision"><h2 class="section-title">📅 সাপ্তাহিক রিভিশন — {bn_date(first)} থেকে {bn_date(last)}</h2>']
-    for i, (day, s) in enumerate(weekly["entries"], start=1):
-        items = "".join(f"<li>{esc(f)}</li>" for f in s.get("f", [])) + "".join(f"<li>📚 {esc(g)}</li>" for g in s.get("g", []))
-        parts.append(f"<h3>{bn_num(i)}. {esc(s['h'])} <small>({bn_date(date.fromisoformat(day))})</small></h3><ul>{items}</ul>")
+    # The same facts and GK as the Telegram text: facts checked when read,
+    # stored GK re-checked as of the edition date (with the same GK lookup),
+    # each GK line once.
+    for i, (day, s, facts, gk) in enumerate(weekly_items([tuple(e) for e in weekly["entries"]], last, lookup), start=1):
+        items = "".join(f"<li>{esc(f)}</li>" for f in facts) + "".join(f"<li>📚 {esc(g)}</li>" for g in gk)
+        parts.append(f"<h3>{bn_num(i)}. {esc(s['h'])} <small>({weekly_when(day, s)})</small></h3><ul>{items}</ul>")
     for i, q in enumerate(weekly.get("mcqs") or [], start=1):
         opts = "".join(f"<div>({OPTION_LABELS[j]}) {esc(o)}</div>" for j, o in enumerate(q["options"]))
         ans = f"({OPTION_LABELS[q['answer_index']]}) {q['options'][q['answer_index']]}"
         parts.append(f'<div class="mcq"><b>প্রশ্ন {bn_num(i)}.</b> {esc(q["question"])}<div class="opts">{opts}</div>'
-                     f'<div class="sources">✅ উত্তর: {esc(ans)}</div></div>')
+                     f'<div class="sources">✅ উত্তর: {esc(ans)}<br>💡 {esc(explanation_with_source(q))}</div></div>')
     parts.append("</div>")
     return "".join(parts)
 
@@ -373,7 +381,7 @@ def _pdf_revision(stories: list[dict]) -> str:
     for i, story in enumerate(stories, start=1):
         note = story["analysis"]
         facts = [f["fact"] for f in note["key_facts"] if f.get("prelims")]
-        gk = [g["statement"] for g in note.get("static_gk") or []]
+        gk = [group_figures(g["statement"]) for g in note.get("static_gk") or []]
         if not facts and not gk:
             continue
         items = "".join(f"<li>{esc(x)}</li>" for x in facts) + "".join(f"<li>📚 {esc(x)}</li>" for x in gk)
@@ -393,9 +401,11 @@ def render_pdf_html(
     sources: list[Source],
     extra: bool = False,
     weekly: dict | None = None,
+    gk_lookup: dict | None = None,
 ) -> str:
     """A self-contained, printable HTML page for the PDF version.
-    ``weekly`` (from, to, entries, mcqs) adds the weekly revision pages.
+    ``weekly`` (from, to, entries, mcqs) adds the weekly revision pages, its
+    stored GK checked with ``gk_lookup`` as in the Telegram text.
 
     All article/model text is escaped and the page allows no scripts or
     external loads (Content-Security-Policy), so content can't run code.
@@ -427,7 +437,7 @@ def render_pdf_html(
         body.append("</div>")
     body.append(_pdf_revision(stories))
     if weekly and weekly.get("entries"):
-        body.append(_pdf_weekly(weekly))
+        body.append(_pdf_weekly(weekly, gk_lookup))
     body.append(f'<div class="footer">{esc(FOOTER)}</div>')
     csp = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:"
     return (

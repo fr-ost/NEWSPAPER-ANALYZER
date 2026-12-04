@@ -20,7 +20,8 @@ def test_offline_dry_run_needs_no_credentials_and_leaves_state_untouched(monkeyp
     result = json.loads((tmp_path / "out" / "run-result.json").read_text())
     assert result["outcome"] == "dry_run" and result["stories"] == 3 and result["mcqs"] == 3
     assert not (tmp_path / "state" / "state.json").exists()  # production state never written
-    assert (tmp_path / "out" / "edition-2026-10-23-dry-run.txt").exists()
+    edition = (tmp_path / "out" / "edition-2026-10-23-dry-run.txt").read_text(encoding="utf-8")
+    assert "সাপ্তাহিক রিভিশন" in edition and "সাপ্তাহিক অনুশীলনী" in edition  # a Friday: the weekly quiz too
 
 
 def test_live_run_without_telegram_credentials_fails_cleanly(monkeypatch, tmp_path):

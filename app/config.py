@@ -107,7 +107,14 @@ class ExtractionConfig:
 class SelectionConfig:
     min_syllabus_relevance: float = 7
     maybe_min_priority: float = 7
+    # Screening priority (0-10) a story needs for a normal slot; weaker ones
+    # can only fill a reserved subject's slot (and get an analysis call only
+    # on a topic that can fill one).
+    min_priority_normal: float = 7
     max_stories_per_topic: int = 1
+    # At most this many stories per topic over the last 7 days, this edition
+    # included (0 = no cap); stories of priority 9 or more are exempt.
+    max_stories_per_topic_week: int = 4
     # Balance: at most this many stories per subject (0 = no cap), and one
     # slot kept for each reserved subject when a good story exists.
     max_stories_per_subject: int = 3
@@ -117,9 +124,10 @@ class SelectionConfig:
 @dataclass(frozen=True)
 class RevisionConfig:
     # On this weekday (local time) the edition adds a weekly revision of the
-    # past 7 days' must-remember facts and verified GK, plus extra MCQs.
+    # past 7 days' must-remember facts and verified GK, plus extra MCQs:
+    # weekly_stories storylines (a story reported on several days is one).
     weekly_day: str = "Friday"
-    weekly_stories: int = 15
+    weekly_stories: int = 10
     weekly_mcqs: int = 10
     # On the 1st of each month the edition adds a PDF of the previous month.
     monthly_pdf: bool = True
@@ -137,6 +145,9 @@ class FilterConfig:
 class ScreeningConfig:
     max_candidates: int = 60
     batch_size: int = 60
+    # Source id -> most candidates per run that come only from that feed (the
+    # newest), so a high-volume feed cannot crowd out the others.
+    max_candidates_per_source: dict[str, int] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -150,6 +161,10 @@ class LLMConfig:
     provider: str = "openai"
     # Tried in order when the primary provider is out of credit/quota or failing.
     fallback_providers: tuple[str, ...] = ("gemini",)
+    # Tried first for check calls (static-GK check and audit, MCQ answer key) so
+    # a second model reviews the first one's work; only if its key is set.
+    # "" = the normal order.
+    check_provider: str = "gemini"
     openai_model: str = "gpt-5.4-mini"
     openai_api_base: str = "https://api.openai.com/v1"
     openai_reasoning_effort: str = ""
@@ -293,6 +308,14 @@ def _filters(data: dict) -> FilterConfig:
     )
 
 
+def _number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _whole(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
 def validate_weights(weights: dict[str, float]) -> dict[str, float]:
     if set(weights) != set(SCORE_CRITERIA):
         raise ConfigError(
@@ -346,6 +369,8 @@ def load_settings(config_dir: Path | None = None, env: dict[str, str] | None = N
     for name in (data["llm"].get("provider", "openai"), *data["llm"].get("fallback_providers", ())):
         if name not in known:
             raise ConfigError(f"Unknown LLM provider {name!r} (expected one of {sorted(known)})")
+    if data["llm"].get("check_provider", "") not in known | {""}:
+        raise ConfigError(f"llm.check_provider must be one of {sorted(known)} or empty")
     edition = _section(EditionConfig, data, "edition")
     if not (1 <= edition.max_stories <= 15):
         raise ConfigError("edition.max_stories must be between 1 and 15")
@@ -397,6 +422,14 @@ def load_settings(config_dir: Path | None = None, env: dict[str, str] | None = N
     unknown = [x for x in selection.reserve_subjects if x not in SUBJECTS]
     if unknown or selection.max_stories_per_subject < 0:
         raise ConfigError(f"selection.reserve_subjects must be subjects from {sorted(SUBJECTS)}; got {unknown}")
+    if not _number(selection.min_priority_normal) or not 0 <= selection.min_priority_normal <= 10:
+        raise ConfigError("selection.min_priority_normal must be a screening priority from 0 to 10")
+    if not _whole(selection.max_stories_per_topic_week) or selection.max_stories_per_topic_week < 0:
+        raise ConfigError("selection.max_stories_per_topic_week must be a whole number >= 0 (0 = no weekly cap)")
+    screening = _section(ScreeningConfig, data, "screening")
+    caps = screening.max_candidates_per_source
+    if not isinstance(caps, dict) or not all(_whole(v) and v >= 1 for v in caps.values()):
+        raise ConfigError("screening.max_candidates_per_source must map source ids to whole numbers >= 1")
     revision = _section(RevisionConfig, data, "revision")
     if revision.weekly_day not in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", ""):
         raise ConfigError("revision.weekly_day must be a weekday name in English, or empty to turn it off")
@@ -415,7 +448,7 @@ def load_settings(config_dir: Path | None = None, env: dict[str, str] | None = N
         selection=selection,
         revision=revision,
         filters=_filters(data),
-        screening=_section(ScreeningConfig, data, "screening"),
+        screening=screening,
         analysis=_section(AnalysisConfig, data, "analysis"),
         weights=validate_weights(data.get("scoring", {}).get("weights", {})),
         llm=_section(LLMConfig, data, "llm"),
