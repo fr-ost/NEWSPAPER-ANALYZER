@@ -110,16 +110,18 @@ def parse_json_text(text: str) -> object:
     if not isinstance(text, str) or not text.strip():
         raise InvalidResponseError("Empty model response")
     cleaned = _FENCE.sub("", text.strip())
+    # ValueError: malformed JSON, or a number past int()'s 4300-digit limit;
+    # RecursionError: nesting too deep. Either is an unusable reply.
     try:
         return json.loads(cleaned)
-    except json.JSONDecodeError:
+    except (ValueError, RecursionError):
         pass
     for open_ch, close_ch in (("{", "}"), ("[", "]")):
         start, end = cleaned.find(open_ch), cleaned.rfind(close_ch)
         if start != -1 and end > start:
             try:
                 return json.loads(cleaned[start : end + 1])
-            except json.JSONDecodeError:
+            except (ValueError, RecursionError):
                 continue
     raise InvalidResponseError("Model response is not valid JSON")
 

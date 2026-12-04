@@ -377,11 +377,31 @@ def test_no_meta_text_or_topic_ids_reach_readers(profile):
     ("১০০,২০০ ও ৫০০ টাকার নোট", "১০০,২০০ ও ৫০০ টাকার নোট"),
     ("ISBN: 978,123,456", "ISBN: ৯৭৮,১২৩,৪৫৬"),
     ("২৩০,০০০ ও ২৪০,০০০ টাকা", "২,৩০,০০০ ও ২,৪০,০০০ টাকা"),
+    # ...and so does one with its label after it (final review of 12-04).
+    ("দণ্ডবিধির ৩০২,৩০৪ ধারায় মামলা", "দণ্ডবিধির ৩০২,৩০৪ ধারায় মামলা"),
+    ("সংবিধানের ১০২,১০৩ অনুচ্ছেদ", "সংবিধানের ১০২,১০৩ অনুচ্ছেদ"),
+    ("৩০২,৩০৪ নং ধারা", "৩০২,৩০৪ নং ধারা"),
+    ("২৩০,০০০ জনের বিরুদ্ধে ধারা অনুযায়ী মামলা", "২,৩০,০০০ জনের বিরুদ্ধে ধারা অনুযায়ী মামলা"),
 ])
 def test_bengalify(text, expected):
     assert bengalify(text) == expected
     assert extract_numbers(bengalify(text)) >= extract_numbers(text)
     assert bengalify(expected) == expected  # a second pass changes nothing
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("১৮.1 মিলিয়ন মানুষ", "১৮.১ মিলিয়ন মানুষ"),  # a model slip in a stored quiz stem (weekly of 12-04)
+    ("১,000 কোটি টাকা", "১,০০০ কোটি টাকা"),
+    ("২০২৬ সালের COP31 সম্মেলনে", "২০২৬ সালের COP31 সম্মেলনে"),
+    ("Industry 100 তালিকায় ২০২৫ সালে", "Industry 100 তালিকায় ২০২৫ সালে"),
+    ("H5N1 ও COVID-19", "H5N1 ও COVID-19"),
+    ("", ""),
+])
+def test_a_number_written_in_both_digit_sets_takes_bengali_digits(text, expected):
+    from app.util import unify_digits
+
+    assert unify_digits(text) == expected
+    assert extract_numbers(unify_digits(text)) == extract_numbers(text)
 
 
 @pytest.mark.parametrize("bengali, english", [
@@ -554,7 +574,11 @@ def test_a_quarter_never_gets_an_implied_year_and_the_word_alone_is_not_one():
                     "জুলাই-সেপ্টেম্বর প্রান্তিকে রপ্তানি ১২ শতাংশ বেড়েছে।",
                     "৩য় প্রান্তিক শেষে ব্যাংক খাতে খেলাপি ঋণ দাঁড়িয়েছে ৪ লাখ ২০ হাজার কোটি টাকা।",
                     "সর্বশেষ ত্রৈমাসিক প্রতিবেদন অনুযায়ী খেলাপি ঋণ ৪ লাখ কোটি টাকা ছাড়িয়েছে।",
-                    "চলতি প্রান্তিক শেষে রপ্তানি ১২ শতাংশ বাড়বে বলে আশা করা হচ্ছে।"):
+                    "চলতি প্রান্তিক শেষে রপ্তানি ১২ শতাংশ বাড়বে বলে আশা করা হচ্ছে।",
+                    # Prefixed forms the word-start rule had stopped reading (final review of 12-04).
+                    "বিগত প্রান্তিক শেষে রপ্তানি ১২ শতাংশ বেড়েছে।",
+                    "এরপরের প্রান্তিক শেষে রপ্তানি ১২ শতাংশ বাড়বে বলে আশা করা হচ্ছে।",
+                    "পূর্ববর্তী প্রান্তিক শেষে রপ্তানি ১২ শতাংশ বেড়েছে।"):
         assert not quizzable(quarter, "2026-11-29")
     # The word "marginal" after a month or "শেষ" inside a longer word is no quarter (review of the 12-03 fixes).
     for marginal in ("২০২৬ সালের নভেম্বরে গ্রামে প্রান্তিক কৃষকদের জন্য ৫০০ কোটি টাকার তহবিল ঘোষণা করা হয়।",

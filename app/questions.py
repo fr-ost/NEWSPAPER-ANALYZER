@@ -29,6 +29,7 @@ from .llm import InvalidResponseError, LLMClient, LLMError, LLMRequest, calls_fi
 from .prompts import MCQ_SYSTEM, MCQ_VERIFY_SYSTEM, mcq_prompt, mcq_verify_prompt
 from .util import (
     bengalify, dhaka_time, extract_numbers, fold_number_words, group_figures, normalize_digits, normalize_text, one_of, tokens,
+    unify_digits,
 )
 
 log = logging.getLogger(__name__)
@@ -428,7 +429,7 @@ def _matches_verified(option: str, answers: list[str]) -> bool:
 def _explanation(item: dict, fact: dict) -> str:
     """The model's one-line explanation if it is grounded in the fact, else the
     fact itself. A GK item always shows the verified statement."""
-    text = clean_model_text(item.get("explanation"), 300)
+    text = unify_digits(clean_model_text(item.get("explanation"), 300))
     if fact.get("basis") == "gk" or not text or not extract_numbers(text) <= _support(fact, text) or _RELATIVE.search(_nfc(text)):
         return group_figures(fact["fact"])
     return group_figures(text)
@@ -475,9 +476,10 @@ def _check_candidate(item: object, by_id: dict[str, dict]) -> tuple[dict | None,
     if not isinstance(item, dict):
         return None, "not an object"
     fact = by_id.get(item.get("fact_id")) if isinstance(item.get("fact_id"), str) else None
-    question = group_figures(clean_model_text(item.get("question"), 300))  # grouped as the options are (bengalify)
+    # Digits and groups as the options have them (bengalify), names and codes kept.
+    question = group_figures(unify_digits(clean_model_text(item.get("question"), 300)))
     if fact is not None and fact.get("basis") == "gk":
-        question = group_figures(clean_model_text(fact.get("gk_question"), 300))  # the exact question the check verified
+        question = group_figures(unify_digits(clean_model_text(fact.get("gk_question"), 300)))  # the exact question the check verified
     options = item.get("options")
     idx = item.get("answer_index")
     if not question:
@@ -655,7 +657,7 @@ def _index(value: object) -> int | None:
         return None
     if isinstance(value, int):
         return value
-    if isinstance(value, str) and value.strip().isdecimal():  # not '²', which int() refuses
+    if isinstance(value, str) and value.strip().isdecimal() and len(value.strip()) <= 6:  # not '²', which int() refuses
         return int(value.strip())
     return None
 
@@ -704,13 +706,18 @@ def _counted_from_one(usable: dict[int, dict], candidates: list[dict]) -> bool:
     1: never with a 0 in it; always with a 4 (there are four options); else
     when read from 1 it agrees with at least two keys, and with more of them
     than read from 0 (a reply from 1 with no 4 once emptied the quiz)."""
-    seen = [_index(a.get("answer_index")) for a in usable.values()]
-    seen += [d for a in usable.values() for d in (_indices(a.get("defensible")) or ())]
+    seen = _indices_seen(usable)
     if 0 in seen:
         return False
     if 4 in seen:
         return True
     return _agree(usable, candidates, 1) >= 2 and _agree(usable, candidates, 1) > _agree(usable, candidates, 0)
+
+
+def _indices_seen(usable: dict[int, dict]) -> set:
+    """Every index a reply writes, in answer_index and in 'defensible'."""
+    seen = {_index(a.get("answer_index")) for a in usable.values()}
+    return seen | {d for a in usable.values() for d in (_indices(a.get("defensible")) or ())}
 
 
 def _agree(usable: dict[int, dict], candidates: list[dict], shift: int) -> int:
@@ -780,7 +787,7 @@ def verify_mcqs(raw: object, candidates: list[dict]) -> tuple[list[dict], list[s
         raise InvalidResponseError("MCQ check lacks an 'answers' list")
     replies: dict[int, list[dict]] = {}
     for a in raw["answers"]:
-        number = re.fullmatch(r"\s*[qQ]?\s*(\d+)\s*", str(a.get("id", ""))) if isinstance(a, dict) else None
+        number = re.fullmatch(r"\s*[qQ]?\s*(\d{1,6})\s*", str(a.get("id", ""))) if isinstance(a, dict) else None
         if number and 1 <= int(number.group(1)) <= len(candidates):
             i = int(number.group(1))
             if _index(a.get("answer_index")) is not None or _option_at(candidates[i - 1].get("options") or [], a.get("answer")) is not None:
@@ -792,18 +799,17 @@ def verify_mcqs(raw: object, candidates: list[dict]) -> tuple[list[dict], list[s
         raise InvalidResponseError("MCQ check answered every shortlisted question more than once, differently")
     # The copied text against the index: +1 throughout means counted from 1.
     # Two copied texts settle it. One saying +1 does too, unless the reply has
-    # a 0 or the other answers mark their keys read from 0 (they may be
-    # paraphrased); its 'defensible' may count from the other base.
+    # a 0, or has no 4 and the other answers mark their keys read from 0 (they
+    # may be paraphrased); its 'defensible' may count from the other base.
     matched = [_index(a.get("answer_index")) - at for i, a in usable.items()
                if _index(a.get("answer_index")) is not None
                and (at := _option_at(candidates[i - 1].get("options") or [], a.get("answer"))) is not None]
     offsets = set(matched)
-    zero = any(_index(a.get("answer_index")) == 0 or 0 in (_indices(a.get("defensible")) or ()) for a in usable.values())
     if len(matched) >= 2 and offsets in ({0}, {1}):
         shift = offsets.pop()
     elif len(matched) == 1 and offsets == {1}:
-        from_zero = _agree(usable, candidates, 0)
-        shift = 0 if zero or (from_zero >= 2 and from_zero > _agree(usable, candidates, 1)) else 1
+        seen, from_zero = _indices_seen(usable), _agree(usable, candidates, 0)
+        shift = 0 if 0 in seen or (4 not in seen and from_zero >= 2 and from_zero > _agree(usable, candidates, 1)) else 1
     else:
         shift = 1 if _counted_from_one(usable, candidates) else 0
     defensible_shift = _defensible_shift(usable, candidates, shift)

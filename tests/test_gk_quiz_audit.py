@@ -997,6 +997,52 @@ def test_a_repeated_answer_that_only_leaves_a_field_out_is_one_answer():
     assert verify_mcqs(parts, KEYS[:1]) == ([], ["answer-key check: another option is defensible"])
 
 
+def test_an_index_of_4_says_counted_from_1_beside_one_copied_text():
+    """Counted from 1 with one copied text (q1) and a 4 among the indices:
+    read from 0 because most indices then matched our keys, so the checker's
+    three disputes shipped as agreement (final review of 12-04)."""
+    cands = [{"answer_index": 1, "options": o}
+             for o in (*OPTS, ["পদ্মা", "মেঘনা", "যমুনা", "কর্ণফুলী"], ["১০০", "২০০", "৩০০", "৪০০"])]
+    texts = [OPTS[0][1], "১৯৭১ সালে", "জাতিসংঘের", "কর্ণফুলী নদী", "১০০টি"]  # only q1's is copied
+    marks = [2, 1, 1, 4, 1]  # the checker's options counted from 1: it agrees on q1 alone
+    reply = {"answers": [_key_ok(i, m, answer=t, defensible=[]) for i, (m, t) in enumerate(zip(marks, texts), start=1)]}
+    assert verify_mcqs(reply, cands) == (cands[:1], ["answer-key check marked another option"] * 4)
+
+
+def test_a_reply_past_python_limits_is_unusable_not_a_crash():
+    """A number over 4300 digits or nesting thousands deep raised ValueError or
+    RecursionError, not an LLMError, and the whole quiz was lost instead of the
+    rule-checked questions shipping (final review of 12-04)."""
+    from app.llm.base import parse_json_text
+
+    huge = "1" * 4301
+    for text in ('{"answers": [{"id": "q1", "answer_index": ' + huge + "}]}", "[" * 20000 + "]" * 20000):
+        with pytest.raises(InvalidResponseError):
+            parse_json_text(text)
+    for reply in ({"answers": [{"id": "q1", "answer_index": huge, "sure": True}]}, {"answers": [{"id": huge, "answer_index": 0, "sure": True}]}):
+        with pytest.raises(InvalidResponseError):  # answers none of the shortlist
+            verify_mcqs(reply, KEYS[:1])
+    assert verify_mcqs({"answers": [_key_ok(1, 0, defensible=[huge])]}, KEYS[:1]) == (KEYS[:1], [])  # unreadable: 'sure' decides
+
+
+def test_a_stem_takes_bengali_digits_throughout_a_number():
+    """'১৮.1 মিলিয়ন' shipped in the weekly quiz of 12-04: stems are not
+    bengalified (names such as COP31 keep their digits), so a mixed number
+    stayed mixed (final review of 12-04)."""
+    from app.questions import _explanation
+
+    food = fact("f16", "সেপ্টেম্বর-ডিসেম্বর ২০২৬ লিন সিজনে ১৮.১ মিলিয়ন মানুষ তীব্র খাদ্য অনিরাপত্তার মুখে পড়তে পারে।")
+    shipped = mcq("f16", "বাংলাদেশে কোন বছরের লিন সিজনে ১৮.1 মিলিয়ন মানুষ তীব্র খাদ্য অনিরাপত্তার মুখে পড়তে পারে?",
+                  [f"সেপ্টেম্বর-ডিসেম্বর {y}" for y in ("২০২৬", "২০২৫", "২০২৭", "২০২৮")], 0)
+    valid, reasons = check_mcqs({"questions": [shipped]}, [food])
+    assert valid, reasons
+    assert "১৮.১ মিলিয়ন" in valid[0]["question"] and "1" not in valid[0]["question"]
+    cop = mcq("f17", "COP31 সম্মেলন কোন শহরে অনুষ্ঠিত হয়েছে?", ["আনতালিয়া", "বাকু", "বেলেম", "দুবাই"], 0)
+    valid, reasons = check_mcqs({"questions": [cop]}, [fact("f17", "২০২৬ সালের COP31 সম্মেলন আনতালিয়ায় অনুষ্ঠিত হয়েছে।")])
+    assert valid and "COP31" in valid[0]["question"], reasons  # a code keeps its digits
+    assert _explanation({"explanation": food["fact"].replace("১৮.১", "১৮.1")}, food) == food["fact"]
+
+
 def test_an_explanation_naming_another_month_does_not_borrow_the_year():
     from app.questions import _explanation
 

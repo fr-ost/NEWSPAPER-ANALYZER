@@ -334,15 +334,17 @@ def _bn_digits(text: str) -> str:
 # the Bangladeshi way ('২,৩০,০০০', '১২,০০,০০০'); 4-5 digit figures read the same
 # either way, and Bengali groups ('৬,২৭,৪০০') never match.
 # A list written without spaces is left as it is ("দণ্ডবিধির ৩০২,৩০৭ ও ৩৪
-# ধারায়", "অনুচ্ছেদ ১০২,১০৩", "ISBN: 978,...").
+# ধারায়", "অনুচ্ছেদ ১০২,১০৩", "৩০২,৩০৪ ধারা", "ISBN: 978,...").
 _WESTERN_GROUPS = re.compile(r"(?<![০-৯,.])[০-৯]{1,3}(?:,[০-৯]{3})+(?![০-৯]|,[০-৯])")
 _LIST_GOES_ON = re.compile(r"\s*(?:ও|এবং|বা|and|or)\s*[০-৯0-9]{1,3}(?![০-৯0-9,])")
 _LABELLED = re.compile(r"(?:ধারা|অনুচ্ছেদ|নম্বর|নং|ISBN|No\.?)\S{0,3}[\s:]*$", re.I)
+_LABEL_AFTER = re.compile(r"\s*(?:নং\s*)?(?:ধারা|উপধারা|অনুচ্ছেদ)")
 
 
 def _bangladeshi_groups(m: re.Match) -> str:
     digits = m.group().replace(",", "")
-    if len(digits) < 6 or _LIST_GOES_ON.match(m.string, m.end()) or _LABELLED.search(m.string, max(0, m.start() - 16), m.start()):
+    if (len(digits) < 6 or _LIST_GOES_ON.match(m.string, m.end()) or _LABEL_AFTER.match(m.string, m.end())
+            or _LABELLED.search(m.string, max(0, m.start() - 16), m.start())):
         return m.group()
     head, groups = digits[:-3], [digits[-3:]]
     while len(head) > 2:
@@ -356,6 +358,21 @@ def group_figures(text: str) -> str:
     (digests stored before 12-04, GK statements, quiz stems), so one edition
     shows one grouping."""
     return _WESTERN_GROUPS.sub(_bangladeshi_groups, text) if text else ""
+
+
+_NUMBER = re.compile(r"[0-9০-৯][0-9০-৯.,]*[0-9০-৯]")
+
+
+def _one_digit_set(m: re.Match) -> str:
+    s = m.group()
+    return s.translate(_ASCII_TO_BN) if s.translate(_BENGALI_DIGITS) != s and s.translate(_ASCII_TO_BN) != s else s
+
+
+def unify_digits(text: str) -> str:
+    """Bengali digits throughout a number a model wrote in both sets ('১৮.1'
+    -> '১৮.১'), for text bengalify does not process (quiz stems). A number
+    wholly in ASCII digits is left as it is ('COP31', 'Industry 100')."""
+    return _NUMBER.sub(_one_digit_set, text) if text else ""
 
 
 def bengalify(text: str) -> str:

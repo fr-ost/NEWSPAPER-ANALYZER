@@ -14,7 +14,7 @@ from pathlib import Path
 
 from .config import SUBJECTS
 from .sources import Source
-from .util import dhaka_time, is_valid_http_url, tokens
+from .util import dhaka_time, group_figures, is_valid_http_url, tokens
 
 BN_DIGITS = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
 BN_MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"]
@@ -113,7 +113,7 @@ def _story_section(n: int, story: dict, official_refs: list[tuple[str, str]]) ->
             lines.append(f"<b>কারণ ও প্রভাব</b> <i>(AI বিশ্লেষণ)</i>: {esc(note['causes_effects'])}")
     if note.get("static_gk"):
         lines.append(f"<b>📚 প্রাসঙ্গিক সাধারণ জ্ঞান</b> <i>({GK_NOTE})</i>")
-        lines.extend(f"• {esc(g['statement'])}" for g in note["static_gk"])
+        lines.extend(f"• {esc(group_figures(g['statement']))}" for g in note["static_gk"])  # grouped as the quiz shows it
     elif note.get("background_context"):
         lines.append(f"<b>পটভূমি</b> <i>(প্রতিবেদনের বাইরের সাধারণ প্রেক্ষাপট)</i>: {esc(note['background_context'])}")
     if note.get("likely_question"):
@@ -342,7 +342,7 @@ def _pdf_story(n: int, story: dict, sources: list[Source]) -> str:
             parts.append(f"<h3>কারণ ও প্রভাব <small>(AI বিশ্লেষণ)</small></h3><p>{esc(note['causes_effects'])}</p>")
     if note.get("static_gk"):
         parts.append(f'<div class="gk"><h3>📚 প্রাসঙ্গিক সাধারণ জ্ঞান <small>({GK_NOTE})</small></h3><ul>'
-                     + "".join(f"<li>{esc(g['statement'])}</li>" for g in note["static_gk"]) + "</ul></div>")
+                     + "".join(f"<li>{esc(group_figures(g['statement']))}</li>" for g in note["static_gk"]) + "</ul></div>")
     elif note.get("background_context"):
         parts.append(f"<h3>পটভূমি <small>(প্রতিবেদনের বাইরের সাধারণ প্রেক্ষাপট)</small></h3><p>{esc(note['background_context'])}</p>")
     if note.get("likely_question"):
@@ -381,7 +381,7 @@ def _pdf_revision(stories: list[dict]) -> str:
     for i, story in enumerate(stories, start=1):
         note = story["analysis"]
         facts = [f["fact"] for f in note["key_facts"] if f.get("prelims")]
-        gk = [g["statement"] for g in note.get("static_gk") or []]
+        gk = [group_figures(g["statement"]) for g in note.get("static_gk") or []]
         if not facts and not gk:
             continue
         items = "".join(f"<li>{esc(x)}</li>" for x in facts) + "".join(f"<li>📚 {esc(x)}</li>" for x in gk)
