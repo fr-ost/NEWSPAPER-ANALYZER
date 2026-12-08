@@ -6768,6 +6768,22 @@
    "title": "Swimming the Strait of Hormuz: Lewis Pugh on war’s overlooked environmental toll",
    "url": "https://news.un.org/feed/view/en/story/2026/11/1168881"
   },
+  "a_3e10549b47088661": {
+   "canonical_url": "https://thedailystar.net/news/bangladesh/news/cases-keep-piling-acc-desk-4356201",
+   "content_hash": "85050a5db8d97d06",
+   "date_status": "ok",
+   "event_id": "ev_aa84fec1fe29",
+   "excerpt": "Thousands of corruption complaints and cases handled by the Anti-Corruption Commission remain pending at various stages, highlighting the challenges in pursuing corruption allegations through to successful prosecution.",
+   "extraction": null,
+   "id": "a_3e10549b47088661",
+   "language": "en",
+   "published_at": "2026-12-08T18:00:00+00:00",
+   "retrieved_at": "2026-12-08T23:19:42+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "Cases keep piling up on ACC desk",
+   "url": "https://www.thedailystar.net/news/bangladesh/news/cases-keep-piling-acc-desk-4356201"
+  },
   "a_3e36289d61cab53d": {
    "canonical_url": "https://news.un.org/feed/view/en/story/2026/11/1168894",
    "content_hash": "677403ede3f02307",
@@ -23212,6 +23228,22 @@
    "title": "Strongest El Nino ever recorded set to peak in Dec-Jan: UN",
    "url": "https://www.thedailystar.net/news/world/news/strongest-el-nino-ever-recorded-set-peak-dec-jan-un-4339866"
   },
+  "a_db4d7d2a318af440": {
+   "canonical_url": "https://news.un.org/feed/view/en/story/2026/12/1168963",
+   "content_hash": "9889b21add70317e",
+   "date_status": "ok",
+   "event_id": "ev_7b8444a712d2",
+   "excerpt": "Somalia is back in the top10 humanitarian appeals for 2027 as civilians face the “absolutely catastrophic consequences of funding cuts to the response,” Gemma Connel of the UN's Office for the Coordination of Humanitarian Affairs (OCHA) told journalists in New York on Tuesday, briefing from the country’s capital Mogadishu.",
+   "extraction": null,
+   "id": "a_db4d7d2a318af440",
+   "language": "en",
+   "published_at": "2026-12-08T12:00:00+00:00",
+   "retrieved_at": "2026-12-08T23:19:42+00:00",
+   "source_id": "un_news_all",
+   "source_name": "UN News — All",
+   "title": "Somalia: Children’s lives on the line as humanitarian funding plummets, UN warns",
+   "url": "https://news.un.org/feed/view/en/story/2026/12/1168963"
+  },
   "a_db564e39bd36895e": {
    "canonical_url": "https://bbc.co.uk/sounds/play/w3ct978n?at_campaign=rss&at_medium=RSS",
    "content_hash": "5246fc3035ba2a76",
@@ -25840,6 +25872,22 @@
    "title": "‘No deal’ as Eisenkot ends talks to form gov with Netanyahu",
    "url": "https://www.thedailystar.net/news/world/news/no-deal-eisenkot-ends-talks-form-gov-netanyahu-4336401"
   },
+  "a_f6e610049dc83849": {
+   "canonical_url": "https://thedailystar.net/news/bangladesh/news/archaeology-dept-calls-ai-guidelines-4356281",
+   "content_hash": "72c6a4512b95de1f",
+   "date_status": "ok",
+   "event_id": "ev_fc108ca4076c",
+   "excerpt": "The Department of Archaeology has called for guidelines on the use of artificial intelligence in archaeological research, while a central AI lab has been proposed to strengthen the use of the technology in preserving the country’s heritage.",
+   "extraction": null,
+   "id": "a_f6e610049dc83849",
+   "language": "en",
+   "published_at": "2026-12-08T18:00:00+00:00",
+   "retrieved_at": "2026-12-08T23:19:42+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "Archaeology dept calls for AI guidelines",
+   "url": "https://www.thedailystar.net/news/bangladesh/news/archaeology-dept-calls-ai-guidelines-4356281"
+  },
   "a_f6f6599b1e7fa521": {
    "canonical_url": "https://thedailystar.net/news/world/news/record-monthly-migrant-arrivals-canary-islands-november-4339071",
    "content_hash": "bef0d87ba76c65ba",
@@ -26903,13 +26951,13 @@
  },
  "collection": {
   "last": {
-   "at": "2026-12-08T21:23:42+00:00",
-   "new_articles": 64,
-   "prefiltered": 9,
+   "at": "2026-12-08T23:19:42+00:00",
+   "new_articles": 3,
+   "prefiltered": 3,
    "sources_failed": [],
    "sources_ok": 9
   },
-  "last_at": "2026-12-08T21:23:42+00:00"
+  "last_at": "2026-12-08T23:19:42+00:00"
  },
  "created_at": "2026-10-24T11:17:30+00:00",
  "digest": {
@@ -61938,6 +61986,21 @@
    "status": "rejected",
    "updated_at": "2026-11-29T23:59:50+00:00"
   },
+  "ev_7b8444a712d2": {
+   "analysis": null,
+   "article_ids": [
+    "a_db4d7d2a318af440"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-08T23:19:42+00:00",
+   "event_id": "ev_7b8444a712d2",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-08T23:19:42+00:00"
+  },
   "ev_7bbed1f70776": {
    "analysis": null,
    "article_ids": [
@@ -71573,7 +71636,8 @@
   "ev_aa84fec1fe29": {
    "analysis": null,
    "article_ids": [
-    "a_b85bce4b3f403898"
+    "a_b85bce4b3f403898",
+    "a_3e10549b47088661"
    ],
    "attempts": 0,
    "created_at": "2026-12-08T21:23:42+00:00",
@@ -71583,7 +71647,7 @@
    "screening": null,
    "screening_attempts": 0,
    "status": "new",
-   "updated_at": "2026-12-08T21:23:42+00:00"
+   "updated_at": "2026-12-08T23:19:42+00:00"
   },
   "ev_aa9956129a54": {
    "analysis": null,
@@ -85791,6 +85855,21 @@
    "status": "new",
    "updated_at": "2026-12-08T21:23:42+00:00"
   },
+  "ev_fc108ca4076c": {
+   "analysis": null,
+   "article_ids": [
+    "a_f6e610049dc83849"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-08T23:19:42+00:00",
+   "event_id": "ev_fc108ca4076c",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-08T23:19:42+00:00"
+  },
   "ev_fc2843d4d5a0": {
    "analysis": null,
    "article_ids": [
@@ -90868,65 +90947,65 @@
  "source_health": {
   "bbc_bangla": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-08T21:23:42+00:00",
+   "last_attempt": "2026-12-08T23:19:42+00:00",
    "last_item_count": 13,
-   "last_success": "2026-12-08T21:23:42+00:00",
+   "last_success": "2026-12-08T23:19:42+00:00",
    "last_warnings": []
   },
   "bbc_science": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-08T21:23:42+00:00",
+   "last_attempt": "2026-12-08T23:19:42+00:00",
    "last_item_count": 36,
-   "last_success": "2026-12-08T21:23:42+00:00",
+   "last_success": "2026-12-08T23:19:42+00:00",
    "last_warnings": []
   },
   "dailystar_bangladesh": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-08T21:23:42+00:00",
+   "last_attempt": "2026-12-08T23:19:42+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-08T21:23:42+00:00",
+   "last_success": "2026-12-08T23:19:42+00:00",
    "last_warnings": []
   },
   "dailystar_business": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-08T21:23:42+00:00",
+   "last_attempt": "2026-12-08T23:19:42+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-08T21:23:42+00:00",
+   "last_success": "2026-12-08T23:19:42+00:00",
    "last_warnings": []
   },
   "dailystar_environment": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-08T21:23:42+00:00",
+   "last_attempt": "2026-12-08T23:19:42+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-08T21:23:42+00:00",
+   "last_success": "2026-12-08T23:19:42+00:00",
    "last_warnings": []
   },
   "dailystar_world": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-08T21:23:42+00:00",
+   "last_attempt": "2026-12-08T23:19:42+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-08T21:23:42+00:00",
+   "last_success": "2026-12-08T23:19:42+00:00",
    "last_warnings": []
   },
   "prothomalo": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-08T21:23:42+00:00",
-   "last_item_count": 24,
-   "last_success": "2026-12-08T21:23:42+00:00",
+   "last_attempt": "2026-12-08T23:19:42+00:00",
+   "last_item_count": 11,
+   "last_success": "2026-12-08T23:19:42+00:00",
    "last_warnings": []
   },
   "sciencedaily": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-08T21:23:42+00:00",
+   "last_attempt": "2026-12-08T23:19:42+00:00",
    "last_item_count": 40,
-   "last_success": "2026-12-08T21:23:42+00:00",
+   "last_success": "2026-12-08T23:19:42+00:00",
    "last_warnings": []
   },
   "un_news_all": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-08T21:23:42+00:00",
+   "last_attempt": "2026-12-08T23:19:42+00:00",
    "last_item_count": 30,
-   "last_success": "2026-12-08T21:23:42+00:00",
+   "last_success": "2026-12-08T23:19:42+00:00",
    "last_warnings": []
   }
  },
@@ -90934,5 +91013,5 @@
  "telegram": {
   "last_update_id": 894171931
  },
- "updated_at": "2026-12-08T21:23:48+00:00"
+ "updated_at": "2026-12-08T23:19:46+00:00"
 }
