@@ -96850,39 +96850,6 @@
    "edition_date": "2026-11-30",
    "errors": [],
    "estimated_cost_usd": 0.0,
-   "finished_at": "2026-11-30T02:00:36+00:00",
-   "llm_calls": 0,
-   "llm_usage": {
-    "gemini": {
-     "cached_input_tokens": 0,
-     "calls_incl_retries": 0,
-     "input_tokens": 0,
-     "output_tokens": 0,
-     "requests": 0
-    },
-    "openai": {
-     "cached_input_tokens": 0,
-     "calls_incl_retries": 0,
-     "input_tokens": 0,
-     "output_tokens": 0,
-     "requests": 0
-    }
-   },
-   "manual": false,
-   "mcqs": 3,
-   "outcome": "delivered",
-   "partial": false,
-   "prefiltered": 0,
-   "providers_disabled": {},
-   "run_id": "a3274ae659",
-   "started_at": "2026-11-30T02:00:01+00:00",
-   "stories": 8
-  },
-  {
-   "dry_run": false,
-   "edition_date": "2026-11-30",
-   "errors": [],
-   "estimated_cost_usd": 0.0,
    "finished_at": "2026-11-30T02:01:20+00:00",
    "llm_calls": 0,
    "llm_usage": {
@@ -97934,6 +97901,41 @@
    "run_id": "8adabbe5c8",
    "started_at": "2026-12-11T02:00:01+00:00",
    "stories": 8
+  },
+  {
+   "dry_run": false,
+   "edition_date": "2026-12-11",
+   "errors": [],
+   "estimated_cost_usd": 0.0,
+   "finished_at": "2026-12-11T02:02:09+00:00",
+   "llm_calls": 0,
+   "llm_usage": {
+    "gemini": {
+     "cached_input_tokens": 0,
+     "calls_incl_retries": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "requests": 0,
+     "tasks": {}
+    },
+    "openai": {
+     "cached_input_tokens": 0,
+     "calls_incl_retries": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "requests": 0,
+     "tasks": {}
+    }
+   },
+   "manual": false,
+   "mcqs": 0,
+   "outcome": "already_delivered",
+   "partial": false,
+   "prefiltered": 0,
+   "providers_disabled": {},
+   "run_id": "13cbe74d7f",
+   "started_at": "2026-12-11T02:02:08+00:00",
+   "stories": 8
   }
  ],
  "schedule": {
@@ -98021,9 +98023,12 @@
     "runs": 2
    },
    "2026-12-11": {
+    "lag_minutes": [
+     1011
+    ],
     "last_job_status": "success",
-    "last_run_at": "2026-12-11T02:01:00+00:00",
-    "runs": 1
+    "last_run_at": "2026-12-11T02:02:09+00:00",
+    "runs": 2
    }
   }
  },
@@ -98097,5 +98102,5 @@
  "telegram": {
   "last_update_id": 894171934
  },
- "updated_at": "2026-12-11T02:01:00+00:00"
+ "updated_at": "2026-12-11T02:02:09+00:00"
 }
