@@ -540,7 +540,7 @@
    "canonical_url": "https://thedailystar.net/news/bangladesh/news/moments-sealed-our-victory-4362096",
    "content_hash": "4efff07d3aee6b7b",
    "date_status": "ok",
-   "event_id": "ev_dca691e66ce4",
+   "event_id": "ev_413579c0a1be",
    "excerpt": "By the morning of December 16, the war was over. All that remained was the surrender of the Pakistan army.",
    "extraction": null,
    "id": "a_035fcbc6932f1581",
@@ -1130,11 +1130,15 @@
   },
   "a_075b2cef31c0b74e": {
    "canonical_url": "https://thedailystar.net/business/economy/news/us-india-sign-trade-deal-g20-summit-sidelines-4361956",
-   "content_hash": "d770ae0a79d91608",
+   "content_hash": "7c77d990052f9df7",
    "date_status": "ok",
    "event_id": "ev_c63b09561ce9",
    "excerpt": "The United States and India signed a trade deal on Monday, with Donald Trump describing it as “one of the biggest” pacts ever, although the final tariffs on Indian goods remained unclear.",
-   "extraction": null,
+   "extraction": {
+    "chars": 3870,
+    "reason": "",
+    "status": "ok"
+   },
    "id": "a_075b2cef31c0b74e",
    "language": "en",
    "published_at": "2026-12-15T18:00:00+00:00",
@@ -1950,11 +1954,15 @@
   },
   "a_1038fecaaee83741": {
    "canonical_url": "https://thedailystar.net/news/bangladesh/news/govt-shrinks-sundarbans-sanctuary-blind-4362101",
-   "content_hash": "91ff2eb29b539fa0",
+   "content_hash": "4d53764b7f7e52cb",
    "date_status": "ok",
    "event_id": "ev_d6541fd9a883",
    "excerpt": "At a time when the world’s largest mangrove forest needs stronger conservation and expanded protected areas, the government has removed 21,300 hectares of forest in the Sundarbans from sanctuary protection without disclosing any survey or scientific assessment to justify the decision.",
-   "extraction": null,
+   "extraction": {
+    "chars": 5383,
+    "reason": "",
+    "status": "ok"
+   },
    "id": "a_1038fecaaee83741",
    "language": "en",
    "published_at": "2026-12-15T18:00:00+00:00",
@@ -3186,11 +3194,15 @@
   },
   "a_1b0fccbb341b3681": {
    "canonical_url": "https://prothomalo.com/business/bank/e5oa40as9g",
-   "content_hash": "92ef6ba0fce762ce",
+   "content_hash": "ce5dc9d15ac76b7c",
    "date_status": "ok",
    "event_id": "ev_2bff70169dcd",
    "excerpt": "",
-   "extraction": null,
+   "extraction": {
+    "chars": 3161,
+    "reason": "",
+    "status": "ok"
+   },
    "id": "a_1b0fccbb341b3681",
    "language": "bn",
    "published_at": "2026-12-15T17:30:00+00:00",
@@ -5386,11 +5398,15 @@
   },
   "a_2ddc6b641e21ff7c": {
    "canonical_url": "https://thedailystar.net/business/economy/news/govt-okays-tk-17800cr-rail-projects-faster-dhaka-ctg-travel-4361961",
-   "content_hash": "e9514a9cc2909213",
+   "content_hash": "ee8d5ec3c59543fc",
    "date_status": "ok",
    "event_id": "ev_07c46940450e",
    "excerpt": "The government yesterday approved two projects worth over Tk 17,800 crore, mostly backed by external loans, to make train travel faster between the capital Dhaka and commercial capital Chattogram.",
-   "extraction": null,
+   "extraction": {
+    "chars": 3077,
+    "reason": "",
+    "status": "ok"
+   },
    "id": "a_2ddc6b641e21ff7c",
    "language": "en",
    "published_at": "2026-12-15T18:00:00+00:00",
@@ -6118,11 +6134,15 @@
   },
   "a_3393721ea0767f27": {
    "canonical_url": "https://sciencedaily.com/releases/2026/12/261212012822.htm",
-   "content_hash": "06eddeaa061db027",
+   "content_hash": "e6982ec8e918d4f9",
    "date_status": "ok",
    "event_id": "ev_992724121d9c",
    "excerpt": "NASA’s Roman Space Telescope has pierced the dusty veil of the Orion Nebula, revealing newborn stars, planet-forming disks, and spectacular stellar jets across an unprecedented high-resolution panorama. Captured in just 10 hours, the image offers an extraordinary window into the birth of stars and planetary systems.",
-   "extraction": null,
+   "extraction": {
+    "chars": 8885,
+    "reason": "",
+    "status": "ok"
+   },
    "id": "a_3393721ea0767f27",
    "language": "en",
    "published_at": "2026-12-15T11:21:03+00:00",
@@ -8282,11 +8302,15 @@
   },
   "a_46172b59b8872e3b": {
    "canonical_url": "https://prothomalo.com/business/economics/r7lwviecck",
-   "content_hash": "5843c7af07326290",
+   "content_hash": "39487b5df9890744",
    "date_status": "ok",
    "event_id": "ev_a3f9ce35ddb5",
    "excerpt": "",
-   "extraction": null,
+   "extraction": {
+    "chars": 7738,
+    "reason": "",
+    "status": "ok"
+   },
    "id": "a_46172b59b8872e3b",
    "language": "bn",
    "published_at": "2026-12-15T07:24:09+00:00",
@@ -8348,7 +8372,7 @@
    "canonical_url": "https://thedailystar.net/news/bangladesh/diplomacy/news/jamaat-ameer-meets-the-maldives-president-4361721",
    "content_hash": "1f7d01d5c988077d",
    "date_status": "ok",
-   "event_id": "ev_4eb2f83590f5",
+   "event_id": "ev_03afe0d314bc",
    "excerpt": "Discussions focus on bilateral ties, trade, tourism, Saarc revival and welfare of Bangladeshi expatriates",
    "extraction": null,
    "id": "a_46cc1acdb66556eb",
@@ -8752,7 +8776,7 @@
    "canonical_url": "https://thedailystar.net/business/economy/news/exploratory-fta-talks-eu-begin-brussels-4361926",
    "content_hash": "ce9492a3e97d8b76",
    "date_status": "ok",
-   "event_id": "ev_a23c0e74851b",
+   "event_id": "ev_9280e1597ddd",
    "excerpt": "Bangladesh and the European Union (EU) began their first exploratory talks on a free trade agreement (FTA) in Brussels yesterday.",
    "extraction": null,
    "id": "a_4abfc43c371aed09",
@@ -11982,11 +12006,15 @@
   },
   "a_665bcbfba286681c": {
    "canonical_url": "https://thedailystar.net/business/news/top-business-news-developments-december-15-4361626",
-   "content_hash": "bfe6c4db94a9fe67",
+   "content_hash": "098dca0d9bba16e5",
    "date_status": "ok",
-   "event_id": "ev_e7d033e4cbd0",
+   "event_id": "ev_d94c73b3e8fd",
    "excerpt": "Today’s biggest development was Bangladesh and the Maldives signing a deal to launch direct cargo shipping, reducing transit time and costs",
-   "extraction": null,
+   "extraction": {
+    "chars": 2895,
+    "reason": "",
+    "status": "ok"
+   },
    "id": "a_665bcbfba286681c",
    "language": "en",
    "published_at": "2026-12-15T12:02:32+00:00",
@@ -13502,11 +13530,15 @@
   },
   "a_74df9396c307c4ee": {
    "canonical_url": "https://thedailystar.net/news/technology/news/openais-new-ai-tool-skydive-lets-users-operate-computers-simply-talking-4361341",
-   "content_hash": "006859dd23912d2e",
+   "content_hash": "8934b747d9011a8b",
    "date_status": "ok",
    "event_id": "ev_354a0ae78051",
    "excerpt": "Announced on December 14, Skydive is available through the ChatGPT desktop application for macOS.",
-   "extraction": null,
+   "extraction": {
+    "chars": 2518,
+    "reason": "",
+    "status": "ok"
+   },
    "id": "a_74df9396c307c4ee",
    "language": "en",
    "published_at": "2026-12-15T04:26:30+00:00",
@@ -15194,11 +15226,15 @@
   },
   "a_82733f00346b8071": {
    "canonical_url": "https://bbc.co.uk/news/articles/cv0l3dzx1y0go?at_campaign=rss&at_medium=RSS",
-   "content_hash": "ede3c743835132c9",
+   "content_hash": "58ac9564ec356c42",
    "date_status": "ok",
    "event_id": "ev_d513490d7c6d",
    "excerpt": "European ministers have voted to develop plans for a regional space programme without the help of Nasa and SpaceX.",
-   "extraction": null,
+   "extraction": {
+    "chars": 4965,
+    "reason": "",
+    "status": "ok"
+   },
    "id": "a_82733f00346b8071",
    "language": "en",
    "published_at": "2026-12-15T16:49:01+00:00",
@@ -16678,11 +16714,15 @@
   },
   "a_8d2bfe2f33c07a45": {
    "canonical_url": "https://prothomalo.com/bangladesh/environment/3omo60f2ii",
-   "content_hash": "14f4fce5449ddd51",
+   "content_hash": "f7824f4b3599ee69",
    "date_status": "ok",
    "event_id": "ev_596dd223095a",
    "excerpt": "বনজীবীদের জীবিকা ও পর্যটনের সুযোগ বৃদ্ধির কথা বলছে সরকার। পরিবেশবাদীদের উদ্বেগ।",
-   "extraction": null,
+   "extraction": {
+    "chars": 5700,
+    "reason": "",
+    "status": "ok"
+   },
    "id": "a_8d2bfe2f33c07a45",
    "language": "bn",
    "published_at": "2026-12-15T07:45:10+00:00",
@@ -19314,11 +19354,15 @@
   },
   "a_a58105a12d83b32a": {
    "canonical_url": "https://thedailystar.net/business/news/govt-approves-21-projects-worth-tk-53525-crore-4361621",
-   "content_hash": "1e9c1890d7dd0b61",
+   "content_hash": "5d24b018733336cd",
    "date_status": "ok",
    "event_id": "ev_f1cdd029761f",
    "excerpt": "Of them, 19 are new and two are revised",
-   "extraction": null,
+   "extraction": {
+    "chars": 3040,
+    "reason": "",
+    "status": "ok"
+   },
    "id": "a_a58105a12d83b32a",
    "language": "en",
    "published_at": "2026-12-15T11:56:24+00:00",
@@ -20027,6 +20071,22 @@
    "source_name": "The Daily Star — Bangladesh",
    "title": "When justice closes its doors on women with disabilities",
    "url": "https://www.thedailystar.net/news/bangladesh/news/when-justice-closes-its-doors-women-disabilities-4357141"
+  },
+  "a_ab9f74c4cd05c856": {
+   "canonical_url": "https://thedailystar.net/news/bangladesh/news/nation-celebrates-victory-day-today-4362186",
+   "content_hash": "af76e249f19486fa",
+   "date_status": "ok",
+   "event_id": "ev_413579c0a1be",
+   "excerpt": "The nation celebrates Victory Day today, marking 55 years of victory in the Liberation War, with a call for national unity to safeguard independence and sovereignty.",
+   "extraction": null,
+   "id": "a_ab9f74c4cd05c856",
+   "language": "en",
+   "published_at": "2026-12-15T18:00:00+00:00",
+   "retrieved_at": "2026-12-16T01:16:02+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "Nation celebrates Victory Day today",
+   "url": "https://www.thedailystar.net/news/bangladesh/news/nation-celebrates-victory-day-today-4362186"
   },
   "a_aba1023fce6842f5": {
    "canonical_url": "https://haal.fashion/arrangement/haal-khobor/xcga103uca",
@@ -21466,7 +21526,11 @@
    "date_status": "ok",
    "event_id": "ev_7cfbf876bf3d",
    "excerpt": "",
-   "extraction": null,
+   "extraction": {
+    "chars": 363,
+    "reason": "Only 363 chars extracted",
+    "status": "too_short"
+   },
    "id": "a_b86fa9427f7d6d74",
    "language": "bn",
    "published_at": "2026-12-15T15:22:47+00:00",
@@ -23618,11 +23682,15 @@
   },
   "a_ca9ae4982b192655": {
    "canonical_url": "https://thedailystar.net/business/news/trump-signs-trade-deal-india-targets-500-billion-trade-2030-4361286",
-   "content_hash": "1234f0d2649e389c",
+   "content_hash": "082106c2b3ad020f",
    "date_status": "ok",
    "event_id": "ev_483fe85c62c8",
    "excerpt": "The United States and India signed a trade deal Monday on the sidelines of the G20 leaders' summit in Miami, with President Donald Trump calling it \"one of the biggest\" among such pacts.",
-   "extraction": null,
+   "extraction": {
+    "chars": 5925,
+    "reason": "",
+    "status": "ok"
+   },
    "id": "a_ca9ae4982b192655",
    "language": "en",
    "published_at": "2026-12-15T02:27:58+00:00",
@@ -23914,11 +23982,15 @@
   },
   "a_ccfcd5da135a7998": {
    "canonical_url": "https://prothomalo.com/technology/artificial-intelligence/g9il7k214c",
-   "content_hash": "12412036874446fe",
+   "content_hash": "81fd25cedc7055c8",
    "date_status": "ok",
    "event_id": "ev_c689a84632cc",
    "excerpt": "চ্যাটজিপিটি অ্যাপে ‘স্কাইডাইভ’ নামের নতুন ইন্টারফেস–নির্ভর এআই টুল যুক্ত করেছে ওপেনএআই।",
-   "extraction": null,
+   "extraction": {
+    "chars": 1093,
+    "reason": "",
+    "status": "ok"
+   },
    "id": "a_ccfcd5da135a7998",
    "language": "bn",
    "published_at": "2026-12-15T13:21:54+00:00",
@@ -25762,11 +25834,15 @@
   },
   "a_dafc5b567a611b56": {
    "canonical_url": "https://thedailystar.net/business/news/trump-signs-trade-agreement-vietnam-4361416",
-   "content_hash": "997f98b34e3df2d5",
+   "content_hash": "2c6c58bd335125a6",
    "date_status": "ok",
    "event_id": "ev_9880f45b91b7",
    "excerpt": "Vietnam will also accept vehicles built to US safety and emissions standards and strengthen intellectual property protections, among other measures, according to a White House fact sheet",
-   "extraction": null,
+   "extraction": {
+    "chars": 3331,
+    "reason": "",
+    "status": "ok"
+   },
    "id": "a_dafc5b567a611b56",
    "language": "en",
    "published_at": "2026-12-15T05:51:09+00:00",
@@ -30245,7 +30321,7 @@
    "sources_failed": [],
    "sources_ok": 9
   },
-  "last_at": "2026-12-15T23:13:52+00:00"
+  "last_at": "2026-12-16T01:16:02+00:00"
  },
  "created_at": "2026-10-24T11:17:30+00:00",
  "digest": {
@@ -35156,154 +35232,149 @@
      "u": "https://www.thedailystar.net/business/news/south-korea-launch-free-homegrown-ai-service-challenge-foreign-rivals-4360526"
     }
    ]
+  },
+  "2026-12-16": {
+   "date": "2026-12-16",
+   "stories": [
+    {
+     "eid": "ev_2bff70169dcd",
+     "f": [
+      "চলতি ২০২৬–২৭ অর্থবছরের প্রথম তিন মাসে সরকার অভ্যন্তরীণ উৎস থেকে নিট ৪৬ হাজার ১৯ কোটি টাকা ঋণ নিয়েছে।",
+      "চলতি অর্থবছরের বাজেটে অভ্যন্তরীণ উৎস থেকে সরকার ১ লাখ ২৭ হাজার কোটি টাকা ঋণ নেওয়ার লক্ষ্যমাত্রা নির্ধারণ করেছে।",
+      "চলতি অর্থবছরের প্রথম তিন মাসে ব্যাংক খাত থেকে সরকার নিট ৩৯ হাজার ২১৭ কোটি টাকা ঋণ নিয়েছে।"
+     ],
+     "g": [],
+     "gq": [],
+     "h": "সরকারের অভ্যন্তরীণ ঋণ ১২ লাখ কোটি টাকা ছাড়াল",
+     "hook": "Bangladesh’s internal debt has crossed Tk 12 lakh crore.",
+     "p": "2026-12-15",
+     "pr": 7.0,
+     "q": "বাংলাদেশের বাজেট ঘাটতি পূরণে অভ্যন্তরীণ ঋণ গ্রহণের প্রবণতা, এর উৎসভিত্তিক পরিবর্তন এবং সরকারি আর্থিক ব্যবস্থাপনার ওপর এর প্রভাব মূল্যায়ন করুন।",
+     "score": 86.0,
+     "src": "Prothom Alo (প্রথম আলো)",
+     "subject": "economy",
+     "topic": "বাজেট, রাজস্ব, এডিপি ও সরকারি ঋণ",
+     "u": "https://www.prothomalo.com/business/bank/e5oa40as9g"
+    },
+    {
+     "eid": "ev_f1cdd029761f",
+     "f": [
+      "সরকার ৫৩,৫২৫ কোটি টাকা প্রাক্কলিত ব্যয়ে ২১টি উন্নয়ন প্রকল্প অনুমোদন করেছে।",
+      "কার্যনির্বাহী কমিটি জাতীয় অর্থনৈতিক পরিষদের (একনেক) অনুমোদন দিয়েছে।",
+      "মোট ব্যয়ের মধ্যে ২৪,৪৪৩ কোটি টাকা সরকারের নিজস্ব তহবিল থেকে আসবে।"
+     ],
+     "g": [
+      "একনেক হলো জাতীয় অর্থনৈতিক পরিষদের নির্বাহী কমিটি।"
+     ],
+     "gq": [
+      [
+       "একনেকের পূর্ণরূপ কী?",
+       "জাতীয় অর্থনৈতিক পরিষদের নির্বাহী কমিটি",
+       "Executive Committee of the National Economic Council"
+      ]
+     ],
+     "h": "২১টি উন্নয়ন প্রকল্পে ৫৩,৫২৫ কোটি টাকা অনুমোদন",
+     "hook": "The government approved 21 projects worth Tk 53,525 crore.",
+     "p": "2026-12-15",
+     "pr": 8.0,
+     "q": "উন্নয়ন প্রকল্প অনুমোদন, একনেকের ভূমিকা এবং জাতীয় অবকাঠামো উন্নয়নে এর প্রভাব বিশ্লেষণ করুন।",
+     "score": 80.5,
+     "src": "The Daily Star — Business",
+     "subject": "bangladesh_affairs",
+     "topic": "মেগা প্রকল্প, যোগাযোগ ও উন্নয়ন প্রকল্প",
+     "u": "https://www.thedailystar.net/business/news/govt-approves-21-projects-worth-tk-53525-crore-4361621"
+    },
+    {
+     "eid": "ev_483fe85c62c8",
+     "f": [
+      "চুক্তিতে ভারতীয় পণ্যের জন্য চূড়ান্ত শুল্কহার ঘোষণা করা হয়নি।",
+      "ভারতীয় সরকার বলেছে, চুক্তির লক্ষ্য বার্ষিক দ্বিপক্ষীয় বাণিজ্য ৫০০ বিলিয়ন ডলারে উন্নীত করা।"
+     ],
+     "g": [],
+     "gq": [],
+     "h": "ট্রাম্প-ভারত বাণিজ্য চুক্তি: ২০৩০ সালের মধ্যে ৫০০ বিলিয়ন ডলারের লক্ষ্য",
+     "hook": "The United States and India signed a trade deal at the G20 summit and set a $500 billion trade target for 2030.",
+     "p": "2026-12-15",
+     "pr": 8.0,
+     "q": "যুক্তরাষ্ট্র-ভারত বাণিজ্য চুক্তির মূল বৈশিষ্ট্য, সম্ভাব্য প্রভাব এবং বিশ্ব বাণিজ্যে এর তাৎপর্য বিশ্লেষণ করুন।",
+     "score": 78.0,
+     "src": "The Daily Star — Business",
+     "subject": "international_affairs",
+     "topic": "আন্তর্জাতিক চুক্তি, সম্মেলন ও ঘোষণা",
+     "u": "https://www.thedailystar.net/business/news/trump-signs-trade-deal-india-targets-500-billion-trade-2030-4361286"
+    },
+    {
+     "eid": "ev_a3f9ce35ddb5",
+     "f": [
+      "বাংলাদেশ ইউরোপীয় ইউনিয়নের সঙ্গে মুক্ত বাণিজ্য চুক্তি (এফটিএ) করার সম্ভাবনা যাচাইয়ে আনুষ্ঠানিক আলোচনা শুরু করছে।",
+      "বাংলাদেশের এলডিসি উত্তরণের নতুন সময়সীমা ২০২৯ সালের ২৪ নভেম্বর।",
+      "ইইউর নিয়ম অনুযায়ী, এলডিসি থেকে উত্তরণের পর আরও তিন বছর বাজারসুবিধা পাওয়া যায়; বর্তমান নিয়ম অনুযায়ী ২০৩২ সালের শেষ পর্যন্ত এই সুবিধা অব্যাহত থাকার সুযোগ রয়েছে।"
+     ],
+     "g": [
+      "ইউরোপীয় কমিশনের সদর দপ্তর ব্রাসেলসে অবস্থিত।"
+     ],
+     "gq": [
+      [
+       "ইউরোপীয় কমিশনের সদর দপ্তর কোথায় অবস্থিত?",
+       "ব্রাসেলস",
+       "Brussels"
+      ]
+     ],
+     "h": "ইইউর সঙ্গে এফটিএ আলোচনায় যাচ্ছে বাংলাদেশ",
+     "hook": "Bangladesh is starting free trade agreement talks with the European Union.",
+     "p": "2026-12-15",
+     "pr": 8.0,
+     "q": "বাংলাদেশের ইউরোপীয় ইউনিয়নের সঙ্গে মুক্ত বাণিজ্য চুক্তি (এফটিএ) আলোচনার তাৎপর্য বিশ্লেষণ করুন।",
+     "score": 77.5,
+     "src": "Prothom Alo (প্রথম আলো)",
+     "subject": "foreign_policy_geopolitics",
+     "topic": "বাংলাদেশের দ্বিপক্ষীয় সম্পর্ক, সফর ও চুক্তি",
+     "u": "https://www.prothomalo.com/business/economics/r7lwviecck"
+    },
+    {
+     "eid": "ev_596dd223095a",
+     "f": [
+      "সুন্দরবনের পূর্ব অভয়ারণ্যের দুটি কম্পার্টমেন্ট বাদ দিয়ে অভয়ারণ্যের আয়তন ২১ হাজার ৩০০ হেক্টর কমানো হয়েছে, যা ২১৩ বর্গকিলোমিটারের সমান।",
+      "বাংলাদেশ অংশের সুন্দরবনের মোট আয়তন ৬ লাখ ১ হাজার ৭০০ হেক্টর, যার মধ্যে ৩ লাখ ১৭ হাজার হেক্টর আগে অভয়ারণ্য ঘোষিত ছিল।",
+      "সুন্দরবনের প্রথম অভয়ারণ্য ঘোষণা করা হয় ১৯৯৬ সালের ৬ এপ্রিল, পরে ২০১৭ সালের ২৯ জুন আরও প্রায় ১ লাখ ৭৮ হাজার এলাকাকে অভয়ারণ্য ঘোষণা করা হয়।"
+     ],
+     "g": [],
+     "gq": [],
+     "h": "সুন্দরবনের ২১ হাজার ৩০০ হেক্টর অভয়ারণ্য কমল",
+     "hook": "The government reduced the scope of Sundarbans protected sanctuary areas, affecting tourism and fishing access.",
+     "p": "2026-12-15",
+     "pr": 7.0,
+     "q": "সুন্দরবনের অভয়ারণ্য কমানোর সিদ্ধান্ত পরিবেশ সংরক্ষণ, জীবিকাসহ ভারসাম্য ও আইনগত সুরক্ষার দৃষ্টিতে বিশ্লেষণ করুন।",
+     "score": 77.5,
+     "src": "Prothom Alo (প্রথম আলো)",
+     "subject": "environment_climate",
+     "topic": "পরিবেশ দূষণ, পরিবেশ আইন ও জীববৈচিত্র্য",
+     "u": "https://www.prothomalo.com/bangladesh/environment/3omo60f2ii"
+    },
+    {
+     "eid": "ev_c685913d6999",
+     "f": [
+      "জাতীয় রাজস্ব বোর্ড (এনবিআর) বর্জ্য-থেকে-বিদ্যুৎ প্ল্যান্টের যন্ত্রপাতি ও নির্মাণসামগ্রী আমদানিতে সব শুল্ক ও কর তিন বছরের জন্য মওকুফ করেছে।",
+      "ঢাকার আমিনবাজার ও মাতুয়াইল ল্যান্ডফিলে দুটি প্রকল্পের মাধ্যমে ১৬৩ মেগাওয়াট বিদ্যুৎ উৎপাদনের পরিকল্পনা রয়েছে।",
+      "দুটি প্রকল্পে প্রায় ১১,০০০ কোটি টাকা বিদেশি বিনিয়োগ রয়েছে, এবং এতে সরকারি বিনিয়োগ লাগবে না।"
+     ],
+     "g": [],
+     "gq": [],
+     "h": "বর্জ্য-থেকে-বিদ্যুৎ প্ল্যান্টের যন্ত্রপাতিতে তিন বছরের শুল্ক ও কর অব্যাহতি",
+     "hook": "The government has granted a three-year duty and tax break for waste-to-energy plant imports.",
+     "p": "2026-12-14",
+     "pr": 7.0,
+     "q": "বর্জ্য-থেকে-বিদ্যুৎ প্রকল্পে কর অব্যাহতি, বিনিয়োগ ও বিদ্যুৎ উৎপাদন পরিকল্পনা আলোচনা করুন।",
+     "score": 76.0,
+     "src": "The Daily Star — Business",
+     "subject": "economy",
+     "topic": "বিদ্যুৎ ও জ্বালানি",
+     "u": "https://www.thedailystar.net/business/news/three-year-duty-tax-break-waste-energy-plant-imports-4360841"
+    }
+   ]
   }
  },
  "editions": {
-  "2026-11-15": {
-   "attempts": 1,
-   "chunks": [
-    {
-     "attempts": 0,
-     "index": 0,
-     "message_id": null,
-     "sha": "45fa4cf5977c48d8",
-     "status": "pending"
-    },
-    {
-     "attempts": 0,
-     "index": 1,
-     "message_id": null,
-     "sha": "45abd8471c112d32",
-     "status": "pending"
-    },
-    {
-     "attempts": 0,
-     "index": 2,
-     "message_id": null,
-     "sha": "ecd741225d8ba0ce",
-     "status": "pending"
-    },
-    {
-     "attempts": 0,
-     "index": 3,
-     "message_id": null,
-     "sha": "b21e48cc30737abb",
-     "status": "pending"
-    },
-    {
-     "attempts": 0,
-     "index": 4,
-     "message_id": null,
-     "sha": "6eb26413050387ae",
-     "status": "pending"
-    },
-    {
-     "attempts": 0,
-     "index": 5,
-     "message_id": null,
-     "sha": "c390f76e548960d9",
-     "status": "pending"
-    },
-    {
-     "attempts": 0,
-     "index": 6,
-     "message_id": null,
-     "sha": "97a81ca54d306c04",
-     "status": "pending"
-    },
-    {
-     "attempts": 0,
-     "index": 7,
-     "message_id": null,
-     "sha": "617c5efaf43529b6",
-     "status": "pending"
-    }
-   ],
-   "created_at": "2026-11-14T23:19:55+00:00",
-   "date": "2026-11-15",
-   "delivered_at": "2026-11-15T02:00:21+00:00",
-   "dry_run": false,
-   "edition_date": "2026-11-15",
-   "failure_notified": false,
-   "hold_until": "2026-11-15T02:00:00+00:00",
-   "manual": false,
-   "mcqs": [
-    {
-     "answer_index": 3,
-     "basis": "gk",
-     "explanation": "বাংলাদেশ পরিসংখ্যান ব্যুরোর সদর দপ্তর ঢাকায়।",
-     "fact_id": "f22",
-     "options": [
-      "অর্থ মন্ত্রণালয়",
-      "বাংলাদেশ ব্যাংক",
-      "বাংলাদেশ উন্নয়ন গবেষণা প্রতিষ্ঠান",
-      "বাংলাদেশ পরিসংখ্যান ব্যুরো"
-     ],
-     "question": "বাংলাদেশের জিডিপি প্রবৃদ্ধি নিয়ে কোন প্রতিষ্ঠানের সদর দপ্তর ঢাকায় অবস্থিত বলে উল্লেখ করা হয়েছে?",
-     "source_event_id": "ev_5838a39f8039",
-     "source_name": "The Daily Star — Bangladesh",
-     "source_story": "২০১৪-১৫ থেকে জিডিপি প্রবৃদ্ধি ১.৩ পয়েন্ট পর্যন্ত অতিমূল্যায়িত",
-     "source_url": "https://www.thedailystar.net/news/bangladesh/news/gdp-growth-overstated-13-points-fy15-4324026",
-     "subject": "economy"
-    },
-    {
-     "answer_index": 2,
-     "basis": "gk",
-     "explanation": "এপেকের সদস্যসংখ্যা ২১টি অর্থনীতি।",
-     "fact_id": "f24",
-     "options": [
-      "১৯টি অর্থনীতি",
-      "২০টি অর্থনীতি",
-      "২১টি অর্থনীতি",
-      "২২টি অর্থনীতি"
-     ],
-     "question": "এশিয়া-প্যাসিফিক ইকোনমিক কো-অপারেশন (এপেক) সম্মেলনের সদস্যসংখ্যা কতটি অর্থনীতি?",
-     "source_event_id": "ev_2b6ac4332fc2",
-     "source_name": "BBC News বাংলা",
-     "source_story": "চীনে ট্রাম্প, পুতিন ও শির সম্ভাব্য ত্রিপক্ষীয় বৈঠক",
-     "source_url": "https://www.bbc.com/bengali/articles/cq98xdy1yx6po?at_medium=RSS&at_campaign=rss",
-     "subject": "international_affairs"
-    },
-    {
-     "answer_index": 1,
-     "basis": "article",
-     "explanation": "আহ্বানটি গাজা উপত্যকা নিয়ে ছিল।",
-     "fact_id": "f7",
-     "options": [
-      "বেকা উপত্যকা",
-      "গাজা উপত্যকা",
-      "জর্দান উপত্যকা",
-      "সিনাই উপত্যকা"
-     ],
-     "question": "জাতিসংঘ ও অংশীদাররা কোন উপত্যকায় শীতকালীন সরবরাহ দ্রুত প্রবেশের আহ্বান জানিয়েছে?",
-     "source_event_id": "ev_fed7f7007f58",
-     "source_name": "UN News — All",
-     "source_story": "গাজায় শীতকালীন সরবরাহ দ্রুত প্রবেশের আহ্বান",
-     "source_url": "https://news.un.org/feed/view/en/story/2026/11/1168799",
-     "subject": "foreign_policy_geopolitics"
-    }
-   ],
-   "partial": false,
-   "partial_reasons": [],
-   "pdf": {
-    "bytes": 408195,
-    "file": "edition-2026-11-15.pdf",
-    "file_id": "BQACAgUAAxkDAAIDcmr5EjSx-ZnK3fAajzgWDD0O_-JPAAJKJAACLxTIV0MWt_8oYyLtPQQ",
-    "sha": "7113bf47d68212e2"
-   },
-   "recipients": 4,
-   "status": "delivered",
-   "story_event_ids": [
-    "ev_5838a39f8039",
-    "ev_d02dc44ef406",
-    "ev_2b6ac4332fc2",
-    "ev_8fde8b19b6dd",
-    "ev_a0d1cdda9973",
-    "ev_37a6ec847028",
-    "ev_fed7f7007f58"
-   ],
-   "unprocessed_candidates": 0
-  },
   "2026-11-16": {
    "attempts": 1,
    "chunks": [
@@ -41912,6 +41983,205 @@
     "ev_78de2da26167"
    ],
    "unprocessed_candidates": 0
+  },
+  "2026-12-16": {
+   "attempts": 1,
+   "channel_posted": true,
+   "chunks": [
+    {
+     "index": 0,
+     "kind": "text",
+     "sha": "a976102268b36609"
+    },
+    {
+     "index": 1,
+     "kind": "text",
+     "sha": "615c70686d770f6a"
+    },
+    {
+     "index": 2,
+     "kind": "text",
+     "sha": "6b47a0a4602efcff"
+    },
+    {
+     "index": 3,
+     "kind": "text",
+     "sha": "eae5069cac7e76ae"
+    },
+    {
+     "index": 4,
+     "kind": "text",
+     "sha": "611492478c241252"
+    },
+    {
+     "index": 5,
+     "kind": "text",
+     "sha": "9587f41545849849"
+    },
+    {
+     "index": 6,
+     "kind": "quiz",
+     "poll": {
+      "correct_option_id": 0,
+      "explanation": "একনেক হলো জাতীয় অর্থনৈতিক পরিষদের নির্বাহী কমিটি। — সাধারণ জ্ঞান, প্রতিবেদনের বাইরে",
+      "options": [
+       "জাতীয় অর্থনৈতিক পরিষদের নির্বাহী কমিটি",
+       "জাতীয় অর্থনৈতিক কমিশনের নির্বাহী কমিটি",
+       "অর্থনৈতিক সমন্বয় পরিষদের নির্বাহী কমিটি",
+       "জাতীয় উন্নয়ন পরিষদের নির্বাহী কমিটি"
+      ],
+      "question": "প্রশ্ন ১. একনেকের পূর্ণরূপ কী?"
+     }
+    },
+    {
+     "index": 7,
+     "kind": "quiz",
+     "poll": {
+      "correct_option_id": 2,
+      "explanation": "বন্য প্রাণী (সংরক্ষণ ও নিরাপত্তা) আইন-২০২৬ এ অভয়ারণ্য ও জাতীয় উদ্যানে অননুমোদিত প্রবেশ, শিকার, গাছ কাটা, ময়লা ফেলা এবং ক্ষতিকর কার্যক্রম নিষিদ্ধ বলা হয়েছে। — সূত্র: Prothom Alo (প্রথম আলো)",
+      "options": [
+       "সংরক্ষিত বন ও চা-বাগানে",
+       "ইকোপার্ক ও জীববৈচিত্র্য উদ্যানে",
+       "অভয়ারণ্য ও জাতীয় উদ্যানে",
+       "উপকূলীয় বন ও জলাভূমিতে"
+      ],
+      "question": "প্রশ্ন ২. বন্য প্রাণী (সংরক্ষণ ও নিরাপত্তা) আইন-২০২৬ এ কোন কোন স্থানে অননুমোদিত প্রবেশ, শিকার, গাছ কাটা, ময়লা ফেলা এবং ক্ষতিকর কার্যক্রম নিষিদ্ধ বলা হয়েছে?"
+     }
+    },
+    {
+     "index": 8,
+     "kind": "quiz",
+     "poll": {
+      "correct_option_id": 3,
+      "explanation": "জাতীয় রাজস্ব বোর্ড (এনবিআর) বর্জ্য-থেকে-বিদ্যুৎ প্ল্যান্টের যন্ত্রপাতি ও নির্মাণসামগ্রী আমদানিতে সব শুল্ক ও কর তিন বছরের জন্য মওকুফ করেছে। — সূত্র: The Daily Star — Business",
+      "options": [
+       "পাঁচ বছর",
+       "চার বছর",
+       "দুই বছর",
+       "তিন বছর"
+      ],
+      "question": "প্রশ্ন ৩. জাতীয় রাজস্ব বোর্ড (এনবিআর) বর্জ্য-থেকে-বিদ্যুৎ প্ল্যান্টের যন্ত্রপাতি ও নির্মাণসামগ্রী আমদানিতে সব শুল্ক ও কর কত বছরের জন্য মওকুফ করেছে?"
+     }
+    },
+    {
+     "event_ids": [
+      "ev_2bff70169dcd",
+      "ev_f1cdd029761f",
+      "ev_483fe85c62c8",
+      "ev_a3f9ce35ddb5",
+      "ev_596dd223095a",
+      "ev_c685913d6999"
+     ],
+     "index": 9,
+     "kind": "poll",
+     "poll": {
+      "allows_multiple_answers": true,
+      "options": [
+       "১. সরকারের অভ্যন্তরীণ ঋণ ১২ লাখ কোটি টাকা ছাড়াল",
+       "২. ২১টি উন্নয়ন প্রকল্পে ৫৩,৫২৫ কোটি টাকা অনুমোদন",
+       "৩. ট্রাম্প-ভারত বাণিজ্য চুক্তি: ২০৩০ সালের মধ্যে ৫০০ বিলিয়ন ডলারের লক্ষ্য",
+       "৪. ইইউর সঙ্গে এফটিএ আলোচনায় যাচ্ছে বাংলাদেশ",
+       "৫. সুন্দরবনের ২১ হাজার ৩০০ হেক্টর অভয়ারণ্য কমল",
+       "৬. বর্জ্য-থেকে-বিদ্যুৎ প্ল্যান্টের যন্ত্রপাতিতে তিন বছরের শুল্ক ও কর অব্যাহতি",
+       "কোনোটিই নয়"
+      ],
+      "question": "📊 আজকের কোন খবরগুলো আপনার প্রস্তুতিতে কাজে লাগবে? (একাধিক বেছে নেওয়া যায়, উত্তর গোপন থাকে)"
+     }
+    }
+   ],
+   "created_at": "2026-12-16T01:16:02+00:00",
+   "date": "2026-12-16",
+   "delivered_at": "2026-12-16T02:00:18+00:00",
+   "dry_run": false,
+   "edition_date": "2026-12-16",
+   "failure_notified": false,
+   "hold_until": "2026-12-16T02:00:00+00:00",
+   "manual": false,
+   "mcqs": [
+    {
+     "answer_index": 0,
+     "basis": "gk",
+     "explanation": "একনেক হলো জাতীয় অর্থনৈতিক পরিষদের নির্বাহী কমিটি।",
+     "fact_id": "f7",
+     "key": {
+      "a": "executivecommitteeofthenationaleconomiccouncil",
+      "q": "একনেকের পূর্ণরূপ কী"
+     },
+     "options": [
+      "জাতীয় অর্থনৈতিক পরিষদের নির্বাহী কমিটি",
+      "জাতীয় অর্থনৈতিক কমিশনের নির্বাহী কমিটি",
+      "অর্থনৈতিক সমন্বয় পরিষদের নির্বাহী কমিটি",
+      "জাতীয় উন্নয়ন পরিষদের নির্বাহী কমিটি"
+     ],
+     "question": "একনেকের পূর্ণরূপ কী?",
+     "source_event_id": "ev_f1cdd029761f",
+     "source_name": "The Daily Star — Business",
+     "source_story": "২১টি উন্নয়ন প্রকল্পে ৫৩,৫২৫ কোটি টাকা অনুমোদন",
+     "source_url": "https://www.thedailystar.net/business/news/govt-approves-21-projects-worth-tk-53525-crore-4361621",
+     "subject": "bangladesh_affairs"
+    },
+    {
+     "answer_index": 2,
+     "basis": "article",
+     "explanation": "বন্য প্রাণী (সংরক্ষণ ও নিরাপত্তা) আইন-২০২৬ এ অভয়ারণ্য ও জাতীয় উদ্যানে অননুমোদিত প্রবেশ, শিকার, গাছ কাটা, ময়লা ফেলা এবং ক্ষতিকর কার্যক্রম নিষিদ্ধ বলা হয়েছে।",
+     "fact_id": "f10",
+     "key": {
+      "f": "বন্য প্রাণী (সংরক্ষণ ও নিরাপত্তা) আইন-2026 এ অভয়ারণ্য ও জাতীয় উদ্যানে অননুমোদিত প্রবেশ, শিকার, গাছ কাটা, ময়লা ফেলা এবং ক্ষতিকর কার্যক্রম নিষিদ্ধ বলা হয়েছে।"
+     },
+     "options": [
+      "সংরক্ষিত বন ও চা-বাগানে",
+      "ইকোপার্ক ও জীববৈচিত্র্য উদ্যানে",
+      "অভয়ারণ্য ও জাতীয় উদ্যানে",
+      "উপকূলীয় বন ও জলাভূমিতে"
+     ],
+     "question": "বন্য প্রাণী (সংরক্ষণ ও নিরাপত্তা) আইন-২০২৬ এ কোন কোন স্থানে অননুমোদিত প্রবেশ, শিকার, গাছ কাটা, ময়লা ফেলা এবং ক্ষতিকর কার্যক্রম নিষিদ্ধ বলা হয়েছে?",
+     "source_event_id": "ev_596dd223095a",
+     "source_name": "Prothom Alo (প্রথম আলো)",
+     "source_story": "সুন্দরবনের ২১ হাজার ৩০০ হেক্টর অভয়ারণ্য কমল",
+     "source_url": "https://www.prothomalo.com/bangladesh/environment/3omo60f2ii",
+     "subject": "environment_climate"
+    },
+    {
+     "answer_index": 3,
+     "basis": "article",
+     "explanation": "জাতীয় রাজস্ব বোর্ড (এনবিআর) বর্জ্য-থেকে-বিদ্যুৎ প্ল্যান্টের যন্ত্রপাতি ও নির্মাণসামগ্রী আমদানিতে সব শুল্ক ও কর তিন বছরের জন্য মওকুফ করেছে।",
+     "fact_id": "f6",
+     "key": {
+      "f": "জাতীয় রাজস্ব বোর্ড (এনবিআর) বর্জ্য-থেকে-বিদ্যুৎ প্ল্যান্টের যন্ত্রপাতি ও নির্মাণসামগ্রী আমদানিতে সব শুল্ক ও কর তিন বছরের জন্য মওকুফ করেছে।"
+     },
+     "options": [
+      "পাঁচ বছর",
+      "চার বছর",
+      "দুই বছর",
+      "তিন বছর"
+     ],
+     "question": "জাতীয় রাজস্ব বোর্ড (এনবিআর) বর্জ্য-থেকে-বিদ্যুৎ প্ল্যান্টের যন্ত্রপাতি ও নির্মাণসামগ্রী আমদানিতে সব শুল্ক ও কর কত বছরের জন্য মওকুফ করেছে?",
+     "source_event_id": "ev_c685913d6999",
+     "source_name": "The Daily Star — Business",
+     "source_story": "বর্জ্য-থেকে-বিদ্যুৎ প্ল্যান্টের যন্ত্রপাতিতে তিন বছরের শুল্ক ও কর অব্যাহতি",
+     "source_url": "https://www.thedailystar.net/business/news/three-year-duty-tax-break-waste-energy-plant-imports-4360841",
+     "subject": "economy"
+    }
+   ],
+   "partial": false,
+   "partial_reasons": [],
+   "pdf": {
+    "bytes": 352027,
+    "file": "edition-2026-12-16.pdf",
+    "file_id": "BQACAgUAAyEGAAMBCxxUCQACASRrIfCv-bK_1XYBSU3OQICZnMPRTgACKCIAAkeMEFVs9x2If-8bpT0E",
+    "sha": "e4f139fee578697d"
+   },
+   "recipients": 10,
+   "status": "delivered",
+   "story_event_ids": [
+    "ev_2bff70169dcd",
+    "ev_f1cdd029761f",
+    "ev_483fe85c62c8",
+    "ev_a3f9ce35ddb5",
+    "ev_596dd223095a",
+    "ev_c685913d6999"
+   ],
+   "unprocessed_candidates": 0
   }
  },
  "events": {
@@ -42160,10 +42430,23 @@
    "event_id": "ev_00e9ffcddf37",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "written",
+    "exam_hook": "A UN inquiry found Russia used schools in occupied Ukraine to impose its curriculum and persecute children.",
+    "forced_reject": "weak maybe (priority 6)",
+    "priority": 6.0,
+    "rationale": "UN inquiry findings on a major conflict have durable value, though they are still one report among many.",
+    "story_type": "report_index",
+    "topic": "int_un_system"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_0161c284c669": {
    "analysis": null,
@@ -42470,10 +42753,22 @@
    "event_id": "ev_022dbed7ee87",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "economy"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A cultural event announcement has little BPSC exam value.",
+    "story_type": "other_low_value",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T17:07:03+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_02392cc7bf01": {
    "analysis": null,
@@ -42565,10 +42860,22 @@
    "event_id": "ev_0299154e1b85",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "bangladesh_affairs"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "An armed clash is a security incident, not a policy or institutional development.",
+    "story_type": "crime_accident",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_02d83ba805ac": {
    "analysis": null,
@@ -42712,10 +43019,22 @@
    "event_id": "ev_031cb18f7c52",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "bangladesh_affairs"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 2.0,
+    "rationale": "It is an ongoing security/hostage situation and a negotiation update, not a substantive policy or decision.",
+    "story_type": "policy_decision",
+    "topic": "bd_cht_ethnic"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_033572fd8449": {
    "analysis": null,
@@ -42933,6 +43252,7 @@
   "ev_03afe0d314bc": {
    "analysis": null,
    "article_ids": [
+    "a_46cc1acdb66556eb",
     "a_8359c9f7555566e4"
    ],
    "attempts": 0,
@@ -42940,10 +43260,22 @@
    "event_id": "ev_03afe0d314bc",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "select",
+    "development_kind": "reaction",
+    "exam_focus": "both",
+    "exam_hook": "The Maldives president called Bangladesh-Maldives cooperation a strategic necessity and urged more trade and investment.",
+    "priority": 6.0,
+    "rationale": "This is the same bilateral visit/event with a substantive diplomatic message.",
+    "story_type": "diplomacy",
+    "topic": "fp_bilateral"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T17:07:03+00:00"
+   "status": "selected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_03b6e2508f44": {
    "analysis": null,
@@ -43883,19 +44215,102 @@
    "updated_at": "2026-12-06T01:15:39+00:00"
   },
   "ev_07c46940450e": {
-   "analysis": null,
+   "analysed_at": "2026-12-16T01:16:02+00:00",
+   "analysis": {
+    "analysed_article_id": "a_2ddc6b641e21ff7c",
+    "attributed_claims": [],
+    "background_context": "চট্টগ্রাম দেশের প্রধান বাণিজ্যিক কেন্দ্রগুলোর একটি। রেলপথের সক্ষমতা বাড়ানো সাধারণত যাতায়াতের গতি, নিরাপত্তা ও সরবরাহ ব্যবস্থার ওপর প্রভাব ফেলে।",
+    "categories": [
+     "bangladesh_affairs",
+     "economy"
+    ],
+    "criteria": {
+     "factual_density": 8.0,
+     "novelty": 8.0,
+     "significance": 7.0,
+     "syllabus_relevance": 8.0,
+     "written_potential": 7.0
+    },
+    "exam_focus": "both",
+    "headline_bn": "ঢাকা-চট্টগ্রাম ট্রেনযাত্রা দ্রুত করতে ১৭,৮০০ কোটি টাকার দুই রেল প্রকল্প অনুমোদন",
+    "institutions": [
+     "এক্সিকিউটিভ কমিটি অব দ্য ন্যাশনাল ইকোনমিক কাউন্সিল (Ecnec)",
+     "এশীয় উন্নয়ন ব্যাংক (ADB)",
+     "ইউরোপীয় বিনিয়োগ ব্যাংক (EIB)",
+     "স্থানীয় সরকার বিভাগ (LGD)"
+    ],
+    "key_facts": [
+     {
+      "evidence": "The government yesterday approved two projects worth over Tk 17,800 crore, mostly backed by external loans, to make train travel faster between the capital Dhaka and commercial capital Chattogram.",
+      "fact": "সরকার ঢাকা-চট্টগ্রাম ট্রেনযাত্রা দ্রুত করতে ১৭,৮০০ কোটি টাকার বেশি মূল্যের দুইটি প্রকল্প অনুমোদন করেছে।",
+      "kind": "number",
+      "prelims": true
+     },
+     {
+      "evidence": "One project, costing Tk 14,220 crore, will convert the 131.2-kilometre Laksam–Chattogram metre-gauge double track into a dual-gauge double track",
+      "fact": "একটি প্রকল্পের ব্যয় ১৪,২২০ কোটি টাকা, এবং এটি ১৩১.২ কিলোমিটার লাকসাম–চট্টগ্রাম মিটার-গেজ ডাবল ট্র্যাককে ডুয়াল-গেজ ডাবল ট্র্যাকে রূপান্তর করবে।",
+      "kind": "number",
+      "prelims": true
+     },
+     {
+      "evidence": "Of the amount, Tk 11,974 crore will come as loans from ADB and EIB and the rest from government funds.",
+      "fact": "প্রকল্পটির জন্য ১১,৯৭৪ কোটি টাকা ঋণ আসবে এশীয় উন্নয়ন ব্যাংক (ADB) ও ইউরোপীয় বিনিয়োগ ব্যাংক (EIB) থেকে।",
+      "kind": "number",
+      "prelims": false
+     },
+     {
+      "evidence": "The Ecnec meeting approved another project worth Tk 3,598 crore to procure 200 metre-gauge carriages, four relief cranes and four wheel lathe machines.",
+      "fact": "আরেকটি প্রকল্পের ব্যয় ৩,৫৯৮ কোটি টাকা, এবং এতে ২০০টি মিটার-গেজ যাত্রীবাহী কোচ, চারটি রিলিফ ক্রেন ও চারটি হুইল লেদ মেশিন কেনা হবে।",
+      "kind": "number",
+      "prelims": true
+     },
+     {
+      "evidence": "ADB will provide Tk 2,566 crore in loans for the scheme.",
+      "fact": "দ্বিতীয় প্রকল্পের জন্য ২,৫৬৬ কোটি টাকা ঋণ দেবে এশীয় উন্নয়ন ব্যাংক (ADB)।",
+      "kind": "number",
+      "prelims": false
+     }
+    ],
+    "likely_question": "ঢাকা-চট্টগ্রাম রেলপথ উন্নয়ন ও রেলসেবার আধুনিকায়ন বাংলাদেশের পরিবহন অবকাঠামো ও আঞ্চলিক সংযোগে কী ভূমিকা রাখতে পারে? বিশ্লেষণ করুন।",
+    "mode": "full",
+    "restated_dropped": 0,
+    "score": 76.0,
+    "syllabus_label": "মেগা প্রকল্প, যোগাযোগ ও উন্নয়ন প্রকল্প",
+    "syllabus_topic": "bd_infrastructure",
+    "unsupported_dropped": 1,
+    "what_happened": "সরকার ঢাকা-চট্টগ্রাম রেলযাত্রা দ্রুত করতে ১৭,৮০০ কোটি টাকার বেশি ব্যয়ে দুইটি রেল প্রকল্প অনুমোদন করেছে। এর একটি ১৩১.২ কিলোমিটার লাকসাম–চট্টগ্রাম মিটারগেজ ডাবল ট্র্যাককে ডুয়ালগেজ ডাবল ট্র্যাকে রূপান্তর করবে, আরেকটি ২০০টি মিটারগেজ কোচসহ বিভিন্ন রেলওয়ে সরঞ্জাম কিনবে।",
+    "whats_new": "",
+    "why_it_matters": "এটি মেগা প্রকল্প, রেলপথ উন্নয়ন এবং পরিবহন অবকাঠামো আধুনিকায়নের সঙ্গে সরাসরি সম্পর্কিত। রেলপথের সক্ষমতা, যাত্রীসেবা ও রাজস্ব বৃদ্ধির ধারণা বোঝার জন্য এ ধরনের সিদ্ধান্ত গুরুত্বপূর্ণ।",
+    "written_points": [
+     "লাকসাম–চট্টগ্রাম রেললাইনের ডুয়ালগেজ উন্নয়ন যাত্রী ও পণ্য পরিবহনের সক্ষমতা বাড়াতে পারে।",
+     "নতুন কোচ ও মেরামত সরঞ্জাম কেনা হলে দুর্ঘটনার পর রোলিং স্টক পুনরুদ্ধার এবং যাত্রীসেবা উন্নত হতে পারে।",
+     "বৃহৎ অবকাঠামো প্রকল্পে বৈদেশিক ঋণের ওপর নির্ভরতা ভবিষ্যতে অর্থায়ন, বাস্তবায়ন ও ঋণ ব্যবস্থাপনার চ্যালেঞ্জ তৈরি করতে পারে।"
+    ]
+   },
    "article_ids": [
     "a_2ddc6b641e21ff7c"
    ],
-   "attempts": 0,
+   "attempts": 1,
    "created_at": "2026-12-15T19:09:18+00:00",
    "event_id": "ev_07c46940450e",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "bangladesh_affairs"
+    ],
+    "decision": "select",
+    "development_kind": "decision",
+    "exam_focus": "both",
+    "exam_hook": "The government approved two rail projects worth over Tk 17,800 crore to speed up Dhaka-Chattogram travel.",
+    "priority": 8.0,
+    "rationale": "A major infrastructure approval with clear budget and transport relevance.",
+    "story_type": "development_project",
+    "topic": "bd_infrastructure"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T19:09:18+00:00"
+   "status": "analysed",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_07fff79ddc9e": {
    "analysis": null,
@@ -43961,10 +44376,22 @@
    "event_id": "ev_0881e6ea51fd",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "economy"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "This is an opinion piece calling for effective farmer training, not a new fact or decision.",
+    "story_type": "opinion",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T19:09:18+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_08e8e9a77262": {
    "analysis": null,
@@ -44275,10 +44702,22 @@
    "event_id": "ev_0a8b044673a3",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "science_technology"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A market-oriented analysis of AI investment uncertainty is not a decision or official report.",
+    "story_type": "opinion",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_0aa23fd547b7": {
    "analysis": null,
@@ -44565,10 +45004,22 @@
    "event_id": "ev_0becc8b53659",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "science_technology"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A basic science discovery feature, not an exam-relevant policy or institutional development.",
+    "story_type": "other_low_value",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_0c0938b90d5f": {
    "analysis": null,
@@ -44719,10 +45170,22 @@
    "event_id": "ev_0d1debc76211",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "This is a political speech and slogan, which is excluded as party politics.",
+    "story_type": "party_politics",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T19:09:18+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_0d54270376a2": {
    "analysis": null,
@@ -44761,10 +45224,23 @@
    "event_id": "ev_0d67e28ea13f",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "awards_reports_indices"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "written",
+    "exam_hook": "UNICEF said child homicide rates in Latin America and the Caribbean are over three times the global average.",
+    "forced_reject": "weak maybe (priority 5)",
+    "priority": 5.0,
+    "rationale": "A quantified global social-issues report, but not a top-priority syllabus item for this paper set.",
+    "story_type": "report_index",
+    "topic": "int_global_issues"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_0d8bfcd05f50": {
    "analysis": null,
@@ -44776,10 +45252,22 @@
    "event_id": "ev_0d8bfcd05f50",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "bangladesh_affairs"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A ceremonial stamp release has low exam value and no clear syllabus topic fit here.",
+    "story_type": "other_low_value",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_0dcaf73bb4b2": {
    "analysed_at": "2026-12-11T01:15:56+00:00",
@@ -45415,10 +45903,20 @@
    "event_id": "ev_0fbd8195a969",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 1.0,
+    "rationale": "A rape allegation and protest are not the kind of substantive policy development selected here.",
+    "story_type": "crime_accident",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_0fcdb2b87420": {
    "analysis": null,
@@ -45950,10 +46448,22 @@
    "event_id": "ev_11b36affefe3",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "bangladesh_affairs"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "An individual court compliance matter, not a landmark judgment with national policy effect.",
+    "story_type": "court_case_individual",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_11ecd1be48ec": {
    "analysis": null,
@@ -47448,10 +47958,22 @@
    "event_id": "ev_182a021d7b45",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "constitution_governance"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "This is a historical explainer about number plates, not a current syllabus-relevant development.",
+    "story_type": "feature",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_183b799a9d5f": {
    "analysis": null,
@@ -48407,10 +48929,22 @@
    "event_id": "ev_1c2ecfef1b60",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "bangladesh_affairs"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A personal anecdote with no policy, law, or institutional development.",
+    "story_type": "human_interest",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_1c3802ec1e60": {
    "analysis": null,
@@ -48557,10 +49091,22 @@
    "event_id": "ev_1c8180216361",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "international_affairs"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "An outgoing UN chief’s personal speech is largely commentary without a new institutional decision.",
+    "story_type": "foreign_domestic_minor",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_1c88100a6e6d": {
    "analysed_at": "2026-12-04T01:15:46+00:00",
@@ -48821,10 +49367,22 @@
    "event_id": "ev_1d0eb30cc1f0",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "environment_climate"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "An award to private entities is too commercial and low-value for BPSC preparation.",
+    "story_type": "award_appointment",
+    "topic": "env_pollution_conservation"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T17:07:03+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_1d25f80adf07": {
    "analysis": null,
@@ -49552,10 +50110,23 @@
    "event_id": "ev_205ab9bbd2f6",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "bangladesh_affairs"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "prelims",
+    "exam_hook": "IDRA has settled insurance claims worth Tk 25.78 crore for 6,027 policyholders in its fifth phase.",
+    "forced_reject": "weak maybe (priority 5)",
+    "priority": 5.0,
+    "rationale": "Relevant regulator action, but narrower sectoral importance.",
+    "story_type": "policy_decision",
+    "topic": "bd_good_governance"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_207b6cc4c252": {
    "analysis": null,
@@ -49965,10 +50536,22 @@
    "event_id": "ev_21028ed6c399",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A mystery feature has no new examinable fact or policy relevance.",
+    "story_type": "feature",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_210f375ec464": {
    "analysis": null,
@@ -50497,10 +51080,22 @@
    "event_id": "ev_248d1bf1cd81",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "constitution_governance"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A feature-style remembrance piece about a sculpture is not a substantive policy or official development.",
+    "story_type": "feature",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_249aad47bc35": {
    "analysis": null,
@@ -50539,10 +51134,22 @@
    "event_id": "ev_24e7c880065c",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "science_technology"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A corporate Christmas campaign is promotional and not exam-relevant.",
+    "story_type": "other_low_value",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_24f47c9d3191": {
    "analysis": null,
@@ -51031,10 +51638,22 @@
    "event_id": "ev_26c1a6454c26",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "economy"
+    ],
+    "decision": "select",
+    "development_kind": "",
+    "exam_focus": "both",
+    "exam_hook": "Bangladesh Bank has allowed banks to set up centralised processing centres for foreign exchange transactions.",
+    "priority": 6.0,
+    "rationale": "A clear monetary/financial-sector regulatory decision with durable exam value.",
+    "story_type": "policy_decision",
+    "topic": "bd_banking_monetary"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "selected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_26c45db49c2d": {
    "analysis": null,
@@ -51549,10 +52168,23 @@
    "event_id": "ev_28b22b7bd165",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "economy"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "written",
+    "exam_hook": "A chamber review says exports and remittance are giving relief, but investment momentum remains weak.",
+    "forced_reject": "weak maybe (priority 5)",
+    "priority": 5.0,
+    "rationale": "Economic assessment is useful but the candidate text is thin and partly analytical.",
+    "story_type": "report_index",
+    "topic": "bd_macro_data"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T19:09:18+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_28b6e7a0b007": {
    "analysis": null,
@@ -52573,19 +53205,102 @@
    "updated_at": "2026-12-10T01:15:47+00:00"
   },
   "ev_2bff70169dcd": {
-   "analysis": null,
+   "analysed_at": "2026-12-16T01:16:02+00:00",
+   "analysis": {
+    "analysed_article_id": "a_1b0fccbb341b3681",
+    "attributed_claims": [],
+    "background_context": "সরকার সাধারণত রাজস্ব ঘাটতি পূরণ, উন্নয়ন ব্যয় নির্বাহ এবং বাজেট ব্যবস্থাপনার জন্য অভ্যন্তরীণ ও বৈদেশিক উভয় উৎস থেকে ঋণ নেয়।",
+    "categories": [
+     "economy"
+    ],
+    "criteria": {
+     "factual_density": 9.0,
+     "novelty": 9.0,
+     "significance": 8.0,
+     "syllabus_relevance": 9.0,
+     "written_potential": 8.0
+    },
+    "exam_focus": "both",
+    "headline_bn": "সরকারের অভ্যন্তরীণ ঋণ ১২ লাখ কোটি টাকা ছাড়াল",
+    "institutions": [
+     "বাংলাদেশ ব্যাংক",
+     "সরকার",
+     "ব্যাংক খাত",
+     "জাতীয় সঞ্চয় স্কিম"
+    ],
+    "key_facts": [
+     {
+      "evidence": "চলতি ২০২৬–২৭ অর্থবছরের প্রথম তিন মাসে সরকার অভ্যন্তরীণ উৎস থেকে নিট ৪৬ হাজার ১৯ কোটি টাকা ঋণ নিয়েছে।",
+      "fact": "চলতি ২০২৬–২৭ অর্থবছরের প্রথম তিন মাসে সরকার অভ্যন্তরীণ উৎস থেকে নিট ৪৬ হাজার ১৯ কোটি টাকা ঋণ নিয়েছে।",
+      "kind": "number",
+      "prelims": true
+     },
+     {
+      "evidence": "চলতি অর্থবছরের বাজেটে অভ্যন্তরীণ উৎস থেকে সরকার ১ লাখ ২৭ হাজার কোটি টাকা ঋণ নেওয়ার লক্ষ্যমাত্রা নির্ধারণ করেছে সরকার।",
+      "fact": "চলতি অর্থবছরের বাজেটে অভ্যন্তরীণ উৎস থেকে সরকার ১ লাখ ২৭ হাজার কোটি টাকা ঋণ নেওয়ার লক্ষ্যমাত্রা নির্ধারণ করেছে।",
+      "kind": "number",
+      "prelims": true
+     },
+     {
+      "evidence": "গত সেপ্টেম্বর শেষে সরকারের নিট অভ্যন্তরীণ ঋণের স্থিতি দাঁড়িয়েছে ১২ লাখ ২ হাজার ৬২২ কোটি টাকা।",
+      "fact": "গত সেপ্টেম্বর শেষে সরকারের নিট অভ্যন্তরীণ ঋণের স্থিতি দাঁড়িয়েছে ১২ লাখ ২ হাজার ৬২২ কোটি টাকা।",
+      "kind": "number",
+      "prelims": false
+     },
+     {
+      "evidence": "গত সেপ্টেম্বর শেষে সরকারের মোট অভ্যন্তরীণ ঋণের মধ্যে ব্যাংক থেকে নেওয়া ঋণের স্থিতি ছিল ৭ লাখ ১৯ হাজার ২৪০ কোটি টাকা।",
+      "fact": "গত সেপ্টেম্বর শেষে সরকারের মোট অভ্যন্তরীণ ঋণের মধ্যে ব্যাংক থেকে নেওয়া ঋণের স্থিতি ছিল ৭ লাখ ১৯ হাজার ২৪০ কোটি টাকা।",
+      "kind": "number",
+      "prelims": false
+     },
+     {
+      "evidence": "চলতি অর্থবছরের প্রথম তিন মাসে ব্যাংক খাত থেকে সরকার নিট ৩৯ হাজার ২১৭ কোটি টাকা ঋণ নিয়েছে।",
+      "fact": "চলতি অর্থবছরের প্রথম তিন মাসে ব্যাংক খাত থেকে সরকার নিট ৩৯ হাজার ২১৭ কোটি টাকা ঋণ নিয়েছে।",
+      "kind": "number",
+      "prelims": true
+     }
+    ],
+    "likely_question": "বাংলাদেশের বাজেট ঘাটতি পূরণে অভ্যন্তরীণ ঋণ গ্রহণের প্রবণতা, এর উৎসভিত্তিক পরিবর্তন এবং সরকারি আর্থিক ব্যবস্থাপনার ওপর এর প্রভাব মূল্যায়ন করুন।",
+    "mode": "full",
+    "restated_dropped": 0,
+    "score": 86.0,
+    "static_gk": [],
+    "syllabus_label": "বাজেট, রাজস্ব, এডিপি ও সরকারি ঋণ",
+    "syllabus_topic": "bd_budget_fiscal",
+    "unsupported_dropped": 1,
+    "what_happened": "চলতি ২০২৬–২৭ অর্থবছরের প্রথম তিন মাসে সরকার অভ্যন্তরীণ উৎস থেকে নিট ৪৬ হাজার ১৯ কোটি টাকা ঋণ নিয়েছে, যা আগের অর্থবছরের একই সময়ের তুলনায় অনেক বেশি। সেপ্টেম্বর শেষে সরকারের নিট অভ্যন্তরীণ ঋণের স্থিতি দাঁড়িয়েছে ১২ লাখ ২ হাজার ৬২২ কোটি টাকা; এর প্রায় ৬০ শতাংশই ব্যাংক খাত থেকে নেওয়া।",
+    "whats_new": "",
+    "why_it_matters": "এটি বাজেট ঘাটতি, সরকারি ঋণ ও রাজস্ব ব্যবস্থাপনার সঙ্গে সরাসরি সম্পর্কিত। সরকারি ঋণ কোথা থেকে নেওয়া হচ্ছে—ব্যাংক না সঞ্চয়পত্র—এ বিষয়টি অভ্যন্তরীণ আর্থিক বাজার, অর্থ সরবরাহ এবং ঋণ টেকসইতার ধারণা বোঝার জন্য গুরুত্বপূর্ণ।",
+    "written_points": [
+     "বাজেট ঘাটতি পূরণে সরকারের অভ্যন্তরীণ ঋণের ওপর নির্ভরতা বেড়েছে, যা আর্থিক শৃঙ্খলা ও ঋণ ব্যবস্থাপনার প্রশ্নকে সামনে আনে।",
+     "ব্যাংক খাত থেকে বড় অঙ্কের ঋণ নেওয়া হলে ব্যাংক ব্যবস্থার তারল্য ও বেসরকারি খাতে ঋণপ্রবাহের ওপর চাপ পড়তে পারে।",
+     "সঞ্চয়পত্র ও ব্যাংকবহির্ভূত উৎসের ভূমিকা তুলনামূলক কমে/বদলে গেলে সরকারি ঋণ কৌশল পুনর্বিন্যাসের প্রয়োজন হতে পারে; বাংলাদেশে অভ্যন্তরীণ ঋণ টেকসই রাখার নীতি গুরুত্বপূর্ণ।"
+    ]
+   },
    "article_ids": [
     "a_1b0fccbb341b3681"
    ],
-   "attempts": 0,
+   "attempts": 1,
    "created_at": "2026-12-15T19:09:18+00:00",
    "event_id": "ev_2bff70169dcd",
-   "included_in": null,
+   "included_in": "2026-12-16",
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "economy"
+    ],
+    "decision": "select",
+    "development_kind": "",
+    "exam_focus": "both",
+    "exam_hook": "Bangladesh’s internal debt has crossed Tk 12 lakh crore.",
+    "priority": 7.0,
+    "rationale": "A clear fiscal statistic that could support prelims or written questions.",
+    "story_type": "economic_data",
+    "topic": "bd_budget_fiscal"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T19:09:18+00:00"
+   "status": "included",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_2c19fd5540f3": {
    "analysis": null,
@@ -53245,10 +53960,23 @@
    "event_id": "ev_2e7776b5ed89",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "awards_reports_indices"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "both",
+    "exam_hook": "A survey found 12.7 percent of people skipped at least one meal in the previous week.",
+    "forced_reject": "weak maybe (priority 6)",
+    "priority": 6.0,
+    "rationale": "It is a quantified hunger survey, but the source and scope are less clearly flagship than the strongest report items.",
+    "story_type": "report_index",
+    "topic": "int_global_issues"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T19:09:18+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_2eadaa32145c": {
    "analysis": null,
@@ -53260,10 +53988,22 @@
    "event_id": "ev_2eadaa32145c",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "international_affairs"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "An airport collision is an isolated accident without wider policy or exam value.",
+    "story_type": "crime_accident",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T17:07:03+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_2eb73fa4b665": {
    "analysis": null,
@@ -53434,10 +54174,22 @@
    "event_id": "ev_304211ef4b34",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "constitution_governance"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "This is a case against a specific recruiting agency, not a landmark judicial ruling.",
+    "story_type": "court_case_individual",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T17:07:03+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_30550c231b41": {
    "analysis": null,
@@ -53449,10 +54201,22 @@
    "event_id": "ev_30550c231b41",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 1.0,
+    "rationale": "A tanker strike in Hormuz is a single incident without a clear treaty, decision, or policy outcome.",
+    "story_type": "international_event",
+    "topic": "int_conflicts"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_307195d1bccf": {
    "analysis": null,
@@ -53788,10 +54552,22 @@
    "event_id": "ev_3228d57b43b1",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "environment_climate"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 1.0,
+    "rationale": "It is an individual court order, not a landmark judicial reform or policy ruling.",
+    "story_type": "court_case_individual",
+    "topic": "bd_agriculture_food"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_32581f1a35a5": {
    "analysis": null,
@@ -54044,10 +54820,22 @@
    "event_id": "ev_34208f774821",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "science_technology"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A broad commentary on AI and jobs is analytical, not a new factual development.",
+    "story_type": "opinion",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_3432acf49bf6": {
    "analysis": null,
@@ -54441,15 +55229,27 @@
    "article_ids": [
     "a_74df9396c307c4ee"
    ],
-   "attempts": 0,
+   "attempts": 1,
    "created_at": "2026-12-15T08:28:43+00:00",
    "event_id": "ev_354a0ae78051",
    "included_in": null,
-   "last_error": null,
-   "screening": null,
+   "last_error": "এটি একটি একক প্রযুক্তি পণ্যের লঞ্চ-সংক্রান্ত খবর। বাংলাদেশের BCS সিলেবাসের কোনো স্থায়ী, পরীক্ষাযোগ্য নীতিগত বা প্রাতিষ্ঠানিক বিষয়ের সঙ্গে এটি স্পষ্টভাবে মেলে না; তাই অধ্যয়নযোগ্য নয়।",
+   "screening": {
+    "categories": [
+     "science_technology"
+    ],
+    "decision": "select",
+    "development_kind": "",
+    "exam_focus": "prelims",
+    "exam_hook": "OpenAI announced Skydive, an AI tool that lets users operate computers by talking in the macOS ChatGPT app.",
+    "priority": 6.0,
+    "rationale": "This is a notable AI product launch with a clear durable fact.",
+    "story_type": "science_technology",
+    "topic": "sci_tech_ai"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "analysis_rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_356b8c122c1d": {
    "analysis": null,
@@ -54981,10 +55781,23 @@
    "event_id": "ev_3863d133cfc8",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "both",
+    "exam_hook": "The ICC urged the EU to act quickly to help it continue operating under US sanctions.",
+    "forced_reject": "weak maybe (priority 6)",
+    "priority": 6.0,
+    "rationale": "The ICC and sanctions issue is institutionally important, but this item is a reaction rather than a final decision.",
+    "story_type": "international_org",
+    "topic": "int_un_system"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T19:09:18+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_38954f422ff8": {
    "analysis": null,
@@ -55023,10 +55836,22 @@
    "event_id": "ev_38b779972b57",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 1.0,
+    "rationale": "A trapped-miners rescue incident is a daily event update and not selected.",
+    "story_type": "crime_accident",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T19:09:18+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_392e46ea0fea": {
    "analysis": null,
@@ -55065,10 +55890,22 @@
    "event_id": "ev_395d82607fed",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "economy"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A minor reserve-management move by one foreign central bank with little BPSC value.",
+    "story_type": "policy_decision",
+    "topic": "int_global_economy"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_39723d558143": {
    "analysis": null,
@@ -55390,10 +56227,22 @@
    "event_id": "ev_3b883a41c363",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "science_technology"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "Fossil novelty feature with no syllabus topic fit or likely MCQ value.",
+    "story_type": "other_low_value",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_3ba4397366d9": {
    "analysis": null,
@@ -55833,10 +56682,22 @@
    "event_id": "ev_3e885743f012",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "The item is a report on conflict trends without a clearly specified official index or durable exam fact in the candidate.",
+    "story_type": "report_index",
+    "topic": "int_conflicts"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T19:09:18+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_3e8f1da6d4bf": {
    "analysis": null,
@@ -55956,10 +56817,22 @@
    "event_id": "ev_3ea9aaf8453d",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A media/celebrity item about Trump, not a substantive political or policy development.",
+    "story_type": "sports_entertainment",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_3ec7717c6314": {
    "analysis": null,
@@ -56217,10 +57090,22 @@
    "event_id": "ev_3fb6141175bd",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 1.0,
+    "rationale": "A police-station blast is an incident report, not a policy or durable event.",
+    "story_type": "crime_accident",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T19:09:18+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_3fc7b6b79914": {
    "analysis": null,
@@ -56443,10 +57328,22 @@
    "event_id": "ev_409be95531ff",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "bangladesh_affairs"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A school exam-result schedule is a routine notice rather than a major policy or data release.",
+    "story_type": "policy_decision",
+    "topic": "bd_social_sector"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_40f7b65ccef7": {
    "analysis": null,
@@ -56641,17 +57538,31 @@
   "ev_413579c0a1be": {
    "analysis": null,
    "article_ids": [
-    "a_79ca1458e2370233"
+    "a_035fcbc6932f1581",
+    "a_79ca1458e2370233",
+    "a_ab9f74c4cd05c856"
    ],
    "attempts": 0,
    "created_at": "2026-12-15T21:11:35+00:00",
    "event_id": "ev_413579c0a1be",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "bangladesh_affairs"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 1.0,
+    "rationale": "This is a historical narrative on surrender day, not a new examinable event.",
+    "story_type": "feature",
+    "topic": "bd_history_heritage"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_41b0a073f792": {
    "analysis": null,
@@ -56690,10 +57601,22 @@
    "event_id": "ev_41d64910ed00",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "economy"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "This appears to be a specific payment instruction to one external supplier, not a broad fiscal policy or official data item.",
+    "story_type": "policy_decision",
+    "topic": "bd_budget_fiscal"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_41e498885308": {
    "analysis": null,
@@ -57018,10 +57941,23 @@
    "event_id": "ev_4315de4f414f",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "science_technology"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "prelims",
+    "exam_hook": "A physicist challenged a long-held dark matter assumption, reopening interest in primordial black hole models.",
+    "forced_reject": "weak maybe (priority 4)",
+    "priority": 4.0,
+    "rationale": "Interesting scientific finding, but weaker for BPSC than policy or major report items.",
+    "story_type": "science_technology",
+    "topic": "sci_discovery"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_4391793e133a": {
    "analysis": null,
@@ -58259,19 +59195,115 @@
    "updated_at": "2026-12-08T01:15:56+00:00"
   },
   "ev_483fe85c62c8": {
-   "analysis": null,
+   "analysed_at": "2026-12-16T01:16:02+00:00",
+   "analysis": {
+    "analysed_article_id": "a_ca9ae4982b192655",
+    "attributed_claims": [
+     {
+      "attributed_to": "অজয় শ্রীবাস্তব, গ্লোবাল ট্রেড রিসার্চ ইনিশিয়েটিভের প্রতিষ্ঠাতা",
+      "claim": "চুক্তিটি ভারতের রপ্তানিকারকদের প্রতিযোগিতাগতভাবে অসুবিধায় ফেলতে পারে।",
+      "evidence": "\"The agreement appears heavily one-sided, with India cutting regular most-favoured-nation (MFN), or standard, tariffs while the US retains all its MFN duties,\" said Ajay Srivastava, founder of the New Delhi-based Global Trade Research Initiative."
+     },
+     {
+      "attributed_to": "জ্যামিসন গ্রিয়ার, যুক্তরাষ্ট্রের বাণিজ্য প্রতিনিধি",
+      "claim": "চুক্তিটি যুক্তরাষ্ট্রের কৃষক, শ্রমিক ও উৎপাদনকারীদের জন্য একটি বড় বাজার খুলে দিচ্ছে।",
+      "evidence": "\"President Trump is opening one of the world's biggest markets to American farmers, workers and manufacturers,\" Greer said,"
+     }
+    ],
+    "background_context": "যুক্তরাষ্ট্র ও ভারতের মধ্যে বাণিজ্য আলোচনা বহুদিনের। শুল্কনীতি, কৃষিপণ্য, শিল্পপণ্য এবং প্রযুক্তি পণ্যের বাজারপ্রবেশ দ্বিপক্ষীয় বাণিজ্য আলোচনায় সাধারণত প্রধান বিষয় থাকে।",
+    "categories": [
+     "international_affairs",
+     "economy"
+    ],
+    "criteria": {
+     "factual_density": 8.0,
+     "novelty": 9.0,
+     "significance": 8.0,
+     "syllabus_relevance": 7.0,
+     "written_potential": 8.0
+    },
+    "exam_focus": "written",
+    "headline_bn": "ট্রাম্প-ভারত বাণিজ্য চুক্তি: ২০৩০ সালের মধ্যে ৫০০ বিলিয়ন ডলারের লক্ষ্য",
+    "institutions": [
+     "যুক্তরাষ্ট্র সরকার",
+     "ভারত সরকার",
+     "জি২০",
+     "যুক্তরাষ্ট্রের বাণিজ্য প্রতিনিধি দপ্তর",
+     "গ্লোবাল ট্রেড রিসার্চ ইনিশিয়েটিভ"
+    ],
+    "key_facts": [
+     {
+      "evidence": "though final tariff rates for Indian goods were not announced.",
+      "fact": "চুক্তিতে ভারতীয় পণ্যের জন্য চূড়ান্ত শুল্কহার ঘোষণা করা হয়নি।",
+      "kind": "law_policy",
+      "prelims": false
+     },
+     {
+      "evidence": "The deal, signed by Trump and Indian Prime Minister Narendra Modi at the G20 summit in Florida,",
+      "fact": "চুক্তিটি ফ্লোরিডায় জি২০ শীর্ষ সম্মেলনে ডোনাল্ড ট্রাম্প ও নরেন্দ্র মোদি স্বাক্ষর করেন।",
+      "kind": "place",
+      "prelims": false
+     },
+     {
+      "evidence": "the agreement aimed to more than double annual bilateral trade to $500 billion by 2030.",
+      "fact": "ভারতীয় সরকার বলেছে, চুক্তির লক্ষ্য বার্ষিক দ্বিপক্ষীয় বাণিজ্য ৫০০ বিলিয়ন ডলারে উন্নীত করা।",
+      "kind": "number",
+      "prelims": false
+     },
+     {
+      "evidence": "India plans to buy $500 billion worth of US products over the next five years,",
+      "fact": "ভারত আগামী পাঁচ বছরে ৫০০ বিলিয়ন ডলারের মার্কিন পণ্য কেনার পরিকল্পনা করছে।",
+      "kind": "number",
+      "prelims": false
+     },
+     {
+      "evidence": "The agreement will take effect only after both countries sign the final text and complete domestic legal procedures.",
+      "fact": "চুক্তিটি কার্যকর হবে কেবল উভয় দেশ চূড়ান্ত পাঠে স্বাক্ষর এবং অভ্যন্তরীণ আইনি প্রক্রিয়া সম্পন্ন করার পর।",
+      "kind": "law_policy",
+      "prelims": false
+     }
+    ],
+    "likely_question": "যুক্তরাষ্ট্র-ভারত বাণিজ্য চুক্তির মূল বৈশিষ্ট্য, সম্ভাব্য প্রভাব এবং বিশ্ব বাণিজ্যে এর তাৎপর্য বিশ্লেষণ করুন।",
+    "mode": "full",
+    "restated_dropped": 0,
+    "score": 78.0,
+    "static_gk": [],
+    "syllabus_label": "আন্তর্জাতিক চুক্তি, সম্মেলন ও ঘোষণা",
+    "syllabus_topic": "int_treaties_summits",
+    "unsupported_dropped": 1,
+    "what_happened": "যুক্তরাষ্ট্রের প্রেসিডেন্ট ডোনাল্ড ট্রাম্প ভারতের সঙ্গে একটি বাণিজ্য চুক্তিতে স্বাক্ষর করেন। চুক্তিতে ২০৩০ সালের মধ্যে দ্বিপক্ষীয় বার্ষিক বাণিজ্য ৫০০ বিলিয়ন ডলারে উন্নীত করার লক্ষ্য রাখা হয়েছে, তবে ভারতীয় পণ্যের জন্য চূড়ান্ত শুল্কহার এখনো ঘোষণা করা হয়নি।",
+    "whats_new": "",
+    "why_it_matters": "এটি আন্তর্জাতিক বাণিজ্য, শুল্কনীতি এবং দ্বিপক্ষীয় অর্থনৈতিক সম্পর্কের একটি গুরুত্বপূর্ণ উদাহরণ। বিশ্ব অর্থনীতি ও বাণিজ্য আলোচনায় শুল্ক, বাজারপ্রবেশ এবং সরবরাহ-শৃঙ্খল সংক্রান্ত প্রশ্ন বোঝার জন্য এটি গুরুত্বপূর্ণ।",
+    "written_points": [
+     "চুক্তিতে শুল্ক, বাজারপ্রবেশ এবং দ্বিপক্ষীয় বাণিজ্য সম্প্রসারণ একসঙ্গে আলোচিত হয়েছে; ফলে আন্তর্জাতিক বাণিজ্যনীতির সঙ্গে কূটনৈতিক সম্পর্কের সংযোগ স্পষ্ট হয়।",
+     "যুক্তরাষ্ট্রের পণ্য কেনার বড় প্রতিশ্রুতি, বিশেষত জ্বালানি, বিমান, চিপস ও ডেটা সেন্টার সরঞ্জাম, বাণিজ্য-ঘাটতি ও সরবরাহ-শৃঙ্খল আলোচনায় প্রভাব ফেলতে পারে।",
+     "বাংলাদেশের জন্য এটি গুরুত্বপূর্ণ কারণ বৈশ্বিক বাজারে শুল্ক কাঠামো, প্রতিযোগিতা এবং বাণিজ্যচুক্তির ধারা বদলালে রপ্তানি পরিবেশেও পরোক্ষ প্রভাব পড়তে পারে।"
+    ]
+   },
    "article_ids": [
     "a_ca9ae4982b192655"
    ],
-   "attempts": 0,
+   "attempts": 1,
    "created_at": "2026-12-15T08:28:43+00:00",
    "event_id": "ev_483fe85c62c8",
-   "included_in": null,
+   "included_in": "2026-12-16",
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "select",
+    "development_kind": "",
+    "exam_focus": "both",
+    "exam_hook": "The United States and India signed a trade deal at the G20 summit and set a $500 billion trade target for 2030.",
+    "priority": 8.0,
+    "rationale": "A signed major bilateral trade deal is highly examinable.",
+    "story_type": "diplomacy",
+    "topic": "int_treaties_summits"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "included",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_48903adf610f": {
    "analysis": null,
@@ -58473,10 +59505,22 @@
    "event_id": "ev_4a2791ad15db",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "bangladesh_affairs"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A warning about school re-admission fees is a routine administrative statement, not a major policy decision.",
+    "story_type": "policy_decision",
+    "topic": "bd_social_sector"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T17:07:03+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_4a339951eb97": {
    "analysis": null,
@@ -58488,10 +59532,22 @@
    "event_id": "ev_4a339951eb97",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "science_technology"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A university research mention without a clear policy decision or major breakthrough.",
+    "story_type": "science_technology",
+    "topic": "sci_tech_ai"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_4a37e66682fe": {
    "analysis": null,
@@ -58637,10 +59693,22 @@
    "event_id": "ev_4abc85329adc",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "environment_climate"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A local nature-reserve opening abroad is too minor and non-syllabus for BPSC purposes.",
+    "story_type": "other_low_value",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_4b3919f5ea75": {
    "analysis": null,
@@ -59518,21 +60586,6 @@
    "status": "rejected",
    "updated_at": "2026-12-09T01:15:48+00:00"
   },
-  "ev_4eb2f83590f5": {
-   "analysis": null,
-   "article_ids": [
-    "a_46cc1acdb66556eb"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-15T17:07:03+00:00",
-   "event_id": "ev_4eb2f83590f5",
-   "included_in": null,
-   "last_error": null,
-   "screening": null,
-   "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T17:07:03+00:00"
-  },
   "ev_4f88c97139b9": {
    "analysis": null,
    "article_ids": [
@@ -59992,10 +61045,22 @@
    "event_id": "ev_50cbf948fb32",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "economy"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A single company’s dividend declaration is routine corporate news with low exam value.",
+    "story_type": "corporate_commercial",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_50ee65a842db": {
    "analysis": null,
@@ -60476,10 +61541,22 @@
    "event_id": "ev_52f13178068f",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "science_technology"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "An opinionated reaction to drone claims, not a substantive official development.",
+    "story_type": "foreign_domestic_minor",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T17:07:03+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_5316f418d64b": {
    "analysis": null,
@@ -60491,10 +61568,22 @@
    "event_id": "ev_5316f418d64b",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 1.0,
+    "rationale": "It is a political remark on an ongoing war, not a substantive new development.",
+    "story_type": "foreign_domestic_minor",
+    "topic": "int_conflicts"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T23:13:52+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_533b78c5316d": {
    "analysis": null,
@@ -60506,10 +61595,22 @@
    "event_id": "ev_533b78c5316d",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "bangladesh_affairs"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "An aspirational statement about paying retired teachers by 2027 is not a decided policy outcome.",
+    "story_type": "policy_decision",
+    "topic": "bd_social_sector"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T19:09:18+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_537efe7a4339": {
    "analysis": null,
@@ -60815,10 +61916,22 @@
    "event_id": "ev_54e6d0bf85dd",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "economy"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "It is a demand about tax-filing time, not an announced policy or law.",
+    "story_type": "speculation",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_54f5882e85e1": {
    "analysis": null,
@@ -61255,10 +62368,22 @@
    "event_id": "ev_55f9e9d012e4",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "awards_reports_indices"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A personal wealth feature about Warren Buffett has no exam-relevant policy or institutional fact.",
+    "story_type": "feature",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_563016be1ad5": {
    "analysis": null,
@@ -62014,10 +63139,23 @@
    "event_id": "ev_588671affe3e",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "bangladesh_affairs"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "written",
+    "exam_hook": "A survey says 12.7 percent of households still have to skip one meal despite good harvest conditions.",
+    "forced_reject": "weak maybe (priority 5)",
+    "priority": 5.0,
+    "rationale": "Social-welfare data may be exam-useful, but the framing is limited without fuller official context.",
+    "story_type": "report_index",
+    "topic": "bd_social_sector"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T19:09:18+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_5888204e664e": {
    "analysis": null,
@@ -62260,19 +63398,117 @@
    "updated_at": "2026-12-02T23:20:02+00:00"
   },
   "ev_596dd223095a": {
-   "analysis": null,
+   "analysed_at": "2026-12-16T01:16:02+00:00",
+   "analysis": {
+    "analysed_article_id": "a_8d2bfe2f33c07a45",
+    "attributed_claims": [
+     {
+      "attributed_to": "সরকার",
+      "claim": "অভয়ারণ্যমুক্ত এলাকায় বনজীবীদের জীবিকার সুযোগ বাড়বে এবং পর্যটন বাড়বে।",
+      "evidence": "“সরকারের পক্ষ থেকে বলা হচ্ছে, এতে অভয়ারণ্যের আওতামুক্ত এলাকায় বনজীবীদের জীবিকার সুযোগ বাড়বে, পর্যটন বাড়বে।”"
+     },
+     {
+      "attributed_to": "মো. আমীর হোসাইন চৌধুরী, প্রধান বন সংরক্ষক",
+      "claim": "অভয়ারণ্য থেকে বাদ পড়া এলাকায় বনজীবীরা বন বিভাগের অনুমতি নিয়ে মৎস্য ও বনজ সম্পদ আহরণ করতে পারবেন।",
+      "evidence": "“বনজীবীরা বন বিভাগের অনুমতি নিয়ে ২১ হাজার ৩০০ হেক্টরে মৎস্য ও বনজ সম্পদ আহরণ করতে পারবেন।”"
+     }
+    ],
+    "background_context": "সুন্দরবন বিশ্বের বৃহত্তম ম্যানগ্রোভ বন এবং একটি গুরুত্বপূর্ণ জীববৈচিত্র্যভান্ডার।",
+    "categories": [
+     "environment_climate",
+     "constitution_governance"
+    ],
+    "criteria": {
+     "factual_density": 8.0,
+     "novelty": 8.0,
+     "significance": 7.0,
+     "syllabus_relevance": 8.0,
+     "written_potential": 8.0
+    },
+    "exam_focus": "both",
+    "headline_bn": "সুন্দরবনের ২১ হাজার ৩০০ হেক্টর অভয়ারণ্য কমল",
+    "institutions": [
+     "পরিবেশ, বন ও জলবায়ু পরিবর্তন মন্ত্রণালয়",
+     "বন বিভাগ",
+     "বন অধিদপ্তর",
+     "ইউনেসকো",
+     "বাংলাদেশ পরিবেশ আইনবিদ সমিতি (বেলা)",
+     "ওয়াইল্ডটিম",
+     "বন্য প্রাণী (সংরক্ষণ ও নিরাপত্তা) আইন-২০২৬"
+    ],
+    "key_facts": [
+     {
+      "evidence": "“অভয়ারণ্যের আওতা কমেছে ২১ হাজার ৩০০ হেক্টর, যা ২১৩ বর্গকিলোমিটারের সমান।”",
+      "fact": "সুন্দরবনের পূর্ব অভয়ারণ্যের দুটি কম্পার্টমেন্ট বাদ দিয়ে অভয়ারণ্যের আয়তন ২১ হাজার ৩০০ হেক্টর কমানো হয়েছে, যা ২১৩ বর্গকিলোমিটারের সমান।",
+      "kind": "number",
+      "prelims": true
+     },
+     {
+      "evidence": "“সুন্দরবনের বাংলাদেশ অংশের মোট আয়তন ৬ লাখ ১ হাজার ৭০০ হেক্টর। এর মধ্যে ৩ লাখ ১৭ হাজার হেক্টর অভয়ারণ্য ঘোষিত ছিল।”",
+      "fact": "বাংলাদেশ অংশের সুন্দরবনের মোট আয়তন ৬ লাখ ১ হাজার ৭০০ হেক্টর, যার মধ্যে ৩ লাখ ১৭ হাজার হেক্টর আগে অভয়ারণ্য ঘোষিত ছিল।",
+      "kind": "number",
+      "prelims": true
+     },
+     {
+      "evidence": "“প্রথম ঘোষণা করা হয় ১৯৯৬ সালের ৬ এপ্রিল... ২০১৭ সালের ২৯ জুন বনের আরও প্রায় ১ লাখ ৭৮ হাজার এলাকাকে অভয়ারণ্য ঘোষণা করা হয়।”",
+      "fact": "সুন্দরবনের প্রথম অভয়ারণ্য ঘোষণা করা হয় ১৯৯৬ সালের ৬ এপ্রিল, পরে ২০১৭ সালের ২৯ জুন আরও প্রায় ১ লাখ ৭৮ হাজার এলাকাকে অভয়ারণ্য ঘোষণা করা হয়।",
+      "kind": "date",
+      "prelims": true
+     },
+     {
+      "evidence": "“বন্য প্রাণী (সংরক্ষণ ও নিরাপত্তা) আইন-২০২৬ এ বলা হয়েছে, অভয়ারণ্য ও জাতীয় উদ্যানে অননুমোদিত প্রবেশ নিষিদ্ধ... গাছ কাটা, বনভোজন, বন্য প্রাণী ও জীববৈচিত্র্যের জন্য ক্ষতিকর কার্যক্রম ইত্যাদিও নিষিদ্ধ।”",
+      "fact": "বন্য প্রাণী (সংরক্ষণ ও নিরাপত্তা) আইন-২০২৬ এ অভয়ারণ্য ও জাতীয় উদ্যানে অননুমোদিত প্রবেশ, শিকার, গাছ কাটা, ময়লা ফেলা এবং ক্ষতিকর কার্যক্রম নিষিদ্ধ বলা হয়েছে।",
+      "kind": "law_policy",
+      "prelims": false
+     },
+     {
+      "evidence": "“বন্য প্রাণী (সংরক্ষণ ও নিরাপত্তা) আইন, ২০২৬–এর ১৮ ধারায় অভয়ারণ্য ও জাতীয় উদ্যান ঘোষণা ও ব্যবস্থাপনার বিষয়ে বলা হয়েছে।”",
+      "fact": "বন্য প্রাণী (সংরক্ষণ ও নিরাপত্তা) আইন, ২০২৬–এর ১৮ ধারায় অভয়ারণ্য ও জাতীয় উদ্যান ঘোষণা এবং ব্যবস্থাপনার কথা বলা হয়েছে।",
+      "kind": "law_policy",
+      "prelims": false
+     }
+    ],
+    "likely_question": "সুন্দরবনের অভয়ারণ্য কমানোর সিদ্ধান্ত পরিবেশ সংরক্ষণ, জীবিকাসহ ভারসাম্য ও আইনগত সুরক্ষার দৃষ্টিতে বিশ্লেষণ করুন।",
+    "mode": "full",
+    "restated_dropped": 0,
+    "score": 77.5,
+    "static_gk": [],
+    "syllabus_label": "পরিবেশ দূষণ, পরিবেশ আইন ও জীববৈচিত্র্য",
+    "syllabus_topic": "env_pollution_conservation",
+    "unsupported_dropped": 0,
+    "what_happened": "সরকার সুন্দরবনের পূর্ব অভয়ারণ্যের দুটি কম্পার্টমেন্টকে সংরক্ষিত তালিকা থেকে বাদ দিয়ে অভয়ারণ্যের আয়তন ২১ হাজার ৩০০ হেক্টর কমিয়েছে। ফলে শরণখোলা অঞ্চলে বনজীবীদের মৎস্য ও বনজ সম্পদ আহরণের সুযোগ বাড়বে এবং পর্যটন ব্যয়ও কমতে পারে বলে সরকার বলছে।",
+    "whats_new": "",
+    "why_it_matters": "এটি পরিবেশ সংরক্ষণ, বন্য প্রাণী সুরক্ষা, বন ব্যবস্থাপনা এবং জীবিকানির্ভর সম্পদ আহরণের মধ্যে ভারসাম্যের প্রশ্ন তোলে। বন্য প্রাণী আইন, ইসিএ ঘোষণা এবং সুরক্ষিত এলাকার ব্যবস্থাপনা—এই অংশগুলো থেকে পরিবেশনীতি ও প্রশাসনিক সিদ্ধান্ত বিশ্লেষণ করা যায়।",
+    "written_points": [
+     "সুন্দরবন শুধু বনভূমি নয়, জীববৈচিত্র্য, মৎস্যসম্পদ ও উপকূলীয় জীবিকার একটি সংবেদনশীল ব্যবস্থা; তাই সুরক্ষিত এলাকার আয়তন কমালে পরিবেশগত ঝুঁকি বাড়তে পারে।",
+     "বন্য প্রাণী আইন, ইসিএ ঘোষণা এবং অভয়ারণ্য ব্যবস্থাপনা মিলিয়ে বোঝা যায়, উন্নয়ন, পর্যটন ও সংরক্ষণের মধ্যে নীতিগত ভারসাম্য জরুরি।",
+     "বাংলাদেশের ক্ষেত্রে সমীক্ষাভিত্তিক সিদ্ধান্ত, স্থানীয় জনগোষ্ঠীর মতামত এবং দীর্ঘমেয়াদি পরিবেশগত প্রভাব মূল্যায়ন ছাড়া সুরক্ষিত এলাকার নীতি পরিবর্তন বিতর্ক তৈরি করতে পারে।"
+    ]
+   },
    "article_ids": [
     "a_8d2bfe2f33c07a45"
    ],
-   "attempts": 0,
+   "attempts": 1,
    "created_at": "2026-12-15T08:28:43+00:00",
    "event_id": "ev_596dd223095a",
-   "included_in": null,
+   "included_in": "2026-12-16",
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "environment_climate"
+    ],
+    "decision": "select",
+    "development_kind": "decision",
+    "exam_focus": "both",
+    "exam_hook": "The government reduced the scope of Sundarbans protected sanctuary areas, affecting tourism and fishing access.",
+    "priority": 7.0,
+    "rationale": "A substantive environmental-policy change with clear syllabus relevance and likely exam value.",
+    "story_type": "policy_decision",
+    "topic": "env_pollution_conservation"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "included",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_597f3ffc991d": {
    "analysis": null,
@@ -62311,10 +63547,22 @@
    "event_id": "ev_59ca34f66df0",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "economy"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "It is a brief business market summary about China, without a clear exam-worthy new fact in the syllabus sense.",
+    "story_type": "economic_data",
+    "topic": "int_global_economy"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_5a14315ef5fd": {
    "analysis": null,
@@ -62326,10 +63574,22 @@
    "event_id": "ev_5a14315ef5fd",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "This is muddled foreign domestic leadership trivia and not a clear syllabus-relevant event.",
+    "story_type": "diplomacy",
+    "topic": "int_leadership_elections"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_5a4bc18414b7": {
    "analysis": null,
@@ -62518,10 +63778,22 @@
    "event_id": "ev_5b94f6344e94",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "constitution_governance"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 1.0,
+    "rationale": "This is an anti-corruption case against individuals, which the rules exclude unless a landmark ruling exists.",
+    "story_type": "crime_accident",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_5b9668b6341b": {
    "analysis": null,
@@ -62560,10 +63832,22 @@
    "event_id": "ev_5bd82e751f18",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 1.0,
+    "rationale": "A summit-side confrontation story is largely conflict commentary rather than a substantive decision or treaty.",
+    "story_type": "international_event",
+    "topic": "int_major_powers"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T19:09:18+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_5bf2e6c40a9e": {
    "analysis": null,
@@ -62806,10 +64090,23 @@
    "event_id": "ev_5d41d393619c",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "environment_climate"
+    ],
+    "decision": "reject",
+    "development_kind": "decision",
+    "exam_focus": "prelims",
+    "exam_hook": "Ofwat ordered water firms in England and Wales to cut bills by £209 million for poor performance.",
+    "forced_reject": "weak maybe (priority 5)",
+    "priority": 5.0,
+    "rationale": "A regulator’s penalty is substantive, but it is foreign-sector and of limited BPSC relevance.",
+    "story_type": "policy_decision",
+    "topic": "env_pollution_conservation"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_5d45a9895698": {
    "analysis": null,
@@ -63507,10 +64804,23 @@
    "event_id": "ev_61971a351675",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "bangladesh_affairs"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "prelims",
+    "exam_hook": "A new railway ticketing rule will take effect from 1 January.",
+    "forced_reject": "weak maybe (priority 4)",
+    "priority": 4.0,
+    "rationale": "A transport administration change has some practical relevance, but it is comparatively low-value.",
+    "story_type": "policy_decision",
+    "topic": "bd_infrastructure"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T17:07:03+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_61a87adb1171": {
    "analysis": null,
@@ -63792,10 +65102,22 @@
    "event_id": "ev_627a8511a9cf",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "international_affairs"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A diplomatic posting for one person is too narrow and politically sensitive without broader policy significance.",
+    "story_type": "award_appointment",
+    "topic": "rep_appointments_firsts"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T17:07:03+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_62802ebc0a4f": {
    "analysis": null,
@@ -63942,10 +65264,22 @@
    "event_id": "ev_638e1662bb42",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "This is a political speech and campaign-style exhortation, which is excluded.",
+    "story_type": "party_politics",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_63cfe13fb357": {
    "analysis": null,
@@ -64876,10 +66210,22 @@
    "event_id": "ev_6698c7e4189c",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A mine explosion rescue incident, not a policy or durable national/international development.",
+    "story_type": "crime_accident",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_66e5586441bd": {
    "analysis": null,
@@ -66017,10 +67363,23 @@
    "event_id": "ev_6b22566d6117",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "bangladesh_affairs"
+    ],
+    "decision": "reject",
+    "development_kind": "milestone",
+    "exam_focus": "both",
+    "exam_hook": "Dhaka’s third terminal at Hazrat Shahjalal International Airport is opening on Victory Day.",
+    "forced_reject": "repeat of a story sent on 2026-12-11",
+    "priority": 8.0,
+    "rationale": "A major airport terminal opening is a durable infrastructure milestone with clear exam value.",
+    "story_type": "development_project",
+    "topic": "bd_infrastructure"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_6b2c0389c769": {
    "analysis": null,
@@ -66729,10 +68088,22 @@
    "event_id": "ev_6ea04283b344",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 1.0,
+    "rationale": "A domestic pardon in Venezuela is internal political news without clear syllabus value here.",
+    "story_type": "foreign_domestic_minor",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_6ecc7714924e": {
    "analysis": null,
@@ -67449,10 +68820,22 @@
    "event_id": "ev_7203bb8280c5",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "science_technology"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A math competition roundup is not a substantive policy or institutional development.",
+    "story_type": "other_low_value",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_7219c45bd897": {
    "analysis": null,
@@ -67678,10 +69061,22 @@
    "event_id": "ev_72743ceb7659",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "economy"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "This is a single bank milestone and is too commercial and narrow for selection.",
+    "story_type": "corporate_commercial",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T19:09:18+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_727bc080041c": {
    "analysis": null,
@@ -67802,10 +69197,22 @@
    "event_id": "ev_732490c35b53",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "constitution_governance"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "This is an individual land-plot order, not a landmark ruling with national policy effect.",
+    "story_type": "court_case_individual",
+    "topic": "bd_judiciary"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_733d33c37318": {
    "analysis": null,
@@ -67953,10 +69360,22 @@
    "event_id": "ev_74b61cbd62f5",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "international_affairs"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A joke by a political leader is not an exam-worthy substantive development.",
+    "story_type": "sports_entertainment",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_74c5f0d5ab28": {
    "analysis": null,
@@ -68213,10 +69632,22 @@
    "event_id": "ev_76114fd70fc7",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "economy"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A company dividend announcement is routine corporate news with low exam value.",
+    "story_type": "corporate_commercial",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_7616d995d7a7": {
    "analysis": null,
@@ -68545,10 +69976,22 @@
    "event_id": "ev_774d6889f68f",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "science_technology"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A company shipment decision, not a regulatory or national policy development.",
+    "story_type": "corporate_commercial",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_77722467bb94": {
    "analysis": null,
@@ -68560,10 +70003,22 @@
    "event_id": "ev_77722467bb94",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "bangladesh_affairs"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A political remark without a new decision or institutional development.",
+    "story_type": "party_politics",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_77a35c456b39": {
    "analysis": null,
@@ -69556,10 +71011,22 @@
    "event_id": "ev_7aed63c6f889",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "awards_reports_indices"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "An honorary degree ceremony is not a major appointment or policy development.",
+    "story_type": "award_appointment",
+    "topic": "rep_appointments_firsts"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T23:13:52+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_7b52fe3c915b": {
    "analysis": null,
@@ -69866,15 +71333,27 @@
    "article_ids": [
     "a_b86fa9427f7d6d74"
    ],
-   "attempts": 0,
+   "attempts": 1,
    "created_at": "2026-12-15T17:07:03+00:00",
    "event_id": "ev_7cfbf876bf3d",
    "included_in": null,
-   "last_error": null,
-   "screening": null,
+   "last_error": "Syllabus relevance 6 below 7",
+   "screening": {
+    "categories": [
+     "bangladesh_affairs"
+    ],
+    "decision": "select",
+    "development_kind": "final_outcome",
+    "exam_focus": "both",
+    "exam_hook": "The final results of the 50th BCS have been published.",
+    "priority": 8.0,
+    "rationale": "A major public-service recruitment outcome with clear prelims relevance.",
+    "story_type": "award_appointment",
+    "topic": "rep_appointments_firsts"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T17:07:03+00:00"
+   "status": "analysis_rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_7d61a7829de3": {
    "analysis": null,
@@ -70156,10 +71635,22 @@
    "event_id": "ev_7ed851202ec7",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "Celebrity and summit-photo chatter with no policy content.",
+    "story_type": "sports_entertainment",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_7ee19d77e5fa": {
    "analysis": null,
@@ -70251,10 +71742,22 @@
    "event_id": "ev_7f5ebaea2c13",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "awards_reports_indices"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A visit by an individual economist is not a major appointment or first of exam significance.",
+    "story_type": "award_appointment",
+    "topic": "rep_appointments_firsts"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T19:09:18+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_7f80b9c98b7e": {
    "analysis": null,
@@ -71238,10 +72741,22 @@
    "event_id": "ev_828427b03265",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A discussion in the UN on youth peacebuilding without a concrete decision or Bangladesh connection.",
+    "story_type": "international_event",
+    "topic": "fp_multilateral_bd"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_82948cb32e9e": {
    "analysis": null,
@@ -71280,10 +72795,22 @@
    "event_id": "ev_82a9ac60c97b",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 2.0,
+    "rationale": "It is a general appeal for cooperation, not a concrete bilateral agreement or official decision.",
+    "story_type": "diplomacy",
+    "topic": "fp_bilateral"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T19:09:18+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_82c9ffbb8f6a": {
    "analysis": null,
@@ -71861,10 +73388,22 @@
    "event_id": "ev_84b206c34228",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "science_technology"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A speech on AI risks and opportunities, not a policy decision or official regulatory development.",
+    "story_type": "opinion",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T23:13:52+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_84f47884384a": {
    "analysis": null,
@@ -72232,10 +73771,22 @@
    "event_id": "ev_864bb11b32f3",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "awards_reports_indices"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A private bank award is not a major national or international appointment/first relevant to BPSC.",
+    "story_type": "award_appointment",
+    "topic": "rep_appointments_firsts"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_866ec5c334c0": {
    "analysis": null,
@@ -72796,10 +74347,22 @@
    "event_id": "ev_89383f8fa11e",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "bangladesh_affairs"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "Party-position commentary is excluded under party politics.",
+    "story_type": "party_politics",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T17:07:03+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_895d1f55e49d": {
    "analysis": null,
@@ -73192,10 +74755,22 @@
    "event_id": "ev_8c3eda965b04",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "economy"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A company dividend announcement is a routine corporate event with little public-exam value.",
+    "story_type": "corporate_commercial",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_8c6b04cd9fdf": {
    "analysis": null,
@@ -73930,10 +75505,22 @@
    "event_id": "ev_8fde02a30027",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "bangladesh_affairs"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A creative-writing advice piece with no syllabus-relevant fact or decision.",
+    "story_type": "feature",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_8fe72ae42db0": {
    "analysis": null,
@@ -74521,6 +76108,7 @@
   "ev_9280e1597ddd": {
    "analysis": null,
    "article_ids": [
+    "a_4abfc43c371aed09",
     "a_8f363818ea248863"
    ],
    "attempts": 0,
@@ -74528,10 +76116,23 @@
    "event_id": "ev_9280e1597ddd",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "recap",
+    "exam_focus": "both",
+    "exam_hook": "Bangladesh and the EU began exploratory talks on a free trade agreement in Brussels.",
+    "forced_reject": "repeat of a story sent on 2026-12-11",
+    "priority": 7.0,
+    "rationale": "A formal FTA negotiation with the EU is durable and exam-relevant.",
+    "story_type": "diplomacy",
+    "topic": "fp_bilateral"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_92881be233da": {
    "analysis": null,
@@ -75437,19 +77038,110 @@
    "updated_at": "2026-12-02T23:20:02+00:00"
   },
   "ev_9880f45b91b7": {
-   "analysis": null,
+   "analysed_at": "2026-12-16T01:16:02+00:00",
+   "analysis": {
+    "analysed_article_id": "a_dafc5b567a611b56",
+    "attributed_claims": [
+     {
+      "attributed_to": "তো লাম, ভিয়েতনামের শীর্ষ নেতা",
+      "claim": "ভিয়েতনাম যুক্তরাষ্ট্রের শুল্ক ও অ-শুল্ক বাধা তুলে নিলে দ্বিপাক্ষিক বাণিজ্য ভবিষ্যতে ভারসাম্যপূর্ণ হবে।",
+      "evidence": "\"the trade deficit will no longer be a major issue in our bilateral relations, and we expect bilateral trade to become balanced in the near future.\""
+     }
+    ],
+    "background_context": "জি২০ হলো বিশ্বের প্রধান অর্থনীতিগুলোর একটি গুরুত্বপূর্ণ আন্তর্জাতিক প্ল্যাটফর্ম। শুল্ক ও অ-শুল্ক বাধা বৈশ্বিক বাণিজ্যে দীর্ঘদিন ধরে আলোচ্য বিষয়।",
+    "categories": [
+     "international_affairs",
+     "foreign_policy_geopolitics"
+    ],
+    "criteria": {
+     "factual_density": 7.0,
+     "novelty": 8.0,
+     "significance": 7.0,
+     "syllabus_relevance": 8.0,
+     "written_potential": 7.0
+    },
+    "exam_focus": "both",
+    "headline_bn": "যুক্তরাষ্ট্র–ভিয়েতনাম বাণিজ্য চুক্তিতে ট্রাম্প ও তো লাম স্বাক্ষর করলেন",
+    "institutions": [
+     "জি২০",
+     "হোয়াইট হাউস",
+     "বোয়িং",
+     "মেটা",
+     "সান ফু কুইক এয়ারওয়েজ",
+     "ভিয়েতনামের মন্ত্রণালয়"
+    ],
+    "key_facts": [
+     {
+      "evidence": "President Donald Trump and Vietnam's top leader To Lam signed a trade deal Monday on the sidelines of the G20 summit",
+      "fact": "ডোনাল্ড ট্রাম্প ও তো লাম জি২০ সম্মেলনের ফাঁকে একটি বাণিজ্য চুক্তিতে স্বাক্ষর করেন।",
+      "kind": "name",
+      "prelims": true
+     },
+     {
+      "evidence": "Hanoi agreeing to scrap tariffs on almost all imports from the US.",
+      "fact": "ভিয়েতনাম যুক্তরাষ্ট্র থেকে আমদানির প্রায় সব পণ্যের ওপর শুল্ক তুলে নিতে সম্মত হয়েছে।",
+      "kind": "law_policy",
+      "prelims": true
+     },
+     {
+      "evidence": "signing a joint statement announcing the \"substantial conclusion\" of a reciprocal trade agreement, the White House said",
+      "fact": "চুক্তিটিকে যুক্তরাষ্ট্রের হোয়াইট হাউস 'substantial conclusion' of a reciprocal trade agreement হিসেবে বর্ণনা করেছে।",
+      "kind": "law_policy",
+      "prelims": false
+     },
+     {
+      "evidence": "\"Vietnam will eliminate tariffs on almost all US exports and remove other non-tariff barriers on US goods, including vehicles, medical devices, meat, pharmaceutical products, and energy exports,\"",
+      "fact": "ভিয়েতনাম যুক্তরাষ্ট্রের গাড়ি, চিকিৎসা সরঞ্জাম, মাংস, ওষুধ ও জ্বালানি রপ্তানির ওপর থাকা অ-শুল্ক বাধা কমাবে।",
+      "kind": "law_policy",
+      "prelims": false
+     },
+     {
+      "evidence": "Hanoi is buying $1 billion in US defense equipment",
+      "fact": "যুক্তরাষ্ট্রের হোয়াইট হাউসের তথ্য অনুযায়ী ভিয়েতনাম ১ বিলিয়ন ডলারের প্রতিরক্ষা সরঞ্জাম কিনছে।",
+      "kind": "number",
+      "prelims": true
+     }
+    ],
+    "likely_question": "যুক্তরাষ্ট্র ও ভিয়েতনামের বাণিজ্য চুক্তির মূল বিষয়গুলো ব্যাখ্যা করুন এবং বৈশ্বিক বাণিজ্য ও শুল্কনীতি প্রেক্ষাপটে এর তাৎপর্য মূল্যায়ন করুন।",
+    "mode": "full",
+    "restated_dropped": 0,
+    "score": 74.0,
+    "syllabus_label": "আন্তর্জাতিক চুক্তি, সম্মেলন ও ঘোষণা",
+    "syllabus_topic": "int_treaties_summits",
+    "unsupported_dropped": 0,
+    "what_happened": "যুক্তরাষ্ট্রের প্রেসিডেন্ট ডোনাল্ড ট্রাম্প এবং ভিয়েতনামের শীর্ষ নেতা তো লাম জি২০ সম্মেলনের ফাঁকে একটি বাণিজ্য চুক্তিতে স্বাক্ষর করেন। চুক্তির আওতায় ভিয়েতনাম যুক্তরাষ্ট্র থেকে আমদানির প্রায় সব পণ্যের ওপর শুল্ক তুলে নেওয়া এবং কিছু অ-শুল্ক বাধা কমাতে সম্মত হয়েছে, যদিও চূড়ান্ত খুঁটিনাটি পরে ঠিক হবে।",
+    "whats_new": "",
+    "why_it_matters": "এটি আন্তর্জাতিক বাণিজ্য চুক্তি ও শুল্কনীতি বিষয়ক একটি গুরুত্বপূর্ণ উদাহরণ, যেখানে reciprocal trade agreement, tariff reduction এবং non-tariff barriers-এর ধারণা বোঝা জরুরি। বৈশ্বিক সরবরাহ শৃঙ্খল, বাণিজ্য ঘাটতি এবং বড় অর্থনীতিগুলোর দরকষাকষি—এই তিনটি দিক থেকেই বিষয়টি গুরুত্বপূর্ণ।",
+    "written_points": [
+     "এই চুক্তি reciprocal trade agreement-এর মাধ্যমে শুল্ক কমানো ও বাজার প্রবেশাধিকার বাড়ানোর উদাহরণ।",
+     "যুক্তরাষ্ট্র–ভিয়েতনাম বাণিজ্যে trade deficit, non-tariff barriers এবং supply chain diversification-এর ভূমিকা আলোচনা করা যায়।",
+     "বাংলাদেশের জন্য শিক্ষা হলো, রপ্তানি বাজার ধরে রাখতে শুল্ক সুবিধা, মাননিয়ন্ত্রণ এবং শিল্প প্রতিযোগিতা বাড়ানো জরুরি।"
+    ]
+   },
    "article_ids": [
     "a_dafc5b567a611b56"
    ],
-   "attempts": 0,
+   "attempts": 1,
    "created_at": "2026-12-15T08:28:43+00:00",
    "event_id": "ev_9880f45b91b7",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "select",
+    "development_kind": "",
+    "exam_focus": "both",
+    "exam_hook": "The United States and Vietnam signed a trade agreement and Vietnam accepted US safety and emissions standards for vehicles.",
+    "priority": 8.0,
+    "rationale": "A signed bilateral trade deal is a durable exam-worthy development.",
+    "story_type": "diplomacy",
+    "topic": "int_treaties_summits"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "analysed",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_9885715126e4": {
    "analysis": null,
@@ -75483,15 +77175,27 @@
    "article_ids": [
     "a_3393721ea0767f27"
    ],
-   "attempts": 0,
+   "attempts": 1,
    "created_at": "2026-12-15T13:51:06+00:00",
    "event_id": "ev_992724121d9c",
    "included_in": null,
-   "last_error": null,
-   "screening": null,
+   "last_error": "Syllabus relevance 4 below 7",
+   "screening": {
+    "categories": [
+     "science_technology"
+    ],
+    "decision": "maybe",
+    "development_kind": "milestone",
+    "exam_focus": "prelims",
+    "exam_hook": "NASA’s Roman Space Telescope revealed a new high-resolution image of the Orion Nebula.",
+    "priority": 6.0,
+    "rationale": "A concrete space-mission milestone, though weaker than launch/orbit events.",
+    "story_type": "science_technology",
+    "topic": "sci_space"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "analysis_rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_994796a0d5d5": {
    "analysis": null,
@@ -75854,10 +77558,22 @@
    "event_id": "ev_9a890c54c4cc",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 2.0,
+    "rationale": "It is a call for cooperation, not a concrete bilateral agreement, visit, or decision.",
+    "story_type": "diplomacy",
+    "topic": "fp_bilateral"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_9ad3f92e4442": {
    "analysis": null,
@@ -76141,10 +77857,22 @@
    "event_id": "ev_9bced0ed4592",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "environment_climate"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 1.0,
+    "rationale": "It is a seasonal crop-loss feature without a clear new official policy or data release in this item.",
+    "story_type": "other_low_value",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T19:09:18+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_9bcf0781e10a": {
    "analysis": null,
@@ -76324,10 +78052,22 @@
    "event_id": "ev_9c2e2472b4e2",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "science_technology"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A slogan-based awareness item on dengue is not a substantive new development.",
+    "story_type": "other_low_value",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T19:09:18+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_9c3c7e75ecb6": {
    "analysis": null,
@@ -77090,10 +78830,22 @@
    "event_id": "ev_a020adb3de12",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "awards_reports_indices"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 1.0,
+    "rationale": "A polling snapshot on a foreign leader is not a durable syllabus item.",
+    "story_type": "report_index",
+    "topic": "rep_indices"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_a0262dd42a68": {
    "analysis": null,
@@ -77569,21 +79321,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-04T01:15:46+00:00"
-  },
-  "ev_a23c0e74851b": {
-   "analysis": null,
-   "article_ids": [
-    "a_4abfc43c371aed09"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-15T19:09:18+00:00",
-   "event_id": "ev_a23c0e74851b",
-   "included_in": null,
-   "last_error": null,
-   "screening": null,
-   "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T19:09:18+00:00"
   },
   "ev_a25a950cb796": {
    "analysis": null,
@@ -78209,19 +79946,132 @@
    "updated_at": "2026-12-12T01:15:47+00:00"
   },
   "ev_a3f9ce35ddb5": {
-   "analysis": null,
+   "analysed_at": "2026-12-16T01:16:02+00:00",
+   "analysis": {
+    "analysed_article_id": "a_46172b59b8872e3b",
+    "attributed_claims": [
+     {
+      "attributed_to": "খন্দকার আবদুল মুক্তাদির, বাণিজ্যমন্ত্রী",
+      "claim": "এটি এফটিএ নিয়ে চূড়ান্ত দর-কষাকষির বৈঠক নয়; প্রাথমিক আলোচনার উদ্দেশ্য হলো দুই পক্ষের বাণিজ্যিক স্বার্থ, চুক্তির সম্ভাব্য পরিধি, আলোচনার বিষয়বস্তু এবং আগ্রহ ও উদ্বেগ বোঝা।",
+      "evidence": "বাণিজ্যমন্ত্রী খন্দকার আবদুল মুক্তাদির এ বিষয়ে গত সপ্তাহে সাংবাদিকদের বলেছেন, এটি এফটিএ নিয়ে চূড়ান্ত দর-কষাকষির বৈঠক নয়। বরং দুই পক্ষের বাণিজ্যিক স্বার্থ, চুক্তির সম্ভাব্য পরিধি, আলোচনার বিষয়বস্তু এবং যেসব ক্ষেত্রে দুই পক্ষের আগ্রহ ও উদ্বেগ রয়েছে, সেগুলো বোঝাই হবে এই প্রাথমিক আলোচনার উদ্দেশ্য।"
+     },
+     {
+      "attributed_to": "মাইকেল মিলার, ঢাকায় নিযুক্ত ইইউর রাষ্ট্রদূত",
+      "claim": "ইইউ বাংলাদেশের সঙ্গে বাণিজ্য সম্পর্ক আরও গভীর করতে আগ্রহী; সম্ভাব্য চুক্তিতে সমান স্বার্থ, পারস্পরিক সুবিধা, বাজারে প্রবেশাধিকার এবং বাস্তবায়নযোগ্য বাধ্যবাধকতা থাকতে হবে।",
+      "evidence": "ঢাকায় নিযুক্ত ইইউর রাষ্ট্রদূত মাইকেল মিলারও গত ২৩ নভেম্বর এক অনুষ্ঠানে বলেছেন, ইইউ বাংলাদেশের সঙ্গে বাণিজ্য সম্পর্ক আরও গভীর করতে আগ্রহী। তবে সম্ভাব্য চুক্তিতে দুই পক্ষের সমান স্বার্থ, পারস্পরিক সুবিধা, বাজারে প্রবেশাধিকার এবং বাস্তবায়নযোগ্য বাধ্যবাধকতা থাকতে হবে।"
+     }
+    ],
+    "background_context": "মুক্ত বাণিজ্য চুক্তি সাধারণত শুল্ক কমানো, বাজারে প্রবেশ সহজ করা এবং বাণিজ্য-সংক্রান্ত নিয়ম একীভূত করার লক্ষ্য নিয়ে করা হয়।",
+    "categories": [
+     "foreign_policy_geopolitics",
+     "economy"
+    ],
+    "criteria": {
+     "factual_density": 8.0,
+     "novelty": 8.0,
+     "significance": 7.0,
+     "syllabus_relevance": 8.0,
+     "written_potential": 8.0
+    },
+    "exam_focus": "both",
+    "headline_bn": "ইইউর সঙ্গে এফটিএ আলোচনায় যাচ্ছে বাংলাদেশ",
+    "institutions": [
+     "ইউরোপীয় ইউনিয়ন",
+     "বাণিজ্য মন্ত্রণালয়",
+     "অর্থ বিভাগ",
+     "জাতীয় রাজস্ব বোর্ড (এনবিআর)",
+     "বাংলাদেশ পাবলিক প্রকিউরমেন্ট অথরিটি (বিপিপিএ)",
+     "ইউরোপীয় কমিশন",
+     "জাতিসংঘ",
+     "আন্তর্জাতিক শ্রম সংস্থা (আইএলও)"
+    ],
+    "key_facts": [
+     {
+      "evidence": "ইউরোপীয় ইউনিয়নের (ইইউ) সঙ্গে মুক্ত বাণিজ্য চুক্তি (এফটিএ) করার সম্ভাবনা যাচাইয়ে আনুষ্ঠানিক আলোচনা শুরু করতে যাচ্ছে বাংলাদেশ।",
+      "fact": "বাংলাদেশ ইউরোপীয় ইউনিয়নের সঙ্গে মুক্ত বাণিজ্য চুক্তি (এফটিএ) করার সম্ভাবনা যাচাইয়ে আনুষ্ঠানিক আলোচনা শুরু করছে।",
+      "kind": "law_policy",
+      "prelims": true
+     },
+     {
+      "evidence": "আজ থেকে বেলজিয়ামের রাজধানী ব্রাসেলসে বাংলাদেশ ও ইইউর মধ্যে তিন দিনব্যাপী ‘এক্সপ্লোরেটরি টক’ (প্রাথমিক আলোচনা) অনুষ্ঠিত হবে।",
+      "fact": "বেলজিয়ামের রাজধানী ব্রাসেলসে বাংলাদেশ ও ইইউর মধ্যে তিন দিনব্যাপী ‘এক্সপ্লোরেটরি টক’ অনুষ্ঠিত হচ্ছে।",
+      "kind": "place",
+      "prelims": false
+     },
+     {
+      "evidence": "জাতিসংঘের সিদ্ধান্ত অনুযায়ী, বাংলাদেশের এলডিসি উত্তরণের নতুন সময়সীমা ২০২৯ সালের ২৪ নভেম্বর।",
+      "fact": "বাংলাদেশের এলডিসি উত্তরণের নতুন সময়সীমা ২০২৯ সালের ২৪ নভেম্বর।",
+      "kind": "date",
+      "prelims": true
+     },
+     {
+      "evidence": "ইইউর নিয়ম অনুযায়ী, এলডিসি থেকে উত্তরণের পর আরও তিন বছর এই বাজারসুবিধা পাওয়া যায়। অর্থাৎ বর্তমান নিয়ম অনুযায়ী ২০৩২ সালের শেষ পর্যন্ত এ সুবিধা অব্যাহত থাকার সুযোগ রয়েছে।",
+      "fact": "ইইউর নিয়ম অনুযায়ী, এলডিসি থেকে উত্তরণের পর আরও তিন বছর বাজারসুবিধা পাওয়া যায়; বর্তমান নিয়ম অনুযায়ী ২০৩২ সালের শেষ পর্যন্ত এই সুবিধা অব্যাহত থাকার সুযোগ রয়েছে।",
+      "kind": "law_policy",
+      "prelims": true
+     },
+     {
+      "evidence": "ইউরোপীয় কমিশনের ২০২৫ সালের হিসাব অনুযায়ী, বাংলাদেশ ও ইউরোপীয় ইউনিয়নের মধ্যে পণ্য বাণিজ্যের পরিমাণ ছিল ২৩ দশমিক ৩ বিলিয়ন ইউরো।",
+      "fact": "ইউরোপীয় কমিশনের ২০২৫ সালের হিসাবে বাংলাদেশ ও ইইউর মধ্যে পণ্য বাণিজ্যের পরিমাণ ছিল ২৩ দশমিক ৩ বিলিয়ন ইউরো।",
+      "kind": "number",
+      "prelims": false
+     },
+     {
+      "evidence": "এর মধ্যে বাংলাদেশ থেকে ইইউতে রপ্তানি হয়েছে ২১ দশমিক ২ বিলিয়ন ইউরোর পণ্য। বিপরীতে ইইউ থেকে বাংলাদেশ আমদানি করেছে ২ দশমিক ১ বিলিয়ন ইউরোর পণ্য।",
+      "fact": "বাংলাদেশ থেকে ইইউতে রপ্তানি হয়েছে ২১ দশমিক ২ বিলিয়ন ইউরোর পণ্য, আর ইইউ থেকে বাংলাদেশ আমদানি করেছে ২ দশমিক ১ বিলিয়ন ইউরোর পণ্য।",
+      "kind": "number",
+      "prelims": false
+     }
+    ],
+    "likely_question": "বাংলাদেশের ইউরোপীয় ইউনিয়নের সঙ্গে মুক্ত বাণিজ্য চুক্তি (এফটিএ) আলোচনার তাৎপর্য বিশ্লেষণ করুন।",
+    "mode": "full",
+    "restated_dropped": 0,
+    "score": 77.5,
+    "static_gk": [
+     {
+      "answer": "ব্রাসেলস",
+      "answer_en": "Brussels",
+      "kind": "place",
+      "question": "ইউরোপীয় কমিশনের সদর দপ্তর কোথায় অবস্থিত?",
+      "statement": "ইউরোপীয় কমিশনের সদর দপ্তর ব্রাসেলসে অবস্থিত।"
+     }
+    ],
+    "syllabus_label": "বাংলাদেশের দ্বিপক্ষীয় সম্পর্ক, সফর ও চুক্তি",
+    "syllabus_topic": "fp_bilateral",
+    "unsupported_dropped": 0,
+    "what_happened": "বাংলাদেশ ইউরোপীয় ইউনিয়নের সঙ্গে মুক্ত বাণিজ্য চুক্তি (এফটিএ) করার সম্ভাবনা যাচাইয়ে আনুষ্ঠানিক প্রাথমিক আলোচনা শুরু করেছে। ব্রাসেলসে তিন দিনব্যাপী এই আলোচনায় শুল্কসুবিধা ধরে রাখা, নতুন বাজার তৈরি, বাণিজ্য ও বিনিয়োগ বাড়ানো, এবং শ্রম ও পরিবেশ-সংক্রান্ত শর্ত নিয়ে আলোচনা হওয়ার কথা রয়েছে।",
+    "whats_new": "",
+    "why_it_matters": "এটি আন্তর্জাতিক বাণিজ্যনীতি, দ্বিপক্ষীয় সম্পর্ক এবং এলডিসি উত্তরণ-পরবর্তী বাজারসুবিধা রক্ষার সঙ্গে সরাসরি যুক্ত। বাণিজ্য চুক্তিতে শুল্ক, উৎপত্তি বিধি, শ্রম অধিকার ও পরিবেশ মানের সমন্বয় কীভাবে কাজ করে, তা বোঝা জরুরি।",
+    "written_points": [
+     "এফটিএ হলে এলডিসি উত্তরণের পরও ইউরোপের বাজারে শুল্কমুক্ত বা কম শুল্কে প্রবেশাধিকার ধরে রাখার চেষ্টা করা যাবে। এতে তৈরি পোশাকসহ রপ্তানি খাতের প্রতিযোগিতা সক্ষমতা রক্ষা পেতে পারে।",
+     "চুক্তিতে শুধু শুল্ক নয়, শ্রম অধিকার, পরিবেশ সুরক্ষা, বৌদ্ধিক সম্পদ সুরক্ষা এবং সরকারি ক্রয়বাজারে প্রবেশাধিকারও আলোচ্য হতে পারে। তাই বাংলাদেশকে বাণিজ্য সুবিধার সঙ্গে মানদণ্ড পূরণের প্রস্তুতিও নিতে হবে।",
+     "বাংলাদেশের জন্য বড় চ্যালেঞ্জ হবে রুলস অব অরিজিন, বাজার উন্মুক্তকরণ এবং ইইউর কঠোর মানদণ্ড। ভবিষ্যতে রপ্তানি বহুমুখীকরণ ও শ্রম-পরিবেশ মান উন্নয়নকে অগ্রাধিকার দিতে হবে।"
+    ]
+   },
    "article_ids": [
     "a_46172b59b8872e3b"
    ],
-   "attempts": 0,
+   "attempts": 1,
    "created_at": "2026-12-15T08:28:43+00:00",
    "event_id": "ev_a3f9ce35ddb5",
-   "included_in": null,
+   "included_in": "2026-12-16",
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "select",
+    "development_kind": "negotiation_ongoing",
+    "exam_focus": "both",
+    "exam_hook": "Bangladesh is starting free trade agreement talks with the European Union.",
+    "priority": 8.0,
+    "rationale": "A bilateral trade negotiation with durable exam value under foreign relations and trade policy.",
+    "story_type": "diplomacy",
+    "topic": "fp_bilateral"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "included",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_a4143942378a": {
    "analysis": null,
@@ -78544,10 +80394,22 @@
    "event_id": "ev_a61c93e5e71e",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "bangladesh_affairs"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A professional press club election is an internal association matter and not a BPSC-level development.",
+    "story_type": "other_low_value",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T17:07:03+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_a642a2ddeba2": {
    "analysis": null,
@@ -79100,10 +80962,22 @@
    "event_id": "ev_a8c2bc24d714",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "bangladesh_affairs"
+    ],
+    "decision": "select",
+    "development_kind": "appointment",
+    "exam_focus": "prelims",
+    "exam_hook": "Professor Mejbah-ul-Islam has been appointed vice-chancellor of Bangladesh Open University.",
+    "priority": 6.0,
+    "rationale": "A notable institutional appointment with durable factual value.",
+    "story_type": "award_appointment",
+    "topic": "rep_appointments_firsts"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T19:09:18+00:00"
+   "status": "selected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_a944231327ce": {
    "analysis": null,
@@ -79275,10 +81149,22 @@
    "event_id": "ev_a9d6976974bd",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "science_technology"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A health advice explainer, not an official or durable scientific development.",
+    "story_type": "feature",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_aa0743f14da5": {
    "analysis": null,
@@ -79371,10 +81257,22 @@
    "event_id": "ev_aa5657b1cc80",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "economy"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A historical price feature, not an official policy or durable macroeconomic development.",
+    "story_type": "feature",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_aa62119c666f": {
    "analysis": null,
@@ -79537,10 +81435,23 @@
    "event_id": "ev_aad8f763ad2a",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "science_technology"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "prelims",
+    "exam_hook": "Researchers challenged the century-old inductive effect concept in chemistry and proposed a revised explanation.",
+    "forced_reject": "weak maybe (priority 4)",
+    "priority": 4.0,
+    "rationale": "A notable scientific revision, but still a niche discovery rather than a high-value BPSC item.",
+    "story_type": "science_technology",
+    "topic": "sci_discovery"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_aaf6019bbb8a": {
    "analysis": null,
@@ -79740,10 +81651,22 @@
    "event_id": "ev_abfd1321ffee",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "awards_reports_indices"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "General UN hardship reporting on Cuba, but not a durable, syllabus-fit development for BPSC.",
+    "story_type": "report_index",
+    "topic": "int_global_issues"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T23:13:52+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_ac65a1541d7c": {
    "analysis": null,
@@ -80020,10 +81943,22 @@
    "event_id": "ev_add0c28c3b30",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "economy"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A private bank-company partnership offer is commercial news with limited exam value.",
+    "story_type": "corporate_commercial",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T19:09:18+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_adf0eb8844b7": {
    "analysis": null,
@@ -80382,10 +82317,23 @@
    "event_id": "ev_b18b256db7ca",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "prelims",
+    "exam_hook": "Trump said the path is open for the United States to sell F-35 jets to Turkey after Turkey agreed to sell its Russian S-400 system.",
+    "forced_reject": "weak maybe (priority 5)",
+    "priority": 5.0,
+    "rationale": "This affects arms control and alliance politics, but it is still a statement rather than a finalized policy decision.",
+    "story_type": "diplomacy",
+    "topic": "int_security_nuclear"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_b18b97eae64d": {
    "analysis": null,
@@ -80479,10 +82427,23 @@
    "event_id": "ev_b1fdfe0e1746",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "science_technology"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "prelims",
+    "exam_hook": "Scientists reported a newly discovered heat-tolerant amoeba that survives temperatures thought impossible for complex life.",
+    "forced_reject": "weak maybe (priority 4)",
+    "priority": 4.0,
+    "rationale": "A durable scientific discovery, but not a top BPSC study priority.",
+    "story_type": "science_technology",
+    "topic": "sci_discovery"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_b205b6677a9b": {
    "analysis": null,
@@ -80703,10 +82664,23 @@
    "event_id": "ev_b2e9485a894b",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "reaction",
+    "exam_focus": "both",
+    "exam_hook": "At the G20, Trump said Putin and Zelensky should meet for talks.",
+    "forced_reject": "repeat of a story sent on 2026-12-15 (reaction is not a new development)",
+    "priority": 7.0,
+    "rationale": "This is a major-power diplomacy development linked to an important summit.",
+    "story_type": "international_event",
+    "topic": "int_major_powers"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T17:07:03+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_b2f0564b93b8": {
    "analysis": null,
@@ -80882,10 +82856,22 @@
    "event_id": "ev_b38eeadbb8dd",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "economy"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A company anniversary item is corporate publicity, not an examinable policy or sector event.",
+    "story_type": "feature",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_b38f8ae56a41": {
    "analysis": null,
@@ -80897,10 +82883,22 @@
    "event_id": "ev_b38f8ae56a41",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "science_technology"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "Pure science feature with no syllabus-linked policy or durable exam fact for BPSC.",
+    "story_type": "other_low_value",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_b394517c29c2": {
    "analysis": null,
@@ -81208,10 +83206,22 @@
    "event_id": "ev_b4f8d7d34825",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "economy"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 2.0,
+    "rationale": "A postponed market-system launch is operational news and too thin for selection.",
+    "story_type": "policy_decision",
+    "topic": "bd_banking_monetary"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_b500e7e17ba3": {
    "analysis": null,
@@ -81353,10 +83363,22 @@
    "event_id": "ev_b5785ff06936",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "bangladesh_affairs"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 1.0,
+    "rationale": "This is a Victory Day feature/celebratory piece, not a new policy or durable fact release.",
+    "story_type": "feature",
+    "topic": "bd_history_heritage"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_b591475b7b9a": {
    "analysis": null,
@@ -82248,10 +84270,22 @@
    "event_id": "ev_bad6c8cb104d",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "economy"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "This is an opportunity analysis, not a decision, data release, or agreement.",
+    "story_type": "other_low_value",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_baefe28f83dd": {
    "analysis": null,
@@ -82463,10 +84497,23 @@
    "event_id": "ev_bca1ca07f60c",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "written",
+    "exam_hook": "The UN Security Council discussed Libya’s election path and warned against external conflict.",
+    "forced_reject": "weak maybe (priority 5)",
+    "priority": 5.0,
+    "rationale": "Relevant UN peace and conflict item, but it is a live discussion rather than a decisive outcome.",
+    "story_type": "international_event",
+    "topic": "int_conflicts"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T19:09:18+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_bcd4055a0725": {
    "analysis": null,
@@ -82839,10 +84886,22 @@
    "event_id": "ev_be5bbbc75faf",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "bangladesh_affairs"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A bridge naming story is essentially human-interest/local branding rather than a substantive project decision.",
+    "story_type": "development_project",
+    "topic": "bd_infrastructure"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T17:07:03+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_be7ff8d44429": {
    "analysis": null,
@@ -83568,10 +85627,22 @@
    "event_id": "ev_c207d0670c64",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 1.0,
+    "rationale": "It is a conflict report about an ongoing war without a decisive new settlement or ruling.",
+    "story_type": "international_event",
+    "topic": "int_conflicts"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_c246be8dbcd6": {
    "analysis": null,
@@ -84491,10 +86562,22 @@
    "event_id": "ev_c5183bbe40ee",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "economy"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "It is a likely forecast, not an official data release or decision.",
+    "story_type": "speculation",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T19:09:18+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_c52773c8de23": {
    "analysis": null,
@@ -84775,19 +86858,113 @@
    "updated_at": "2026-12-15T01:15:50+00:00"
   },
   "ev_c63b09561ce9": {
-   "analysis": null,
+   "analysed_at": "2026-12-16T01:16:02+00:00",
+   "analysis": {
+    "analysed_article_id": "a_075b2cef31c0b74e",
+    "attributed_claims": [
+     {
+      "attributed_to": "জেমিসন গ্রিয়ার, মার্কিন বাণিজ্য প্রতিনিধি",
+      "claim": "যুক্তরাষ্ট্রের বাজারে ভারতীয় কৃষিপণ্য, শিল্পপণ্য ও খাদ্যপণ্যের ওপর শুল্ক কমানো বা তুলে দেওয়ার বিষয়ে ভারত সম্মত হয়েছে।",
+      "evidence": "New Delhi had agreed to “eliminate or reduce tariffs” on American industrial, food and agricultural products."
+     },
+     {
+      "attributed_to": "পীযূষ গোয়েল, ভারতের বাণিজ্যমন্ত্রী",
+      "claim": "জিনগতভাবে পরিবর্তিত খাদ্যপণ্য ভারতীয় বাজারে প্রবেশের বাইরে থাকবে।",
+      "evidence": "“We have ensured that all GM food products will remain outside the Indian market (and) will not be given access to the Indian market,” he told reporters."
+     }
+    ],
+    "background_context": "জি২০ হলো বিশ্বের বড় অর্থনীতিগুলোর একটি ফোরাম, যেখানে বাণিজ্য ও অর্থনৈতিক সমন্বয় নিয়ে আলোচনা হয়। যুক্তরাষ্ট্র-ভারত সম্পর্ককে সাধারণত কৌশলগত অংশীদারত্বের প্রেক্ষাপটে দেখা হয়।",
+    "categories": [
+     "international_affairs",
+     "economy"
+    ],
+    "criteria": {
+     "factual_density": 8.0,
+     "novelty": 8.0,
+     "significance": 7.0,
+     "syllabus_relevance": 8.0,
+     "written_potential": 7.0
+    },
+    "exam_focus": "both",
+    "headline_bn": "যুক্তরাষ্ট্র-ভারত গাজা? ট্রেড ডিল সই, কিন্তু চূড়ান্ত শুল্ক অনিশ্চিত",
+    "institutions": [
+     "জি২০",
+     "মার্কিন বাণিজ্য প্রতিনিধি দপ্তর",
+     "মার্কিন সুপ্রিম কোর্ট",
+     "ভারতের বাণিজ্য মন্ত্রণালয়"
+    ],
+    "key_facts": [
+     {
+      "evidence": "The United States and India signed a trade deal on Monday, with Donald Trump describing it as “one of the biggest” pacts ever, although the final tariffs on Indian goods remained unclear.",
+      "fact": "যুক্তরাষ্ট্র ও ভারত সোমবার একটি বাণিজ্যচুক্তি সই করেছে, কিন্তু ভারতীয় পণ্যের চূড়ান্ত শুল্কহার তখনও অনিশ্চিত ছিল।",
+      "kind": "date",
+      "prelims": false
+     },
+     {
+      "evidence": "The agreement, signed on the sidelines of the G20 summit in Miami after nearly two years of negotiations",
+      "fact": "চুক্তিটি মায়ামিতে জি২০ সম্মেলনের ফাঁকে প্রায় দুই বছরের আলোচনার পর সই হয়।",
+      "kind": "place",
+      "prelims": false
+     },
+     {
+      "evidence": "Speaking alongside Indian Prime Minister Narendra Modi, Trump said the pact was worth some “$500 billion” and included purchases of Boeing aircraft.",
+      "fact": "ডোনাল্ড ট্রাম্প চুক্তিটিকে প্রায় ৫০০ বিলিয়ন ডলারের প্যাক্ট হিসেবে বর্ণনা করেন এবং বোয়িং বিমান কেনার বিষয়টি উল্লেখ করেন।",
+      "kind": "number",
+      "prelims": true
+     },
+     {
+      "evidence": "India committed to purchase $500 billion of US energy products, aircraft and aircraft parts, technology products, and coal over the next five years,” Greer said.",
+      "fact": "ভারত ৫০০ বিলিয়ন ডলারের মার্কিন জ্বালানি পণ্য, বিমান ও বিমানাংশ, প্রযুক্তিপণ্য এবং কয়লা আগামী পাঁচ বছরে কেনার প্রতিশ্রুতি দেয়।",
+      "kind": "number",
+      "prelims": false
+     },
+     {
+      "evidence": "with two-way goods and services trade reaching $239.8 billion in 2025",
+      "fact": "দুই দেশের দুইমুখী পণ্য ও সেবা বাণিজ্য ২০২৫ সালে ২৩৯.৮ বিলিয়ন ডলারে পৌঁছায়।",
+      "kind": "number",
+      "prelims": true
+     }
+    ],
+    "likely_question": "যুক্তরাষ্ট্র-ভারত বাণিজ্যচুক্তির প্রধান বৈশিষ্ট্য ও এর আন্তর্জাতিক বাণিজ্যিক তাৎপর্য বিশ্লেষণ করুন।",
+    "mode": "full",
+    "restated_dropped": 0,
+    "score": 76.0,
+    "syllabus_label": "আন্তর্জাতিক চুক্তি, সম্মেলন ও ঘোষণা",
+    "syllabus_topic": "int_treaties_summits",
+    "unsupported_dropped": 0,
+    "what_happened": "যুক্তরাষ্ট্র ও ভারত সোমবার একটি বাণিজ্যচুক্তি সই করেছে। চুক্তিটি জি২০ সম্মেলনের ফাঁকে মায়ামিতে প্রায় দুই বছরের আলোচনার পর হয়, তবে ভারতীয় পণ্যের চূড়ান্ত শুল্কহার তখনও স্পষ্ট করা হয়নি।",
+    "whats_new": "",
+    "why_it_matters": "আন্তর্জাতিক বাণিজ্য, শুল্কনীতি ও দ্বিপক্ষীয় অর্থনৈতিক কূটনীতি এই অংশের মূল বিষয়। চুক্তির কাঠামো, শুল্কছাড় এবং আলোচনার ফলাফল কীভাবে বাণিজ্য সম্পর্ক বদলায়, তা বোঝা জরুরি।",
+    "written_points": [
+     "চুক্তিটি যুক্তরাষ্ট্র-ভারত বাণিজ্য সম্পর্কের উত্তেজনা কমাতে পারে, কারণ শুল্ক কমানো ও বাজার প্রবেশাধিকার বাড়ানোর কথা এতে আছে।",
+     "কৃষি, শিল্প, বিমান ও প্রযুক্তিপণ্য—বহু খাতে এর প্রভাব পড়তে পারে; তাই বাণিজ্যচুক্তির বাস্তব প্রয়োগ ও আইনি পর্যালোচনা গুরুত্বপূর্ণ।",
+     "বাংলাদেশের জন্য বড় অর্থনীতিগুলোর বাণিজ্যনীতি পরিবর্তন বৈশ্বিক বাজারে প্রতিযোগিতা, সরবরাহ শৃঙ্খল ও শুল্ক-পরিবেশে পরোক্ষ প্রভাব ফেলতে পারে।"
+    ]
+   },
    "article_ids": [
     "a_075b2cef31c0b74e"
    ],
-   "attempts": 0,
+   "attempts": 1,
    "created_at": "2026-12-15T19:09:18+00:00",
    "event_id": "ev_c63b09561ce9",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "select",
+    "development_kind": "agreement_signed",
+    "exam_focus": "both",
+    "exam_hook": "The United States and India signed a trade deal on the sidelines of the G20 summit.",
+    "priority": 8.0,
+    "rationale": "A bilateral trade agreement involving a major power has clear exam value and durable facts.",
+    "story_type": "diplomacy",
+    "topic": "fp_bilateral"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T19:09:18+00:00"
+   "status": "analysed",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_c661f356669f": {
    "analysis": null,
@@ -85021,6 +87198,7 @@
     "mode": "full",
     "restated_dropped": 0,
     "score": 76.0,
+    "static_gk": [],
     "syllabus_label": "বিদ্যুৎ ও জ্বালানি",
     "syllabus_topic": "bd_energy_power",
     "unsupported_dropped": 0,
@@ -85039,7 +87217,7 @@
    "attempts": 1,
    "created_at": "2026-12-14T13:55:36+00:00",
    "event_id": "ev_c685913d6999",
-   "included_in": null,
+   "included_in": "2026-12-16",
    "last_error": null,
    "screening": {
     "categories": [
@@ -85055,7 +87233,7 @@
     "topic": "bd_budget_fiscal"
    },
    "screening_attempts": 0,
-   "status": "analysed",
+   "status": "included",
    "updated_at": "2026-12-15T01:15:50+00:00"
   },
   "ev_c689a84632cc": {
@@ -85063,15 +87241,27 @@
    "article_ids": [
     "a_ccfcd5da135a7998"
    ],
-   "attempts": 0,
+   "attempts": 1,
    "created_at": "2026-12-15T13:51:06+00:00",
    "event_id": "ev_c689a84632cc",
    "included_in": null,
-   "last_error": null,
-   "screening": null,
+   "last_error": "এটি একটি প্রযুক্তি পণ্যের ফিচার-সংক্রান্ত খবর; কোনো নীতি, আইন, সরকারি সিদ্ধান্ত, পরিসংখ্যান, আন্তর্জাতিক চুক্তি, পুরস্কার বা সুশাসন-সংক্রান্ত স্থায়ী পরীক্ষাযোগ্য তথ্য নেই। তাই বিসিএস সিলেবাসে সরাসরি অধ্যয়নযোগ্য নয়।",
+   "screening": {
+    "categories": [
+     "science_technology"
+    ],
+    "decision": "select",
+    "development_kind": "milestone",
+    "exam_focus": "prelims",
+    "exam_hook": "OpenAI has added a new voice-driven interface tool called Skydive to the ChatGPT app.",
+    "priority": 6.0,
+    "rationale": "A notable AI product/interface update with clear technology relevance.",
+    "story_type": "science_technology",
+    "topic": "sci_tech_ai"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "analysis_rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_c6a0d391e37c": {
    "analysis": null,
@@ -87632,10 +89822,22 @@
    "event_id": "ev_d208064382b8",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "economy"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A daily exchange-rate update, which is explicitly excluded unless a new policy is announced.",
+    "story_type": "market_price_update",
+    "topic": "bd_macro_data"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_d24a4d805d33": {
    "analysis": null,
@@ -88192,10 +90394,23 @@
    "event_id": "ev_d4f8fe228ac2",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "both",
+    "exam_hook": "G20 leaders are holding a summit focused on artificial intelligence and the Trump-Xi dinner.",
+    "forced_reject": "repeat of a story sent on 2026-12-15",
+    "priority": 7.0,
+    "rationale": "A G20 summit agenda is a substantive international event with durable exam value.",
+    "story_type": "international_event",
+    "topic": "int_treaties_summits"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_d506461c05d3": {
    "analysis": null,
@@ -88229,15 +90444,27 @@
    "article_ids": [
     "a_82733f00346b8071"
    ],
-   "attempts": 0,
+   "attempts": 1,
    "created_at": "2026-12-15T17:07:03+00:00",
    "event_id": "ev_d513490d7c6d",
    "included_in": null,
-   "last_error": null,
-   "screening": null,
+   "last_error": "Syllabus relevance 4 below 7",
+   "screening": {
+    "categories": [
+     "science_technology"
+    ],
+    "decision": "select",
+    "development_kind": "decision",
+    "exam_focus": "both",
+    "exam_hook": "European ministers voted to develop an independent astronaut programme without NASA and SpaceX support.",
+    "priority": 7.0,
+    "rationale": "A substantive space-policy decision by Europe with durable exam value.",
+    "story_type": "international_event",
+    "topic": "sci_space"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T17:07:03+00:00"
+   "status": "analysis_rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_d53ef97b2bce": {
    "analysis": null,
@@ -88599,25 +90826,136 @@
    "event_id": "ev_d6504307a042",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "environment_climate"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "written",
+    "exam_hook": "Wales’ first minister said the net-zero plan will show the scale of the challenge and need coordinated action.",
+    "forced_reject": "weak maybe (priority 5)",
+    "priority": 5.0,
+    "rationale": "Climate-policy framing is relevant, but this is a sub-national statement rather than a major official decision.",
+    "story_type": "policy_decision",
+    "topic": "env_climate"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_d6541fd9a883": {
-   "analysis": null,
+   "analysed_at": "2026-12-16T01:16:02+00:00",
+   "analysis": {
+    "analysed_article_id": "a_1038fecaaee83741",
+    "attributed_claims": [
+     {
+      "attributed_to": "শেখ ফরিদুল ইসলাম, পরিবেশ ও বন প্রতিমন্ত্রী",
+      "claim": "সংরক্ষিত এলাকার বাইরে রাখা অঞ্চলে স্থানীয় মানুষের জন্য পর্যটন ও জীবিকার সুযোগ বাড়বে।",
+      "evidence": "\"The decision would encourage tourism and create more livelihood opportunities for fishermen, wood collectors and honey gatherers,\" he said."
+     },
+     {
+      "attributed_to": "ইমরান আহমেদ, বন সংরক্ষক, সুন্দরবন অঞ্চল",
+      "claim": "অভয়ারণ্য কমানো হলেও সমান আয়তনের অন্য জায়গা সুরক্ষিত রেখে মোট সুরক্ষা কাভারেজ বজায় রাখা সম্ভব।",
+      "evidence": "\"The area being excluded was not particularly large,\" he said, adding that the government could maintain its overall sanctuary coverage by protecting an equivalent area elsewhere in the country."
+     }
+    ],
+    "background_context": "সুন্দরবন বাংলাদেশের সবচেয়ে বড় ম্যানগ্রোভ বন। অভয়ারণ্য হলো এমন সংরক্ষিত এলাকা যেখানে বন্যপ্রাণী ও বাস্তুতন্ত্র রক্ষায় মানবিক কার্যক্রম সীমিত রাখা হয়।",
+    "categories": [
+     "environment_climate",
+     "bangladesh_affairs"
+    ],
+    "criteria": {
+     "factual_density": 8.0,
+     "novelty": 9.0,
+     "significance": 8.0,
+     "syllabus_relevance": 8.0,
+     "written_potential": 8.0
+    },
+    "exam_focus": "both",
+    "headline_bn": "সুন্দরবনের ২১,৩০০ হেক্টর অভয়ারণ্য সুরক্ষা প্রত্যাহার করল সরকার",
+    "institutions": [
+     "পরিবেশ, বন ও জলবায়ু পরিবর্তন মন্ত্রণালয়",
+     "সুন্দরবন",
+     "বাংলাদেশ পরিবেশ আন্দোলন",
+     "সুন্দরবন একাডেমি",
+     "খুলনা বিশ্ববিদ্যালয়",
+     "শরনখোলা রেঞ্জ অফিস",
+     "করমজল পর্যটন কেন্দ্র",
+     "বন বিভাগ"
+    ],
+    "key_facts": [
+     {
+      "evidence": "the government has removed 21,300 hectares of forest in the Sundarbans from sanctuary protection",
+      "fact": "সরকার সুন্দরবন থেকে ২১,৩০০ হেক্টর বনাঞ্চলকে অভয়ারণ্য সুরক্ষা থেকে বাদ দিয়েছে।",
+      "kind": "number",
+      "prelims": true
+     },
+     {
+      "evidence": "The Bangladesh portion of the Sundarbans covers around 6,01,700 hectares, of which approximately 3,17,000 hectares had been designated as wildlife sanctuaries.",
+      "fact": "বাংলাদেশ অংশের সুন্দরবনের আয়তন প্রায় ৬,০১,৭০০ হেক্টর, যার মধ্যে প্রায় ৩,১৭,০০০ হেক্টর অভয়ারণ্য হিসেবে নির্ধারিত ছিল।",
+      "kind": "number",
+      "prelims": true
+     },
+     {
+      "evidence": "removes nearly 7 percent of the previously protected area.",
+      "fact": "সদ্য নেওয়া সিদ্ধান্তে পূর্বের সুরক্ষিত এলাকার প্রায় ৭ শতাংশ কমে গেছে।",
+      "kind": "number",
+      "prelims": true
+     },
+     {
+      "evidence": "The first two compartments, stretching from the Sharankhola Range Office to Supati Station, would be removed from the sanctuary list",
+      "fact": "প্রথম দুই কম্পার্টমেন্ট শরণখোলা রেঞ্জ অফিস থেকে সুপতি স্টেশন পর্যন্ত বিস্তৃত ছিল এবং সেগুলোকে অভয়ারণ্য তালিকা থেকে বাদ দেওয়া হবে।",
+      "kind": "place",
+      "prelims": false
+     },
+     {
+      "evidence": "On June 29, 2017, another approximately 178,000 hectares were brought under sanctuary protection.",
+      "fact": "২০১৭ সালের ২৯ জুন আরও প্রায় ১,৭৮,০০০ হেক্টর বনাঞ্চল অভয়ারণ্য সুরক্ষার আওতায় আনা হয়েছিল।",
+      "kind": "date",
+      "prelims": false
+     }
+    ],
+    "likely_question": "সুন্দরবনের অভয়ারণ্য এলাকা কমানোর সিদ্ধান্তের পরিবেশগত ও সামাজিক প্রভাব বিশ্লেষণ করুন। বাংলাদেশের জন্য এর তাৎপর্য লিখুন।",
+    "mode": "full",
+    "restated_dropped": 0,
+    "score": 81.0,
+    "syllabus_label": "পরিবেশ দূষণ, পরিবেশ আইন ও জীববৈচিত্র্য",
+    "syllabus_topic": "env_pollution_conservation",
+    "unsupported_dropped": 0,
+    "what_happened": "সরকার সুন্দরবনের ২১,৩০০ হেক্টর বনাঞ্চলকে অভয়ারণ্য সুরক্ষা থেকে বাদ দিয়েছে। বন ও পরিবেশ মন্ত্রণালয়ের গেজেটের ভিত্তিতে এ সিদ্ধান্ত নেওয়া হয়, কিন্তু প্রতিবেদনে বলা হয়েছে যে সিদ্ধান্তের পক্ষে কোনো জরিপ বা বৈজ্ঞানিক মূল্যায়ন প্রকাশ করা হয়নি।",
+    "whats_new": "",
+    "why_it_matters": "এটি পরিবেশ সংরক্ষণ, জীববৈচিত্র্য রক্ষা এবং বন ব্যবস্থাপনা বিষয়ে সরাসরি প্রাসঙ্গিক। পাশাপাশি উন্নয়ন, জীবিকা ও সংরক্ষণের মধ্যে ভারসাম্য, এবং সংরক্ষিত এলাকার নীতিনির্ধারণ কীভাবে হতে হয়—এই ধারণা পরীক্ষায় গুরুত্বপূর্ণ।",
+    "written_points": [
+     "সুন্দরবন জীববৈচিত্র্য ও প্রাকৃতিক আবাসস্থল রক্ষার জন্য অভয়ারণ্য ঘোষিত হয়েছিল; এলাকা কমালে বন্যপ্রাণীর আবাস ও পরিবেশগত ভারসাম্যের ওপর চাপ পড়তে পারে।",
+     "স্থানীয় জেলে, কাঠ ও মধু সংগ্রহকারীদের জীবিকা সহজ করার যুক্তি দেখানো হয়েছে; তবে জীবিকা ও সংরক্ষণের মধ্যে নীতিগত ভারসাম্য নির্ধারণ জরুরি।",
+     "বাংলাদেশের ক্ষেত্রে পরিবেশগত সিদ্ধান্তে বৈজ্ঞানিক মূল্যায়ন, জনপরামর্শ এবং সমতুল্য সুরক্ষা নিশ্চিত করা গুরুত্বপূর্ণ।"
+    ]
+   },
    "article_ids": [
     "a_1038fecaaee83741"
    ],
-   "attempts": 0,
+   "attempts": 1,
    "created_at": "2026-12-15T21:11:35+00:00",
    "event_id": "ev_d6541fd9a883",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "environment_climate"
+    ],
+    "decision": "maybe",
+    "development_kind": "",
+    "exam_focus": "both",
+    "exam_hook": "The government removed 21,300 hectares of Sundarbans forest from sanctuary protection.",
+    "priority": 6.0,
+    "rationale": "This is a substantive conservation-policy change, but it is narrower than the highest-priority national items.",
+    "story_type": "policy_decision",
+    "topic": "env_pollution_conservation"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "analysed",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_d6cd6a11d875": {
    "analysed_at": "2026-12-10T01:15:47+00:00",
@@ -89290,19 +91628,89 @@
    "updated_at": "2026-12-04T01:15:46+00:00"
   },
   "ev_d94c73b3e8fd": {
-   "analysis": null,
+   "analysed_at": "2026-12-16T01:16:02+00:00",
+   "analysis": {
+    "analysed_article_id": "a_665bcbfba286681c",
+    "attributed_claims": [],
+    "background_context": "দ্বিপক্ষীয় কার্গো শিপিং চুক্তি সাধারণত পরিবহন সময়, মধ্যস্বত্বভোগী ব্যয় ও লজিস্টিকস জটিলতা কমাতে করা হয়।",
+    "categories": [
+     "foreign_policy_geopolitics",
+     "economy"
+    ],
+    "criteria": {
+     "factual_density": 5.0,
+     "novelty": 8.0,
+     "significance": 6.0,
+     "syllabus_relevance": 8.0,
+     "written_potential": 6.0
+    },
+    "exam_focus": "prelims",
+    "headline_bn": "বাংলাদেশ–মালদ্বীপ সরাসরি কার্গো শিপিং চালুর চুক্তি",
+    "institutions": [
+     "বাংলাদেশ",
+     "মালদ্বীপ"
+    ],
+    "key_facts": [
+     {
+      "evidence": "Bangladesh and the Maldives signed an MoU for direct cargo shipping to cut transit time and costs",
+      "fact": "বাংলাদেশ ও মালদ্বীপ সরাসরি কার্গো শিপিং শুরু করার জন্য একটি সমঝোতা স্মারক (MoU) স্বাক্ষর করেছে, যাতে সময় ও খরচ কমে।",
+      "kind": "law_policy",
+      "prelims": false
+     },
+     {
+      "evidence": "boost exports without transshipment",
+      "fact": "এই কার্গো শিপিং ব্যবস্থায় ট্রান্সশিপমেন্ট ছাড়াই রপ্তানি বাড়ানোর লক্ষ্য রয়েছে।",
+      "kind": "law_policy",
+      "prelims": false
+     },
+     {
+      "evidence": "bolstering Indian Ocean maritime connectivity",
+      "fact": "চুক্তিটি ভারত মহাসাগরীয় সামুদ্রিক সংযোগ জোরদার করার সঙ্গে যুক্ত।",
+      "kind": "other",
+      "prelims": false
+     }
+    ],
+    "likely_question": "বাংলাদেশের বৈদেশিক বাণিজ্য ও আঞ্চলিক সংযোগ বৃদ্ধিতে সরাসরি কার্গো শিপিং চুক্তির গুরুত্ব বিশ্লেষণ করুন।",
+    "mode": "full",
+    "restated_dropped": 0,
+    "score": 66.0,
+    "syllabus_label": "বাংলাদেশের দ্বিপক্ষীয় সম্পর্ক, সফর ও চুক্তি",
+    "syllabus_topic": "fp_bilateral",
+    "unsupported_dropped": 0,
+    "what_happened": "বাংলাদেশ ও মালদ্বীপ সরাসরি কার্গো শিপিং চালুর জন্য একটি সমঝোতা স্মারক (MoU) স্বাক্ষর করেছে। এই ব্যবস্থায় ট্রান্সশিপমেন্ট ছাড়াই পণ্য পরিবহন হবে, ফলে সময় ও খরচ কমার পাশাপাশি রপ্তানি এবং ভারত মহাসাগরীয় সামুদ্রিক সংযোগ জোরদার হওয়ার কথা বলা হয়েছে।",
+    "whats_new": "",
+    "why_it_matters": "এটি দ্বিপক্ষীয় সম্পর্ক ও বাণিজ্য সহজীকরণের একটি গুরুত্বপূর্ণ উদাহরণ, যা পররাষ্ট্রনীতি ও আন্তর্জাতিক বাণিজ্য—দুই ক্ষেত্রেই প্রাসঙ্গিক। বাংলাদেশের জন্য সমুদ্রপথে সংযোগ, রপ্তানি প্রবাহ এবং লজিস্টিকস ব্যবস্থাপনা বোঝার ক্ষেত্রে এটি গুরুত্বপূর্ণ।",
+    "written_points": [
+     "ট্রান্সশিপমেন্ট ছাড়া সরাসরি কার্গো পরিবহন লজিস্টিকস ব্যয় কমাতে পারে এবং রপ্তানি বাণিজ্যে গতি আনতে পারে।",
+     "বাংলাদেশের জন্য ভারত মহাসাগরীয় সামুদ্রিক সংযোগ বাড়ানো আঞ্চলিক বাণিজ্য ও নৌপরিবহন কূটনীতিতে সহায়ক হতে পারে।",
+     "দ্বিপক্ষীয় বাণিজ্য চুক্তি শুধু বাজার সম্প্রসারণ নয়, পরিবহন অবকাঠামো ও বন্দর-সংযোগ উন্নয়নের সঙ্গেও যুক্ত।"
+    ]
+   },
    "article_ids": [
+    "a_665bcbfba286681c",
     "a_87c5a0bdcd780d75"
    ],
-   "attempts": 0,
+   "attempts": 1,
    "created_at": "2026-12-15T08:28:43+00:00",
    "event_id": "ev_d94c73b3e8fd",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "select",
+    "development_kind": "agreement_signed",
+    "exam_focus": "both",
+    "exam_hook": "Bangladesh and the Maldives signed a deal to start direct cargo shipping.",
+    "priority": 8.0,
+    "rationale": "Same bilateral agreement as another outlet, with a clear new development worth studying.",
+    "story_type": "diplomacy",
+    "topic": "fp_bilateral"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "analysed",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_d9951f3081fe": {
    "analysis": null,
@@ -89877,25 +92285,22 @@
    "event_id": "ev_dc89dfff634e",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "science_technology"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A conference-opening comment on AI risks, with no decisive policy outcome or Bangladesh-specific syllabus fit.",
+    "story_type": "speculation",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T19:09:18+00:00"
-  },
-  "ev_dca691e66ce4": {
-   "analysis": null,
-   "article_ids": [
-    "a_035fcbc6932f1581"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-15T21:11:35+00:00",
-   "event_id": "ev_dca691e66ce4",
-   "included_in": null,
-   "last_error": null,
-   "screening": null,
-   "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_dcbcc58e0bca": {
    "analysed_at": "2026-12-05T01:15:58+00:00",
@@ -90760,10 +93165,22 @@
    "event_id": "ev_e18641808344",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 1.0,
+    "rationale": "A coal-mine blast is an accident incident, not a policy or durable exam fact.",
+    "story_type": "crime_accident",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T23:13:52+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_e1d958eed154": {
    "analysed_at": "2026-12-10T01:15:47+00:00",
@@ -91875,25 +94292,22 @@
    "event_id": "ev_e7a266493030",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "economy"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A single bank's marketing MoU is corporate commercial news, not a sector-wide policy change.",
+    "story_type": "corporate_commercial",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
-  },
-  "ev_e7d033e4cbd0": {
-   "analysis": null,
-   "article_ids": [
-    "a_665bcbfba286681c"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-15T13:51:06+00:00",
-   "event_id": "ev_e7d033e4cbd0",
-   "included_in": null,
-   "last_error": null,
-   "screening": null,
-   "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_e7da2335257d": {
    "analysis": null,
@@ -92092,10 +94506,22 @@
    "event_id": "ev_e91422c6de98",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "science_technology"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A meteor shower viewing guide is a feature/explainer, not a substantive development.",
+    "story_type": "feature",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T17:07:03+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_e94e8e1f7200": {
    "analysed_at": "2026-12-10T01:15:47+00:00",
@@ -92582,10 +95008,22 @@
    "event_id": "ev_ec400f482e66",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 1.0,
+    "rationale": "This is an individual criminal sentence, not a landmark constitutional or policy judgment.",
+    "story_type": "court_case_individual",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_ec538cce6d34": {
    "analysis": null,
@@ -93296,19 +95734,109 @@
    "updated_at": "2026-12-11T01:15:56+00:00"
   },
   "ev_f1cdd029761f": {
-   "analysis": null,
+   "analysed_at": "2026-12-16T01:16:02+00:00",
+   "analysis": {
+    "analysed_article_id": "a_a58105a12d83b32a",
+    "attributed_claims": [],
+    "background_context": "একনেক বাংলাদেশের প্রধান উন্নয়ন পরিকল্পনা অনুমোদনকারী সংস্থা। সাধারণত এটি বড় অবকাঠামো, সামাজিক খাত এবং সরকারি বিনিয়োগ প্রকল্প পর্যালোচনা করে।",
+    "categories": [
+     "bangladesh_affairs",
+     "economy"
+    ],
+    "criteria": {
+     "factual_density": 8.0,
+     "novelty": 8.0,
+     "significance": 7.0,
+     "syllabus_relevance": 9.0,
+     "written_potential": 8.0
+    },
+    "exam_focus": "both",
+    "headline_bn": "২১টি উন্নয়ন প্রকল্পে ৫৩,৫২৫ কোটি টাকা অনুমোদন",
+    "institutions": [
+     "এক্সিকিউটিভ কমিটি অব দ্য ন্যাশনাল ইকোনমিক কাউন্সিল (একনেক)",
+     "পরিকল্পনা মন্ত্রণালয়"
+    ],
+    "key_facts": [
+     {
+      "evidence": "\"The government has approved 21 development projects at an estimated cost of Tk 53,525 crore.\"",
+      "fact": "সরকার ৫৩,৫২৫ কোটি টাকা প্রাক্কলিত ব্যয়ে ২১টি উন্নয়ন প্রকল্প অনুমোদন করেছে।",
+      "kind": "number",
+      "prelims": true
+     },
+     {
+      "evidence": "\"The Executive Committee of the National Economic Council (Ecnec) approved them\"",
+      "fact": "কার্যনির্বাহী কমিটি জাতীয় অর্থনৈতিক পরিষদের (একনেক) অনুমোদন দিয়েছে।",
+      "kind": "institution",
+      "prelims": true
+     },
+     {
+      "evidence": "\"Tk 24,443 crore will come from the government's own funds\"",
+      "fact": "মোট ব্যয়ের মধ্যে ২৪,৪৪৩ কোটি টাকা সরকারের নিজস্ব তহবিল থেকে আসবে।",
+      "kind": "number",
+      "prelims": true
+     },
+     {
+      "evidence": "\"Tk 27,606 crore from project loans\"",
+      "fact": "মোট ব্যয়ের মধ্যে ২৭,৬০৬ কোটি টাকা প্রকল্প ঋণ থেকে আসবে।",
+      "kind": "number",
+      "prelims": false
+     },
+     {
+      "evidence": "\"the remaining Tk 1,475 crore from the concerned organisations' own funds\"",
+      "fact": "মোট ব্যয়ের মধ্যে ১,৪৭৫ কোটি টাকা সংশ্লিষ্ট সংস্থার নিজস্ব তহবিল থেকে আসবে।",
+      "kind": "number",
+      "prelims": false
+     }
+    ],
+    "likely_question": "উন্নয়ন প্রকল্প অনুমোদন, একনেকের ভূমিকা এবং জাতীয় অবকাঠামো উন্নয়নে এর প্রভাব বিশ্লেষণ করুন।",
+    "mode": "full",
+    "restated_dropped": 0,
+    "score": 80.5,
+    "static_gk": [
+     {
+      "answer": "জাতীয় অর্থনৈতিক পরিষদের নির্বাহী কমিটি",
+      "answer_en": "Executive Committee of the National Economic Council",
+      "kind": "institution",
+      "question": "একনেকের পূর্ণরূপ কী?",
+      "statement": "একনেক হলো জাতীয় অর্থনৈতিক পরিষদের নির্বাহী কমিটি।"
+     }
+    ],
+    "syllabus_label": "মেগা প্রকল্প, যোগাযোগ ও উন্নয়ন প্রকল্প",
+    "syllabus_topic": "bd_infrastructure",
+    "unsupported_dropped": 2,
+    "what_happened": "সরকার ৫৩,৫২৫ কোটি টাকা প্রাক্কলিত ব্যয়ে ২১টি উন্নয়ন প্রকল্প অনুমোদন করেছে। পরিকল্পনা মন্ত্রণালয়ের প্রেস বিজ্ঞপ্তি অনুযায়ী একনেক বৈঠকে এ অনুমোদন দেওয়া হয়।",
+    "whats_new": "",
+    "why_it_matters": "এটি পরিকল্পনা, উন্নয়ন ব্যয় এবং অবকাঠামো বাস্তবায়ন সম্পর্কে গুরুত্বপূর্ণ। একনেক, প্রকল্প অর্থায়ন এবং বিভিন্ন মন্ত্রণালয়ের প্রকল্প বণ্টন—এসব বিষয়ে বিসিএস-এ প্রশ্ন করা যায়।",
+    "written_points": [
+     "একনেক অনুমোদন উন্নয়ন প্রকল্প বাস্তবায়ন ও সরকারি ব্যয়ের অগ্রাধিকার নির্ধারণে গুরুত্বপূর্ণ ভূমিকা রাখে।",
+     "সরকারি অর্থ, প্রকল্প ঋণ এবং সংস্থার নিজস্ব তহবিলের সমন্বয় উন্নয়ন অর্থায়নের কাঠামো বোঝায়।",
+     "বাংলাদেশে অবকাঠামো, শিক্ষা, বিদ্যুৎ, সড়ক ও স্থানীয় সরকার খাতে সমন্বিত উন্নয়ন পরিকল্পনা প্রশাসনিক সক্ষমতার সঙ্গে যুক্ত।"
+    ]
+   },
    "article_ids": [
     "a_a58105a12d83b32a"
    ],
-   "attempts": 0,
+   "attempts": 1,
    "created_at": "2026-12-15T13:51:06+00:00",
    "event_id": "ev_f1cdd029761f",
-   "included_in": null,
+   "included_in": "2026-12-16",
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "bangladesh_affairs"
+    ],
+    "decision": "select",
+    "development_kind": "decision",
+    "exam_focus": "both",
+    "exam_hook": "The government approved 21 projects worth Tk 53,525 crore.",
+    "priority": 8.0,
+    "rationale": "A cabinet/ECNEC-style project approval is a standard prelims and written fact.",
+    "story_type": "development_project",
+    "topic": "bd_infrastructure"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "included",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_f1e3facbc1fa": {
    "analysis": null,
@@ -93539,10 +96067,22 @@
    "event_id": "ev_f2b006f2323d",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "economy"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "The item appears to be a procedural accounting rule, but the available text is too thin to treat as a clear substantive development.",
+    "story_type": "policy_decision",
+    "topic": "bd_trade_industry"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T17:07:03+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_f2f87eb7ff1d": {
    "analysis": null,
@@ -93690,10 +96230,22 @@
    "event_id": "ev_f3d4c5c216fd",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "environment_climate"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 1.0,
+    "rationale": "A single foreign mine accident is a daily incident, not a substantive syllabus item.",
+    "story_type": "environment_disaster",
+    "topic": "env_disaster"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_f402a7091198": {
    "analysis": null,
@@ -94132,10 +96684,22 @@
    "event_id": "ev_f73ea9c40616",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "science_technology"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "Animal-study health research is not yet a durable policy or clinical breakthrough for exam use.",
+    "story_type": "other_low_value",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_f79c8c6cbc81": {
    "analysed_at": "2026-12-09T01:15:48+00:00",
@@ -94437,10 +97001,22 @@
    "event_id": "ev_f8c65d4d343c",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "science_technology"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A how-to explainer on earning from YouTube, with no policy or official development.",
+    "story_type": "feature",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T13:51:06+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_f92de52024a5": {
    "analysis": null,
@@ -94452,10 +97028,22 @@
    "event_id": "ev_f92de52024a5",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "bangladesh_affairs"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "A political attack/remark with no durable administrative or legal development.",
+    "story_type": "party_politics",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_f96dbaeb64c9": {
    "analysis": null,
@@ -95246,10 +97834,22 @@
    "event_id": "ev_fc6fb11b5fa9",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 0.0,
+    "rationale": "This is a news roundup mixing local and foreign snippets, not a single substantive event.",
+    "story_type": "foreign_domestic_minor",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_fc7011569900": {
    "analysis": null,
@@ -95261,10 +97861,22 @@
    "event_id": "ev_fc7011569900",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "environment_climate"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 1.0,
+    "rationale": "A death notice for an individual, even a prominent one, is not a syllabus development unless tied to an award or institution.",
+    "story_type": "foreign_domestic_minor",
+    "topic": null
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T08:28:43+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_fc96b533000e": {
    "analysis": null,
@@ -95696,10 +98308,22 @@
    "event_id": "ev_feb114d0f967",
    "included_in": null,
    "last_error": null,
-   "screening": null,
+   "screening": {
+    "categories": [
+     "foreign_policy_geopolitics"
+    ],
+    "decision": "reject",
+    "development_kind": "",
+    "exam_focus": "none",
+    "exam_hook": "",
+    "priority": 1.0,
+    "rationale": "A foreign-country diplomatic break is not a major policy development for BPSC purposes here.",
+    "story_type": "diplomacy",
+    "topic": "int_major_powers"
+   },
    "screening_attempts": 0,
-   "status": "new",
-   "updated_at": "2026-12-15T21:11:35+00:00"
+   "status": "rejected",
+   "updated_at": "2026-12-16T01:16:02+00:00"
   },
   "ev_feb6b9751ce3": {
    "analysis": null,
@@ -95887,7 +98511,7 @@
    "updated_at": "2026-12-07T01:15:48+00:00"
   }
  },
- "last_successful_edition": "2026-12-15",
+ "last_successful_edition": "2026-12-16",
  "mcq_history": [
   {
    "date": "2026-12-05",
@@ -95990,6 +98614,19 @@
    "a": "seoul",
    "date": "2026-12-15",
    "q": "দক্ষিণ কোরিয়ার রাজধানী কোনটি"
+  },
+  {
+   "a": "executivecommitteeofthenationaleconomiccouncil",
+   "date": "2026-12-16",
+   "q": "একনেকের পূর্ণরূপ কী"
+  },
+  {
+   "date": "2026-12-16",
+   "f": "বন্য প্রাণী (সংরক্ষণ ও নিরাপত্তা) আইন-2026 এ অভয়ারণ্য ও জাতীয় উদ্যানে অননুমোদিত প্রবেশ, শিকার, গাছ কাটা, ময়লা ফেলা এবং ক্ষতিকর কার্যক্রম নিষিদ্ধ বলা হয়েছে।"
+  },
+  {
+   "date": "2026-12-16",
+   "f": "জাতীয় রাজস্ব বোর্ড (এনবিআর) বর্জ্য-থেকে-বিদ্যুৎ প্ল্যান্টের যন্ত্রপাতি ও নির্মাণসামগ্রী আমদানিতে সব শুল্ক ও কর তিন বছরের জন্য মওকুফ করেছে।"
   }
  ],
  "notes": [],
@@ -100601,6 +103238,34 @@
    "k": "poll",
    "n": 0
   },
+  "6127491139529343607": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 6,
+   "k": "quiz",
+   "n": 0
+  },
+  "6127491139529343608": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 7,
+   "k": "quiz",
+   "n": 0
+  },
+  "6127491139529343609": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 8,
+   "k": "quiz",
+   "n": 0
+  },
+  "6127491139529343610": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 9,
+   "k": "poll",
+   "n": 0
+  },
   "6127541863093109678": {
    "c": [],
    "e": "2026-12-15",
@@ -100621,94 +103286,296 @@
    "i": 8,
    "k": "poll",
    "n": 0
+  },
+  "6127693076006699984": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 6,
+   "k": "quiz",
+   "n": 0
+  },
+  "6127693076006699985": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 7,
+   "k": "quiz",
+   "n": 0
+  },
+  "6127693076006699986": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 8,
+   "k": "quiz",
+   "n": 0
+  },
+  "6127693076006699987": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 9,
+   "k": "poll",
+   "n": 0
+  },
+  "6129446161397843133": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 6,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129446161397843134": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 7,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129446161397843135": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 8,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129446161397843136": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 9,
+   "k": "poll",
+   "n": 0
+  },
+  "6129494110412735172": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 6,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129494110412735173": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 7,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129494110412735174": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 8,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129494110412735175": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 9,
+   "k": "poll",
+   "n": 0
+  },
+  "6129519150072071402": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 6,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129519150072071403": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 7,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129519150072071404": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 8,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129519150072071405": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 9,
+   "k": "poll",
+   "n": 0
+  },
+  "6129520185159189373": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 6,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129520185159189374": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 7,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129520185159189375": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 8,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129520185159189376": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 9,
+   "k": "poll",
+   "n": 0
+  },
+  "6129553329421812676": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 6,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129553329421812677": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 7,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129553329421812678": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 8,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129553329421812679": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 9,
+   "k": "poll",
+   "n": 0
+  },
+  "6129635191498474639": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 6,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129635191498474640": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 7,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129635191498474641": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 8,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129635191498474642": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 9,
+   "k": "poll",
+   "n": 0
+  },
+  "6129733344386089541": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 6,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129733344386089542": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 7,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129733344386089543": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 8,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129733344386089544": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 9,
+   "k": "poll",
+   "n": 0
+  },
+  "6129766286785250615": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 6,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129766286785250616": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 7,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129766286785250617": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 8,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129766286785250618": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 9,
+   "k": "poll",
+   "n": 0
+  },
+  "6129793662906794959": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 6,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129793662906794960": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 7,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129793662906794961": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 8,
+   "k": "quiz",
+   "n": 0
+  },
+  "6129793662906794962": {
+   "c": [],
+   "e": "2026-12-16",
+   "i": 9,
+   "k": "poll",
+   "n": 0
   }
  },
  "private": {
   "active": 10,
   "file": "state.private.enc",
-  "sha256": "a468f8121a33b463329981fcb347c6199da259b815a79ec4e4973914e40b85d3",
+  "sha256": "8a294dee98788e7ba1512cf7af6b75a3020e1d27aa1a0debb01f3bcb259acb93",
   "subscribers": 12,
   "v": 1
  },
  "runs": [
-  {
-   "dry_run": false,
-   "edition_date": "2026-12-05",
-   "errors": [],
-   "estimated_cost_usd": 0.127,
-   "finished_at": "2026-12-05T01:20:02+00:00",
-   "llm_calls": 18,
-   "llm_usage": {
-    "gemini": {
-     "cached_input_tokens": 0,
-     "calls_incl_retries": 4,
-     "input_tokens": 1538,
-     "output_tokens": 997,
-     "requests": 3,
-     "tasks": {
-      "mcq_check": 1,
-      "static_gk_check": 2
-     }
-    },
-    "openai": {
-     "cached_input_tokens": 36480,
-     "calls_incl_retries": 14,
-     "input_tokens": 89069,
-     "output_tokens": 18844,
-     "requests": 14,
-     "tasks": {
-      "analysis": 8,
-      "mcq": 1,
-      "screening": 3,
-      "static_gk": 2
-     }
-    }
-   },
-   "manual": false,
-   "mcqs": 1,
-   "outcome": "prepared",
-   "partial": false,
-   "prefiltered": 3,
-   "providers_disabled": {},
-   "run_id": "085a3b2065",
-   "started_at": "2026-12-05T01:15:58+00:00",
-   "stories": 3
-  },
-  {
-   "dry_run": false,
-   "edition_date": "2026-12-05",
-   "errors": [],
-   "estimated_cost_usd": 0.0,
-   "finished_at": "2026-12-05T02:00:23+00:00",
-   "llm_calls": 0,
-   "llm_usage": {
-    "gemini": {
-     "cached_input_tokens": 0,
-     "calls_incl_retries": 0,
-     "input_tokens": 0,
-     "output_tokens": 0,
-     "requests": 0,
-     "tasks": {}
-    },
-    "openai": {
-     "cached_input_tokens": 0,
-     "calls_incl_retries": 0,
-     "input_tokens": 0,
-     "output_tokens": 0,
-     "requests": 0,
-     "tasks": {}
-    }
-   },
-   "manual": false,
-   "mcqs": 1,
-   "outcome": "delivered",
-   "partial": false,
-   "prefiltered": 0,
-   "providers_disabled": {},
-   "run_id": "6baa99329a",
-   "started_at": "2026-12-05T02:00:01+00:00",
-   "stories": 3
-  },
   {
    "dry_run": false,
    "edition_date": "2026-12-05",
@@ -101772,18 +104639,89 @@
    "run_id": "f19346472e",
    "started_at": "2026-12-15T02:00:01+00:00",
    "stories": 6
+  },
+  {
+   "dry_run": false,
+   "edition_date": "2026-12-16",
+   "errors": [],
+   "estimated_cost_usd": 0.2087,
+   "finished_at": "2026-12-16T01:28:21+00:00",
+   "llm_calls": 31,
+   "llm_usage": {
+    "gemini": {
+     "cached_input_tokens": 0,
+     "calls_incl_retries": 9,
+     "input_tokens": 3296,
+     "output_tokens": 9865,
+     "requests": 4,
+     "tasks": {
+      "mcq_check": 1,
+      "static_gk_audit": 1,
+      "static_gk_check": 2
+     }
+    },
+    "openai": {
+     "cached_input_tokens": 57984,
+     "calls_incl_retries": 22,
+     "input_tokens": 143632,
+     "output_tokens": 31130,
+     "requests": 22,
+     "tasks": {
+      "analysis": 15,
+      "mcq": 1,
+      "screening": 4,
+      "static_gk": 2
+     }
+    }
+   },
+   "manual": false,
+   "mcqs": 3,
+   "outcome": "prepared",
+   "partial": false,
+   "prefiltered": 5,
+   "providers_disabled": {},
+   "run_id": "edd344e893",
+   "started_at": "2026-12-16T01:16:02+00:00",
+   "stories": 6
+  },
+  {
+   "dry_run": false,
+   "edition_date": "2026-12-16",
+   "errors": [],
+   "estimated_cost_usd": 0.0,
+   "finished_at": "2026-12-16T02:00:19+00:00",
+   "llm_calls": 0,
+   "llm_usage": {
+    "gemini": {
+     "cached_input_tokens": 0,
+     "calls_incl_retries": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "requests": 0,
+     "tasks": {}
+    },
+    "openai": {
+     "cached_input_tokens": 0,
+     "calls_incl_retries": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "requests": 0,
+     "tasks": {}
+    }
+   },
+   "manual": false,
+   "mcqs": 3,
+   "outcome": "delivered",
+   "partial": false,
+   "prefiltered": 0,
+   "providers_disabled": {},
+   "run_id": "7ce002d924",
+   "started_at": "2026-12-16T02:00:01+00:00",
+   "stories": 6
   }
  ],
  "schedule": {
   "days": {
-   "2026-12-05": {
-    "lag_minutes": [
-     397
-    ],
-    "last_job_status": "success",
-    "last_run_at": "2026-12-05T02:01:22+00:00",
-    "runs": 2
-   },
    "2026-12-06": {
     "lag_minutes": [
      314
@@ -101854,6 +104792,11 @@
     "last_job_status": "success",
     "last_run_at": "2026-12-15T02:00:20+00:00",
     "runs": 1
+   },
+   "2026-12-16": {
+    "last_job_status": "success",
+    "last_run_at": "2026-12-16T02:00:19+00:00",
+    "runs": 1
    }
   }
  },
@@ -101861,65 +104804,65 @@
  "source_health": {
   "bbc_bangla": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-15T23:13:52+00:00",
+   "last_attempt": "2026-12-16T01:16:02+00:00",
    "last_item_count": 13,
-   "last_success": "2026-12-15T23:13:52+00:00",
+   "last_success": "2026-12-16T01:16:02+00:00",
    "last_warnings": []
   },
   "bbc_science": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-15T23:13:52+00:00",
+   "last_attempt": "2026-12-16T01:16:02+00:00",
    "last_item_count": 30,
-   "last_success": "2026-12-15T23:13:52+00:00",
+   "last_success": "2026-12-16T01:16:02+00:00",
    "last_warnings": []
   },
   "dailystar_bangladesh": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-15T23:13:52+00:00",
+   "last_attempt": "2026-12-16T01:16:02+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-15T23:13:52+00:00",
+   "last_success": "2026-12-16T01:16:02+00:00",
    "last_warnings": []
   },
   "dailystar_business": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-15T23:13:52+00:00",
+   "last_attempt": "2026-12-16T01:16:02+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-15T23:13:52+00:00",
+   "last_success": "2026-12-16T01:16:02+00:00",
    "last_warnings": []
   },
   "dailystar_environment": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-15T23:13:52+00:00",
+   "last_attempt": "2026-12-16T01:16:02+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-15T23:13:52+00:00",
+   "last_success": "2026-12-16T01:16:02+00:00",
    "last_warnings": []
   },
   "dailystar_world": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-15T23:13:52+00:00",
+   "last_attempt": "2026-12-16T01:16:02+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-15T23:13:52+00:00",
+   "last_success": "2026-12-16T01:16:02+00:00",
    "last_warnings": []
   },
   "prothomalo": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-15T23:13:52+00:00",
-   "last_item_count": 9,
-   "last_success": "2026-12-15T23:13:52+00:00",
+   "last_attempt": "2026-12-16T01:16:02+00:00",
+   "last_item_count": 8,
+   "last_success": "2026-12-16T01:16:02+00:00",
    "last_warnings": []
   },
   "sciencedaily": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-15T23:13:52+00:00",
+   "last_attempt": "2026-12-16T01:16:02+00:00",
    "last_item_count": 40,
-   "last_success": "2026-12-15T23:13:52+00:00",
+   "last_success": "2026-12-16T01:16:02+00:00",
    "last_warnings": []
   },
   "un_news_all": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-15T23:13:52+00:00",
+   "last_attempt": "2026-12-16T01:16:02+00:00",
    "last_item_count": 30,
-   "last_success": "2026-12-15T23:13:52+00:00",
+   "last_success": "2026-12-16T01:16:02+00:00",
    "last_warnings": []
   }
  },
@@ -101927,5 +104870,5 @@
  "telegram": {
   "last_update_id": 894171939
  },
- "updated_at": "2026-12-15T23:13:57+00:00"
+ "updated_at": "2026-12-16T02:00:19+00:00"
 }
