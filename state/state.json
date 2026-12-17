@@ -100106,41 +100106,6 @@
    "edition_date": "2026-12-06",
    "errors": [],
    "estimated_cost_usd": 0.0,
-   "finished_at": "2026-12-06T02:00:25+00:00",
-   "llm_calls": 0,
-   "llm_usage": {
-    "gemini": {
-     "cached_input_tokens": 0,
-     "calls_incl_retries": 0,
-     "input_tokens": 0,
-     "output_tokens": 0,
-     "requests": 0,
-     "tasks": {}
-    },
-    "openai": {
-     "cached_input_tokens": 0,
-     "calls_incl_retries": 0,
-     "input_tokens": 0,
-     "output_tokens": 0,
-     "requests": 0,
-     "tasks": {}
-    }
-   },
-   "manual": false,
-   "mcqs": 2,
-   "outcome": "delivered",
-   "partial": false,
-   "prefiltered": 0,
-   "providers_disabled": {},
-   "run_id": "101854b9c9",
-   "started_at": "2026-12-06T02:00:01+00:00",
-   "stories": 2
-  },
-  {
-   "dry_run": false,
-   "edition_date": "2026-12-06",
-   "errors": [],
-   "estimated_cost_usd": 0.0,
    "finished_at": "2026-12-06T02:01:18+00:00",
    "llm_calls": 0,
    "llm_usage": {
@@ -101243,6 +101208,41 @@
    "run_id": "6f463cff5a",
    "started_at": "2026-12-17T02:00:01+00:00",
    "stories": 4
+  },
+  {
+   "dry_run": false,
+   "edition_date": "2026-12-17",
+   "errors": [],
+   "estimated_cost_usd": 0.0,
+   "finished_at": "2026-12-17T02:01:08+00:00",
+   "llm_calls": 0,
+   "llm_usage": {
+    "gemini": {
+     "cached_input_tokens": 0,
+     "calls_incl_retries": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "requests": 0,
+     "tasks": {}
+    },
+    "openai": {
+     "cached_input_tokens": 0,
+     "calls_incl_retries": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "requests": 0,
+     "tasks": {}
+    }
+   },
+   "manual": false,
+   "mcqs": 0,
+   "outcome": "already_delivered",
+   "partial": false,
+   "prefiltered": 0,
+   "providers_disabled": {},
+   "run_id": "1a3da58ad9",
+   "started_at": "2026-12-17T02:01:08+00:00",
+   "stories": 4
   }
  ],
  "schedule": {
@@ -101316,9 +101316,12 @@
     "runs": 1
    },
    "2026-12-17": {
+    "lag_minutes": [
+     256
+    ],
     "last_job_status": "success",
-    "last_run_at": "2026-12-17T02:00:15+00:00",
-    "runs": 1
+    "last_run_at": "2026-12-17T02:01:08+00:00",
+    "runs": 2
    }
   }
  },
@@ -101392,5 +101395,5 @@
  "telegram": {
   "last_update_id": 894171940
  },
- "updated_at": "2026-12-17T02:00:14+00:00"
+ "updated_at": "2026-12-17T02:01:08+00:00"
 }
