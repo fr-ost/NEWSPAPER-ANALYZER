@@ -1096,22 +1096,6 @@
    "title": "শেখ হাসিনার ফেরার ঘোষণা ঘিরে বাংলাদেশ-ভারত সীমান্তে কী পরিস্থিতি?",
    "url": "https://www.bbc.com/bengali/articles/cw5y138p19klo?at_medium=RSS&at_campaign=rss"
   },
-  "a_06b7fa4e9d8dc124": {
-   "canonical_url": "https://bbc.co.uk/news/articles/cmrrgn7k29wdo?at_campaign=rss&at_medium=RSS",
-   "content_hash": "62c8c782000faf37",
-   "date_status": "ok",
-   "event_id": "ev_4110f1f26eb5",
-   "excerpt": "The Nvidia boss faces an intense grilling from US lawmakers over AI chip smuggling, his extramarital affair with an alleged Chinese spy, and national security concerns.",
-   "extraction": null,
-   "id": "a_06b7fa4e9d8dc124",
-   "language": "en",
-   "published_at": "2026-12-03T21:12:19+00:00",
-   "retrieved_at": "2026-12-03T21:14:39+00:00",
-   "source_id": "bbc_technology",
-   "source_name": "BBC News — Technology",
-   "title": "Jensen Huang says AI chips were smuggled into China in bruising Senate hearing",
-   "url": "https://www.bbc.co.uk/news/articles/cmrrgn7k29wdo?at_medium=RSS&at_campaign=rss"
-  },
   "a_06c78bb6fa4954df": {
    "canonical_url": "https://thedailystar.net/news/bangladesh/news/playing-through-periods-4339941",
    "content_hash": "4700dee7e7d06c23",
@@ -5536,6 +5520,22 @@
    "title": "আইজেনকটের ৯ মন্ত্রী পার্লামেন্ট সদস্যপদ ছেড়েছেন নরওয়েজিয়ান আইনে, কী আছে এ আইনে",
    "url": "https://www.prothomalo.com/world/middle-east/4r7xy0vthd"
   },
+  "a_31c2de6bf16f6bf7": {
+   "canonical_url": "https://thedailystar.net/news/bangladesh/rights/news/role-ngos-promoting-rti-act-remains-limited-4363746",
+   "content_hash": "5a4a55960d83c1d3",
+   "date_status": "ok",
+   "event_id": "ev_86875c68d047",
+   "excerpt": "NGOs in Bangladesh need to strengthen compliance with the Right to Information (RTI) Act, 2009, within their organisations and play a more active role in raising public awareness about the law, speakers said at a workshop in Dhaka yesterday.",
+   "extraction": null,
+   "id": "a_31c2de6bf16f6bf7",
+   "language": "en",
+   "published_at": "2026-12-17T18:00:00+00:00",
+   "retrieved_at": "2026-12-17T23:14:32+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "Role of NGOs in promoting RTI Act remains limited",
+   "url": "https://www.thedailystar.net/news/bangladesh/rights/news/role-ngos-promoting-rti-act-remains-limited-4363746"
+  },
   "a_31c6096c9629286b": {
    "canonical_url": "https://thedailystar.net/news/crime-justice/news/hostage-talks-icrc-receives-knf-letter-seeking-mediation-4360371",
    "content_hash": "c45c2001dd7da88f",
@@ -5603,6 +5603,22 @@
    "source_name": "The Daily Star — Business",
    "title": "bKash tops most-loved brand list",
    "url": "https://www.thedailystar.net/business/economy/news/bkash-tops-most-loved-brand-list-4359166"
+  },
+  "a_326826afac919df3": {
+   "canonical_url": "https://thedailystar.net/news/bangladesh/news/protect-liberation-war-heritage-uphold-history-4363751",
+   "content_hash": "86ea62550f580177",
+   "date_status": "ok",
+   "event_id": "ev_188ab60210c0",
+   "excerpt": "Forty-one eminent citizens have urged the government to preserve Liberation War memorials, sculptures, historical sites and buildings impartially, free from political or group influence, to uphold the history and dignity of the 1971 war.",
+   "extraction": null,
+   "id": "a_326826afac919df3",
+   "language": "en",
+   "published_at": "2026-12-17T18:00:00+00:00",
+   "retrieved_at": "2026-12-17T23:14:32+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "Protect Liberation War heritage, uphold history",
+   "url": "https://www.thedailystar.net/news/bangladesh/news/protect-liberation-war-heritage-uphold-history-4363751"
   },
   "a_3282319500e6a8da": {
    "canonical_url": "https://prothomalo.com/world/usa/na9rbodqbu",
@@ -6031,6 +6047,22 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "গালিচায় মোদি পা রাখতেই ট্রাম্পের রসিকতা, ‘এটি নষ্ট হয়ে গেল’",
    "url": "https://www.prothomalo.com/world/usa/zakfywgu7v"
+  },
+  "a_3672ebd20c074689": {
+   "canonical_url": "https://thedailystar.net/news/crime-justice/news/22-extensions-later-no-headway-hadi-murder-probe-4363801",
+   "content_hash": "c75101cd67bb15fe",
+   "date_status": "ok",
+   "event_id": "ev_d0fb4710214b",
+   "excerpt": "A year after the killing of Inqilab Moncho convener Sharif Osman Bin Hadi, the Criminal Investigation Department has yet to complete its supplementary investigation.",
+   "extraction": null,
+   "id": "a_3672ebd20c074689",
+   "language": "en",
+   "published_at": "2026-12-17T18:00:00+00:00",
+   "retrieved_at": "2026-12-17T23:14:32+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "22 extensions later, no headway in Hadi murder probe",
+   "url": "https://www.thedailystar.net/news/crime-justice/news/22-extensions-later-no-headway-hadi-murder-probe-4363801"
   },
   "a_36a7938c4af7d723": {
    "canonical_url": "https://prothomalo.com/politics/vai98f446h",
@@ -6815,22 +6847,6 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "বিশ্বে এখন রেকর্ড ৩,৩০০ জন শতকোটিপতি, সবচেয়ে বেশি কোন দেশে",
    "url": "https://www.prothomalo.com/business/world-business/g3uqb0ynbg"
-  },
-  "a_3cf1085d557dbaa6": {
-   "canonical_url": "https://thedailystar.net/news/bangladesh/news/allied-forces-dominate-air-and-land-4339936",
-   "content_hash": "856569f5642a24ac",
-   "date_status": "ok",
-   "event_id": "ev_3006ce493f5f",
-   "excerpt": "December 4 marked a day when the allied forces began to dominate in the air and on land, as Pakistani forces lost their grip on Bangladesh.",
-   "extraction": null,
-   "id": "a_3cf1085d557dbaa6",
-   "language": "en",
-   "published_at": "2026-12-03T18:00:00+00:00",
-   "retrieved_at": "2026-12-03T21:14:39+00:00",
-   "source_id": "dailystar_bangladesh",
-   "source_name": "The Daily Star — Bangladesh",
-   "title": "Allied forces dominate air and land",
-   "url": "https://www.thedailystar.net/news/bangladesh/news/allied-forces-dominate-air-and-land-4339936"
   },
   "a_3d11ae5f088561c4": {
    "canonical_url": "https://thedailystar.net/news/world/south-asia/news/militant-attack-3-foreigners-among-8-killed-gold-mine-pakistan-4353541",
@@ -8128,6 +8144,22 @@
    "title": "UK accuses Russia of cyberattack on energy sector",
    "url": "https://www.thedailystar.net/news/world/news/uk-accuses-russia-cyberattack-energy-sector-4360646"
   },
+  "a_499aff3bec03e763": {
+   "canonical_url": "https://thedailystar.net/news/bangladesh/diplomacy/news/ksa-buried-executed-bangladeshis-4363811",
+   "content_hash": "04bec4abec822290",
+   "date_status": "ok",
+   "event_id": "ev_58cd578c82e8",
+   "excerpt": "Saudi Arabia has informed Bangladesh that it buried the bodies of two Bangladeshi migrant workers executed in Makkah on October 14, saying the Bangladesh embassy had not requested their handover.",
+   "extraction": null,
+   "id": "a_499aff3bec03e763",
+   "language": "en",
+   "published_at": "2026-12-17T18:00:00+00:00",
+   "retrieved_at": "2026-12-17T23:14:32+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "KSA buried executed Bangladeshis",
+   "url": "https://www.thedailystar.net/news/bangladesh/diplomacy/news/ksa-buried-executed-bangladeshis-4363811"
+  },
   "a_49b36ec38e46aed5": {
    "canonical_url": "https://kishoralo.com/comics/b52rdtlna9",
    "content_hash": "4808b9195d4a6898",
@@ -8467,22 +8499,6 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "তাঁরা ভাই-বোন, বাবা-মেয়ে, স্বামী-স্ত্রী, সবাই পড়তেন ভিকারুননিসা স্কুলে",
    "url": "https://www.prothomalo.com/bangladesh/ko1g7rk52j"
-  },
-  "a_4c732474e3ca46f3": {
-   "canonical_url": "https://prothomalo.com/bangladesh/ce61ldr86b",
-   "content_hash": "d44aeb53fe77c49d",
-   "date_status": "ok",
-   "event_id": "ev_994796a0d5d5",
-   "excerpt": "আগামী ১১ থেকে ১৯ ডিসেম্বর পর্যন্ত বিদেশ থেকে জাতিসংঘের কর্মকর্তাদের বাংলাদেশ সফরে না আসতে বলা হয়েছে।",
-   "extraction": null,
-   "id": "a_4c732474e3ca46f3",
-   "language": "bn",
-   "published_at": "2026-12-03T19:14:49+00:00",
-   "retrieved_at": "2026-12-03T21:14:39+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "বাংলাদেশে জাতিসংঘের ভ্রমণ সতর্কতা জারি",
-   "url": "https://www.prothomalo.com/bangladesh/ce61ldr86b"
   },
   "a_4ca036c8412b0daf": {
    "canonical_url": "https://thedailystar.net/news/world/news/g20-leaders-wrestle-over-ai-ahead-trump-xi-dinner-4361326",
@@ -11800,6 +11816,22 @@
    "title": "City Bank to raise Tk 1,200cr through green zero-coupon bonds",
    "url": "https://www.thedailystar.net/business/news/city-bank-raise-tk-1200cr-through-green-zero-coupon-bonds-4363111"
   },
+  "a_690ae7012fc31aef": {
+   "canonical_url": "https://thedailystar.net/news/bangladesh/news/international-migrants-day-hands-power-the-economy-being-forgotten-4363786",
+   "content_hash": "da2c0a2e27fae835",
+   "date_status": "ok",
+   "event_id": "ev_f7cd5bc7d05f",
+   "excerpt": "The growing contribution of millions of Bangladeshi migrant workers to the economy is well known, as are the stories of their struggles, both during the years away from loved ones and after their return.",
+   "extraction": null,
+   "id": "a_690ae7012fc31aef",
+   "language": "en",
+   "published_at": "2026-12-17T18:00:00+00:00",
+   "retrieved_at": "2026-12-17T23:14:32+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "International Migrants Day: Hands that power the economy being forgotten",
+   "url": "https://www.thedailystar.net/news/bangladesh/news/international-migrants-day-hands-power-the-economy-being-forgotten-4363786"
+  },
   "a_6929724b3ac5ea4f": {
    "canonical_url": "https://sciencedaily.com/releases/2026/12/261212222916.htm",
    "content_hash": "f0e06918b1134f3f",
@@ -11979,6 +12011,22 @@
    "source_name": "The Daily Star — Business",
    "title": "DSE clears Tk 512cr IPOs, ending two-year drought",
    "url": "https://www.thedailystar.net/business/economy/news/dse-clears-tk-512cr-ipos-ending-two-year-drought-4360156"
+  },
+  "a_6a1a95603db28876": {
+   "canonical_url": "https://thedailystar.net/news/crime-justice/news/9-hurt-al-activists-clash-police-bgb-shariatpur-4363806",
+   "content_hash": "ee577d4496843f57",
+   "date_status": "ok",
+   "event_id": "ev_7cdaa0be217b",
+   "excerpt": "A clash between the joint forces and activists of the Awami League, whose activities are currently banned, left at least three police personnel and six others injured in Shariatpur’s Zajira upazila yesterday.",
+   "extraction": null,
+   "id": "a_6a1a95603db28876",
+   "language": "en",
+   "published_at": "2026-12-17T18:00:00+00:00",
+   "retrieved_at": "2026-12-17T23:14:32+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "9 hurt as AL activists clash with police, BGB in Shariatpur",
+   "url": "https://www.thedailystar.net/news/crime-justice/news/9-hurt-al-activists-clash-police-bgb-shariatpur-4363806"
   },
   "a_6a751b5f7aff6663": {
    "canonical_url": "https://thedailystar.net/news/bangladesh/news/16-years-cht-council-case-stays-unresolved-4353076",
@@ -12952,22 +13000,6 @@
    "title": "November PMI signals economy's return to contraction amid labour unrest",
    "url": "https://www.thedailystar.net/business/news/november-pmi-signals-economys-return-contraction-amid-labour-unrest-4355661"
   },
-  "a_74fd18ce10fea3d0": {
-   "canonical_url": "https://science.nasa.gov/earth/pixels-parcels-managing-new-mexicos-water-with-landsat",
-   "content_hash": "69bef4c3ab544e71",
-   "date_status": "ok",
-   "event_id": "ev_92881be233da",
-   "excerpt": "When water is scarce, knowing exactly how it’s been used can make all the difference.",
-   "extraction": null,
-   "id": "a_74fd18ce10fea3d0",
-   "language": "en",
-   "published_at": "2026-12-03T19:27:00+00:00",
-   "retrieved_at": "2026-12-03T21:14:39+00:00",
-   "source_id": "nasa_news",
-   "source_name": "NASA — News Releases",
-   "title": "Pixels & Parcels – Managing New Mexico’s Water with Landsat",
-   "url": "https://science.nasa.gov/earth/pixels-parcels-managing-new-mexicos-water-with-landsat/"
-  },
   "a_751bc5966a334635": {
    "canonical_url": "https://prothomalo.com/business/p983sowcse",
    "content_hash": "b2f22004860ead7e",
@@ -13692,22 +13724,6 @@
    "title": "2 UN councils to discuss Rohingya crisis the same day",
    "url": "https://www.thedailystar.net/news/bangladesh/diplomacy/news/2-un-councils-discuss-rohingya-crisis-the-same-day-4353766"
   },
-  "a_7a44db41306749dc": {
-   "canonical_url": "https://thedailystar.net/news/bangladesh/news/investigate-post-august-5-harassment-students-teachers-4339766",
-   "content_hash": "4fa3c75a424ebebe",
-   "date_status": "ok",
-   "event_id": "ev_ecfa71bd6059",
-   "excerpt": "UN Special Rapporteur on the right to education Farida Shaheed yesterday called on the Bangladesh government to investigate allegations of violence, harassment and exclusion targeting students and educators in the aftermath of August 5, 2024.",
-   "extraction": null,
-   "id": "a_7a44db41306749dc",
-   "language": "en",
-   "published_at": "2026-12-03T18:00:00+00:00",
-   "retrieved_at": "2026-12-03T21:14:39+00:00",
-   "source_id": "dailystar_bangladesh",
-   "source_name": "The Daily Star — Bangladesh",
-   "title": "Investigate post-August 5 harassment of students, teachers",
-   "url": "https://www.thedailystar.net/news/bangladesh/news/investigate-post-august-5-harassment-students-teachers-4339766"
-  },
   "a_7aa344c61b92840f": {
    "canonical_url": "https://thedailystar.net/news/world/south-asia/news/bangladesh-india-hold-6th-joint-boundary-conference-new-delhi-4352751",
    "content_hash": "d6badcc9d22cc0c8",
@@ -14215,26 +14231,6 @@
    "source_name": "BBC News বাংলা",
    "title": "পাকিস্তান এক হিন্দু 'গুরুমাতা'র ছবি দিয়ে বিশেষ মুদ্রা প্রকাশ করল কেন?",
    "url": "https://www.bbc.com/bengali/articles/ckqx510g7x58o?at_medium=RSS&at_campaign=rss"
-  },
-  "a_7df4ca2d1494cf0f": {
-   "canonical_url": "https://prothomalo.com/bangladesh/it74xw1e65",
-   "content_hash": "a732d223df0547af",
-   "date_status": "ok",
-   "event_id": "ev_ce1187485bad",
-   "excerpt": "লিবিয়ার পূর্বাঞ্চলীয় সরকার বাংলাদেশি নাগরিকদের প্রবেশ নিষিদ্ধ করেছে। তবে প্রয়োজনীয় অনুমোদন সাপেক্ষে কূটনীতিক, তাঁদের পরিবার এবং চিকিৎসা ও শিক্ষা খাতের কর্মীরা ছাড় পাবেন।",
-   "extraction": {
-    "chars": 1347,
-    "reason": "",
-    "status": "ok"
-   },
-   "id": "a_7df4ca2d1494cf0f",
-   "language": "bn",
-   "published_at": "2026-12-03T20:41:33+00:00",
-   "retrieved_at": "2026-12-03T21:14:39+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "বাংলাদেশিদের প্রবেশে নিষেধাজ্ঞা দিল লিবিয়ার পূর্বাঞ্চলীয় সরকার (২)",
-   "url": "https://www.prothomalo.com/bangladesh/it74xw1e65"
   },
   "a_7e0e0ded72e8504f": {
    "canonical_url": "https://prothomalo.com/business/industry/hc2uom7rgt",
@@ -14808,6 +14804,22 @@
    "title": "ভারতের রাষ্ট্রীয় আগ্রাসন মোকাবিলায় সরকারের ব্যর্থতা গ্রহণযোগ্য নয়: অধিকার কমিটি",
    "url": "https://www.prothomalo.com/politics/at23wvi4x7"
   },
+  "a_84028efae5b424f3": {
+   "canonical_url": "https://thedailystar.net/news/bangladesh/news/integrated-rural-dev-must-remain-national-priority-says-president-4363776",
+   "content_hash": "bef7b013975940da",
+   "date_status": "ok",
+   "event_id": "ev_63e35115178c",
+   "excerpt": "President Mirza Fakhrul Islam Alamgir has called for an integrated approach to rural development, stressing the need to prioritise agricultural productivity, decent employment, women’s empowerment and access to essential services.",
+   "extraction": null,
+   "id": "a_84028efae5b424f3",
+   "language": "en",
+   "published_at": "2026-12-17T18:00:00+00:00",
+   "retrieved_at": "2026-12-17T23:14:32+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "Integrated rural dev must remain national priority - Says president",
+   "url": "https://www.thedailystar.net/news/bangladesh/news/integrated-rural-dev-must-remain-national-priority-says-president-4363776"
+  },
   "a_840893f9e15e2944": {
    "canonical_url": "https://prothomalo.com/bangladesh/dd9jmsg759",
    "content_hash": "312dc24560785615",
@@ -15083,6 +15095,22 @@
    "source_name": "The Daily Star — World",
    "title": "Malaysia starts second round of repatriations to Myanmar",
    "url": "https://www.thedailystar.net/news/world/news/malaysia-starts-second-round-repatriations-myanmar-4354596"
+  },
+  "a_8600dcc4455e0e0a": {
+   "canonical_url": "https://thedailystar.net/news/bangladesh/news/dhaka-delhi-discussing-pms-possible-visit-ganges-treaty-4363796",
+   "content_hash": "c536a557c1faa5ce",
+   "date_status": "ok",
+   "event_id": "ev_ac58db77ea4a",
+   "excerpt": "Bangladesh and India are discussing Prime Minister Tarique Rahman’s possible visit to New Delhi and the Ganges water-sharing treaty, which expired on December 12, State Minister for Foreign Affairs Humaiun Kobir said yesterday.",
+   "extraction": null,
+   "id": "a_8600dcc4455e0e0a",
+   "language": "en",
+   "published_at": "2026-12-17T18:00:00+00:00",
+   "retrieved_at": "2026-12-17T23:14:32+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "Dhaka, Delhi discussing PM’s possible visit, Ganges treaty",
+   "url": "https://www.thedailystar.net/news/bangladesh/news/dhaka-delhi-discussing-pms-possible-visit-ganges-treaty-4363796"
   },
   "a_86014d121ee929ce": {
    "canonical_url": "https://prothomalo.com/roundtable/wdt0lpc8kw",
@@ -15975,22 +16003,6 @@
    "source_name": "The Daily Star — Bangladesh",
    "title": "KNF Ambush: ‘Video clip’ of abducted BGB man surfaces",
    "url": "https://www.thedailystar.net/news/crime-justice/news/knf-ambush-video-clip-abducted-bgb-man-surfaces-4362921"
-  },
-  "a_8e73b443ab9a7aba": {
-   "canonical_url": "https://bbc.co.uk/news/videos/ckj05ny9en1go?at_campaign=rss&at_medium=RSS",
-   "content_hash": "645e2d55251d0441",
-   "date_status": "ok",
-   "event_id": "ev_bb8d22b05ed7",
-   "excerpt": "The Wallis Annenberg Wildlife Crossing near Los Angeles cost $114 million and took more than four years to complete.",
-   "extraction": null,
-   "id": "a_8e73b443ab9a7aba",
-   "language": "en",
-   "published_at": "2026-12-03T20:03:29+00:00",
-   "retrieved_at": "2026-12-03T21:14:39+00:00",
-   "source_id": "bbc_science",
-   "source_name": "BBC News — Science & Environment",
-   "title": "Watch: World's largest wildlife crossing opens in California",
-   "url": "https://www.bbc.co.uk/news/videos/ckj05ny9en1go?at_medium=RSS&at_campaign=rss"
   },
   "a_8f21469eee8a250e": {
    "canonical_url": "https://news.un.org/feed/view/en/story/2026/12/1169002",
@@ -21324,6 +21336,22 @@
    "title": "Two tankers on fire after hitting Hormuz mines",
    "url": "https://www.thedailystar.net/news/world/news/two-tankers-fire-after-hitting-hormuz-mines-4355251"
   },
+  "a_bfeb242b08c65115": {
+   "canonical_url": "https://thedailystar.net/news/bangladesh/news/star-journo-jamil-khan-gets-brac-migration-award-4363756",
+   "content_hash": "a9c04cd18f4d8683",
+   "date_status": "ok",
+   "event_id": "ev_93a6c113ca5d",
+   "excerpt": "Mohammad Jamil Khan, head of the crime desk at The Daily Star, has won third prize in the national daily category of BRAC’s 11th Migration Media Award.",
+   "extraction": null,
+   "id": "a_bfeb242b08c65115",
+   "language": "en",
+   "published_at": "2026-12-17T18:00:00+00:00",
+   "retrieved_at": "2026-12-17T23:14:32+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "Star journo Jamil Khan gets BRAC migration award",
+   "url": "https://www.thedailystar.net/news/bangladesh/news/star-journo-jamil-khan-gets-brac-migration-award-4363756"
+  },
   "a_c009f5469080ab26": {
    "canonical_url": "https://prothomalo.com/technology/e5of1l49ez",
    "content_hash": "f14d906bc5d3cfb5",
@@ -22368,6 +22396,22 @@
    "title": "PM spends time with children after Juma prayers",
    "url": "https://www.thedailystar.net/news/politics/news/pm-spends-time-children-after-juma-prayers-4358696"
   },
+  "a_c7f7321dac7884c3": {
+   "canonical_url": "https://thedailystar.net/news/bangladesh/news/sabur-khan-nominated-iaup-president-elect-4363816",
+   "content_hash": "39188ce31fb461f8",
+   "date_status": "ok",
+   "event_id": "ev_d10375b982cd",
+   "excerpt": "The International Association of University Presidents (IAUP) Board has nominated Dr Md Sabur Khan, founder of Daffodil International University (DIU), for election as its president-elect for 2027-2030, said a press release.",
+   "extraction": null,
+   "id": "a_c7f7321dac7884c3",
+   "language": "en",
+   "published_at": "2026-12-17T18:00:00+00:00",
+   "retrieved_at": "2026-12-17T23:14:32+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "Sabur Khan nominated for IAUP president-elect",
+   "url": "https://www.thedailystar.net/news/bangladesh/news/sabur-khan-nominated-iaup-president-elect-4363816"
+  },
   "a_c7f964f894a4a3b4": {
    "canonical_url": "https://prothomalo.com/politics/phjlur-rhmaaner-raajnaitik-absthaan-niyye-rijbhiir-prshn",
    "content_hash": "7ece50a792f37a3b",
@@ -22515,22 +22559,6 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "ডায়ানার সেই ‘প্রতিশোধের পোশাক’ কিনল কারা",
    "url": "https://www.prothomalo.com/world/udwo5g369s"
-  },
-  "a_c9ac5c7ff7f95681": {
-   "canonical_url": "https://thedailystar.net/news/bangladesh/news/hasina-alters-her-return-plan-reuters-4339931",
-   "content_hash": "3a4a5c0c9e8afcf0",
-   "date_status": "ok",
-   "event_id": "ev_ed1f857819c3",
-   "excerpt": "Amid much speculation and turbulence, Bangladesh’s ousted prime minister Sheikh Hasina has altered her plans to return, Reuters reported yesterday, citing an aide.",
-   "extraction": null,
-   "id": "a_c9ac5c7ff7f95681",
-   "language": "en",
-   "published_at": "2026-12-03T18:00:00+00:00",
-   "retrieved_at": "2026-12-03T21:14:39+00:00",
-   "source_id": "dailystar_bangladesh",
-   "source_name": "The Daily Star — Bangladesh",
-   "title": "Hasina alters her ‘return plan’: Reuters",
-   "url": "https://www.thedailystar.net/news/bangladesh/news/hasina-alters-her-return-plan-reuters-4339931"
   },
   "a_c9de0dcd70317f04": {
    "canonical_url": "https://bbc.com/bengali/articles/crk53rg26y4o?at_campaign=rss&at_medium=RSS",
@@ -24920,26 +24948,6 @@
    "title": "এনভিডিয়া-কাণ্ডে বড় বিপদে পড়তে পারেন ডোনাল্ড ট্রাম্প",
    "url": "https://www.prothomalo.com/world/usa/3lp7dj1n4g"
   },
-  "a_dbae62891ec19ff2": {
-   "canonical_url": "https://thedailystar.net/news/bangladesh/news/interest-bill-surpasses-development-spending-first-4339871",
-   "content_hash": "29272b7b54534dc9",
-   "date_status": "ok",
-   "event_id": "ev_e3766f7c5332",
-   "excerpt": "Interest payments on public debt surpassed development expenditure for the first time in the country’s history in the last fiscal year, highlighting the growing pressure of debt servicing on the government’s finances amid weak revenue collection and poor budget execution.",
-   "extraction": {
-    "chars": 5499,
-    "reason": "",
-    "status": "ok"
-   },
-   "id": "a_dbae62891ec19ff2",
-   "language": "en",
-   "published_at": "2026-12-03T18:00:00+00:00",
-   "retrieved_at": "2026-12-03T21:14:39+00:00",
-   "source_id": "dailystar_bangladesh",
-   "source_name": "The Daily Star — Bangladesh",
-   "title": "Interest bill surpasses development spending, a first",
-   "url": "https://www.thedailystar.net/news/bangladesh/news/interest-bill-surpasses-development-spending-first-4339871"
-  },
   "a_dbc32de0bcaaba58": {
    "canonical_url": "https://thedailystar.net/news/world/europe/news/russia-expands-bases-near-finland-4352926",
    "content_hash": "9c19fa29b94b5632",
@@ -25147,22 +25155,6 @@
    "source_name": "The Daily Star — Business",
    "title": "Fed policymakers express concerns about inflation path",
    "url": "https://www.thedailystar.net/business/news/fed-policymakers-express-concerns-about-inflation-path-4359656"
-  },
-  "a_dd28baaf30d4f468": {
-   "canonical_url": "https://prothomalo.com/politics/zydqobhudo",
-   "content_hash": "619fbd158c0e3ea6",
-   "date_status": "ok",
-   "event_id": "ev_d8162b0adb8b",
-   "excerpt": "সনাতন ধর্মাবলম্বী ব্যক্তিকে গরুর মাংস খাওয়ানো ও ধর্মান্তরের চেষ্টার অভিযোগে সংসদ সদস্য আমির হামজার পদ বাতিল ও শাস্তি দাবি করেছে দুটি সংগঠন।",
-   "extraction": null,
-   "id": "a_dd28baaf30d4f468",
-   "language": "bn",
-   "published_at": "2026-12-03T20:37:51+00:00",
-   "retrieved_at": "2026-12-03T21:14:39+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "আমির হামজার সংসদ সদস্য পদ বাতিল ও তদন্তের দাবি দুই সংগঠনের",
-   "url": "https://www.prothomalo.com/politics/zydqobhudo"
   },
   "a_dd4ce71c34df26d7": {
    "canonical_url": "https://prothomalo.com/bangladesh/environment/e9b52wyn4z",
@@ -26956,6 +26948,22 @@
    "title": "Wall Street’s 23-hour trading era ramps up pressure on rivals",
    "url": "https://www.thedailystar.net/business/global-economy/news/wall-streets-23-hour-trading-era-ramps-pressure-rivals-4355111"
   },
+  "a_edaccf728fd61952": {
+   "canonical_url": "https://bbc.co.uk/news/articles/cw1mddpmd47po?at_campaign=rss&at_medium=RSS",
+   "content_hash": "1e0a71bea0c429ad",
+   "date_status": "ok",
+   "event_id": "ev_25385a894944",
+   "excerpt": "Welsh ministers say enforcement will be limited until the rest of the UK introduces bans in 2027.",
+   "extraction": null,
+   "id": "a_edaccf728fd61952",
+   "language": "en",
+   "published_at": "2026-12-17T22:52:38+00:00",
+   "retrieved_at": "2026-12-17T23:14:32+00:00",
+   "source_id": "bbc_science",
+   "source_name": "BBC News — Science & Environment",
+   "title": "Plastic wet wipes ban begins in Wales despite legal limits on enforcement",
+   "url": "https://www.bbc.co.uk/news/articles/cw1mddpmd47po?at_medium=RSS&at_campaign=rss"
+  },
   "a_edcd6523d1cce039": {
    "canonical_url": "https://sciencedaily.com/releases/2026/12/261202080928.htm",
    "content_hash": "c8d7a5383687c260",
@@ -27139,22 +27147,6 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "ট্রেনের টিকিট কাটার নতুন নিয়ম, চালু ১ জানুয়ারি থেকে",
    "url": "https://www.prothomalo.com/bangladesh/ecsh0ibkcy"
-  },
-  "a_f06f6b3e07403ff6": {
-   "canonical_url": "https://thedailystar.net/news/bangladesh/news/lpg-pressure-piling-consumers-4339921",
-   "content_hash": "c86f30dd44aacdb7",
-   "date_status": "ok",
-   "event_id": "ev_b48ea65fb146",
-   "excerpt": "The price of liquefied petroleum gas (LPG) has jumped by around 35 percent in the past three months, with the Bangladesh Energy Regulatory Commission (BERC) yesterday raising the price of a 12kg cylinder to Tk 2,135 for December.",
-   "extraction": null,
-   "id": "a_f06f6b3e07403ff6",
-   "language": "en",
-   "published_at": "2026-12-03T18:00:00+00:00",
-   "retrieved_at": "2026-12-03T21:14:39+00:00",
-   "source_id": "dailystar_bangladesh",
-   "source_name": "The Daily Star — Bangladesh",
-   "title": "LPG pressure piling on consumers",
-   "url": "https://www.thedailystar.net/news/bangladesh/news/lpg-pressure-piling-consumers-4339921"
   },
   "a_f07c212b4f2eb17d": {
    "canonical_url": "https://bbc.co.uk/weather/articles/c6ge3pj23qe1o?at_campaign=rss&at_medium=RSS",
@@ -27727,6 +27719,22 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "শীতের সঙ্গে শিশুর নিউমোনিয়া বাড়ছে, আলোচনায় নতুন টিকা",
    "url": "https://www.prothomalo.com/bangladesh/8munt0r19u"
+  },
+  "a_f542595a33d014c4": {
+   "canonical_url": "https://thedailystar.net/news/world/news/canada-accuses-iran-attacks-us-consulate-4363766",
+   "content_hash": "b41d996bc4cff9e8",
+   "date_status": "ok",
+   "event_id": "ev_5d2e3d77c3e4",
+   "excerpt": "The head of Canadian intelligence on Wednesday accused Iran of involvement in attacks on the US consulate in Toronto as well as Jewish businesses and synagogues.",
+   "extraction": null,
+   "id": "a_f542595a33d014c4",
+   "language": "en",
+   "published_at": "2026-12-17T18:00:00+00:00",
+   "retrieved_at": "2026-12-17T23:14:32+00:00",
+   "source_id": "dailystar_world",
+   "source_name": "The Daily Star — World",
+   "title": "Canada accuses Iran in attacks on US consulate",
+   "url": "https://www.thedailystar.net/news/world/news/canada-accuses-iran-attacks-us-consulate-4363766"
   },
   "a_f54451c613c9091e": {
    "canonical_url": "https://bbc.com/bengali/articles/c6evrm8kg4zvo?at_campaign=rss&at_medium=RSS",
@@ -28915,13 +28923,13 @@
  },
  "collection": {
   "last": {
-   "at": "2026-12-17T21:13:40+00:00",
-   "new_articles": 19,
-   "prefiltered": 17,
+   "at": "2026-12-17T23:14:32+00:00",
+   "new_articles": 12,
+   "prefiltered": 5,
    "sources_failed": [],
    "sources_ok": 9
   },
-  "last_at": "2026-12-17T21:13:40+00:00"
+  "last_at": "2026-12-17T23:14:32+00:00"
  },
  "created_at": "2026-10-24T11:17:30+00:00",
  "digest": {
@@ -46229,6 +46237,21 @@
    "status": "rejected",
    "updated_at": "2026-12-05T01:15:58+00:00"
   },
+  "ev_188ab60210c0": {
+   "analysis": null,
+   "article_ids": [
+    "a_326826afac919df3"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-17T23:14:32+00:00",
+   "event_id": "ev_188ab60210c0",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-17T23:14:32+00:00"
+  },
   "ev_1891d05b5906": {
    "analysis": null,
    "article_ids": [
@@ -48762,6 +48785,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-13T01:15:57+00:00"
+  },
+  "ev_25385a894944": {
+   "analysis": null,
+   "article_ids": [
+    "a_edaccf728fd61952"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-17T23:14:32+00:00",
+   "event_id": "ev_25385a894944",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-17T23:14:32+00:00"
   },
   "ev_25633bdc4c5f": {
    "analysis": null,
@@ -51423,32 +51461,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-11T01:15:56+00:00"
-  },
-  "ev_3006ce493f5f": {
-   "analysis": null,
-   "article_ids": [
-    "a_3cf1085d557dbaa6"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-03T21:14:39+00:00",
-   "event_id": "ev_3006ce493f5f",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "bangladesh_affairs"
-    ],
-    "decision": "reject",
-    "exam_focus": "none",
-    "exam_hook": "The article reflects on the Liberation War era and the role of allied forces on December 4.",
-    "priority": 1.0,
-    "rationale": "It is commemorative historical narration rather than a new exam-worthy development.",
-    "story_type": "other_low_value",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-04T01:15:46+00:00"
   },
   "ev_300a5d645280": {
    "analysis": null,
@@ -54961,32 +54973,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-14T01:15:54+00:00"
-  },
-  "ev_4110f1f26eb5": {
-   "analysis": null,
-   "article_ids": [
-    "a_06b7fa4e9d8dc124"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-03T21:14:39+00:00",
-   "event_id": "ev_4110f1f26eb5",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "science_technology"
-    ],
-    "decision": "reject",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 0.0,
-    "rationale": "A hearing allegation story about a tech executive and smuggled chips is not a policy decision or official development.",
-    "story_type": "science_technology",
-    "topic": "sci_tech_ai"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-04T01:15:46+00:00"
   },
   "ev_4118d2ce112f": {
    "analysis": null,
@@ -60104,6 +60090,21 @@
    "status": "selected",
    "updated_at": "2026-12-15T01:15:50+00:00"
   },
+  "ev_58cd578c82e8": {
+   "analysis": null,
+   "article_ids": [
+    "a_499aff3bec03e763"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-17T23:14:32+00:00",
+   "event_id": "ev_58cd578c82e8",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-17T23:14:32+00:00"
+  },
   "ev_58e5755eca2f": {
    "analysis": null,
    "article_ids": [
@@ -60937,6 +60938,21 @@
    "screening_attempts": 0,
    "status": "included",
    "updated_at": "2026-12-10T01:15:47+00:00"
+  },
+  "ev_5d2e3d77c3e4": {
+   "analysis": null,
+   "article_ids": [
+    "a_f542595a33d014c4"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-17T23:14:32+00:00",
+   "event_id": "ev_5d2e3d77c3e4",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-17T23:14:32+00:00"
   },
   "ev_5d41d393619c": {
    "analysis": null,
@@ -62096,6 +62112,21 @@
    "screening_attempts": 0,
    "status": "selected",
    "updated_at": "2026-12-06T01:15:39+00:00"
+  },
+  "ev_63e35115178c": {
+   "analysis": null,
+   "article_ids": [
+    "a_84028efae5b424f3"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-17T23:14:32+00:00",
+   "event_id": "ev_63e35115178c",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-17T23:14:32+00:00"
   },
   "ev_63ee1dfc0f7a": {
    "analysis": null,
@@ -67474,6 +67505,21 @@
    "status": "rejected",
    "updated_at": "2026-12-12T01:15:47+00:00"
   },
+  "ev_7cdaa0be217b": {
+   "analysis": null,
+   "article_ids": [
+    "a_6a1a95603db28876"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-17T23:14:32+00:00",
+   "event_id": "ev_7cdaa0be217b",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-17T23:14:32+00:00"
+  },
   "ev_7cfbf876bf3d": {
    "analysis": null,
    "article_ids": [
@@ -69686,6 +69732,21 @@
    "status": "rejected",
    "updated_at": "2026-12-11T01:15:56+00:00"
   },
+  "ev_86875c68d047": {
+   "analysis": null,
+   "article_ids": [
+    "a_31c2de6bf16f6bf7"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-17T23:14:32+00:00",
+   "event_id": "ev_86875c68d047",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-17T23:14:32+00:00"
+  },
   "ev_869f982d9594": {
    "analysed_at": "2026-12-06T01:15:39+00:00",
    "analysis": {
@@ -71682,32 +71743,6 @@
    "status": "rejected",
    "updated_at": "2026-12-16T01:16:02+00:00"
   },
-  "ev_92881be233da": {
-   "analysis": null,
-   "article_ids": [
-    "a_74fd18ce10fea3d0"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-03T21:14:39+00:00",
-   "event_id": "ev_92881be233da",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "science_technology"
-    ],
-    "decision": "reject",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 0.0,
-    "rationale": "This is a tool/explainer piece about water management, not a new official decision or report.",
-    "story_type": "science_technology",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-04T01:15:46+00:00"
-  },
   "ev_92d060426580": {
    "analysis": null,
    "article_ids": [
@@ -71816,6 +71851,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-17T01:16:36+00:00"
+  },
+  "ev_93a6c113ca5d": {
+   "analysis": null,
+   "article_ids": [
+    "a_bfeb242b08c65115"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-17T23:14:32+00:00",
+   "event_id": "ev_93a6c113ca5d",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-17T23:14:32+00:00"
   },
   "ev_93d3624eecb4": {
    "analysis": null,
@@ -72794,32 +72844,6 @@
    "screening_attempts": 0,
    "status": "new",
    "updated_at": "2026-12-17T19:11:46+00:00"
-  },
-  "ev_994796a0d5d5": {
-   "analysis": null,
-   "article_ids": [
-    "a_4c732474e3ca46f3"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-03T21:14:39+00:00",
-   "event_id": "ev_994796a0d5d5",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "international_affairs"
-    ],
-    "decision": "reject",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 0.0,
-    "rationale": "A travel advisory for UN staff is too minor and operational to be a substantive exam event.",
-    "story_type": "international_event",
-    "topic": "int_un_system"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-04T01:15:46+00:00"
   },
   "ev_995871c19881": {
    "analysis": null,
@@ -76944,7 +76968,8 @@
   "ev_ac58db77ea4a": {
    "analysis": null,
    "article_ids": [
-    "a_510720f25eb43b0d"
+    "a_510720f25eb43b0d",
+    "a_8600dcc4455e0e0a"
    ],
    "attempts": 0,
    "created_at": "2026-12-17T14:10:48+00:00",
@@ -76954,7 +76979,7 @@
    "screening": null,
    "screening_attempts": 0,
    "status": "new",
-   "updated_at": "2026-12-17T14:10:48+00:00"
+   "updated_at": "2026-12-17T23:14:32+00:00"
   },
   "ev_ac65a1541d7c": {
    "analysis": null,
@@ -78125,32 +78150,6 @@
    "screening_attempts": 0,
    "status": "analysis_rejected",
    "updated_at": "2026-12-07T01:15:48+00:00"
-  },
-  "ev_b48ea65fb146": {
-   "analysis": null,
-   "article_ids": [
-    "a_f06f6b3e07403ff6"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-03T21:14:39+00:00",
-   "event_id": "ev_b48ea65fb146",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "economy"
-    ],
-    "decision": "reject",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 0.0,
-    "rationale": "This is a price update under an existing formula, which should be rejected unless tied to a new policy decision.",
-    "story_type": "market_price_update",
-    "topic": "bd_energy_power"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-04T01:15:46+00:00"
   },
   "ev_b4a010fad525": {
    "analysis": null,
@@ -79370,32 +79369,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-14T01:15:54+00:00"
-  },
-  "ev_bb8d22b05ed7": {
-   "analysis": null,
-   "article_ids": [
-    "a_8e73b443ab9a7aba"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-03T21:14:39+00:00",
-   "event_id": "ev_bb8d22b05ed7",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "environment_climate"
-    ],
-    "decision": "reject",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 1.0,
-    "rationale": "A wildlife-crossing opening is a project feature, but it is not clearly a major policy or official development relevant to the syllabus list.",
-    "story_type": "development_project",
-    "topic": "env_pollution_conservation"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-04T01:15:46+00:00"
   },
   "ev_bca1ca07f60c": {
    "analysis": null,
@@ -83321,32 +83294,6 @@
    "status": "rejected",
    "updated_at": "2026-12-15T01:15:50+00:00"
   },
-  "ev_ce1187485bad": {
-   "analysis": null,
-   "article_ids": [
-    "a_7df4ca2d1494cf0f"
-   ],
-   "attempts": 1,
-   "created_at": "2026-12-03T21:14:39+00:00",
-   "event_id": "ev_ce1187485bad",
-   "included_in": null,
-   "last_error": "Syllabus relevance 5 below 7",
-   "screening": {
-    "categories": [
-     "foreign_policy_geopolitics"
-    ],
-    "decision": "select",
-    "exam_focus": "both",
-    "exam_hook": "Libya’s eastern authorities have banned Bangladeshi citizens from entering, with limited exemptions for certain groups.",
-    "priority": 7.0,
-    "rationale": "A direct bilateral migration/travel restriction affecting Bangladesh is substantive and exam-relevant.",
-    "story_type": "policy_decision",
-    "topic": "fp_bilateral"
-   },
-   "screening_attempts": 0,
-   "status": "analysis_rejected",
-   "updated_at": "2026-12-04T01:15:46+00:00"
-  },
   "ev_ce20e0facc86": {
    "analysis": null,
    "article_ids": [
@@ -83873,6 +83820,36 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-14T01:15:54+00:00"
+  },
+  "ev_d0fb4710214b": {
+   "analysis": null,
+   "article_ids": [
+    "a_3672ebd20c074689"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-17T23:14:32+00:00",
+   "event_id": "ev_d0fb4710214b",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-17T23:14:32+00:00"
+  },
+  "ev_d10375b982cd": {
+   "analysis": null,
+   "article_ids": [
+    "a_c7f7321dac7884c3"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-17T23:14:32+00:00",
+   "event_id": "ev_d10375b982cd",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-17T23:14:32+00:00"
   },
   "ev_d106bc9accaf": {
    "analysis": null,
@@ -85763,32 +85740,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-11T01:15:56+00:00"
-  },
-  "ev_d8162b0adb8b": {
-   "analysis": null,
-   "article_ids": [
-    "a_dd28baaf30d4f468"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-03T21:14:39+00:00",
-   "event_id": "ev_d8162b0adb8b",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "constitution_governance"
-    ],
-    "decision": "reject",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 0.0,
-    "rationale": "This is a political demand regarding an MP, not a policy or institutional development of exam value.",
-    "story_type": "party_politics",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-04T01:15:46+00:00"
   },
   "ev_d871ebc07359": {
    "analysis": null,
@@ -87730,114 +87681,6 @@
    "status": "rejected",
    "updated_at": "2026-12-10T01:15:47+00:00"
   },
-  "ev_e3766f7c5332": {
-   "analysed_at": "2026-12-04T01:15:46+00:00",
-   "analysis": {
-    "analysed_article_id": "a_dbae62891ec19ff2",
-    "attributed_claims": [
-     {
-      "attributed_to": "অর্থ মন্ত্রণালয়ের কর্মকর্তারা",
-      "claim": "চলতি অর্থবছরে সুদ পরিশোধ ১,৫০,০০০ কোটি টাকা ছাড়াতে পারে।",
-      "evidence": "Finance ministry officials said interest payments in the current fiscal year could cross Tk 1,50,000 crore"
-     },
-     {
-      "attributed_to": "অর্থ মন্ত্রণালয়",
-      "claim": "কার্যকর বৈদেশিক ঋণ ব্যবস্থাপনা ম্যাক্রোঅর্থনৈতিক স্থিতিশীলতা, বৈদেশিক মুদ্রার রিজার্ভ ও টেকসই প্রবৃদ্ধি রক্ষার জন্য জরুরি।",
-      "evidence": "The ministry has also stressed that effective management of external debt servicing is essential to maintaining macroeconomic stability, safeguarding foreign exchange reserves, supporting sustainable growth and preserving the country’s international creditworthiness."
-     }
-    ],
-    "background_context": "সরকারি বাজেটে উন্নয়ন ব্যয় সাধারণত অবকাঠামো, সামাজিক খাত ও অর্থনৈতিক অগ্রগতির জন্য ব্যবহৃত হয়। সুদ ব্যয় বাড়লে বাজেটের নমনীয়তা কমে যায় এবং অন্যান্য অগ্রাধিকার খাতে চাপ পড়ে।",
-    "categories": [
-     "economy",
-     "constitution_governance"
-    ],
-    "criteria": {
-     "factual_density": 9.0,
-     "novelty": 9.0,
-     "significance": 8.0,
-     "syllabus_relevance": 9.0,
-     "written_potential": 9.0
-    },
-    "exam_focus": "both",
-    "headline_bn": "ঋণের সুদ ব্যয় প্রথমবার উন্নয়ন ব্যয়কে ছাড়াল",
-    "institutions": [
-     "অর্থ মন্ত্রণালয়",
-     "বাংলাদেশ ব্যাংক"
-    ],
-    "key_facts": [
-     {
-      "evidence": "Interest payments on public debt surpassed development expenditure for the first time in the country’s history in the last fiscal year",
-      "fact": "গত অর্থবছরে প্রথমবারের মতো সুদ পরিশোধ উন্নয়ন ব্যয়কে ছাড়িয়ে গেছে।",
-      "kind": "other",
-      "prelims": true
-     },
-     {
-      "evidence": "The government spent Tk 1,41,590 crore on servicing domestic and foreign debt in FY2025-26",
-      "fact": "FY2025-26 সালে সরকার দেশি ও বিদেশি ঋণের সুদে ১,৪১,৫৯০ কোটি টাকা ব্যয় করেছে।",
-      "kind": "number",
-      "prelims": true
-     },
-     {
-      "evidence": "interest payments in the current fiscal year could cross Tk 1,50,000 crore against an allocation of Tk 1,27,500 crore",
-      "fact": "এ বছর ঋণের সুদ ১,৫০,০০০ কোটি টাকার বেশি হতে পারে, যেখানে বরাদ্দ ছিল ১,২৭,৫০০ কোটি টাকা।",
-      "kind": "number",
-      "prelims": true
-     },
-     {
-      "evidence": "interest rates have risen by around 5 percentage points over the past five years",
-      "fact": "দেশি ঋণমূল্য ব্যয় বেড়েছে; গত পাঁচ বছরে ব্যাংকিং খাতে সুদের হার প্রায় ৫ শতাংশ পয়েন্ট বেড়েছে।",
-      "kind": "number",
-      "prelims": false
-     }
-    ],
-    "likely_question": "বাংলাদেশে ঋণের সুদ ব্যয় কেন উন্নয়ন ব্যয়ের চেয়ে বেশি হয়ে উঠছে—আলোচনা করুন।",
-    "mode": "full",
-    "score": 87.5,
-    "static_gk": [
-     {
-      "answer": "১ জুলাই থেকে ৩০ জুন",
-      "answer_en": "1 July to 30 June",
-      "kind": "other",
-      "question": "বাংলাদেশের অর্থবছর কোন তারিখ থেকে কোন তারিখ পর্যন্ত?",
-      "statement": "বাংলাদেশের বাজেট একটি অর্থবছরভিত্তিক সরকারি আর্থিক পরিকল্পনা, যা ১ জুলাই থেকে ৩০ জুন পর্যন্ত সময়কে ধরে।"
-     }
-    ],
-    "syllabus_label": "বাজেট, রাজস্ব, এডিপি ও সরকারি ঋণ",
-    "syllabus_topic": "bd_budget_fiscal",
-    "unsupported_dropped": 2,
-    "what_happened": "গত অর্থবছরে প্রথমবারের মতো সরকারি ঋণের সুদ পরিশোধ উন্নয়ন ব্যয়ের চেয়ে বেশি হয়েছে। অর্থ মন্ত্রণালয়ের তথ্য অনুযায়ী, রাজস্ব আদায়ে দুর্বলতা, বাজেট বাস্তবায়নে ঘাটতি, বাড়তে থাকা ঋণ এবং উচ্চ সুদের হার এই চাপ বাড়িয়েছে।",
-    "whats_new": "",
-    "why_it_matters": "এটি বাজেট, সরকারি ঋণ, রাজস্ব সংগ্রহ ও ঋণ-পরিষেবা ব্যয়ের সম্পর্ক নিয়ে বিসিএসের অর্থনীতি ও বাজেট অধ্যায়ের একটি গুরুত্বপূর্ণ ঘটনা। লিখিত পরীক্ষায় এর কারণ, প্রভাব এবং টেকসই অর্থায়ন ও রাজস্ব সংস্কারের প্রয়োজনীয়তা প্রশ্ন হতে পারে।",
-    "written_points": [
-     "রাজস্ব আদায় ব্যয় বৃদ্ধির সঙ্গে তাল মেলাতে না পারায় ঋণ-পরিষেবা ব্যয় বাজেটের ওপর চাপ বাড়াচ্ছে।",
-     "উচ্চ দেশি সুদহার, বড় ঋণস্থিতি এবং বৈদেশিক ঋণের ক্রমবর্ধমান ব্যয় উন্নয়ন ব্যয় সংকুচিত করতে পারে।",
-     "দীর্ঘমেয়াদে কর-জিডিপি অনুপাত বাড়ানো, উন্নয়ন প্রকল্প বাস্তবায়ন উন্নত করা এবং ঋণ ব্যবস্থাপনা শক্তিশালী করা দরকার।"
-    ]
-   },
-   "article_ids": [
-    "a_dbae62891ec19ff2"
-   ],
-   "attempts": 1,
-   "created_at": "2026-12-03T19:14:02+00:00",
-   "event_id": "ev_e3766f7c5332",
-   "included_in": "2026-12-04",
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "economy"
-    ],
-    "decision": "select",
-    "exam_focus": "both",
-    "exam_hook": "Bangladesh’s interest payments on public debt have surpassed development spending for the first time.",
-    "priority": 8.0,
-    "rationale": "A durable fiscal fact with direct budget implications and high written-exam value.",
-    "story_type": "economic_data",
-    "topic": "bd_budget_fiscal"
-   },
-   "screening_attempts": 0,
-   "status": "included",
-   "updated_at": "2026-12-04T01:15:46+00:00"
-  },
   "ev_e3ae5b4aa256": {
    "analysis": null,
    "article_ids": [
@@ -89075,58 +88918,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-05T01:15:58+00:00"
-  },
-  "ev_ecfa71bd6059": {
-   "analysis": null,
-   "article_ids": [
-    "a_7a44db41306749dc"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-03T21:14:39+00:00",
-   "event_id": "ev_ecfa71bd6059",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "international_affairs"
-    ],
-    "decision": "reject",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 2.0,
-    "rationale": "It is a call by a UN rapporteur, but not a new official decision or report with durable exam value.",
-    "story_type": "policy_decision",
-    "topic": "int_un_system"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-04T01:15:46+00:00"
-  },
-  "ev_ed1f857819c3": {
-   "analysis": null,
-   "article_ids": [
-    "a_c9ac5c7ff7f95681"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-03T21:14:39+00:00",
-   "event_id": "ev_ed1f857819c3",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "foreign_policy_geopolitics"
-    ],
-    "decision": "reject",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 0.0,
-    "rationale": "This is a reported alteration of a return plan without a concrete, decided development.",
-    "story_type": "speculation",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-04T01:15:46+00:00"
   },
   "ev_ed26a20762d0": {
    "analysis": null,
@@ -90932,6 +90723,21 @@
    "screening_attempts": 0,
    "status": "analysed",
    "updated_at": "2026-12-10T01:15:47+00:00"
+  },
+  "ev_f7cd5bc7d05f": {
+   "analysis": null,
+   "article_ids": [
+    "a_690ae7012fc31aef"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-17T23:14:32+00:00",
+   "event_id": "ev_f7cd5bc7d05f",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-17T23:14:32+00:00"
   },
   "ev_f7dee9099efa": {
    "analysis": null,
@@ -98979,65 +98785,65 @@
  "source_health": {
   "bbc_bangla": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-17T21:13:40+00:00",
+   "last_attempt": "2026-12-17T23:14:32+00:00",
    "last_item_count": 13,
-   "last_success": "2026-12-17T21:13:40+00:00",
+   "last_success": "2026-12-17T23:14:32+00:00",
    "last_warnings": []
   },
   "bbc_science": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-17T21:13:40+00:00",
-   "last_item_count": 31,
-   "last_success": "2026-12-17T21:13:40+00:00",
+   "last_attempt": "2026-12-17T23:14:32+00:00",
+   "last_item_count": 32,
+   "last_success": "2026-12-17T23:14:32+00:00",
    "last_warnings": []
   },
   "dailystar_bangladesh": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-17T21:13:40+00:00",
+   "last_attempt": "2026-12-17T23:14:32+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-17T21:13:40+00:00",
+   "last_success": "2026-12-17T23:14:32+00:00",
    "last_warnings": []
   },
   "dailystar_business": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-17T21:13:40+00:00",
+   "last_attempt": "2026-12-17T23:14:32+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-17T21:13:40+00:00",
+   "last_success": "2026-12-17T23:14:32+00:00",
    "last_warnings": []
   },
   "dailystar_environment": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-17T21:13:40+00:00",
+   "last_attempt": "2026-12-17T23:14:32+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-17T21:13:40+00:00",
+   "last_success": "2026-12-17T23:14:32+00:00",
    "last_warnings": []
   },
   "dailystar_world": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-17T21:13:40+00:00",
+   "last_attempt": "2026-12-17T23:14:32+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-17T21:13:40+00:00",
+   "last_success": "2026-12-17T23:14:32+00:00",
    "last_warnings": []
   },
   "prothomalo": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-17T21:13:40+00:00",
-   "last_item_count": 28,
-   "last_success": "2026-12-17T21:13:40+00:00",
+   "last_attempt": "2026-12-17T23:14:32+00:00",
+   "last_item_count": 9,
+   "last_success": "2026-12-17T23:14:32+00:00",
    "last_warnings": []
   },
   "sciencedaily": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-17T21:13:40+00:00",
+   "last_attempt": "2026-12-17T23:14:32+00:00",
    "last_item_count": 40,
-   "last_success": "2026-12-17T21:13:40+00:00",
+   "last_success": "2026-12-17T23:14:32+00:00",
    "last_warnings": []
   },
   "un_news_all": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-17T21:13:40+00:00",
+   "last_attempt": "2026-12-17T23:14:32+00:00",
    "last_item_count": 30,
-   "last_success": "2026-12-17T21:13:40+00:00",
+   "last_success": "2026-12-17T23:14:32+00:00",
    "last_warnings": []
   }
  },
@@ -99045,5 +98851,5 @@
  "telegram": {
   "last_update_id": 894171940
  },
- "updated_at": "2026-12-17T21:13:48+00:00"
+ "updated_at": "2026-12-17T23:14:38+00:00"
 }
