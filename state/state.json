@@ -520,6 +520,22 @@
    "title": "Stronger IP protection key to LDC graduation",
    "url": "https://www.thedailystar.net/business/economy/news/stronger-ip-protection-key-ldc-graduation-4355101"
   },
+  "a_032c13d238edc87e": {
+   "canonical_url": "https://prothomalo.com/world/middle-east/zf1s53b7bf",
+   "content_hash": "8273c8ef9660ee71",
+   "date_status": "ok",
+   "event_id": "ev_6dcdf2c207d6",
+   "excerpt": "",
+   "extraction": null,
+   "id": "a_032c13d238edc87e",
+   "language": "bn",
+   "published_at": "2026-12-18T15:27:18+00:00",
+   "retrieved_at": "2026-12-18T18:50:06+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "হরমুজে ‘সামুদ্রিক মাইন বসানোর’ ভিডিও প্রকাশ করল ইরান, কীভাবে বসানো হয় মাইন",
+   "url": "https://www.prothomalo.com/world/middle-east/zf1s53b7bf"
+  },
   "a_032c24d72ed220d0": {
    "canonical_url": "https://thedailystar.net/business/global-economy/news/nvidia-bets-chip-rentals-over-sales-4359176",
    "content_hash": "5fd964b29c370dd7",
@@ -1920,26 +1936,6 @@
    "title": "Israeli strikes kill three in Gaza",
    "url": "https://www.thedailystar.net/news/world/middle-east/news/israeli-strikes-kill-three-gaza-4358386"
   },
-  "a_1083577382880c1f": {
-   "canonical_url": "https://news.un.org/feed/view/en/story/2026/12/1168932",
-   "content_hash": "05ba833c5e0fcc96",
-   "date_status": "ok",
-   "event_id": "ev_6b3a62e96f9e",
-   "excerpt": "Cases of acute watery diarrhoea and suspected cholera have surged by more than 60 per cent in three weeks in Somalia, the World Health Organization (WHO) warned on Friday.",
-   "extraction": {
-    "chars": 3542,
-    "reason": "",
-    "status": "ok"
-   },
-   "id": "a_1083577382880c1f",
-   "language": "en",
-   "published_at": "2026-12-04T12:00:00+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "un_news_all",
-   "source_name": "UN News — All",
-   "title": "Somalia: Suspected cholera cases surge as El Niño floods deepen health crisis",
-   "url": "https://news.un.org/feed/view/en/story/2026/12/1168932"
-  },
   "a_1144a3dad125e01f": {
    "canonical_url": "https://thedailystar.net/news/world/news/un-appeals-37bn-2027-ebola-el-nino-fuel-needs-4355236",
    "content_hash": "1a31a8d2c1e1028d",
@@ -2319,6 +2315,22 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "মধুপুর বনের বিরল কাঞ্চন",
    "url": "https://www.prothomalo.com/bangladesh/environment/8y2udm13ho"
+  },
+  "a_147a661980ce1453": {
+   "canonical_url": "https://thedailystar.net/business/banking/news/bangladesh-bank-dissolves-padma-bank-board-appoints-administrator-4364121",
+   "content_hash": "344f4abde328ad50",
+   "date_status": "ok",
+   "event_id": "ev_2b4ad0c06dff",
+   "excerpt": "Md Moksuduzzaman, an executive director of Bangladesh Bank, has been appointed administrator",
+   "extraction": null,
+   "id": "a_147a661980ce1453",
+   "language": "en",
+   "published_at": "2026-12-18T15:55:04+00:00",
+   "retrieved_at": "2026-12-18T18:50:06+00:00",
+   "source_id": "dailystar_business",
+   "source_name": "The Daily Star — Business",
+   "title": "Bangladesh Bank dissolves Padma Bank board, appoints administrator",
+   "url": "https://www.thedailystar.net/business/banking/news/bangladesh-bank-dissolves-padma-bank-board-appoints-administrator-4364121"
   },
   "a_147a830cafc6afee": {
    "canonical_url": "https://thedailystar.net/news/world/news/rain-turns-1000-gaza-camps-disaster-areas-4355246",
@@ -2827,6 +2839,22 @@
    "source_name": "BBC News — Science & Environment",
    "title": "Water firms to cut bills by £209m over poor performance, Ofwat says",
    "url": "https://www.bbc.co.uk/news/articles/c5y4j3v7eydeo?at_medium=RSS&at_campaign=rss"
+  },
+  "a_19151974abecd4cf": {
+   "canonical_url": "https://prothomalo.com/bangladesh/60zdh0c23i",
+   "content_hash": "578ce23e3597d9de",
+   "date_status": "ok",
+   "event_id": "ev_00880ad268e0",
+   "excerpt": "",
+   "extraction": null,
+   "id": "a_19151974abecd4cf",
+   "language": "bn",
+   "published_at": "2026-12-18T16:23:09+00:00",
+   "retrieved_at": "2026-12-18T18:50:06+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "প্রবাসীর জন্য ‘প্রবাসী কার্ড’ চালু করা হচ্ছে: মাহদী আমিন",
+   "url": "https://www.prothomalo.com/bangladesh/60zdh0c23i"
   },
   "a_191c679756b9a4c9": {
    "canonical_url": "https://thedailystar.net/news/bangladesh/news/return-miraj-alive-unharmed-4360226",
@@ -3772,6 +3800,22 @@
    "title": "BBC Inside Science",
    "url": "https://www.bbc.co.uk/sounds/play/live:bbc_world_service_south_asia?at_medium=RSS&at_campaign=rss"
   },
+  "a_20935229ab5bee0d": {
+   "canonical_url": "https://prothomalo.com/business/world-business/delwhd9iun",
+   "content_hash": "96f1bb888fd817d5",
+   "date_status": "ok",
+   "event_id": "ev_e2e8d59666d5",
+   "excerpt": "",
+   "extraction": null,
+   "id": "a_20935229ab5bee0d",
+   "language": "bn",
+   "published_at": "2026-12-18T17:00:00+00:00",
+   "retrieved_at": "2026-12-18T18:50:06+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "এক বছরেই ৯০০ কোটি ডলারের ক্রিপ্টোকারেন্সি চুরি, পেছনে কারা",
+   "url": "https://www.prothomalo.com/business/world-business/delwhd9iun"
+  },
   "a_20f859f0aa63acac": {
    "canonical_url": "https://thedailystar.net/business/news/inflation-eases-below-8-after-53-months-4354866",
    "content_hash": "cc3078613b980581",
@@ -4115,6 +4159,22 @@
    "source_name": "The Daily Star — World",
    "title": "Qatar LNG tanker hit by projectile in Hormuz",
    "url": "https://www.thedailystar.net/news/world/middle-east/news/qatar-lng-tanker-hit-projectile-hormuz-4362026"
+  },
+  "a_2524337a4fb77af6": {
+   "canonical_url": "https://news.un.org/feed/view/en/story/2026/12/1169027",
+   "content_hash": "258fea61d12d6fcd",
+   "date_status": "ok",
+   "event_id": "ev_9c8352c74f59",
+   "excerpt": "More children in Afghanistan will die as funding cuts force health centres to close, the UN Children’s Fund (UNICEF) warned on Friday, even after a record one million received treatment for acute malnutrition this year.",
+   "extraction": null,
+   "id": "a_2524337a4fb77af6",
+   "language": "en",
+   "published_at": "2026-12-18T12:00:00+00:00",
+   "retrieved_at": "2026-12-18T18:50:06+00:00",
+   "source_id": "un_news_all",
+   "source_name": "UN News — All",
+   "title": "Afghanistan: ‘More and more children are going to die’ as clinics close",
+   "url": "https://news.un.org/feed/view/en/story/2026/12/1169027"
   },
   "a_252b6f472377c85e": {
    "canonical_url": "https://thedailystar.net/news/bangladesh/news/the-more-educated-the-less-employable-4355401",
@@ -6020,22 +6080,6 @@
    "title": "'বাংলাদেশের গণমাধ্যম বিপজ্জনক পরিস্থিতির মধ্যে আছে'",
    "url": "https://www.bbc.com/bengali/articles/c62e88mky40no?at_medium=RSS&at_campaign=rss"
   },
-  "a_3523eca703f37b0a": {
-   "canonical_url": "https://prothomalo.com/bangladesh/vgf9s9jb2t",
-   "content_hash": "76b3984a6f07ae6d",
-   "date_status": "ok",
-   "event_id": "ev_6140a09e5c2b",
-   "excerpt": "আজ শুক্রবার ভারতের রাজধানী দিল্লিতে শেষ হয়েছে দুই দেশের ষষ্ঠ যৌথ সীমান্ত সম্মেলনে (জেবিসি)। নদী ও খালবেষ্টিত এলাকায় বিশেষ ধরনের পোল-পিলার নির্মাণের বিষয়েও আলোচনা হয়েছে।",
-   "extraction": null,
-   "id": "a_3523eca703f37b0a",
-   "language": "bn",
-   "published_at": "2026-12-04T15:06:49+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "বাংলাদেশের ভূখণ্ড থেকে বেড়া সরাতে দিল্লির কাছে সুনির্দিষ্ট সময়সীমা চেয়েছে ঢাকা",
-   "url": "https://www.prothomalo.com/bangladesh/vgf9s9jb2t"
-  },
   "a_35283d1711e0c2d9": {
    "canonical_url": "https://thedailystar.net/business/economy/news/we-dont-know-how-ai-models-work-4361016",
    "content_hash": "e7c85d1d16d733f4",
@@ -6480,22 +6524,6 @@
    "title": "Five oil tankers on fire in the Strait of Hormuz",
    "url": "https://www.thedailystar.net/news/world/middle-east/news/five-oil-tankers-fire-the-strait-hormuz-4354486"
   },
-  "a_39f6adfb8d76f03f": {
-   "canonical_url": "https://prothomalo.com/business/industry/vuza6x4rda",
-   "content_hash": "0055eaa6769db510",
-   "date_status": "ok",
-   "event_id": "ev_466d00e36c63",
-   "excerpt": "এক দশকে ১৪৪ প্রতিষ্ঠান ও সংস্থাকে জমি বরাদ্দ। চালু কারখানাগুলোরও গ্যাস-পানির সংকট কাটেনি। কেন্দ্রীয় ব্যবস্থায় পানি সরবরাহের লক্ষ্য আগামী জুনে, পূর্ণাঙ্গ গ্যাস সরবরাহে অপেক্ষা আরও দুই বছর।",
-   "extraction": null,
-   "id": "a_39f6adfb8d76f03f",
-   "language": "bn",
-   "published_at": "2026-12-04T17:38:33+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "এক দশকেও কাটেনি গ্যাস-পানির সংকট, উৎপাদনে মাত্র ৪১ কারখানা",
-   "url": "https://www.prothomalo.com/business/industry/vuza6x4rda"
-  },
   "a_3a105366be399bd3": {
    "canonical_url": "https://prothomalo.com/bangladesh/burrignggaayy-dkssinn-eshiyyaar-srbocc-ojner-saakaar",
    "content_hash": "58aaffc6ce4d99fb",
@@ -6900,22 +6928,6 @@
    "title": "China showcases stealth fighters, drones at biggest air show as US officers look on",
    "url": "https://www.thedailystar.net/news/world/news/china-showcases-stealth-fighters-drones-biggest-air-show-us-officers-look-4354616"
   },
-  "a_3ce372b6c048040b": {
-   "canonical_url": "https://prothomalo.com/business/world-business/g3uqb0ynbg",
-   "content_hash": "e27084073a50b453",
-   "date_status": "ok",
-   "event_id": "ev_51044cb63d4e",
-   "excerpt": "",
-   "extraction": null,
-   "id": "a_3ce372b6c048040b",
-   "language": "bn",
-   "published_at": "2026-12-04T15:48:38+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "বিশ্বে এখন রেকর্ড ৩,৩০০ জন শতকোটিপতি, সবচেয়ে বেশি কোন দেশে",
-   "url": "https://www.prothomalo.com/business/world-business/g3uqb0ynbg"
-  },
   "a_3d11ae5f088561c4": {
    "canonical_url": "https://thedailystar.net/news/world/south-asia/news/militant-attack-3-foreigners-among-8-killed-gold-mine-pakistan-4353541",
    "content_hash": "b6bd57a0eb3dc685",
@@ -6931,22 +6943,6 @@
    "source_name": "The Daily Star — World",
    "title": "Militant attack: 3 foreigners among 8 killed at gold mine in Pakistan",
    "url": "https://www.thedailystar.net/news/world/south-asia/news/militant-attack-3-foreigners-among-8-killed-gold-mine-pakistan-4353541"
-  },
-  "a_3d1916e778ee4a0d": {
-   "canonical_url": "https://prothomalo.com/politics/2snkjmhsdm",
-   "content_hash": "69432d8c2540ffe4",
-   "date_status": "ok",
-   "event_id": "ev_47ffb9084279",
-   "excerpt": "সংসদের বিরোধীদলীয় নেতা শফিকুর রহমান বলেছেন, ‘দেশের ভূখণ্ডকে সন্ত্রাস ও সশস্ত্র তৎপরতামুক্ত রাখতে সরকারকে কার্যকর ও দৃশ্যমান পদক্ষেপ গ্রহণ করতে হবে।’",
-   "extraction": null,
-   "id": "a_3d1916e778ee4a0d",
-   "language": "bn",
-   "published_at": "2026-12-04T16:43:25+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "বান্দরবানের ঘটনায় সরকারকে কার্যকর ব্যবস্থা নেওয়ার দাবি জামায়াত–এনসিপিসহ বিভিন্ন দলের",
-   "url": "https://www.prothomalo.com/politics/2snkjmhsdm"
   },
   "a_3d21e48cea9da559": {
    "canonical_url": "https://prothomalo.com/technology/yfol7rglpg",
@@ -7808,22 +7804,6 @@
    "title": "BrandTalk 7.0 explores how brand affinity drives business growth",
    "url": "https://www.thedailystar.net/business/organisation-news/news/brandtalk-70-explores-how-brand-affinity-drives-business-growth-4359881"
   },
-  "a_44dae6e63bf89b3a": {
-   "canonical_url": "https://prothomalo.com/bangladesh/naahlgbf43",
-   "content_hash": "30e363b918c1ee7b",
-   "date_status": "ok",
-   "event_id": "ev_47dc54517a3f",
-   "excerpt": "নিখোঁজ তিনজনকে জীবিত অবস্থায় দেখা গেছে একটি ভিডিওতে। ভিডিওটির সত্যতা যাচাইয়ের পাশাপাশি সেই সূত্র ধরে তাঁদের উদ্ধারের চেষ্টা চালাচ্ছে বিজিবি।",
-   "extraction": null,
-   "id": "a_44dae6e63bf89b3a",
-   "language": "bn",
-   "published_at": "2026-12-04T16:06:54+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "নিখোঁজ তিনজনের জীবিত থাকার ভিডিও পেয়েছে বিজিবি, উদ্ধারে সর্বাত্মক চেষ্টা",
-   "url": "https://www.prothomalo.com/bangladesh/naahlgbf43"
-  },
   "a_44f17c8d5e5c20bc": {
    "canonical_url": "https://thedailystar.net/news/environment/climate-crisis/news/hottest-november-record-affects-one-billion-people-4356591",
    "content_hash": "9705af3c2ae0d03c",
@@ -8487,22 +8467,6 @@
    "source_name": "The Daily Star — World",
    "title": "Without Ocasio-Cortez, US progressives scramble to find a 2028 presidential candidate",
    "url": "https://www.thedailystar.net/news/world/united-states/news/without-ocasio-cortez-us-progressives-scramble-find-2028-presidential-candidate-4356326"
-  },
-  "a_4bd196f6a36127aa": {
-   "canonical_url": "https://prothomalo.com/bangladesh/ctgxb2t4fk",
-   "content_hash": "594668cf9fcf2612",
-   "date_status": "ok",
-   "event_id": "ev_301efaddc6f1",
-   "excerpt": "আয়োজকেরা জানান, গত এক দশকে শিক্ষার প্রসার, প্রাতিষ্ঠানিক অগ্রগতি, অর্জন স্মরণ করার পাশাপাশি ভবিষ্যতের জন্য নতুন অঙ্গীকার ও পরিকল্পনা গ্রহণের উপলক্ষ এই আয়োজন।",
-   "extraction": null,
-   "id": "a_4bd196f6a36127aa",
-   "language": "bn",
-   "published_at": "2026-12-04T15:52:50+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "আনন্দ-উচ্ছ্বাসে সেন্ট গ্রেগরীজের কলেজ শাখার ১০ বছর পূর্তি উদ্‌যাপিত",
-   "url": "https://www.prothomalo.com/bangladesh/ctgxb2t4fk"
   },
   "a_4bd33dfeeefc65fe": {
    "canonical_url": "https://prothomalo.com/politics/n2mq9s8lha",
@@ -10964,6 +10928,22 @@
    "title": "Gender-based violence surges across crises worldwide as UN agency launches critical aid appeal",
    "url": "https://news.un.org/feed/view/en/story/2026/12/1168962"
   },
+  "a_5fdeba26a671d4dc": {
+   "canonical_url": "https://prothomalo.com/business/bank/ukj4dd1ynu",
+   "content_hash": "73efe335cfd58617",
+   "date_status": "ok",
+   "event_id": "ev_443fa5215746",
+   "excerpt": "",
+   "extraction": null,
+   "id": "a_5fdeba26a671d4dc",
+   "language": "bn",
+   "published_at": "2026-12-18T16:05:31+00:00",
+   "retrieved_at": "2026-12-18T18:50:06+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "পদ্মা ব্যাংকের পরিচালনা পর্ষদ বিলুপ্ত, প্রশাসক নিয়োগ",
+   "url": "https://www.prothomalo.com/business/bank/ukj4dd1ynu"
+  },
   "a_5fe81daab7935130": {
    "canonical_url": "https://thedailystar.net/news/bangladesh/news/more-half-not-getting-allowance-regularly-report-4357171",
    "content_hash": "2420b02330ce69d6",
@@ -10979,22 +10959,6 @@
    "source_name": "The Daily Star — Bangladesh",
    "title": "More than half not getting allowance regularly: report",
    "url": "https://www.thedailystar.net/news/bangladesh/news/more-half-not-getting-allowance-regularly-report-4357171"
-  },
-  "a_6006a04719fd639d": {
-   "canonical_url": "https://prothomalo.com/politics/xq9qxllr1t",
-   "content_hash": "fbd8e7682735035a",
-   "date_status": "ok",
-   "event_id": "ev_1880dd0bf230",
-   "excerpt": "রিজভী বলেন, আমাদের মধ্যে বিতর্ক থাকবে, ডিসকোর্স ও আলোচনা থাকবে, কিন্তু কিছু কমন ইস্যুতে ঐক্য যদি না থাকে, তাহলে সেটি গণতান্ত্রিক রাষ্ট্র হতে পারে না।",
-   "extraction": null,
-   "id": "a_6006a04719fd639d",
-   "language": "bn",
-   "published_at": "2026-12-04T16:50:45+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "বিভেদ সত্ত্বেও আ.লীগ প্রশ্নে জুলাই শক্তির ঐক্য দরকার",
-   "url": "https://www.prothomalo.com/politics/xq9qxllr1t"
   },
   "a_605f42a8d0657f99": {
    "canonical_url": "https://prothomalo.com/business/economics/78mfbwfngu",
@@ -11291,22 +11255,6 @@
    "source_name": "BBC News — Science & Environment",
    "title": "Scientists try to solve mystery of skeletons unearthed at Tower of London",
    "url": "https://www.bbc.co.uk/news/articles/cm752x02zy57o?at_medium=RSS&at_campaign=rss"
-  },
-  "a_6311b9076aeb4d03": {
-   "canonical_url": "https://prothomalo.com/bangladesh/hhjrdomyjd",
-   "content_hash": "18a047754deef63b",
-   "date_status": "ok",
-   "event_id": "ev_7a0fdf2b0ab4",
-   "excerpt": "",
-   "extraction": null,
-   "id": "a_6311b9076aeb4d03",
-   "language": "bn",
-   "published_at": "2026-12-04T15:05:57+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "বাংলাদেশে অস্থিরতা অভ্যন্তরীণ পরিস্থিতির সঙ্গে সম্পর্কিত: রণধীর জয়সোয়াল",
-   "url": "https://www.prothomalo.com/bangladesh/hhjrdomyjd"
   },
   "a_631893ca2bd04566": {
    "canonical_url": "https://thedailystar.net/business/news/november-unrest-cost-factories-tk-2150cr-unproductive-wages-bgmea-4353481",
@@ -12176,22 +12124,6 @@
    "title": "Honesty is the best policy, terms and conditions apply",
    "url": "https://www.thedailystar.net/business/economy/news/honesty-the-best-policy-terms-and-conditions-apply-4357971"
   },
-  "a_6a84752de3ed3bec": {
-   "canonical_url": "https://thedailystar.net/news/world/asia/news/indonesias-deadly-papua-riots-why-now-4352756",
-   "content_hash": "eb036fbf8afbbd5c",
-   "date_status": "ok",
-   "event_id": "ev_e845e150b842",
-   "excerpt": "False reports of a student massacre fuelled unrest after a dormitory attack",
-   "extraction": null,
-   "id": "a_6a84752de3ed3bec",
-   "language": "en",
-   "published_at": "2026-12-04T14:18:28+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "dailystar_world",
-   "source_name": "The Daily Star — World",
-   "title": "Indonesia's deadly Papua riots: Why now?",
-   "url": "https://www.thedailystar.net/news/world/asia/news/indonesias-deadly-papua-riots-why-now-4352756"
-  },
   "a_6acc7760972638fc": {
    "canonical_url": "https://thedailystar.net/news/bangladesh/news/nightmare-there-warning-everywhere-4358586",
    "content_hash": "7ac7638354517357",
@@ -12576,26 +12508,6 @@
    "title": "সকালেই পড়ুন আলোচিত ৫ খবর",
    "url": "https://www.prothomalo.com/bangladesh/oxdsehg6zw"
   },
-  "a_70776c2a62f981a1": {
-   "canonical_url": "https://thedailystar.net/news/environment/climate-crisis/news/unicef-red-crescent-partner-protect-children-climate-risks-4352686",
-   "content_hash": "97e841be7e03aa58",
-   "date_status": "ok",
-   "event_id": "ev_4014f08b0424",
-   "excerpt": "Initiative will train around 5,000 disaster management committee members, govt officials and partners across 25 districts and 104 upazilas",
-   "extraction": {
-    "chars": 4625,
-    "reason": "",
-    "status": "ok"
-   },
-   "id": "a_70776c2a62f981a1",
-   "language": "en",
-   "published_at": "2026-12-04T12:30:50+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "dailystar_environment",
-   "source_name": "The Daily Star — Environment",
-   "title": "UNICEF, Red Crescent partner to protect children from climate risks",
-   "url": "https://www.thedailystar.net/news/environment/climate-crisis/news/unicef-red-crescent-partner-protect-children-climate-risks-4352686"
-  },
   "a_7078f2da174b0f51": {
    "canonical_url": "https://thedailystar.net/business/economy/news/emirates-marks-40-years-operations-bangladesh-4362006",
    "content_hash": "dd52f2db3a78c641",
@@ -12663,6 +12575,22 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "বিআরটিসির ৭২টি বাস বিক্রির টাকার হদিস নেই",
    "url": "https://www.prothomalo.com/politics/biaarttisir-72tti-baas-bikrir-ttaakaar-hdis-nei"
+  },
+  "a_70cf16eec59c9fba": {
+   "canonical_url": "https://news.un.org/feed/view/en/story/2026/12/1169025",
+   "content_hash": "a079829ab22077c5",
+   "date_status": "ok",
+   "event_id": "ev_52dca2de8b01",
+   "excerpt": "From people fleeing war to those moving in search of work, migrants are facing increasingly restrictive policies and growing hostility around the world, the UN migration chief warned on Friday.",
+   "extraction": null,
+   "id": "a_70cf16eec59c9fba",
+   "language": "en",
+   "published_at": "2026-12-18T12:00:00+00:00",
+   "retrieved_at": "2026-12-18T18:50:06+00:00",
+   "source_id": "un_news_all",
+   "source_name": "UN News — All",
+   "title": "Anti-migrant sentiment growing worldwide: IOM chief",
+   "url": "https://news.un.org/feed/view/en/story/2026/12/1169025"
   },
   "a_71885d5c3621f61f": {
    "canonical_url": "https://thedailystar.net/news/world/middle-east/news/new-israel-pm-eisenkot-vows-turn-page-netanyahu-urges-rallies-4358401",
@@ -13472,22 +13400,6 @@
    "title": "Bangladesh wants to turn emission cuts into cash. Here’s how",
    "url": "https://www.thedailystar.net/news/environment/news/bangladesh-wants-turn-emission-cuts-cash-heres-how-4360886"
   },
-  "a_784648383b91637b": {
-   "canonical_url": "https://kishoralo.com/33r5utfisu",
-   "content_hash": "a4e6bef66a4991bd",
-   "date_status": "ok",
-   "event_id": "ev_bdd9b7175f82",
-   "excerpt": "২৬ ডিসেম্বর শনিবার বিকাল ৩.০০টা থেকে সন্ধ্যা ৬.০০ টা পর্যন্ত হবে এ মাসের অফলাইন সাধারণ সভা। সভায় অংশ নিতে তোমাকে পূরণ করতে হবে নিচের ফরমটি। ফরম পূরণের আগের অবশ্যই মিটিংয়ে অংশগ্রহণ করার নিয়মগুলো পড়ে নিতে হবে।",
-   "extraction": null,
-   "id": "a_784648383b91637b",
-   "language": "bn",
-   "published_at": "2026-12-04T18:01:00+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "কিআ মিটিং ১১৬: অংশ নেবে যেভাবে",
-   "url": "https://www.kishoralo.com/33r5utfisu"
-  },
   "a_786c7bebdb2a87b6": {
    "canonical_url": "https://prothomalo.com/technology/science/jkhcy5vyca",
    "content_hash": "328f11ea682fdd5c",
@@ -13648,22 +13560,6 @@
    "title": "Bangladesh needs faster carbon market rollout: environment minister",
    "url": "https://www.thedailystar.net/business/news/bangladesh-needs-faster-carbon-market-rollout-environment-minister-4362351"
   },
-  "a_794d8e1f7942b338": {
-   "canonical_url": "https://thedailystar.net/news/bangladesh/news/when-childs-care-becomes-familys-crisis-4352856",
-   "content_hash": "29c1d8012f47d405",
-   "date_status": "ok",
-   "event_id": "ev_d53ef97b2bce",
-   "excerpt": "Four-year-old Md Arafat cannot sit, stand, walk or speak. His father, Abdul Kader, an imam from Sunamganj’s Bishwambarpur upazila, initially blamed pneumonia at birth before Sunamganj Sadar Hospital diagnosed cerebral palsy at three.",
-   "extraction": null,
-   "id": "a_794d8e1f7942b338",
-   "language": "en",
-   "published_at": "2026-12-04T18:00:00+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "dailystar_bangladesh",
-   "source_name": "The Daily Star — Bangladesh",
-   "title": "When a child’s care becomes a family’s crisis",
-   "url": "https://www.thedailystar.net/news/bangladesh/news/when-childs-care-becomes-familys-crisis-4352856"
-  },
   "a_79855332d892e100": {
    "canonical_url": "https://thedailystar.net/news/world/news/don-mclean-dies-81-4358621",
    "content_hash": "1911a15dd60ff05e",
@@ -13811,22 +13707,6 @@
    "source_name": "The Daily Star — Bangladesh",
    "title": "2 UN councils to discuss Rohingya crisis the same day",
    "url": "https://www.thedailystar.net/news/bangladesh/diplomacy/news/2-un-councils-discuss-rohingya-crisis-the-same-day-4353766"
-  },
-  "a_7aa344c61b92840f": {
-   "canonical_url": "https://thedailystar.net/news/world/south-asia/news/bangladesh-india-hold-6th-joint-boundary-conference-new-delhi-4352751",
-   "content_hash": "d6badcc9d22cc0c8",
-   "date_status": "ok",
-   "event_id": "ev_427ca31d9419",
-   "excerpt": "Both sides discuss boundary pillar maintenance, construction and other technical issues",
-   "extraction": null,
-   "id": "a_7aa344c61b92840f",
-   "language": "en",
-   "published_at": "2026-12-04T14:00:17+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "dailystar_world",
-   "source_name": "The Daily Star — World",
-   "title": "Bangladesh, India hold 6th Joint Boundary Conference in New Delhi",
-   "url": "https://www.thedailystar.net/news/world/south-asia/news/bangladesh-india-hold-6th-joint-boundary-conference-new-delhi-4352751"
   },
   "a_7aafbebf335e25c2": {
    "canonical_url": "https://thedailystar.net/news/bangladesh/news/pakistan-generals-incriminate-themselves-4360386",
@@ -14139,22 +14019,6 @@
    "source_name": "ScienceDaily — Top Science",
    "title": "Widely used osteoarthritis drug just failed its biggest clinical test yet",
    "url": "https://www.sciencedaily.com/releases/2026/12/261212075400.htm"
-  },
-  "a_7cb3f831cac8e1f8": {
-   "canonical_url": "https://bbc.co.uk/news/videos/cj5y15zz9kp2o?at_campaign=rss&at_medium=RSS",
-   "content_hash": "ad18fee77500a995",
-   "date_status": "ok",
-   "event_id": "ev_8e023bf8f837",
-   "excerpt": "Laxmi Pandey told BBC Verify she believed she would die as floodwaters swept around her family's home.",
-   "extraction": null,
-   "id": "a_7cb3f831cac8e1f8",
-   "language": "en",
-   "published_at": "2026-12-04T11:37:49+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "bbc_science",
-   "source_name": "BBC News — Science & Environment",
-   "title": "'I can't go home', Nepal flood survivor recalls",
-   "url": "https://www.bbc.co.uk/news/videos/cj5y15zz9kp2o?at_medium=RSS&at_campaign=rss"
   },
   "a_7cc7393d8578f4b2": {
    "canonical_url": "https://bbc.co.uk/sounds/play/live:bbc_world_service_west_africa?at_campaign=rss&at_medium=RSS",
@@ -14584,22 +14448,6 @@
    "title": "শাহবাগের ইচ্ছা পূরণে কাদের মোল্লাকে ফাঁসি দেওয়া হয়েছিল: শফিকুর রহমান",
    "url": "https://www.prothomalo.com/politics/ky5nzfdpkk"
   },
-  "a_81617337ca6c3a22": {
-   "canonical_url": "https://news.un.org/feed/view/en/story/2026/12/1168931",
-   "content_hash": "4ca80eae59424632",
-   "date_status": "ok",
-   "event_id": "ev_261552915c01",
-   "excerpt": "A Libyan human rights defender who has spent more than a decade advocating for refugees and asylum seekers and a doctor providing lifesaving care on the Thailand-Myanmar border are among the winners of the 2026 UN refugee agency Nansen Refugee Award, announced on Friday in Geneva.",
-   "extraction": null,
-   "id": "a_81617337ca6c3a22",
-   "language": "en",
-   "published_at": "2026-12-04T12:00:00+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "un_news_all",
-   "source_name": "UN News — All",
-   "title": "Libyan rights defender and four other ‘extraordinary individuals’ receive Nansen Refugee Award",
-   "url": "https://news.un.org/feed/view/en/story/2026/12/1168931"
-  },
   "a_81dc4c1e80e95fa0": {
    "canonical_url": "https://prothomalo.com/bangladesh/609ssedaj8",
    "content_hash": "c6a130cfa089daf5",
@@ -14699,22 +14547,6 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "নামাজ শেষে শিশু-কিশোরদের সঙ্গে প্রধানমন্ত্রীর কুশল বিনিময়, চকলেট বিতরণ",
    "url": "https://www.prothomalo.com/bangladesh/i5o45h9ord"
-  },
-  "a_82b04cce624d0251": {
-   "canonical_url": "https://prothomalo.com/world/india/awz2o5g63e",
-   "content_hash": "12c960ea4b0f7d18",
-   "date_status": "ok",
-   "event_id": "ev_4c7ae4027c0d",
-   "excerpt": "ঘটনার পর পদ্মা নিজেই থানায় গিয়েছিলেন। ডাকাতির গল্পও ফেঁদেছিলেন। ডাকাতদের আঘাতে দেবেন্দ্রর মৃত্যু হয়েছে। কিন্তু পুলিশি জেরার মুখে শেষ পর্যন্ত সত্যিটা লুকানো যায়নি।",
-   "extraction": null,
-   "id": "a_82b04cce624d0251",
-   "language": "bn",
-   "published_at": "2026-12-04T17:52:05+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "তেলেঙ্গানায় অনলাইন জুয়ায় সর্বস্বান্ত পরিবার, মায়ের লাঠির আঘাতে ছেলের মৃত্যু",
-   "url": "https://www.prothomalo.com/world/india/awz2o5g63e"
   },
   "a_83044576985c0dd4": {
    "canonical_url": "https://thedailystar.net/news/world/news/ukrainian-drones-hit-factory-russia-4354456",
@@ -15607,6 +15439,22 @@
    "source_name": "The Daily Star — Bangladesh",
    "title": "Govt moving towards ‘one-party rule’",
    "url": "https://www.thedailystar.net/news/politics/news/govt-moving-towards-one-party-rule-4353556"
+  },
+  "a_891e7c17d3e427e4": {
+   "canonical_url": "https://prothomalo.com/bangladesh/9kwrm88r5i",
+   "content_hash": "6b7a51df78a2071e",
+   "date_status": "ok",
+   "event_id": "ev_dce265069d0a",
+   "excerpt": "গত নভেম্বর মাসে ২০০ কোটি ২৭ লাখ ২৬ হাজার টাকার চোরাচালান পণ্য জব্দ করেছে বিজিবি। উদ্ধার করেছে ৩০ লাখের বেশি ইয়াবা, অস্ত্র, গোলাবারুদ ও বিস্ফোরক।",
+   "extraction": null,
+   "id": "a_891e7c17d3e427e4",
+   "language": "bn",
+   "published_at": "2026-12-18T16:28:11+00:00",
+   "retrieved_at": "2026-12-18T18:50:06+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "নভেম্বরে ২০০ কোটি টাকার বেশি চোরাচালান পণ্য জব্দ করেছে বিজিবি",
+   "url": "https://www.prothomalo.com/bangladesh/9kwrm88r5i"
   },
   "a_8924504d977836ff": {
    "canonical_url": "https://thedailystar.net/news/world/news/us-house-votes-avert-shutdown-senate-fails-advance-its-own-package-4357416",
@@ -16592,6 +16440,22 @@
    "title": "আধিপত্যবাদের বিরুদ্ধে জাতি ঐক্যবদ্ধ, বিভক্তির ষড়যন্ত্র রুখতে হবে: জহির উদ্দিন স্বপন",
    "url": "https://www.prothomalo.com/politics/3bzyejm3ya"
   },
+  "a_92e9a1af188c7585": {
+   "canonical_url": "https://haal.fashion/arrangement/event/ufzf808u7s",
+   "content_hash": "8283a18b282f790f",
+   "date_status": "ok",
+   "event_id": "ev_c6aceb95c738",
+   "excerpt": "এই ব্যতিক্রমী ফ্যাশন শোয়ে হাঁটেন বিজিএমইএ ইউনিভার্সিটি অব ফ্যাশন অ্যান্ড টেকনোলজির (বিইউএফটি) আটজন শিক্ষার্থী।",
+   "extraction": null,
+   "id": "a_92e9a1af188c7585",
+   "language": "bn",
+   "published_at": "2026-12-18T17:36:08+00:00",
+   "retrieved_at": "2026-12-18T18:50:06+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "উইন্টার ফিয়েস্তায় ফ্যাশন ভাইব: বিইউএফটির শিক্ষার্থীদের আকর্ষণীয় পপ-আপ ফ্যাশন শো",
+   "url": "https://www.haal.fashion/arrangement/event/ufzf808u7s"
+  },
   "a_9325fe16127308a9": {
    "canonical_url": "https://bbc.com/bengali/articles/cmr4gven45r2o?at_campaign=rss&at_medium=RSS",
    "content_hash": "08ac5bd06eb1af54",
@@ -16864,6 +16728,22 @@
    "title": "জিএসি ই৯ গাড়ির ক্রেতাদের গলফ সেট উপহারের পাশাপাশি প্রশিক্ষণ দেবে গলফহাউস",
    "url": "https://www.prothomalo.com/technology/automobiles/7vvzxp52qm"
   },
+  "a_9519ad73e010f694": {
+   "canonical_url": "https://prothomalo.com/world/usa/8aofevh7vj",
+   "content_hash": "32cbc6b15aebf519",
+   "date_status": "ok",
+   "event_id": "ev_b047a0f0e4e3",
+   "excerpt": "",
+   "extraction": null,
+   "id": "a_9519ad73e010f694",
+   "language": "bn",
+   "published_at": "2026-12-18T18:16:56+00:00",
+   "retrieved_at": "2026-12-18T18:50:06+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "কিউবায় অভিযান নিয়ে যুক্তরাষ্ট্রের উচ্চপর্যায়ে সামরিক পরিকল্পনা চলছে: সিএনএন",
+   "url": "https://www.prothomalo.com/world/usa/8aofevh7vj"
+  },
   "a_952f578027246677": {
    "canonical_url": "https://thedailystar.net/news/world/south-asia/news/sri-lanka-arrests-120-chinese-backed-scam-crackdown-4354546",
    "content_hash": "c9f5570fb8c5e840",
@@ -17071,22 +16951,6 @@
    "source_name": "The Daily Star — Bangladesh",
    "title": "KNF halts hostage talks, seeks ICRC mediation",
    "url": "https://www.thedailystar.net/news/crime-justice/news/knf-halts-hostage-talks-seeks-icrc-mediation-4359386"
-  },
-  "a_9732bd7e59ce9c09": {
-   "canonical_url": "https://bbc.co.uk/news/articles/c6x29095xnx0o?at_campaign=rss&at_medium=RSS",
-   "content_hash": "d48999b7ceffe250",
-   "date_status": "ok",
-   "event_id": "ev_2add1774fcd3",
-   "excerpt": "He is calling for information on the grant approval process and a potential conflict of interest.",
-   "extraction": null,
-   "id": "a_9732bd7e59ce9c09",
-   "language": "en",
-   "published_at": "2026-12-04T17:37:23+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "bbc_science",
-   "source_name": "BBC News — Science & Environment",
-   "title": "Reform deputy calls for transparency after zoo award",
-   "url": "https://www.bbc.co.uk/news/articles/c6x29095xnx0o?at_medium=RSS&at_campaign=rss"
   },
   "a_97638cee97f43e00": {
    "canonical_url": "https://thedailystar.net/news/bangladesh/news/hospitals-ports-high-alert-after-2nd-mpox-case-4357136",
@@ -18028,22 +17892,6 @@
    "title": "New Israel PM Eisenkot vows to turn the page",
    "url": "https://www.thedailystar.net/news/world/middle-east/news/new-israel-pm-eisenkot-vows-turn-the-page-4358616"
   },
-  "a_a0242934d22fcbf9": {
-   "canonical_url": "https://thedailystar.net/news/world/south-asia/news/false-and-misleading-bangladesh-rejects-indian-dailys-report-military-discontent-4352766",
-   "content_hash": "5f50ab6baed3a485",
-   "date_status": "ok",
-   "event_id": "ev_93d3624eecb4",
-   "excerpt": "High commission sends rejoinder to India’s The Telegraph, challenges accuracy of report",
-   "extraction": null,
-   "id": "a_a0242934d22fcbf9",
-   "language": "en",
-   "published_at": "2026-12-04T14:34:17+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "dailystar_world",
-   "source_name": "The Daily Star — World",
-   "title": "‘False and misleading’: Bangladesh rejects Indian daily’s report on military discontent",
-   "url": "https://www.thedailystar.net/news/world/south-asia/news/false-and-misleading-bangladesh-rejects-indian-dailys-report-military-discontent-4352766"
-  },
   "a_a04b4a8a1d2b9671": {
    "canonical_url": "https://prothomalo.com/business/economics/tvih8ho2f9",
    "content_hash": "39a21252be535cd2",
@@ -18924,6 +18772,22 @@
    "title": "Make farmer training effective, result-driven",
    "url": "https://www.thedailystar.net/business/column/news/make-farmer-training-effective-result-driven-4361951"
   },
+  "a_a7934fabc03a1054": {
+   "canonical_url": "https://prothomalo.com/bangladesh/oydbnxihbi",
+   "content_hash": "a48f081fe5d861d1",
+   "date_status": "ok",
+   "event_id": "ev_5dfb334e8c12",
+   "excerpt": "",
+   "extraction": null,
+   "id": "a_a7934fabc03a1054",
+   "language": "bn",
+   "published_at": "2026-12-18T18:11:26+00:00",
+   "retrieved_at": "2026-12-18T18:50:06+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "সবাই বলছিল ‘ফোর্স আসছে’, এদিকে পুড়ছিল প্রথম আলো",
+   "url": "https://www.prothomalo.com/bangladesh/oydbnxihbi"
+  },
   "a_a7a9e8da8444c014": {
    "canonical_url": "https://bbc.com/bengali/articles/c9rkggnz6le4o?at_campaign=rss&at_medium=RSS",
    "content_hash": "90a3dc9f92459920",
@@ -19203,22 +19067,6 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "অন্যায়ের বিরুদ্ধে নীরব থাকলে অধিকার লঙ্ঘন চলতেই থাকবে",
    "url": "https://www.prothomalo.com/bangladesh/9oxu9oqsts"
-  },
-  "a_aa648610f2dec97a": {
-   "canonical_url": "https://thedailystar.net/news/world/asia/news/least-62-killed-indonesias-papua-riots-tuesday-police-say-4352676",
-   "content_hash": "7e444d73c75806e0",
-   "date_status": "ok",
-   "event_id": "ev_9426983c05c6",
-   "excerpt": "Protests began in several parts of Papua, in Indonesia's east, on Tuesday, and turned into riots",
-   "extraction": null,
-   "id": "a_aa648610f2dec97a",
-   "language": "en",
-   "published_at": "2026-12-04T11:54:29+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "dailystar_world",
-   "source_name": "The Daily Star — World",
-   "title": "At least 62 killed in Indonesia's Papua riots since Tuesday, police say",
-   "url": "https://www.thedailystar.net/news/world/asia/news/least-62-killed-indonesias-papua-riots-tuesday-police-say-4352676"
   },
   "a_aacfcef008971aa9": {
    "canonical_url": "https://thedailystar.net/business/news/business-news-you-may-have-missed-today-4354846",
@@ -20524,22 +20372,6 @@
    "title": "সাইবার হামলা ঠেকাতে জেমিনাই টাইটানিয়াম এআই মডেল আনল গুগল, তবে...",
    "url": "https://www.prothomalo.com/technology/artificial-intelligence/86db3mtkk8"
   },
-  "a_b725d747df2c54e0": {
-   "canonical_url": "https://thedailystar.net/business/global-economy/news/india-surprises-outsized-hike-stays-hawkish-inflation-risks-grow-4352796",
-   "content_hash": "60f7699933190d68",
-   "date_status": "ok",
-   "event_id": "ev_17e4bcbc74b0",
-   "excerpt": "RBI cites broadening price pressures and strong economic growth",
-   "extraction": null,
-   "id": "a_b725d747df2c54e0",
-   "language": "en",
-   "published_at": "2026-12-04T15:54:11+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "dailystar_business",
-   "source_name": "The Daily Star — Business",
-   "title": "India surprises with outsized hike, stays hawkish as inflation risks grow",
-   "url": "https://www.thedailystar.net/business/global-economy/news/india-surprises-outsized-hike-stays-hawkish-inflation-risks-grow-4352796"
-  },
   "a_b72c2a37cc627d30": {
    "canonical_url": "https://sciencedaily.com/releases/2026/12/261207182448.htm",
    "content_hash": "1790c615633a5220",
@@ -20571,22 +20403,6 @@
    "source_name": "ScienceDaily — Top Science",
    "title": "An extinct human species survived where scientists thought it couldn’t",
    "url": "https://www.sciencedaily.com/releases/2026/12/261201200721.htm"
-  },
-  "a_b74abe0bc7ec9d21": {
-   "canonical_url": "https://prothomalo.com/bangladesh/re0l2z0dv8",
-   "content_hash": "24d02e0c0a7b8051",
-   "date_status": "ok",
-   "event_id": "ev_c2efe39e1cd7",
-   "excerpt": "দুর্গম পাহাড়ে নির্মাণ করা হচ্ছে সীমান্ত সড়ক। সেই সড়কের নিরাপত্তা দিতে গিয়ে প্রাণ হারিয়েছেন চারজন। এখনো সন্ধান মেলেনি তিনজনের।",
-   "extraction": null,
-   "id": "a_b74abe0bc7ec9d21",
-   "language": "bn",
-   "published_at": "2026-12-04T14:34:00+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "বিজিবির গাড়িতে অসংখ্য গুলির চিহ্ন",
-   "url": "https://www.prothomalo.com/bangladesh/re0l2z0dv8"
   },
   "a_b779b314e8ca0670": {
    "canonical_url": "https://prothomalo.com/world/usa/6nm1jds340",
@@ -21672,6 +21488,22 @@
    "title": "চীনে ভূমিকম্পে অন্তত ৬১ জনের মৃত্যু, অনেক মানুষ আটকে থাকার আশঙ্কা",
    "url": "https://www.bbc.com/bengali/articles/ckdd1vr87eqdo?at_medium=RSS&at_campaign=rss"
   },
+  "a_c183cdc3173f3a5a": {
+   "canonical_url": "https://prothomalo.com/bangladesh/yjzlg7wlhn",
+   "content_hash": "022599c116d1228f",
+   "date_status": "ok",
+   "event_id": "ev_cd5985de63a4",
+   "excerpt": "",
+   "extraction": null,
+   "id": "a_c183cdc3173f3a5a",
+   "language": "bn",
+   "published_at": "2026-12-18T16:00:59+00:00",
+   "retrieved_at": "2026-12-18T18:50:06+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "১৫ বছরের প্রেমের পর বিয়ে, ১০ মাসেই সব শেষ, ডায়েরিতে কষ্টের কথা লিখে যান অনোমা",
+   "url": "https://www.prothomalo.com/bangladesh/yjzlg7wlhn"
+  },
   "a_c192eed7b4a76c01": {
    "canonical_url": "https://sciencedaily.com/releases/2026/12/261213035434.htm",
    "content_hash": "5883de75d88958ac",
@@ -21739,22 +21571,6 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "ত্যাগের বিনিময়ে অর্জিত স্বাধীনতা নষ্ট হতে দেওয়া যাবে না: রাষ্ট্রপতি",
    "url": "https://www.prothomalo.com/bangladesh/x3w1nqq2jg"
-  },
-  "a_c22e25ad6f0f88ca": {
-   "canonical_url": "https://bbc.co.uk/news/videos/c64gn3jd7gglo?at_campaign=rss&at_medium=RSS",
-   "content_hash": "b76fef43756fa9a1",
-   "date_status": "ok",
-   "event_id": "ev_04c0d549f595",
-   "excerpt": "Common dolphins are also now the most frequently recorded cetacean – the collective name for whales, dolphins and porpoise - for the first time in the Hebrides.",
-   "extraction": null,
-   "id": "a_c22e25ad6f0f88ca",
-   "language": "en",
-   "published_at": "2026-12-04T11:36:23+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "bbc_science",
-   "source_name": "BBC News — Science & Environment",
-   "title": "Dolphin sightings hit record levels off west coast of Scotland",
-   "url": "https://www.bbc.co.uk/news/videos/c64gn3jd7gglo?at_medium=RSS&at_campaign=rss"
   },
   "a_c25bc9a2afb6d51f": {
    "canonical_url": "https://bbc.com/bengali/articles/ck879zvrd4y3o?at_campaign=rss&at_medium=RSS",
@@ -22107,22 +21923,6 @@
    "source_name": "BBC News বাংলা",
    "title": "গাড়িতে নম্বর প্লেট লাগানোর প্রচলন কবে, কোথায় এবং কেন শুরু হয়েছিল?",
    "url": "https://www.bbc.com/bengali/articles/crz9d7d24dg3o?at_medium=RSS&at_campaign=rss"
-  },
-  "a_c4d68600c4fc8339": {
-   "canonical_url": "https://bbc.co.uk/news/videos/c6lywzeeryxyo?at_campaign=rss&at_medium=RSS",
-   "content_hash": "667111d1c26caa59",
-   "date_status": "ok",
-   "event_id": "ev_1a3183fe13b9",
-   "excerpt": "Video shows firefighters extending a ladder over the rushing floodwaters as the occupants of the vehicle escape through the sunroof.",
-   "extraction": null,
-   "id": "a_c4d68600c4fc8339",
-   "language": "en",
-   "published_at": "2026-12-04T14:52:51+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "bbc_science",
-   "source_name": "BBC News — Science & Environment",
-   "title": "Two people and dog rescued from fast moving floodwaters in Arizona",
-   "url": "https://www.bbc.co.uk/news/videos/c6lywzeeryxyo?at_medium=RSS&at_campaign=rss"
   },
   "a_c4f951cd0105d589": {
    "canonical_url": "https://bbc.co.uk/bengali/live/cm7427p17yd7t?at_campaign=rss&at_medium=RSS",
@@ -22872,21 +22672,21 @@
    "title": "Robot submarine makes a record-breaking volcanic discovery in Earth’s deepest ocean trench",
    "url": "https://www.sciencedaily.com/releases/2026/12/261208005148.htm"
   },
-  "a_ca515f39fa0205db": {
-   "canonical_url": "https://news.un.org/feed/view/en/story/2026/12/1168930",
-   "content_hash": "ddca95549f1b375b",
+  "a_ca74c2398e87e1b9": {
+   "canonical_url": "https://bbc.com/bengali/articles/cqj6ll4ngjxeo?at_campaign=rss&at_medium=RSS",
+   "content_hash": "2b5d039cdc6ad576",
    "date_status": "ok",
-   "event_id": "ev_c93ef53056d1",
-   "excerpt": "In a camp for displaced Palestinians just west of war-ravaged Gaza City, Nour Khalifa holds her baby, born just a day earlier, surrounded by rainwater that has flooded her tent where she and her children are staying.",
+   "event_id": "ev_b8e26e0a3e69",
+   "excerpt": "মনে করা হয়, তাজমহলের একটি ভূগর্ভস্থ ঘরে মার্বেলের এই টুকরোটি পেয়েছিলেন কর্নেল পোনল ফিপ্স। ইংল্যান্ডে ফেরার সময় সেটি সঙ্গে করে নিয়ে যান তিনি।",
    "extraction": null,
-   "id": "a_ca515f39fa0205db",
-   "language": "en",
-   "published_at": "2026-12-04T12:00:00+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "un_news_all",
-   "source_name": "UN News — All",
-   "title": "Born amid the floods of Gaza: UN calls for removal of aid barriers",
-   "url": "https://news.un.org/feed/view/en/story/2026/12/1168930"
+   "id": "a_ca74c2398e87e1b9",
+   "language": "bn",
+   "published_at": "2026-12-18T14:29:58+00:00",
+   "retrieved_at": "2026-12-18T18:50:06+00:00",
+   "source_id": "bbc_bangla",
+   "source_name": "BBC News বাংলা",
+   "title": "'তাজমহলের টুকরো' কী ভাবে লন্ডনের নিলাম- ঘরে পৌঁছাল?",
+   "url": "https://www.bbc.com/bengali/articles/cqj6ll4ngjxeo?at_medium=RSS&at_campaign=rss"
   },
   "a_ca7549cc21ac8488": {
    "canonical_url": "https://prothomalo.com/business/bank/nlne1wj9kl",
@@ -23320,22 +23120,6 @@
    "title": "বিজয় দিবসে সবাই মিলে জাতীয় সংগীত গাওয়ার আহ্বান ছায়ানটের প্রাক্তনীদের",
    "url": "https://www.prothomalo.com/bangladesh/p1c6zdh35g"
   },
-  "a_cded4f9113cfdeb9": {
-   "canonical_url": "https://bondhushava.com/career/0qs2cndsql",
-   "content_hash": "d59aa4281e8c8f11",
-   "date_status": "ok",
-   "event_id": "ev_2d79f218e33a",
-   "excerpt": "একটা সময় আসে, যখন কাজ কেড়ে নিতে শুরু করে। কাজকে যখন আমরা প্রায় সবকিছুর ওপরে তুলে ফেলি, এমনকি প্রিয় মানুষের সঙ্গে সময় কাটানোর ওপরেও, তখন যে কাছাকাছি থাকার আশায় কাজ শুরু করেছিলাম, সেটাই হারিয়ে যায়।",
-   "extraction": null,
-   "id": "a_cded4f9113cfdeb9",
-   "language": "bn",
-   "published_at": "2026-12-04T16:00:00+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "এত কাজ করছেন কার জন্য, কখনো ভেবে দেখেছেন কি",
-   "url": "https://www.bondhushava.com/career/0qs2cndsql"
-  },
   "a_cdfb56d0eb2ea77c": {
    "canonical_url": "https://prothomalo.com/politics/rm5t784mir",
    "content_hash": "15651b7d92f13ce4",
@@ -23567,22 +23351,6 @@
    "source_name": "The Daily Star — Bangladesh",
    "title": "Shastho Batayan back in service",
    "url": "https://www.thedailystar.net/news/bangladesh/news/shastho-batayan-back-service-4358211"
-  },
-  "a_cfe01bc6026d1832": {
-   "canonical_url": "https://prothomalo.com/world/usa/ws8ihzjv8c",
-   "content_hash": "b0942f65ec4cd819",
-   "date_status": "ok",
-   "event_id": "ev_725b315d969b",
-   "excerpt": "মিনেসোটার প্রথম কংগ্রেশনাল ডিস্ট্রিক্টে রিপাবলিকান ব্র্যাড ফিনস্ট্যাডকে হারিয়েছেন জেক জনসন। ৪৩ বছরের জনসন আগে হাইস্কুলে গণিত পড়াতেন।",
-   "extraction": null,
-   "id": "a_cfe01bc6026d1832",
-   "language": "bn",
-   "published_at": "2026-12-04T15:56:43+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "মিনেসোটায় চমক, প্রতিনিধি পরিষদে ডেমোক্র্যাটদের আসন ২৬০",
-   "url": "https://www.prothomalo.com/world/usa/ws8ihzjv8c"
   },
   "a_cfe1a0dbb067ed56": {
    "canonical_url": "https://prothomalo.com/world/india/k63jlo9sod",
@@ -24324,26 +24092,6 @@
    "title": "Make journalism a force for gender equality: speakers",
    "url": "https://www.thedailystar.net/news/bangladesh/news/make-journalism-force-gender-equality-speakers-4357321"
   },
-  "a_d5b46fb6c7b531a7": {
-   "canonical_url": "https://news.un.org/feed/view/en/story/2026/12/1168934",
-   "content_hash": "920ef4560374b60a",
-   "date_status": "ok",
-   "event_id": "ev_a742c73f6d81",
-   "excerpt": "More than 570 suspected cases of meningitis have been reported in war-torn Gaza since mid-October, the World Health Organization (WHO) said on Friday, highlighting a worsening humanitarian situation as temperatures plummet.",
-   "extraction": {
-    "chars": 3435,
-    "reason": "",
-    "status": "ok"
-   },
-   "id": "a_d5b46fb6c7b531a7",
-   "language": "en",
-   "published_at": "2026-12-04T12:00:00+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "un_news_all",
-   "source_name": "UN News — All",
-   "title": "Gaza: Suspected meningitis cases quadruple",
-   "url": "https://news.un.org/feed/view/en/story/2026/12/1168934"
-  },
   "a_d5e0a50d683c2278": {
    "canonical_url": "https://thedailystar.net/business/global-economy/news/era-globalism-over-vance-tells-ceos-he-warns-rising-worker-discontent-4360111",
    "content_hash": "ba9194b0cec33108",
@@ -25016,22 +24764,6 @@
    "title": "ADB, Bangladesh sign $795m loans for agri, education",
    "url": "https://www.thedailystar.net/business/economy/news/adb-bangladesh-sign-795m-loans-agri-education-4363546"
   },
-  "a_db19cc119919749a": {
-   "canonical_url": "https://prothomalo.com/bangladesh/keenepher-haamlaa-bijibir-gaarrite-asnkhy-gulir-cihn",
-   "content_hash": "62b6e30004576b3c",
-   "date_status": "ok",
-   "event_id": "ev_c2efe39e1cd7",
-   "excerpt": "",
-   "extraction": null,
-   "id": "a_db19cc119919749a",
-   "language": "bn",
-   "published_at": "2026-12-04T15:21:20+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "কেএনএফের হামলা, বিজিবির গাড়িতে অসংখ্য গুলির চিহ্ন",
-   "url": "https://www.prothomalo.com/bangladesh/keenepher-haamlaa-bijibir-gaarrite-asnkhy-gulir-cihn"
-  },
   "a_db4a5920bb1ad0f3": {
    "canonical_url": "https://bbc.com/bengali/articles/cvn0d49gydzdo?at_campaign=rss&at_medium=RSS",
    "content_hash": "10e8cac3a60f34e9",
@@ -25195,22 +24927,6 @@
    "source_name": "The Daily Star — Business",
    "title": "Vietnam unveils $26 bn in aviation deals ahead of US trade pact",
    "url": "https://www.thedailystar.net/business/news/vietnam-unveils-26-bn-aviation-deals-ahead-us-trade-pact-4360491"
-  },
-  "a_dc45df10fc36f174": {
-   "canonical_url": "https://prothomalo.com/politics/u5591cfac1",
-   "content_hash": "f0014826a9b9c6ca",
-   "date_status": "ok",
-   "event_id": "ev_11402d1f7f36",
-   "excerpt": "শুক্রবার এক বিবৃতিতে এ কথা বলেছেন হেফাজতে ইসলামের আমির মুহিব্বুল্লাহ বাবুনগরী ও মহাসচিব সাজেদুর রহমান।",
-   "extraction": null,
-   "id": "a_dc45df10fc36f174",
-   "language": "bn",
-   "published_at": "2026-12-04T17:48:23+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "ভারতীয় বয়ানকে দাফন করেছেন স্পিকার: হেফাজতে ইসলাম",
-   "url": "https://www.prothomalo.com/politics/u5591cfac1"
   },
   "a_dc50d79100a4936f": {
    "canonical_url": "https://bbc.co.uk/sounds/play/w3ct978q?at_campaign=rss&at_medium=RSS",
@@ -27352,22 +27068,6 @@
    "title": "Ex-India PM Deve Gowda calls for 30-year extension of Ganges Water Treaty",
    "url": "https://www.thedailystar.net/news/world/south-asia/news/ex-india-pm-deve-gowda-calls-30-year-extension-ganges-water-treaty-4357516"
   },
-  "a_f0928429d359778c": {
-   "canonical_url": "https://prothomalo.com/bangladesh/1fldk4xs7m",
-   "content_hash": "be8c2c0678bfb94e",
-   "date_status": "ok",
-   "event_id": "ev_1effdf5f113e",
-   "excerpt": "এইচএসবিসি ব্যাংকের সহযোগিতায় প্রথমা প্রকাশন ১০ দিনব্যাপী বিজয়ের বইমেলা আয়োজন করে গত ২৭ নভেম্বর।",
-   "extraction": null,
-   "id": "a_f0928429d359778c",
-   "language": "bn",
-   "published_at": "2026-12-04T17:40:14+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "আত্মপরিচয়ের সন্ধানে তাঁর রচনার শরণাপন্ন হতে হবে",
-   "url": "https://www.prothomalo.com/bangladesh/1fldk4xs7m"
-  },
   "a_f0c2402d507df78a": {
    "canonical_url": "https://prothomalo.com/technology/t9zaxmkjsn",
    "content_hash": "b196d384fcb91f08",
@@ -28952,22 +28652,6 @@
    "title": "Freeing reinsurance from regulatory roadblocks",
    "url": "https://www.thedailystar.net/business/economy/news/freeing-reinsurance-regulatory-roadblocks-4354336"
   },
-  "a_ff4827b7bf642e0a": {
-   "canonical_url": "https://prothomalo.com/politics/x6hasoh459",
-   "content_hash": "262bf22b468f72a1",
-   "date_status": "ok",
-   "event_id": "ev_8db027620a99",
-   "excerpt": "বৈঠকে এনসিপির অংশ না নেওয়ার বিষয়ে জানতে চাইলে হামিদুর রহমান আযাদ প্রথম আলোকে বলেন, দলটিকে আমন্ত্রণ জানানো হয়েছিল। তবে তারা কেন আসেনি, সেটি তারাই ভালো বলতে পারবে।",
-   "extraction": null,
-   "id": "a_ff4827b7bf642e0a",
-   "language": "bn",
-   "published_at": "2026-12-04T14:35:30+00:00",
-   "retrieved_at": "2026-12-04T18:11:37+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "স্থানীয় সরকার নির্বাচন নিয়ে ১১ দলের বৈঠক, ছিল না এনসিপি",
-   "url": "https://www.prothomalo.com/politics/x6hasoh459"
-  },
   "a_ff4cba90c4a26fe8": {
    "canonical_url": "https://thedailystar.net/news/bangladesh/news/third-terminal-set-victory-day-launch-4357176",
    "content_hash": "87a1c2655e0a8961",
@@ -29043,13 +28727,13 @@
  },
  "collection": {
   "last": {
-   "at": "2026-12-18T13:45:30+00:00",
-   "new_articles": 35,
-   "prefiltered": 28,
+   "at": "2026-12-18T18:50:06+00:00",
+   "new_articles": 13,
+   "prefiltered": 27,
    "sources_failed": [],
    "sources_ok": 9
   },
-  "last_at": "2026-12-18T13:45:30+00:00"
+  "last_at": "2026-12-18T18:50:06+00:00"
  },
  "created_at": "2026-10-24T11:17:30+00:00",
  "digest": {
@@ -41666,6 +41350,21 @@
    "status": "included",
    "updated_at": "2026-12-18T01:16:46+00:00"
   },
+  "ev_00880ad268e0": {
+   "analysis": null,
+   "article_ids": [
+    "a_19151974abecd4cf"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-18T18:50:06+00:00",
+   "event_id": "ev_00880ad268e0",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-18T18:50:06+00:00"
+  },
   "ev_00a8cb5687f6": {
    "analysis": null,
    "article_ids": [
@@ -42569,33 +42268,6 @@
    "screening_attempts": 0,
    "status": "new",
    "updated_at": "2026-12-10T05:39:24+00:00"
-  },
-  "ev_04c0d549f595": {
-   "analysis": null,
-   "article_ids": [
-    "a_c22e25ad6f0f88ca"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T10:37:45+00:00",
-   "event_id": "ev_04c0d549f595",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "environment_climate"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 1.0,
-    "rationale": "A local wildlife sighting record is not a policy, report, or nationally significant environmental development.",
-    "story_type": "report_index",
-    "topic": "env_pollution_conservation"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
   },
   "ev_04d484768a80": {
    "analysis": null,
@@ -45349,33 +45021,6 @@
    "status": "new",
    "updated_at": "2026-12-18T05:51:59+00:00"
   },
-  "ev_11402d1f7f36": {
-   "analysis": null,
-   "article_ids": [
-    "a_dc45df10fc36f174"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_11402d1f7f36",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "bangladesh_affairs"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 0.0,
-    "rationale": "A religious-political statement is not a substantive syllabus event.",
-    "story_type": "party_politics",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
-  },
   "ev_11456ce424a4": {
    "analysis": null,
    "article_ids": [
@@ -46699,33 +46344,6 @@
    "status": "analysis_rejected",
    "updated_at": "2026-12-13T01:15:57+00:00"
   },
-  "ev_17e4bcbc74b0": {
-   "analysis": null,
-   "article_ids": [
-    "a_b725d747df2c54e0"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_17e4bcbc74b0",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "foreign_policy_geopolitics"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 2.0,
-    "rationale": "The headline is about India’s monetary policy, but the candidate is only a short market reaction style item without enough durable detail for exam use.",
-    "story_type": "policy_decision",
-    "topic": "int_major_powers"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
-  },
   "ev_17e5535d7f77": {
    "analysis": null,
    "article_ids": [
@@ -47028,33 +46646,6 @@
    "status": "selected",
    "updated_at": "2026-12-06T01:15:39+00:00"
   },
-  "ev_1880dd0bf230": {
-   "analysis": null,
-   "article_ids": [
-    "a_6006a04719fd639d"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_1880dd0bf230",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "constitution_governance"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 1.0,
-    "rationale": "It is a party/political comment and lacks a new institutional or policy development.",
-    "story_type": "party_politics",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
-  },
   "ev_188ab60210c0": {
    "analysis": null,
    "article_ids": [
@@ -47353,33 +46944,6 @@
    "screening_attempts": 0,
    "status": "analysis_rejected",
    "updated_at": "2026-12-12T01:15:47+00:00"
-  },
-  "ev_1a3183fe13b9": {
-   "analysis": null,
-   "article_ids": [
-    "a_c4d68600c4fc8339"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_1a3183fe13b9",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "environment_climate"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 1.0,
-    "rationale": "A rescue incident during flooding is a local event, not a major disaster development or policy decision.",
-    "story_type": "environment_disaster",
-    "topic": "env_disaster"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
   },
   "ev_1ac077c3fdfd": {
    "analysis": null,
@@ -48188,33 +47752,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-15T01:15:50+00:00"
-  },
-  "ev_1effdf5f113e": {
-   "analysis": null,
-   "article_ids": [
-    "a_f0928429d359778c"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_1effdf5f113e",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "bangladesh_affairs"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 0.0,
-    "rationale": "A literary event notice is low-value and not a new policy or fact.",
-    "story_type": "feature",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
   },
   "ev_1f0093aaf0ce": {
    "analysis": null,
@@ -49668,33 +49205,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-08T01:15:56+00:00"
-  },
-  "ev_261552915c01": {
-   "analysis": null,
-   "article_ids": [
-    "a_81617337ca6c3a22"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_261552915c01",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "international_affairs"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 2.0,
-    "rationale": "It is an international award item, but not directly about Bangladesh or a major exam-durable institutional development for this syllabus set.",
-    "story_type": "award_appointment",
-    "topic": "fp_multilateral_bd"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
   },
   "ev_2623c901b063": {
    "analysis": null,
@@ -51171,33 +50681,6 @@
    "status": "included",
    "updated_at": "2026-12-11T01:15:56+00:00"
   },
-  "ev_2add1774fcd3": {
-   "analysis": null,
-   "article_ids": [
-    "a_9732bd7e59ce9c09"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_2add1774fcd3",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "environment_climate"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 1.0,
-    "rationale": "This is an opinionated accountability angle around an award process, not a durable official decision or report worth exam time.",
-    "story_type": "award_appointment",
-    "topic": "env_pollution_conservation"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
-  },
   "ev_2af047720567": {
    "analysis": null,
    "article_ids": [
@@ -51251,6 +50734,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-14T01:15:54+00:00"
+  },
+  "ev_2b4ad0c06dff": {
+   "analysis": null,
+   "article_ids": [
+    "a_147a661980ce1453"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-18T18:50:06+00:00",
+   "event_id": "ev_2b4ad0c06dff",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-18T18:50:06+00:00"
   },
   "ev_2b7326274311": {
    "analysis": null,
@@ -51755,31 +51253,6 @@
    "status": "rejected",
    "updated_at": "2026-12-14T01:15:54+00:00"
   },
-  "ev_2d79f218e33a": {
-   "analysis": null,
-   "article_ids": [
-    "a_cded4f9113cfdeb9"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_2d79f218e33a",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 0.0,
-    "rationale": "Pure opinion/article-piece with no new fact or policy relevance.",
-    "story_type": "opinion",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
-  },
   "ev_2d7cc7bf1ecd": {
    "analysis": null,
    "article_ids": [
@@ -52245,31 +51718,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-18T01:16:46+00:00"
-  },
-  "ev_301efaddc6f1": {
-   "analysis": null,
-   "article_ids": [
-    "a_4bd196f6a36127aa"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_301efaddc6f1",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 0.0,
-    "rationale": "A commemorative feature on an institution’s anniversary, with no policy or institutional development.",
-    "story_type": "feature",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
   },
   "ev_304211ef4b34": {
    "analysis": null,
@@ -55552,110 +55000,6 @@
    "status": "rejected",
    "updated_at": "2026-12-14T01:15:54+00:00"
   },
-  "ev_4014f08b0424": {
-   "analysed_at": "2026-12-05T01:15:58+00:00",
-   "analysis": {
-    "analysed_article_id": "a_70776c2a62f981a1",
-    "attributed_claims": [
-     {
-      "attributed_to": "ইমানুয়েল আবরিওক্স, বাংলাদেশে ইউনিসেফের আবাসিক প্রতিনিধি (অস্থায়ী)",
-      "claim": "শিশুদের নিরাপদ ও স্বাস্থ্যকর পরিবেশে বড় হওয়ার অধিকারকে বাস্তবায়নে প্রতিষ্ঠান ও সম্প্রদায়কে শক্তিশালী করা দরকার।",
-      "evidence": "\"Every child has the right to grow up in a safe and healthy environment, protected from the impacts of disasters and climate change. By strengthening the institutions and communities closest to children and ensuring that children and young people are actively involved as agents of change, we can turn this right into reality and build a safer and more resilient Bangladesh,\" said Emmanuelle Abrioux, UNICEF Representative a.i. in Bangladesh."
-     },
-     {
-      "attributed_to": "এমডি হাবিবুর রহমান, বিডিআরসিএসের মহাসচিব",
-      "claim": "বাংলাদেশ দুর্যোগ প্রস্তুতিতে বিনিয়োগ করে জীবন বাঁচানোর প্রমাণ দেখিয়েছে, এবং এই সহযোগিতা একটি গুরুত্বপূর্ণ মাইলফলক।",
-      "evidence": "\"Bangladesh has demonstrated that investing in disaster preparedness saves lives. Our mandates complement each other, and both organisations work closely with public authorities. We welcome this collaboration with UNICEF as an important milestone.\""
-     }
-    ],
-    "background_context": "বাংলাদেশে ঘূর্ণিঝড়, বন্যা ও তাপপ্রবাহের মতো দুর্যোগের কারণে স্থানীয় প্রস্তুতি ও কমিউনিটি-ভিত্তিক প্রতিক্রিয়া দীর্ঘদিনের নীতিগত অগ্রাধিকার।",
-    "categories": [
-     "environment_climate",
-     "bangladesh_affairs"
-    ],
-    "criteria": {
-     "factual_density": 7.0,
-     "novelty": 6.0,
-     "significance": 6.0,
-     "syllabus_relevance": 8.0,
-     "written_potential": 6.0
-    },
-    "exam_focus": "prelims",
-    "headline_bn": "ইউনিসেফ ও বাংলাদেশ রেড ক্রিসেন্ট শিশুদের জলবায়ু ঝুঁকি থেকে সুরক্ষায় সমঝোতা",
-    "institutions": [
-     "ইউনিসেফ",
-     "বাংলাদেশ রেড ক্রিসেন্ট সোসাইটি (বিডিআরসিএস)",
-     "দুর্যোগ ব্যবস্থাপনা ও ত্রাণ মন্ত্রণালয়",
-     "দুর্যোগ ব্যবস্থাপনা অধিদপ্তর",
-     "ইন্টারন্যাশনাল ফেডারেশন অব রেড ক্রস অ্যান্ড রেড ক্রিসেন্ট সোসাইটিজ (IFRC)"
-    ],
-    "key_facts": [
-     {
-      "evidence": "UNICEF and the Bangladesh Red Crescent Society (BDRCS) have signed a memorandum of understanding (MoU) to strengthen disaster preparedness, early warning systems, anticipatory action and climate resilience",
-      "fact": "ইউনিসেফ এবং বাংলাদেশ রেড ক্রিসেন্ট সোসাইটি (বিডিআরসিএস) দুর্যোগ প্রস্তুতি, প্রারম্ভিক সতর্কতা, আগাম কার্যক্রম এবং জলবায়ু সহনশীলতা জোরদারে একটি সমঝোতা স্মারক (MoU) সই করেছে।",
-      "kind": "law_policy",
-      "prelims": true
-     },
-     {
-      "evidence": "The initial phase aims to reach around 5,000 DMC members, government officials and partners across 25 disaster-prone districts and 104 upazilas",
-      "fact": "অংশীদারত্বের প্রাথমিক পর্যায়ে প্রায় ৫,০০০ দুর্যোগ ব্যবস্থাপনা কমিটির সদস্য, সরকারি কর্মকর্তা ও অংশীদারকে ২৫টি দুর্যোগপ্রবণ জেলা এবং ১০৪টি উপজেলায় পৌঁছানোর লক্ষ্য আছে।",
-      "kind": "number",
-      "prelims": true
-     },
-     {
-      "evidence": "The partnership will help children, families and communities anticipate risks and act before disasters strike",
-      "fact": "অংশীদারত্বটি শিশু, পরিবার ও সম্প্রদায়কে ঝুঁকি আগাম বুঝে দুর্যোগের আগে ব্যবস্থা নিতে সহায়তা করবে।",
-      "kind": "other",
-      "prelims": false
-     },
-     {
-      "evidence": "In 2024, climate-related events, including cyclones, floods and heatwaves, disrupted schooling for around 35 million children across the country, according to UNICEF.",
-      "fact": "২০২৪ সালে জলবায়ু-সম্পর্কিত ঘটনা প্রায় ৩৫ মিলিয়ন শিশুর স্কুলশিক্ষা ব্যাহত করেছে।",
-      "kind": "number",
-      "prelims": false
-     }
-    ],
-    "likely_question": "দুর্যোগ প্রস্তুতি ও জলবায়ু সহনশীলতা জোরদারে মানবিক সংস্থার অংশীদারত্বের গুরুত্ব ব্যাখ্যা করুন। বাংলাদেশের শিশু সুরক্ষায় এ ধরনের উদ্যোগের তাৎপর্য লিখুন।",
-    "mode": "full",
-    "restated_dropped": 0,
-    "score": 68.0,
-    "syllabus_label": "জলবায়ু পরিবর্তন ও জলবায়ু কূটনীতি",
-    "syllabus_topic": "env_climate",
-    "unsupported_dropped": 0,
-    "what_happened": "ইউনিসেফ এবং বাংলাদেশ রেড ক্রিসেন্ট সোসাইটি (বিডিআরসিএস) দুর্যোগ প্রস্তুতি, প্রারম্ভিক সতর্কতা, আগাম কার্যক্রম এবং জলবায়ু সহনশীলতা জোরদারে একটি সমঝোতা স্মারক (MoU) সই করেছে। অংশীদারত্বের প্রাথমিক পর্যায়ে প্রায় ৫,০০০ দুর্যোগ ব্যবস্থাপনা কমিটির সদস্য, সরকারি কর্মকর্তা ও অংশীদারকে ২৫টি দুর্যোগপ্রবণ জেলা এবং ১০৪টি উপজেলায় পৌঁছানোর লক্ষ্য আছে।",
-    "whats_new": "",
-    "why_it_matters": "এটি জলবায়ু পরিবর্তন, দুর্যোগ ব্যবস্থাপনা ও শিশু সুরক্ষার সঙ্গে সম্পর্কিত। দুর্যোগ ঝুঁকি হ্রাসে স্থানীয় সক্ষমতা, প্রারম্ভিক সতর্কতা এবং কমিউনিটি-ভিত্তিক প্রস্তুতির ধারণা বোঝার জন্য এটি গুরুত্বপূর্ণ।",
-    "written_points": [
-     "দুর্যোগ ব্যবস্থাপনা কমিটি, সরকারি দপ্তর ও মানবিক সংস্থার সমন্বয়ে স্থানীয় প্রস্তুতি শক্তিশালী হলে আগাম সতর্কতা বাস্তব কাজের রূপ পায়।",
-     "শিশু ও তরুণদের স্কুল, পরিবার ও কমিউনিটিতে যুক্ত করা গেলে দুর্যোগ ঝুঁকি হ্রাসে দীর্ঘমেয়াদি সক্ষমতা তৈরি হয়।",
-     "বাংলাদেশে জলবায়ু ঝুঁকি বেড়ে চলায় শিক্ষা, নিরাপদ পানি, স্বাস্থ্যসেবা ও পুষ্টি রক্ষায় স্থানীয় প্রতিরোধক্ষমতা বাড়ানো জরুরি।"
-    ]
-   },
-   "article_ids": [
-    "a_70776c2a62f981a1"
-   ],
-   "attempts": 1,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_4014f08b0424",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "environment_climate"
-    ],
-    "decision": "maybe",
-    "development_kind": "decision",
-    "exam_focus": "written",
-    "exam_hook": "UNICEF and the Red Crescent launched a climate-risk child protection initiative in 25 districts and 104 upazilas.",
-    "priority": 6.0,
-    "rationale": "This is a concrete preparedness initiative with geographic scope, but it is a programme rollout rather than a major national policy decision.",
-    "story_type": "policy_decision",
-    "topic": "env_disaster"
-   },
-   "screening_attempts": 0,
-   "status": "analysed",
-   "updated_at": "2026-12-05T01:15:58+00:00"
-  },
   "ev_4025c8baafe9": {
    "analysis": null,
    "article_ids": [
@@ -56174,102 +55518,6 @@
    "status": "rejected",
    "updated_at": "2026-12-15T01:15:50+00:00"
   },
-  "ev_427ca31d9419": {
-   "analysed_at": "2026-12-02T23:20:02+00:00",
-   "analysis": {
-    "analysed_article_id": "a_a7bce69a6ad59f3d",
-    "attributed_claims": [],
-    "background_context": "বাংলাদেশ ও ভারতের মধ্যে সীমান্ত-সংক্রান্ত বিষয় নিয়ে নিয়মিত প্রাতিষ্ঠানিক আলোচনা হয়ে থাকে।",
-    "categories": [
-     "foreign_policy_geopolitics",
-     "bangladesh_affairs"
-    ],
-    "criteria": {
-     "factual_density": 6.0,
-     "novelty": 6.0,
-     "significance": 6.0,
-     "syllabus_relevance": 8.0,
-     "written_potential": 5.0
-    },
-    "exam_focus": "prelims",
-    "headline_bn": "নয়াদিল্লিতে ৬ষ্ঠ বাংলাদেশ-ভারত যৌথ সীমান্ত সম্মেলন শুরু",
-    "institutions": [
-     "Department of Land Records and Surveys",
-     "India's Ministry of External Affairs",
-     "Sushma Swaraj Bhavan",
-     "Bangladesh-India joint boundary conference"
-    ],
-    "key_facts": [
-     {
-      "evidence": "began in New Delhi today",
-      "fact": "সম্মেলনটি নয়াদিল্লিতে শুরু হয়েছে।",
-      "kind": "place",
-      "prelims": true
-     },
-     {
-      "evidence": "The conference commenced this morning at Sushma Swaraj Bhavan, under India's Ministry of External Affairs, and will continue until Friday.",
-      "fact": "সম্মেলনটি তিন দিনব্যাপী এবং শুক্রবার পর্যন্ত চলবে।",
-      "kind": "date",
-      "prelims": true
-     },
-     {
-      "evidence": "A 15-member Bangladesh delegation",
-      "fact": "বাংলাদেশ প্রতিনিধি দলে ১৫ জন সদস্য আছেন।",
-      "kind": "number",
-      "prelims": false
-     },
-     {
-      "evidence": "led by A R M Khalekuzzaman, director general of the Department of Land Records and Surveys",
-      "fact": "বাংলাদেশ প্রতিনিধিদলের নেতৃত্ব দিচ্ছেন এ আর এম খালেকুজ্জামান, যিনি ভূমি রেকর্ড ও জরিপ অধিদপ্তরের মহাপরিচালক।",
-      "kind": "name",
-      "prelims": false
-     },
-     {
-      "evidence": "at Sushma Swaraj Bhavan, under India's Ministry of External Affairs",
-      "fact": "সম্মেলনটি ভারতের পররাষ্ট্র মন্ত্রণালয়ের অধীনস্থ সুশমা স্বরাজ ভবনে হচ্ছে।",
-      "kind": "institution",
-      "prelims": false
-     }
-    ],
-    "likely_question": "বাংলাদেশ-ভারত যৌথ সীমান্ত সম্মেলনের গুরুত্ব ও দ্বিপক্ষীয় সীমান্ত ব্যবস্থাপনায় এর ভূমিকা আলোচনা করুন।",
-    "mode": "full",
-    "score": 64.5,
-    "syllabus_label": "বাংলাদেশের দ্বিপক্ষীয় সম্পর্ক, সফর ও চুক্তি",
-    "syllabus_topic": "fp_bilateral",
-    "unsupported_dropped": 1,
-    "what_happened": "নয়াদিল্লিতে বাংলাদেশ ও ভারতের মধ্যে ৬ষ্ঠ যৌথ সীমান্ত সম্মেলন শুরু হয়েছে। তিন দিনব্যাপী এ সম্মেলনে সীমান্ত-সংক্রান্ত বিষয় নিয়ে দুই দেশের প্রতিনিধিদল আলোচনা করছে।",
-    "whats_new": "",
-    "why_it_matters": "এটি বাংলাদেশের দ্বিপক্ষীয় সম্পর্ক ও সীমান্ত ব্যবস্থাপনা বিষয়ে পড়ার মতো একটি বিষয়। পররাষ্ট্রনীতি ও সীমান্ত-সম্পর্কিত প্রাতিষ্ঠানিক আলোচনায় কী ধরনের এজেন্ডা থাকে, তা থেকে বিসিএসের লিখিত ও এমসিকিউ প্রশ্ন করা যেতে পারে।",
-    "written_points": [
-     "দুই দেশের সীমান্ত-সম্পর্কিত প্রশাসনিক ও কারিগরি বিষয় আলোচনার মাধ্যমে সমাধানের সুযোগ তৈরি হয়।",
-     "নিয়মিত যৌথ আলোচনা সীমান্ত ব্যবস্থাপনায় সমন্বয়, তথ্য আদান-প্রদান এবং পারস্পরিক বোঝাপড়া বাড়াতে সহায়ক।",
-     "এ ধরনের সম্মেলন দ্বিপক্ষীয় সম্পর্কের একটি প্রাতিষ্ঠানিক মাধ্যম হিসেবে কাজ করে।"
-    ]
-   },
-   "article_ids": [
-    "a_7aa344c61b92840f"
-   ],
-   "attempts": 1,
-   "created_at": "2026-12-02T08:42:56+00:00",
-   "event_id": "ev_427ca31d9419",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "foreign_policy_geopolitics"
-    ],
-    "decision": "select",
-    "exam_focus": "both",
-    "exam_hook": "The sixth Bangladesh-India joint boundary conference began in New Delhi to discuss boundary-related issues.",
-    "priority": 6.0,
-    "rationale": "It is a bilateral boundary meeting between Bangladesh and India, a durable foreign-affairs topic.",
-    "story_type": "diplomacy",
-    "topic": "fp_bilateral"
-   },
-   "screening_attempts": 0,
-   "status": "analysed",
-   "updated_at": "2026-12-04T18:11:37+00:00"
-  },
   "ev_427ccd634ead": {
    "analysis": null,
    "article_ids": [
@@ -56624,6 +55872,21 @@
    "status": "rejected",
    "updated_at": "2026-12-12T01:15:47+00:00"
   },
+  "ev_443fa5215746": {
+   "analysis": null,
+   "article_ids": [
+    "a_5fdeba26a671d4dc"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-18T18:50:06+00:00",
+   "event_id": "ev_443fa5215746",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-18T18:50:06+00:00"
+  },
   "ev_44c74c35505a": {
    "analysis": null,
    "article_ids": [
@@ -56964,34 +56227,6 @@
    "status": "rejected",
    "updated_at": "2026-12-10T01:15:47+00:00"
   },
-  "ev_466d00e36c63": {
-   "analysis": null,
-   "article_ids": [
-    "a_39f6adfb8d76f03f"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_466d00e36c63",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "bangladesh_affairs"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "written",
-    "exam_hook": "Bangladesh’s industrial zones still face gas and water shortages even after land allotments and phased utility plans.",
-    "forced_reject": "weak maybe (priority 6)",
-    "priority": 6.0,
-    "rationale": "It is a substantive infrastructure/utility issue, but the article appears to be a continuing situation update rather than a decisive new policy or milestone.",
-    "story_type": "development_project",
-    "topic": "bd_energy_power"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
-  },
   "ev_4692018705c0": {
    "analysis": null,
    "article_ids": [
@@ -57319,60 +56554,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-17T01:16:36+00:00"
-  },
-  "ev_47dc54517a3f": {
-   "analysis": null,
-   "article_ids": [
-    "a_44dae6e63bf89b3a"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_47dc54517a3f",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "bangladesh_affairs"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 0.0,
-    "rationale": "A search-and-rescue update on missing persons is a daily incident update, not a durable exam-worthy development.",
-    "story_type": "crime_accident",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
-  },
-  "ev_47ffb9084279": {
-   "analysis": null,
-   "article_ids": [
-    "a_3d1916e778ee4a0d"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_47ffb9084279",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "bangladesh_affairs"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 1.0,
-    "rationale": "This is a political call and reaction, not a substantive policy or institutional development.",
-    "story_type": "party_politics",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
   },
   "ev_481b6846d621": {
    "analysis": null,
@@ -58459,33 +57640,6 @@
    "status": "selected",
    "updated_at": "2026-12-06T07:21:44+00:00"
   },
-  "ev_4c7ae4027c0d": {
-   "analysis": null,
-   "article_ids": [
-    "a_82b04cce624d0251"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_4c7ae4027c0d",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "foreign_policy_geopolitics"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 0.0,
-    "rationale": "This is a crime story with no syllabus-relevant policy development.",
-    "story_type": "crime_accident",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
-  },
   "ev_4c822a114981": {
    "analysis": null,
    "article_ids": [
@@ -59253,33 +58407,6 @@
    "status": "rejected",
    "updated_at": "2026-12-16T01:16:02+00:00"
   },
-  "ev_51044cb63d4e": {
-   "analysis": null,
-   "article_ids": [
-    "a_3ce372b6c048040b"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_51044cb63d4e",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "awards_reports_indices"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 1.0,
-    "rationale": "The headline lacks a clear official source or Bangladesh-relevant durable ranking, and the item is too vague to study.",
-    "story_type": "report_index",
-    "topic": "rep_indices"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
-  },
   "ev_51479f3f59ce": {
    "analysis": null,
    "article_ids": [
@@ -59574,6 +58701,21 @@
    "screening_attempts": 0,
    "status": "included",
    "updated_at": "2026-12-07T01:15:48+00:00"
+  },
+  "ev_52dca2de8b01": {
+   "analysis": null,
+   "article_ids": [
+    "a_70cf16eec59c9fba"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-18T18:50:06+00:00",
+   "event_id": "ev_52dca2de8b01",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-18T18:50:06+00:00"
   },
   "ev_52f13178068f": {
    "analysis": null,
@@ -62110,6 +61252,21 @@
    "status": "rejected",
    "updated_at": "2026-12-08T01:15:56+00:00"
   },
+  "ev_5dfb334e8c12": {
+   "analysis": null,
+   "article_ids": [
+    "a_a7934fabc03a1054"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-18T18:50:06+00:00",
+   "event_id": "ev_5dfb334e8c12",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-18T18:50:06+00:00"
+  },
   "ev_5e0158d7b9c3": {
    "analysis": null,
    "article_ids": [
@@ -62637,34 +61794,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-17T01:16:36+00:00"
-  },
-  "ev_6140a09e5c2b": {
-   "analysis": null,
-   "article_ids": [
-    "a_3523eca703f37b0a"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_6140a09e5c2b",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "foreign_policy_geopolitics"
-    ],
-    "decision": "reject",
-    "development_kind": "negotiation_ongoing",
-    "exam_focus": "both",
-    "exam_hook": "Bangladesh asked India for a specific timeframe to remove fences from Bangladeshi territory after bilateral border talks in Delhi.",
-    "forced_reject": "repeat of a story sent on 2026-12-03 (negotiation_ongoing is not a new development)",
-    "priority": 7.0,
-    "rationale": "It maps clearly to Bangladesh-India bilateral relations and contains a durable fact from a joint boundary meeting.",
-    "story_type": "diplomacy",
-    "topic": "fp_bilateral"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
   },
   "ev_617d5c7efd9d": {
    "analysis": null,
@@ -65348,108 +64477,6 @@
    "status": "rejected",
    "updated_at": "2026-12-15T01:15:50+00:00"
   },
-  "ev_6b3a62e96f9e": {
-   "analysed_at": "2026-12-05T01:15:58+00:00",
-   "analysis": {
-    "analysed_article_id": "a_1083577382880c1f",
-    "attributed_claims": [
-     {
-      "attributed_to": "ড. হামফ্রে কারামাগি, সোমালিয়ায় বিশ্ব স্বাস্থ্য সংস্থার প্রতিনিধি",
-      "claim": "যারা চিকিৎসা পায়, তারা বেঁচে যায়।",
-      "evidence": "“When people receive treatment, they survive,” he said."
-     },
-     {
-      "attributed_to": "ড. হামফ্রে কারামাগি, সোমালিয়ায় বিশ্ব স্বাস্থ্য সংস্থার প্রতিনিধি",
-      "claim": "স্বাস্থ্যকর্মীরা বর্তমানে যে মাত্রায় অপুষ্টি শনাক্ত করতে পারছেন, প্রকৃত পরিস্থিতি তার চেয়ে অনেক বেশি হতে পারে।",
-      "evidence": "“We’re barely scratching the surface,” Dr. Karamagi told reporters, explaining that the scale of malnutrition was believed to be far greater than health workers were currently able to identify."
-     }
-    ],
-    "background_context": "এল নিনো প্রশান্ত মহাসাগরের উষ্ণায়নের সঙ্গে সম্পর্কিত একটি জলবায়ুগত ঘটনা, যা অনেক অঞ্চলে অস্বাভাবিক বৃষ্টি, বন্যা বা খরার ঝুঁকি বাড়াতে পারে।",
-    "categories": [
-     "science_technology",
-     "international_affairs"
-    ],
-    "criteria": {
-     "factual_density": 8.0,
-     "novelty": 7.0,
-     "significance": 7.0,
-     "syllabus_relevance": 8.0,
-     "written_potential": 7.0
-    },
-    "exam_focus": "written",
-    "headline_bn": "সোমালিয়ায় গত সপ্তাহে ২,৫১৪টি মামলা রেকর্ড হয়েছে, যা এ বছরের সর্বোচ্চ সাপ্তাহিক সংখ্যা",
-    "institutions": [
-     "বিশ্ব স্বাস্থ্য সংস্থা (WHO)",
-     "সোমালিয়ার স্বাস্থ্য মন্ত্রণালয়"
-    ],
-    "key_facts": [
-     {
-      "evidence": "Somalia recorded 2,514 cases last week alone – the highest weekly number this year",
-      "fact": "সোমালিয়ায় গত সপ্তাহে ২,৫১৪টি মামলা রেকর্ড হয়েছে, যা এ বছরের সর্বোচ্চ সাপ্তাহিক সংখ্যা।",
-      "kind": "number",
-      "prelims": false
-     },
-     {
-      "evidence": "Of more than 42,000 suspected cases of acute watery diarrhoea reported this year, fewer than 60 people have died.",
-      "fact": "এ বছরের মধ্যে তীব্র পানিযুক্ত ডায়রিয়ার সন্দেহভাজন ৪২,০০০-এর বেশি মামলার মধ্যে ৬০ জনেরও কম মারা গেছে।",
-      "kind": "number",
-      "prelims": false
-     },
-     {
-      "evidence": "Flash floods have displaced more than 15,000 people since early October",
-      "fact": "অক্টোবরের শুরু থেকে আকস্মিক বন্যায় ১৫,০০০-এর বেশি মানুষ বাস্তুচ্যুত হয়েছে।",
-      "kind": "number",
-      "prelims": false
-     },
-     {
-      "evidence": "Somalia’s humanitarian response plan only 36 per cent funded",
-      "fact": "সোমালিয়ার মানবিক প্রতিক্রিয়া পরিকল্পনা ৩৬ শতাংশ অর্থায়ন পেয়েছে।",
-      "kind": "number",
-      "prelims": false
-     }
-    ],
-    "likely_question": "সোমালিয়ায় এল নিনো-সৃষ্ট বন্যা কীভাবে জনস্বাস্থ্য সংকটকে তীব্র করেছে তা ব্যাখ্যা করুন।",
-    "mode": "full",
-    "restated_dropped": 0,
-    "score": 75.0,
-    "static_gk": [],
-    "syllabus_label": "জনস্বাস্থ্য, রোগ, টিকা ও চিকিৎসা গবেষণা",
-    "syllabus_topic": "sci_health",
-    "unsupported_dropped": 3,
-    "what_happened": "বন্যা, খরা, দুর্বল স্বাস্থ্যব্যবস্থা ও কম অর্থায়নের মধ্যে রোগ ছড়াচ্ছে; একই সঙ্গে বহু মানুষ বাস্তুচ্যুত হয়েছে এবং বিভিন্ন রোগের প্রকোপও বাড়ছে।",
-    "whats_new": "",
-    "why_it_matters": "এটি জনস্বাস্থ্য, রোগপ্রতিরোধ, দুর্যোগ-স্বাস্থ্য সম্পর্ক এবং মানবিক সংকটের আন্তঃসম্পর্ক বোঝার জন্য গুরুত্বপূর্ণ। জলবায়ু-জনিত চরম আবহাওয়া, স্বাস্থ্যসেবার সক্ষমতা ও পুষ্টিহীনতার সম্মিলিত প্রভাব কীভাবে একটি দেশের সংকটকে গভীর করে, তা এই ঘটনার মাধ্যমে বোঝা যায়।",
-    "written_points": [
-     "বন্যা ও খরার বিপরীত প্রভাব সোমালিয়ায় রোগ, বাস্তুচ্যুতি ও অপুষ্টি একসঙ্গে বাড়াচ্ছে।",
-     "স্বাস্থ্যকেন্দ্রের কার্যক্ষমতা কমে যাওয়া এবং অর্থায়নের ঘাটতি প্রাথমিক চিকিৎসা ও রোগনিয়ন্ত্রণকে দুর্বল করছে।",
-     "বাংলাদেশের জন্য দুর্যোগ-পরবর্তী জনস্বাস্থ্য প্রস্তুতি, পানি-স্যানিটেশন ব্যবস্থা এবং পুষ্টি সহায়তা জোরদারের শিক্ষা রয়েছে।"
-    ]
-   },
-   "article_ids": [
-    "a_1083577382880c1f"
-   ],
-   "attempts": 1,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_6b3a62e96f9e",
-   "included_in": "2026-12-05",
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "science_technology"
-    ],
-    "decision": "select",
-    "development_kind": "official_data",
-    "exam_focus": "both",
-    "exam_hook": "WHO warned that suspected cholera and acute watery diarrhoea cases surged in Somalia as El Niño floods deepened the crisis.",
-    "priority": 7.0,
-    "rationale": "This is a major public-health development with official figures and a clear disaster-health linkage.",
-    "story_type": "public_health",
-    "topic": "sci_health"
-   },
-   "screening_attempts": 0,
-   "status": "included",
-   "updated_at": "2026-12-05T01:15:58+00:00"
-  },
   "ev_6b4f81ab48d7": {
    "analysis": null,
    "article_ids": [
@@ -65897,6 +64924,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-11T01:15:56+00:00"
+  },
+  "ev_6dcdf2c207d6": {
+   "analysis": null,
+   "article_ids": [
+    "a_032c13d238edc87e"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-18T18:50:06+00:00",
+   "event_id": "ev_6dcdf2c207d6",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-18T18:50:06+00:00"
   },
   "ev_6ddb9ab1d6a6": {
    "analysis": null,
@@ -66741,33 +65783,6 @@
    "screening_attempts": 0,
    "status": "included",
    "updated_at": "2026-12-11T01:15:56+00:00"
-  },
-  "ev_725b315d969b": {
-   "analysis": null,
-   "article_ids": [
-    "a_cfe01bc6026d1832"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_725b315d969b",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "international_affairs"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 2.0,
-    "rationale": "It is an ongoing US congressional election result update, but the event is not a major national election headline here and the item is too partial and transient.",
-    "story_type": "international_event",
-    "topic": "int_leadership_elections"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
   },
   "ev_726c26207acf": {
    "analysis": null,
@@ -68117,33 +67132,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-14T01:15:54+00:00"
-  },
-  "ev_7a0fdf2b0ab4": {
-   "analysis": null,
-   "article_ids": [
-    "a_6311b9076aeb4d03"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_7a0fdf2b0ab4",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "foreign_policy_geopolitics"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 1.0,
-    "rationale": "It is a diplomatic reaction/comment without a new bilateral decision or agreement.",
-    "story_type": "diplomacy",
-    "topic": "fp_bilateral"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
   },
   "ev_7a11bfd27624": {
    "analysis": null,
@@ -72113,33 +71101,6 @@
    "status": "rejected",
    "updated_at": "2026-12-07T01:15:48+00:00"
   },
-  "ev_8db027620a99": {
-   "analysis": null,
-   "article_ids": [
-    "a_ff4827b7bf642e0a"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_8db027620a99",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "constitution_governance"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 0.0,
-    "rationale": "This is party discussion about local elections and not a policy or institutional decision.",
-    "story_type": "party_politics",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
-  },
   "ev_8dc360d5667c": {
    "analysis": null,
    "article_ids": [
@@ -72166,31 +71127,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-18T01:16:46+00:00"
-  },
-  "ev_8e023bf8f837": {
-   "analysis": null,
-   "article_ids": [
-    "a_7cb3f831cac8e1f8"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_8e023bf8f837",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 0.0,
-    "rationale": "A survivor interview is a human-interest feature, not a substantive policy or report item.",
-    "story_type": "feature",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
   },
   "ev_8e1ff6b8e59b": {
    "analysis": null,
@@ -73231,33 +72167,6 @@
    "status": "rejected",
    "updated_at": "2026-12-18T01:16:46+00:00"
   },
-  "ev_93d3624eecb4": {
-   "analysis": null,
-   "article_ids": [
-    "a_a0242934d22fcbf9"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_93d3624eecb4",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "foreign_policy_geopolitics"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 1.0,
-    "rationale": "A denial and rejoinder over a media report is a diplomatic reaction, not a substantive bilateral development.",
-    "story_type": "diplomacy",
-    "topic": "fp_bilateral"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
-  },
   "ev_93e92fb3068f": {
    "analysis": null,
    "article_ids": [
@@ -73288,7 +72197,6 @@
   "ev_9426983c05c6": {
    "analysis": null,
    "article_ids": [
-    "a_aa648610f2dec97a",
     "a_5d82511033d94b68"
    ],
    "attempts": 0,
@@ -75256,6 +74164,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-10T01:15:47+00:00"
+  },
+  "ev_9c8352c74f59": {
+   "analysis": null,
+   "article_ids": [
+    "a_2524337a4fb77af6"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-18T18:50:06+00:00",
+   "event_id": "ev_9c8352c74f59",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-18T18:50:06+00:00"
   },
   "ev_9ca415b820a0": {
    "analysis": null,
@@ -77247,33 +76170,6 @@
    "status": "rejected",
    "updated_at": "2026-12-17T01:16:36+00:00"
   },
-  "ev_a742c73f6d81": {
-   "analysis": null,
-   "article_ids": [
-    "a_d5b46fb6c7b531a7"
-   ],
-   "attempts": 1,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_a742c73f6d81",
-   "included_in": null,
-   "last_error": "Syllabus relevance 6 below 7",
-   "screening": {
-    "categories": [
-     "science_technology"
-    ],
-    "decision": "select",
-    "development_kind": "official_data",
-    "exam_focus": "both",
-    "exam_hook": "WHO said suspected meningitis cases in Gaza have quadrupled, showing a worsening outbreak amid war and cold weather.",
-    "priority": 7.0,
-    "rationale": "It reports an official health agency warning with durable figures and clear exam value on outbreak surveillance.",
-    "story_type": "public_health",
-    "topic": "sci_health"
-   },
-   "screening_attempts": 0,
-   "status": "analysis_rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
-  },
   "ev_a79bf8829615": {
    "analysis": null,
    "article_ids": [
@@ -78724,6 +77620,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-17T01:16:36+00:00"
+  },
+  "ev_b047a0f0e4e3": {
+   "analysis": null,
+   "article_ids": [
+    "a_9519ad73e010f694"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-18T18:50:06+00:00",
+   "event_id": "ev_b047a0f0e4e3",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-18T18:50:06+00:00"
   },
   "ev_b067ca05c7e2": {
    "analysis": null,
@@ -80521,6 +79432,21 @@
    "status": "rejected",
    "updated_at": "2026-12-08T01:15:56+00:00"
   },
+  "ev_b8e26e0a3e69": {
+   "analysis": null,
+   "article_ids": [
+    "a_ca74c2398e87e1b9"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-18T18:50:06+00:00",
+   "event_id": "ev_b8e26e0a3e69",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-18T18:50:06+00:00"
+  },
   "ev_b8e6fb50ab9c": {
    "analysis": null,
    "article_ids": [
@@ -81080,33 +80006,6 @@
    "screening_attempts": 0,
    "status": "analysed",
    "updated_at": "2026-12-13T01:15:57+00:00"
-  },
-  "ev_bdd9b7175f82": {
-   "analysis": null,
-   "article_ids": [
-    "a_784648383b91637b"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_bdd9b7175f82",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "bangladesh_affairs"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 0.0,
-    "rationale": "An event participation notice has no syllabus value.",
-    "story_type": "feature",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
   },
   "ev_be11decefb8c": {
    "analysis": null,
@@ -82103,34 +81002,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-15T08:28:43+00:00"
-  },
-  "ev_c2efe39e1cd7": {
-   "analysis": null,
-   "article_ids": [
-    "a_db19cc119919749a",
-    "a_b74abe0bc7ec9d21"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_c2efe39e1cd7",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "bangladesh_affairs"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 1.0,
-    "rationale": "An attack incident in a remote area is a security event but not a durable policy or legal development.",
-    "story_type": "crime_accident",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
   },
   "ev_c3094fefe19a": {
    "analysis": null,
@@ -83277,6 +82148,21 @@
    "status": "rejected",
    "updated_at": "2026-12-06T01:15:39+00:00"
   },
+  "ev_c6aceb95c738": {
+   "analysis": null,
+   "article_ids": [
+    "a_92e9a1af188c7585"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-18T18:50:06+00:00",
+   "event_id": "ev_c6aceb95c738",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-18T18:50:06+00:00"
+  },
   "ev_c6d063cd7631": {
    "analysis": null,
    "article_ids": [
@@ -83771,33 +82657,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-10T01:15:47+00:00"
-  },
-  "ev_c93ef53056d1": {
-   "analysis": null,
-   "article_ids": [
-    "a_ca515f39fa0205db"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_c93ef53056d1",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "international_affairs"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 1.0,
-    "rationale": "This is a humanitarian scene from Gaza, but it is a human-interest style report rather than a decisive conflict development.",
-    "story_type": "international_event",
-    "topic": "fp_rohingya"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
   },
   "ev_c9a3712fde63": {
    "analysis": null,
@@ -84797,6 +83656,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-06T01:15:39+00:00"
+  },
+  "ev_cd5985de63a4": {
+   "analysis": null,
+   "article_ids": [
+    "a_c183cdc3173f3a5a"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-18T18:50:06+00:00",
+   "event_id": "ev_cd5985de63a4",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-18T18:50:06+00:00"
   },
   "ev_cd5f42b59f68": {
    "analysis": null,
@@ -86743,31 +85617,6 @@
    "status": "analysis_rejected",
    "updated_at": "2026-12-16T01:16:02+00:00"
   },
-  "ev_d53ef97b2bce": {
-   "analysis": null,
-   "article_ids": [
-    "a_794d8e1f7942b338"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_d53ef97b2bce",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 0.0,
-    "rationale": "A human-interest medical story has no policy or exam-grade development.",
-    "story_type": "human_interest",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
-  },
   "ev_d54ba74557bb": {
    "analysis": null,
    "article_ids": [
@@ -88297,6 +87146,21 @@
    "status": "rejected",
    "updated_at": "2026-12-18T01:16:46+00:00"
   },
+  "ev_dce265069d0a": {
+   "analysis": null,
+   "article_ids": [
+    "a_891e7c17d3e427e4"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-18T18:50:06+00:00",
+   "event_id": "ev_dce265069d0a",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-18T18:50:06+00:00"
+  },
   "ev_dce94f1340fc": {
    "analysis": null,
    "article_ids": [
@@ -89427,6 +88291,21 @@
    "status": "rejected",
    "updated_at": "2026-12-06T01:15:39+00:00"
   },
+  "ev_e2e8d59666d5": {
+   "analysis": null,
+   "article_ids": [
+    "a_20935229ab5bee0d"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-18T18:50:06+00:00",
+   "event_id": "ev_e2e8d59666d5",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-18T18:50:06+00:00"
+  },
   "ev_e308c87a3e2f": {
    "analysis": null,
    "article_ids": [
@@ -90218,33 +89097,6 @@
    "screening_attempts": 0,
    "status": "maybe",
    "updated_at": "2026-12-10T01:15:47+00:00"
-  },
-  "ev_e845e150b842": {
-   "analysis": null,
-   "article_ids": [
-    "a_6a84752de3ed3bec"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-04T18:11:37+00:00",
-   "event_id": "ev_e845e150b842",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "international_affairs"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 0.0,
-    "rationale": "Foreign domestic unrest without wider regional or international significance is low-value for BPSC study.",
-    "story_type": "foreign_domestic_minor",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-05T01:15:58+00:00"
   },
   "ev_e8470f56361a": {
    "analysis": null,
@@ -101001,65 +99853,65 @@
  "source_health": {
   "bbc_bangla": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-18T13:45:30+00:00",
+   "last_attempt": "2026-12-18T18:50:06+00:00",
    "last_item_count": 13,
-   "last_success": "2026-12-18T13:45:30+00:00",
+   "last_success": "2026-12-18T18:50:06+00:00",
    "last_warnings": []
   },
   "bbc_science": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-18T13:45:30+00:00",
+   "last_attempt": "2026-12-18T18:50:06+00:00",
    "last_item_count": 34,
-   "last_success": "2026-12-18T13:45:30+00:00",
+   "last_success": "2026-12-18T18:50:06+00:00",
    "last_warnings": []
   },
   "dailystar_bangladesh": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-18T13:45:30+00:00",
+   "last_attempt": "2026-12-18T18:50:06+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-18T13:45:30+00:00",
+   "last_success": "2026-12-18T18:50:06+00:00",
    "last_warnings": []
   },
   "dailystar_business": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-18T13:45:30+00:00",
+   "last_attempt": "2026-12-18T18:50:06+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-18T13:45:30+00:00",
+   "last_success": "2026-12-18T18:50:06+00:00",
    "last_warnings": []
   },
   "dailystar_environment": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-18T13:45:30+00:00",
+   "last_attempt": "2026-12-18T18:50:06+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-18T13:45:30+00:00",
+   "last_success": "2026-12-18T18:50:06+00:00",
    "last_warnings": []
   },
   "dailystar_world": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-18T13:45:30+00:00",
+   "last_attempt": "2026-12-18T18:50:06+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-18T13:45:30+00:00",
+   "last_success": "2026-12-18T18:50:06+00:00",
    "last_warnings": []
   },
   "prothomalo": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-18T13:45:30+00:00",
-   "last_item_count": 40,
-   "last_success": "2026-12-18T13:45:30+00:00",
+   "last_attempt": "2026-12-18T18:50:06+00:00",
+   "last_item_count": 38,
+   "last_success": "2026-12-18T18:50:06+00:00",
    "last_warnings": []
   },
   "sciencedaily": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-18T13:45:30+00:00",
+   "last_attempt": "2026-12-18T18:50:06+00:00",
    "last_item_count": 40,
-   "last_success": "2026-12-18T13:45:30+00:00",
+   "last_success": "2026-12-18T18:50:06+00:00",
    "last_warnings": []
   },
   "un_news_all": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-18T13:45:30+00:00",
+   "last_attempt": "2026-12-18T18:50:06+00:00",
    "last_item_count": 30,
-   "last_success": "2026-12-18T13:45:30+00:00",
+   "last_success": "2026-12-18T18:50:06+00:00",
    "last_warnings": []
   }
  },
@@ -101067,5 +99919,5 @@
  "telegram": {
   "last_update_id": 894171940
  },
- "updated_at": "2026-12-18T13:45:38+00:00"
+ "updated_at": "2026-12-18T18:50:10+00:00"
 }
