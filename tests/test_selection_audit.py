@@ -679,3 +679,64 @@ def test_an_analysis_stands_in_only_for_a_report_that_could_take_no_better_slot(
     pipe.state["editions"][day] = {"date": day, "edition_date": day, "status": "delivered", "story_event_ids": ["icc_p6"],
                                    "created_at": iso(NOW - timedelta(hours=11)), "delivered_at": iso(NOW - timedelta(hours=10))}
     assert ids(pipe._pending_analysis(NOW)) == []
+
+
+# Prothom Alo's and the Daily Star's reports of one Bangladesh Bank order
+# (2026-12-21): titles and exam hooks share no rare word, the Bengali notes
+# written from them do. The preview of 2026-12-22 took both as top-up picks.
+KYC_BN = {
+    "title": "গ্রাহকের সম্পূর্ণ পরিচয় না দেওয়া হিসাবের লেনদেন বন্ধের নির্দেশ",
+    "hook": "Banks were told to stop transactions in accounts without complete customer identity information.",
+    "headline_bn": "অসম্পূর্ণ কেওয়াইসি-সংবলিত সব হিসাবের লেনদেন স্থগিতের নির্দেশ দিল বাংলাদেশ ব্যাংক",
+    "what_happened": "বাংলাদেশ ব্যাংক অসম্পূর্ণ ও অযাচাইকৃত কেওয়াইসি-সংবলিত সব হিসাবের লেনদেন অবিলম্বে স্থগিতের নির্দেশ দিয়েছে। "
+                     "নির্দেশনায় ই-কেওয়াইসি, জাতীয় পরিচয়পত্র যাচাই ও বায়োমেট্রিক শনাক্তকরণের বাধ্যবাধকতা উল্লেখ করা হয়েছে।",
+    "facts": ["গ্রাহকের হিসাব খোলার সময় ই-কেওয়াইসি সম্পন্ন করা বাধ্যতামূলক।",
+              "সাইবার হামলার আশঙ্কায় দেশের একাধিক ব্যাংক অনলাইনভিত্তিক লেনদেন বন্ধ বা সীমিত করেছে।"],
+}
+KYC_EN = {
+    "title": "Bangladesh Bank orders to freeze unverified accounts amid cyber threat",
+    "hook": "Bangladesh Bank ordered freezing of unverified accounts across banks and financial service providers amid cyber threats.",
+    "headline_bn": "অবৈধ বা অসম্পূর্ণ হিসাব স্থগিতের নির্দেশ দিল বাংলাদেশ ব্যাংক",
+    "what_happened": "বাংলাদেশ ব্যাংক আর্থিক প্রতিষ্ঠানগুলোকে অসম্পূর্ণ বা যাচাই না করা গ্রাহক তথ্যযুক্ত হিসাবে লেনদেন অবিলম্বে স্থগিত করতে বলেছে।",
+    "facts": ["e-KYC নির্দেশনায় হিসাব খোলার সময় জাতীয় পরিচয়পত্র ও বায়োমেট্রিক যাচাইয়ের কথা বলা হয়েছে।",
+              "যে হিসাবগুলোর শর্ত পূরণ করা হবে, সেগুলো আবার চালু করা যেতে পারে বলে বাংলাদেশ ব্যাংক জানিয়েছে।"],
+}
+LOAN_LIMIT = {  # another Bangladesh Bank decision the same day: a different event
+    "title": "Central bank relaxes single-borrower exposure limit for four state banks",
+    "hook": "Bangladesh Bank relaxed the single-borrower exposure limit for four state-owned banks.",
+    "headline_bn": "চার রাষ্ট্রায়ত্ত ব্যাংকের একক ঋণগ্রহীতা ঋণসীমা শিথিল করল বাংলাদেশ ব্যাংক",
+    "what_happened": "বাংলাদেশ ব্যাংক চারটি রাষ্ট্রায়ত্ত ব্যাংকের একক ঋণগ্রহীতার ঋণসীমা মূলধনের ২৫ শতাংশ থেকে বাড়িয়েছে।",
+    "facts": ["সরকারি খাদ্য আমদানি ও জ্বালানি কেনার ঋণে এই ছাড় প্রযোজ্য।"],
+}
+BANK_NOTES = [  # other banking notes: "বাংলাদেশ ব্যাংক", "হিসাব" and the like are common words
+    ("বাংলাদেশ ব্যাংক নীতি সুদহার অপরিবর্তিত রাখল", "বাংলাদেশ ব্যাংক মুদ্রানীতিতে নীতি সুদহার ১০ শতাংশে অপরিবর্তিত রেখেছে।"),
+    ("পদ্মা ব্যাংকের পর্ষদ ভেঙে প্রশাসক বসাল বাংলাদেশ ব্যাংক", "বাংলাদেশ ব্যাংক পদ্মা ব্যাংকের পর্ষদ ভেঙে দিয়ে প্রশাসক নিয়োগের নির্দেশ দিয়েছে।"),
+    ("নভেম্বরে প্রবাসী আয় বেড়েছে", "বাংলাদেশ ব্যাংকের তথ্য অনুযায়ী নভেম্বরে প্রবাসী আয় বেড়েছে, ব্যাংক হিসাবে লেনদেন বেড়েছে।"),
+    ("ঋণ পুনঃতফসিলের নীতিমালা কড়াকড়ি করল বাংলাদেশ ব্যাংক", "বাংলাদেশ ব্যাংক ঋণ পুনঃতফসিলের নতুন নির্দেশনা দিয়েছে; ব্যাংক হিসাব যাচাই করতে বলেছে।"),
+    ("দুটি ডিজিটাল ব্যাংকের লাইসেন্স দিল বাংলাদেশ ব্যাংক", "বাংলাদেশ ব্যাংক দুটি ডিজিটাল ব্যাংকের লাইসেন্স দিয়েছে; গ্রাহক হিসাব খোলা যাবে অ্যাপে।"),
+    ("সঞ্চয়পত্রের মুনাফার হার কমল", "জাতীয় সঞ্চয় অধিদপ্তর সঞ্চয়পত্রের মুনাফার হার কমিয়েছে; ব্যাংক হিসাবে মুনাফা জমা হবে।"),
+    ("মোবাইল আর্থিক সেবায় লেনদেনের সীমা বাড়ল", "বাংলাদেশ ব্যাংক মোবাইল আর্থিক সেবায় দৈনিক লেনদেনের সীমা বাড়ানোর নির্দেশ দিয়েছে।"),
+    ("খেলাপি ঋণ সেপ্টেম্বরে রেকর্ড ছাড়াল", "বাংলাদেশ ব্যাংকের হিসাবে সেপ্টেম্বর শেষে খেলাপি ঋণ রেকর্ড ছাড়িয়েছে।"),
+]
+
+
+def add_note(pipe, eid, note, score, topic="bd_banking_monetary", priority=6.0):
+    ev = add_event(pipe.state, eid, note["title"], topic=topic, priority=priority, score=score, hook=note["hook"])
+    ev["analysis"].update(headline_bn=note["headline_bn"], what_happened=note["what_happened"],
+                          key_facts=[{"fact": f} for f in note["facts"]])
+    return ev
+
+
+def test_topup_takes_no_second_report_of_an_event_told_in_another_language(pipe):
+    for i, (headline, text) in enumerate(BANK_NOTES):  # sent earlier: they only make the common words common
+        ev = add_event(pipe.state, f"bank{i}", f"Banking story {i}", status="included", topic="bd_banking_monetary")
+        ev["analysis"].update(headline_bn=headline, what_happened=text)
+    add_note(pipe, "kyc_bn", KYC_BN, 74.5)
+    add_note(pipe, "kyc_en", KYC_EN, 74.0)
+    add_note(pipe, "loans", LOAN_LIMIT, 73.0)
+    # The thin-day top-up takes two stories on the topic: the order once, and the other decision.
+    picked = pipe._select(NOW)
+    assert ids(picked) == ["kyc_bn", "loans"] and all(s.get("topup") for s in picked)
+    # Notes are compared within a topic only: across topics they are not evidence enough.
+    pipe.state["events"]["kyc_en"]["analysis"]["syllabus_topic"] = "bd_ict_digital"
+    assert ids(pipe._select(NOW)) == ["kyc_bn", "kyc_en", "loans"]

@@ -40,6 +40,9 @@ WEEK_CAP_EXEMPT_PRIORITY = 9
 # out a second strong story on a picked topic (Dhaka-Chattogram rail loans
 # beside the Shahjalal terminal, UNIFIL's exit beside another UN story) and
 # the weekly cap the loss-and-damage fund's first grants, two days running.
+# The topic cap had also kept out second reports of one event that the title
+# test misses: the selection compares the notes of two stories on one topic
+# too (note_signature).
 TOPUP_EXTRA_PER_TOPIC = 1
 TOPUP_EXTRA_PER_TOPIC_WEEK = 2
 # Reserved slots go to the subject's core topics only: bd_ict_digital is a
@@ -76,6 +79,19 @@ def event_signature(title: str, hook: str = "") -> set[str]:
     """Words that identify an event: its title plus the screening exam hook
     (English for every source, so it also links Bengali and English reports)."""
     return title_signature(f"{title} {hook}")
+
+
+def note_signature(note: dict) -> set[str]:
+    """Words of a story's note: headline, what happened and key facts. The
+    model writes every note in Bengali, so two reports of one event share the
+    event's own words here even when one source is English and the other
+    Bengali and their titles share none. Evidence for stories on one syllabus
+    topic only: in a replay of December's analyses, three rare shared words
+    marked 18 of 20 same-topic pairs that were one event (or one storyline),
+    but only about a third of the cross-topic pairs."""
+    facts = note.get("key_facts") if isinstance(note.get("key_facts"), list) else []
+    parts = [note.get("headline_bn"), note.get("what_happened")] + [f.get("fact") if isinstance(f, dict) else None for f in facts]
+    return title_signature(" ".join(p for p in parts if isinstance(p, str)))
 
 
 class EventMatcher:

@@ -64,7 +64,7 @@ from .revision import (
     top_entries,
     weekly_fact_pool,
 )
-from .scoring import EventMatcher, can_fill_reserve, event_signature, rank_stories
+from .scoring import EventMatcher, can_fill_reserve, event_signature, note_signature, rank_stories
 from .screening import NEW_DEVELOPMENTS, screen_events
 from .sources import Source
 from .state import StateStore
@@ -1092,11 +1092,24 @@ class Pipeline:
             stories.append(story)
         sel = self.s.selection
         words = {st["event_id"]: event_signature(st["title"], st["hook"]) for st in stories}
+        # On one topic (where the thin-day top-up can take a second story) the
+        # Bengali notes are compared too: the preview of 2026-12-22 took both
+        # Prothom Alo's and the Daily Star's report of Bangladesh Bank's KYC
+        # order, whose titles share no rare word.
+        notes = {st["event_id"]: note_signature(st["analysis"]) for st in stories}
+        note_matcher = EventMatcher(note_signature(ev["analysis"]) for ev in self.state["events"].values() if ev.get("analysis"))
+
+        def same_event(a: dict, b: dict) -> bool:
+            if matcher.same(words[a["event_id"]], words[b["event_id"]]):
+                return True
+            topic = a["analysis"].get("syllabus_topic")
+            return bool(topic) and topic == b["analysis"].get("syllabus_topic") and note_matcher.same(notes[a["event_id"]], notes[b["event_id"]])
+
         return rank_stories(
             stories, self.s.edition.min_story_score, self.s.edition.max_stories, sel.max_stories_per_topic,
             sel.max_stories_per_subject, sel.reserve_subjects,
             min_priority_normal=sel.min_priority_normal,
-            same_event=lambda a, b: matcher.same(words[a["event_id"]], words[b["event_id"]]),
+            same_event=same_event,
             week_counts=self._week_topic_counts(now),
             max_per_topic_week=sel.max_stories_per_topic_week,
             min_count=self.s.edition.min_target_stories if min_count is None else min_count,
