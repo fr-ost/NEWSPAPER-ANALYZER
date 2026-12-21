@@ -397,10 +397,13 @@ class Pipeline:
         self._save()
         self._analyse(now)
         self._save()
-        stories = self._select(now)
-        if len(stories) < self.s.edition.min_target_stories and self._topup_analyses(now, len(stories)):
+        # A thin day is filled up to edition.min_target_stories; a manual
+        # (extra) edition carries only what is new and good enough.
+        target = 0 if manual else self.s.edition.min_target_stories
+        stories = self._select(now, target)
+        if len(stories) < target and self._topup_analyses(now, len(stories)):
             self._save()
-            stories = self._select(now)
+            stories = self._select(now, target)
         weekly_quiz = self._weekly_quiz_due(ed_date, manual)  # one more quiz and check later in this run
         self._enrich(stories, ed_date, weekly_quiz)
         self._save()
@@ -797,13 +800,22 @@ class Pipeline:
         if not pending:
             return pending
         matcher = self._event_matcher()
-        done = [(ev["event_id"], _screen_topic(ev), self._event_signature(ev), self._title_words(ev)) for ev in self._recently_done(now)]
+        normal = self.s.selection.min_priority_normal
+        done = [
+            (ev["event_id"], _screen_topic(ev), self._event_signature(ev), self._title_words(ev), sent, _priority(ev))
+            for ev, sent in self._recently_done(now)
+        ]
         queue = []
         for ev in pending:
             topic, sig, words = _screen_topic(ev), self._event_signature(ev), self._title_words(ev)
+            # An analysis that was not sent stands in for this report only if
+            # it can take the same kind of slot: one analysed at a lower
+            # priority (a thin day's top-up, a reserved subject's slot) can't
+            # take a normal one.
+            bar = min(_priority(ev), normal)
             if topic and not _accepted_followup(ev.get("screening") or {}) and any(
-                eid != ev["event_id"] and topic == t and matcher.same_by_titles(sig, other, words, other_words)
-                for eid, t, other, other_words in done
+                eid != ev["event_id"] and topic == t and (sent or prio >= bar) and matcher.same_by_titles(sig, other, words, other_words)
+                for eid, t, other, other_words, sent, prio in done
             ):
                 continue  # a second report of an event analysed or sent lately
             queue.append(ev)
@@ -820,8 +832,9 @@ class Pipeline:
         topic = self.profile.topics.get(_screen_topic(ev))
         return topic is not None and can_fill_reserve(topic.id, topic.subject, sel.reserve_subjects)
 
-    def _recently_done(self, now: datetime) -> list[dict]:
-        """Events analysed, or sent, in the last ANALYSED_RECENTLY_HOURS hours."""
+    def _recently_done(self, now: datetime) -> list[tuple[dict, bool]]:
+        """Events analysed, or sent, in the last ANALYSED_RECENTLY_HOURS
+        hours, each with whether it was sent."""
         since = now - timedelta(hours=ANALYSED_RECENTLY_HOURS)
         sent = {
             eid for ed in self.state["editions"].values()
@@ -829,7 +842,7 @@ class Pipeline:
             for eid in ed.get("story_event_ids") or []
         }
         return [
-            ev for ev in self.state["events"].values()
+            (ev, ev["event_id"] in sent) for ev in self.state["events"].values()
             if ev["event_id"] in sent or (ev.get("analysis") and _timestamp(ev.get("analysed_at")) >= since.timestamp())
         ]
 
@@ -1045,7 +1058,10 @@ class Pipeline:
                     counts[topic] += 1
         return counts
 
-    def _select(self, now: datetime) -> list[dict]:
+    def _select(self, now: datetime, min_count: int | None = None) -> list[dict]:
+        """The edition's stories. ``min_count`` (default
+        edition.min_target_stories) is the floor the ranking's thin-day top-up
+        fills to; 0 turns the top-up off."""
         recent = self._recent_sent(now)
         last = self._last_delivered()
         matcher = self._event_matcher()
@@ -1083,7 +1099,7 @@ class Pipeline:
             same_event=lambda a, b: matcher.same(words[a["event_id"]], words[b["event_id"]]),
             week_counts=self._week_topic_counts(now),
             max_per_topic_week=sel.max_stories_per_topic_week,
-            min_count=self.s.edition.min_target_stories,
+            min_count=self.s.edition.min_target_stories if min_count is None else min_count,
             topup_min_priority=sel.topup_min_priority,
         )
 

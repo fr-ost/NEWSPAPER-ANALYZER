@@ -641,3 +641,41 @@ def test_topup_analyses_stay_within_the_budgets(pipe, settings):
     pipe.llm_stop_reason = "quota"
     pipe.s = settings
     assert pipe._topup_analyses(NOW, have=0) == 0
+
+
+def test_only_the_daily_edition_is_topped_up(make_pipeline, settings, monkeypatch):
+    import app.pipeline as pipeline_mod
+
+    floors, topups, runs = [], [], []
+    real = pipeline_mod.rank_stories
+    monkeypatch.setattr(pipeline_mod, "rank_stories", lambda *a, **kw: floors.append(kw["min_count"]) or real(*a, **kw))
+    for manual in (True, False):  # a manual (live) run first, then the day's edition
+        pipe = make_pipeline(telegram=FakeTelegram())
+        monkeypatch.setattr(pipe, "_topup_analyses", lambda now, have, manual=manual: topups.append(manual) or 0)
+        runs.append(pipe.run(now=NOW, manual=manual))
+    assert runs[0].outcome == "delivered" and 0 < runs[0].stories < settings.edition.min_target_stories  # thin, left as it is
+    assert floors == [0, settings.edition.min_target_stories] and topups == [False]
+
+
+def test_an_analysis_stands_in_only_for_a_report_that_could_take_no_better_slot(pipe):
+    # A thin day's top-up analysed a priority-6 report. A priority-8 report of the
+    # same event could take a normal slot, which the first never can: it gets its call.
+    add_event(pipe.state, "icc_p6", "Duterte pleads not guilty at start of ICC trial", topic="int_un_system", priority=6.0,
+              hook="ICC trial of former Philippine president Duterte", analysed_at=NOW - timedelta(hours=10))
+    add_event(pipe.state, "icc_new", "ICC opens trial of Philippines' Duterte", status="selected", priority=8, topic="int_un_system",
+              hook="Duterte ICC trial opens in The Hague")
+    events = pipe.state["events"]
+    assert ids(pipe._pending_analysis(NOW)) == ["icc_new"]
+    # Analysed at a normal priority, it stands in whatever the new report's priority.
+    events["icc_p6"]["screening"]["priority"] = 7.0
+    assert ids(pipe._pending_analysis(NOW)) == []
+    # A new report that could only take a top-up slot as well is skipped.
+    events["icc_p6"]["screening"]["priority"] = 6.0
+    events["icc_new"]["screening"]["priority"] = 6.0
+    assert ids(pipe._pending_analysis(NOW, topup=True)) == []
+    # Once sent, it stands in for any report.
+    events["icc_new"]["screening"]["priority"] = 9.0
+    day = (NOW - timedelta(hours=10)).date().isoformat()
+    pipe.state["editions"][day] = {"date": day, "edition_date": day, "status": "delivered", "story_event_ids": ["icc_p6"],
+                                   "created_at": iso(NOW - timedelta(hours=11)), "delivered_at": iso(NOW - timedelta(hours=10))}
+    assert ids(pipe._pending_analysis(NOW)) == []

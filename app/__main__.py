@@ -43,7 +43,7 @@ from urllib.parse import urlsplit
 from .collector import parse_feed
 from .config import PROJECT_ROOT, ConfigError, Settings, load_settings
 from .extractor import Extraction, clean_article_html, extract_article
-from .feed import FEED_DIR, KEY_RX, load_public_state, write_feed
+from .feed import FEED_DIR, KEY_RX, edition_order, load_public_state, write_feed
 from .http import FetchError, Fetcher, RobotsDisallowed
 from .llm import LLMError, build_llm, build_provider
 from .pdf import make_pdf_builder
@@ -58,6 +58,7 @@ from .util import get_tz, utcnow
 
 SAMPLE_DIR = PROJECT_ROOT / "sample_data"
 RESULT_FILE = "run-result.json"
+FEED_RESULT_FILE = "feed-result.json"  # what the last `feed` wrote; `push` announces its new edition
 EXIT_OK, EXIT_FAILED, EXIT_REPORTED_FAILURE, EXIT_CONFIG = 0, 1, 2, 3
 
 log = logging.getLogger("app")
@@ -418,8 +419,11 @@ def cmd_collect(settings: Settings, args) -> int:
 
 
 def cmd_feed(settings: Settings, args) -> int:
-    """Write the public app feed (feed/v1, app/feed.py) from the saved state.
-    Read only: the state is never saved, and its private part is never read."""
+    """Write the public app feed (feed/v1, app/feed.py) from the saved state,
+    and its report to output/feed-result.json for ``push``. Read only: the
+    state is never saved, and its private part is never read."""
+    report_path = settings.output_dir / FEED_RESULT_FILE
+    report_path.unlink(missing_ok=True)  # push never acts on a stale report
     sources = load_sources(settings.config_dir)
     try:
         state = load_public_state(settings.state_path)
@@ -433,16 +437,20 @@ def cmd_feed(settings: Settings, args) -> int:
     root = Path(args.dir) if args.dir else PROJECT_ROOT / "feed"
     today = utcnow().astimezone(get_tz(settings.edition.timezone)).date()
     report = write_feed(state, root, sources, pipeline._story_for_event, pipeline._articles_of, today=today)
+    settings.output_dir.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=1))
     return EXIT_OK
 
 
 def cmd_push(settings: Settings, args) -> int:
-    """Notify the app's users of the edition this run delivered (Firebase
-    Cloud Messaging, app/push.py). Only after a run whose result
-    (output/run-result.json) is a delivered edition with stories, read from
-    the feed written by ``feed``. ``--validate-only``: FCM checks the latest
-    edition's message and the credentials; nothing reaches any phone."""
+    """Notify the app's users of a new edition (Firebase Cloud Messaging,
+    app/push.py): the newest of today's editions whose feed file the last
+    ``feed`` created (output/feed-result.json). A file is created once, when
+    the edition's sending starts, so each edition is announced once, also
+    when one Telegram send is still pending. ``--validate-only``: FCM checks
+    the latest edition's message and the credentials; nothing reaches any
+    phone."""
     import os
 
     raw = os.environ.get("FIREBASE_SERVICE_ACCOUNT", "")
@@ -455,18 +463,17 @@ def cmd_push(settings: Settings, args) -> int:
         path = folder / "latest.json"
     else:
         try:
-            result = json.loads((settings.output_dir / RESULT_FILE).read_text(encoding="utf-8"))
+            report = json.loads((settings.output_dir / FEED_RESULT_FILE).read_text(encoding="utf-8"))
         except (OSError, ValueError):
-            result = {}
-        result = result if isinstance(result, dict) else {}
-        key = result.get("edition_date")
-        if result.get("outcome") != "delivered" or result.get("dry_run") or not result.get("stories") or not isinstance(key, str):
-            print("No app push: this run did not deliver a new edition with stories.")
+            report = {}
+        created = report.get("created") if isinstance(report, dict) else None
+        today = utcnow().astimezone(get_tz(settings.edition.timezone)).date().isoformat()
+        # Today's only: a first run also writes the archive's older editions.
+        new = [k for k in created if isinstance(k, str) and KEY_RX.fullmatch(k) and k[:10] == today] if isinstance(created, list) else []
+        if not new:
+            print("No app push: the feed got no new edition of today in this run.")
             return EXIT_OK
-        if not KEY_RX.fullmatch(key):
-            print(f"::error title=App push::Unexpected edition key in {RESULT_FILE}; nothing sent.")
-            return EXIT_FAILED
-        path = folder / "editions" / f"{key}.json"
+        path = folder / "editions" / f"{max(new, key=edition_order)}.json"
     try:
         edition = json.loads(path.read_text(encoding="utf-8"))
         if not isinstance(edition, dict) or not isinstance(edition.get("key"), str):

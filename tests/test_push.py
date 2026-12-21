@@ -3,14 +3,17 @@ FCM HTTP v1, every request faked. No test reaches Google."""
 
 import base64
 import json
+from datetime import datetime, timezone
 
 import pytest
+import requests
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
 from app import push as push_mod
 from app.__main__ import main
 from app.push import SCOPE, TOKEN_URL, PushError, build_message, load_service_account, send, signed_jwt
+from urllib3.exceptions import MaxRetryError
 
 KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 PEM = KEY.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()).decode()
@@ -158,21 +161,46 @@ def test_refusals_carry_google_status_never_a_secret():
         assert ACCESS_TOKEN not in str(err) and "PRIVATE KEY" not in str(err) and "assertion" not in str(err)
 
 
-def test_busy_or_unreachable_google_is_retried_a_bounded_number_of_times():
-    import requests
+def refused():
+    """How requests reports a connection that was never made."""
+    return requests.ConnectionError(MaxRetryError(None, "/v1/projects/bcs-daily-test/messages:send", reason=OSError("refused")))
 
+
+def test_busy_or_unreachable_google_is_retried_a_bounded_number_of_times():
     account = load_service_account(ACCOUNT_JSON)
     session = FakeSession(
         (200, {"access_token": ACCESS_TOKEN}),
         (503, {"error": {"status": "UNAVAILABLE"}}),
-        (0, requests.ConnectionError("reset")),
+        (0, refused()),
         (200, {"name": "projects/bcs-daily-test/messages/1"}),
     )
     assert send(build_message(EDITION, "daily"), account, session=session) == "projects/bcs-daily-test/messages/1"
+    timed_out = FakeSession(
+        (200, {"access_token": ACCESS_TOKEN}), (0, requests.ConnectTimeout("no connection in time")), (200, {"name": "projects/bcs-daily-test/messages/4"})
+    )
+    assert send(build_message(EDITION, "daily"), account, session=timed_out) == "projects/bcs-daily-test/messages/4"
     always_busy = FakeSession((200, {"access_token": ACCESS_TOKEN}), *[(503, {"error": {"status": "UNAVAILABLE"}})] * 3)
     with pytest.raises(PushError, match="UNAVAILABLE"):
         send(build_message(EDITION, "daily"), account, session=always_busy)
     assert len(always_busy.calls) == 1 + 1 + push_mod.RETRIES
+
+
+@pytest.mark.parametrize("failure", [
+    requests.ReadTimeout("no reply in time"),
+    requests.ConnectionError("Connection aborted"),
+    requests.exceptions.ChunkedEncodingError("reply cut off"),
+])
+def test_a_send_that_may_have_got_through_is_not_repeated(failure):
+    # Repeating it could notify every phone twice; getting a token is safe to repeat.
+    session = FakeSession(
+        (0, requests.ReadTimeout("slow")),
+        (200, {"access_token": ACCESS_TOKEN}),
+        (0, failure),
+        (200, {"name": "projects/bcs-daily-test/messages/2"}),
+    )
+    with pytest.raises(PushError, match=type(failure).__name__):
+        send(build_message(EDITION, "daily"), load_service_account(ACCOUNT_JSON), session=session)
+    assert [url for url, _ in session.calls] == [TOKEN_URL, TOKEN_URL, "https://fcm.googleapis.com/v1/projects/bcs-daily-test/messages:send"]
 
 
 def test_an_oversized_response_is_not_read_whole():
@@ -183,8 +211,12 @@ def test_an_oversized_response_is_not_read_whole():
 
 # ---------------------------------------------------------------- the CLI
 
+TODAY = datetime(2026, 12, 22, 2, 30, tzinfo=timezone.utc)  # 08:30 in Dhaka
 
-def cli_env(monkeypatch, tmp_path, result=None, account=ACCOUNT_JSON):
+
+def cli_env(monkeypatch, tmp_path, report=None, account=ACCOUNT_JSON):
+    """The push step's world: a feed holding the 2026-12-22 edition and, with
+    ``report``, what the feed step before it wrote (output/feed-result.json)."""
     monkeypatch.setenv("BCS_STATE_PATH", str(tmp_path / "state" / "state.json"))
     monkeypatch.setenv("BCS_OUTPUT_DIR", str(tmp_path / "out"))
     monkeypatch.delenv("FCM_TOPIC", raising=False)
@@ -192,63 +224,68 @@ def cli_env(monkeypatch, tmp_path, result=None, account=ACCOUNT_JSON):
         monkeypatch.delenv("FIREBASE_SERVICE_ACCOUNT", raising=False)
     else:
         monkeypatch.setenv("FIREBASE_SERVICE_ACCOUNT", account)
-    if result is not None:
+    if report is not None:
         (tmp_path / "out").mkdir(exist_ok=True)
-        (tmp_path / "out" / "run-result.json").write_text(json.dumps(result), encoding="utf-8")
+        text = report if isinstance(report, str) else json.dumps(report)
+        (tmp_path / "out" / "feed-result.json").write_text(text, encoding="utf-8")
     editions = tmp_path / "feed" / "v1" / "editions"
     editions.mkdir(parents=True, exist_ok=True)
     (editions / "2026-12-22.json").write_text(json.dumps(EDITION), encoding="utf-8")
     (tmp_path / "feed" / "v1" / "latest.json").write_text(json.dumps(EDITION), encoding="utf-8")
+    monkeypatch.setattr("app.__main__.utcnow", lambda: TODAY)
     sent = []
     monkeypatch.setattr("app.__main__.send", lambda message, account, validate_only=False: sent.append((message, validate_only)) or "projects/p/messages/9")
     return sent
 
 
-DELIVERED = {"outcome": "delivered", "edition_date": "2026-12-22", "stories": 5, "dry_run": False}
+def created(*keys):
+    return {"written": list(keys), "created": list(keys)}
 
 
-def test_cli_push_sends_once_for_the_edition_this_run_delivered(monkeypatch, tmp_path, capsys):
-    sent = cli_env(monkeypatch, tmp_path, DELIVERED)
+def test_cli_push_announces_the_edition_the_feed_step_just_added(monkeypatch, tmp_path, capsys):
+    sent = cli_env(monkeypatch, tmp_path, created("2026-12-22"))
     assert main(["push", "--dir", str(tmp_path / "feed")]) == 0
     assert [(m["data"]["edition"], v) for m, v in sent] == [("2026-12-22", False)]
     out = capsys.readouterr().out
     assert "App push sent: edition 2026-12-22 to topic 'daily'" in out and "PRIVATE KEY" not in out
 
 
-@pytest.mark.parametrize("result", [
-    {**DELIVERED, "outcome": "already_delivered"},
-    {**DELIVERED, "outcome": "prepared"},
-    {**DELIVERED, "dry_run": True},
-    {**DELIVERED, "stories": 0},
-    None,  # no result file
+def test_cli_push_announces_the_newest_of_todays_new_editions(monkeypatch, tmp_path):
+    # A first run writes the archive too: only today's newest is announced.
+    sent = cli_env(monkeypatch, tmp_path, created("2026-12-20", "2026-12-21", "2026-12-22", "2026-12-22-m1"))
+    extra = {**EDITION, "key": "2026-12-22-m1", "kind": "extra"}
+    (tmp_path / "feed" / "v1" / "editions" / "2026-12-22-m1.json").write_text(json.dumps(extra), encoding="utf-8")
+    assert main(["push", "--dir", str(tmp_path / "feed")]) == 0
+    assert [m["data"]["edition"] for m, _ in sent] == ["2026-12-22-m1"]
+
+
+@pytest.mark.parametrize("report", [
+    created(),  # the edition was already in the feed: announced by the run that added it
+    {"written": ["2026-12-22"], "created": []},  # brought up to date, not new
+    created("2026-12-21"),  # an older edition (a first run's archive)
+    created("../../secrets"),
+    {"created": "2026-12-22"},  # not a list
+    "[1, 2]",  # not an object
+    "{damaged",
+    None,  # no report: the feed step did not run or failed
 ])
-def test_cli_push_sends_nothing_unless_this_run_delivered(monkeypatch, tmp_path, capsys, result):
-    sent = cli_env(monkeypatch, tmp_path, result)
+def test_cli_push_sends_nothing_without_a_new_edition_of_today(monkeypatch, tmp_path, capsys, report):
+    sent = cli_env(monkeypatch, tmp_path, report)
     assert main(["push", "--dir", str(tmp_path / "feed")]) == 0
     assert sent == [] and "No app push" in capsys.readouterr().out
 
 
-def test_cli_push_refuses_an_odd_edition_key_or_a_missing_feed(monkeypatch, tmp_path, capsys):
-    odd = cli_env(monkeypatch, tmp_path, {**DELIVERED, "edition_date": "../../secrets"})
+def test_cli_push_fails_cleanly_on_a_missing_or_damaged_edition_file(monkeypatch, tmp_path, capsys):
+    missing = cli_env(monkeypatch, tmp_path, created("2026-12-22-m1"))  # no such file
     assert main(["push", "--dir", str(tmp_path / "feed")]) == 1
-    missing = cli_env(monkeypatch, tmp_path, {**DELIVERED, "edition_date": "2026-12-23"})  # the feed step did not write it
-    assert main(["push", "--dir", str(tmp_path / "feed")]) == 1
-    assert odd == [] and missing == [] and capsys.readouterr().out.count("nothing sent") == 2
-
-
-def test_cli_push_survives_damaged_result_and_edition_files(monkeypatch, tmp_path, capsys):
-    sent = cli_env(monkeypatch, tmp_path, None)
-    (tmp_path / "out").mkdir(exist_ok=True)
-    (tmp_path / "out" / "run-result.json").write_text("[1, 2]", encoding="utf-8")  # not an object
-    assert main(["push", "--dir", str(tmp_path / "feed")]) == 0
-    (tmp_path / "out" / "run-result.json").write_text(json.dumps(DELIVERED), encoding="utf-8")
+    damaged = cli_env(monkeypatch, tmp_path, created("2026-12-22"))
     (tmp_path / "feed" / "v1" / "editions" / "2026-12-22.json").write_text('["not", "an", "edition"]', encoding="utf-8")
     assert main(["push", "--dir", str(tmp_path / "feed")]) == 1
-    assert sent == [] and "could not be read" in capsys.readouterr().out
+    assert missing == [] and damaged == [] and capsys.readouterr().out.count("could not be read") == 2
 
 
 def test_cli_push_without_credentials_is_skipped_and_test_push_fails(monkeypatch, tmp_path, capsys):
-    sent = cli_env(monkeypatch, tmp_path, DELIVERED, account=None)
+    sent = cli_env(monkeypatch, tmp_path, created("2026-12-22"), account=None)
     assert main(["push", "--dir", str(tmp_path / "feed")]) == 0
     assert main(["push", "--validate-only", "--dir", str(tmp_path / "feed")]) == 3
     assert sent == [] and "FIREBASE_SERVICE_ACCOUNT secret is not set" in capsys.readouterr().out
@@ -263,7 +300,7 @@ def test_cli_test_push_validates_the_latest_edition_only(monkeypatch, tmp_path, 
 
 
 def test_cli_push_reports_a_refusal_as_a_failure(monkeypatch, tmp_path, capsys):
-    cli_env(monkeypatch, tmp_path, DELIVERED)
+    cli_env(monkeypatch, tmp_path, created("2026-12-22"))
 
     def refuse(message, account, validate_only=False):
         raise PushError("FCM refused the message (HTTP 404): NOT_FOUND: Requested entity was not found.")

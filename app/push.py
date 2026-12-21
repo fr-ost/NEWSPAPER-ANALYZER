@@ -24,6 +24,7 @@ import re
 import time
 
 import requests
+from urllib3.exceptions import MaxRetryError
 
 from .render import bn_num
 
@@ -121,14 +122,26 @@ def _google_error(data: dict) -> str:
     return text.strip(": ")[:300] or "no details"
 
 
-def _post(session: requests.Session, url: str, **kwargs) -> tuple[int, dict]:
-    """POST with bounded retries on network errors, 429 and 5xx."""
+def _not_sent(exc: requests.RequestException) -> bool:
+    """No connection was made (name lookup, refused, proxy, TLS handshake,
+    connect timeout), so the request never left. requests wraps these in
+    urllib3's MaxRetryError; a failure once it was sent (no reply in time, a
+    dropped connection, a cut-off reply) comes as anything else."""
+    return isinstance(exc, requests.ConnectTimeout) or (
+        isinstance(exc, requests.ConnectionError) and bool(exc.args) and isinstance(exc.args[0], MaxRetryError)
+    )
+
+
+def _post(session: requests.Session, url: str, once: bool = False, **kwargs) -> tuple[int, dict]:
+    """POST with bounded retries on network errors, 429 and 5xx. With
+    ``once`` (a send: one that got through, repeated, notifies twice), a
+    network error is retried only when the request never left."""
     for attempt in range(RETRIES + 1):
         try:
             with session.post(url, timeout=TIMEOUT, stream=True, **kwargs) as resp:
                 status, data = resp.status_code, _read_json(resp)
         except requests.RequestException as exc:
-            if attempt == RETRIES:
+            if attempt == RETRIES or (once and not _not_sent(exc)):
                 raise PushError(f"Could not reach {url.split('?')[0]}: {type(exc).__name__}") from None
             time.sleep(2 * (attempt + 1))
             continue
@@ -190,7 +203,7 @@ def send(message: dict, account: dict, validate_only: bool = False, session: req
     token = access_token(session, account)
     url = SEND_URL.format(project=account["project_id"])
     status, data = _post(
-        session, url, json={"validate_only": validate_only, "message": message}, headers={"Authorization": f"Bearer {token}"}
+        session, url, once=True, json={"validate_only": validate_only, "message": message}, headers={"Authorization": f"Bearer {token}"}
     )
     name = data.get("name")
     if status != 200 or not isinstance(name, str):

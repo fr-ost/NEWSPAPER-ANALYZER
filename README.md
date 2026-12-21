@@ -156,7 +156,7 @@ Selection was recalibrated after real editions included opinion columns, local n
    - **No repeats.** Screening sees the headlines sent in the last 7 days. A candidate about the same event, report, or data release is rejected unless it carries a genuine new development: only a decision, law, agreement, ruling, official data, outcome, appointment, or milestone counts. A follow-up gets a **🆕 নতুন কী** line and must add at least two facts not sent before. Deterministic checks catch what the model misses: the same syllabus topic and distinctive figures as a story already sent, a headline that nearly repeats one from the last week, or three shared rare words (one event, so the edition takes one report).
 3. **Full analysis with calibrated scoring.** The prompt defines what each score level means (most news is 3–6; 9–10 only for must-know items). A story needs **syllabus relevance ≥ 7** and a valid syllabus topic.
 4. **Ranking.** Total score **≥ 70** and screening priority **≥ 7** for a normal slot, at most **one story per syllabus topic** (two shipbreaking stories cannot both get in), at most **4 per topic over 7 days** (priority 9–10 exempt), at most **3 per subject**, and 8 at most. **Balance:** science & technology, Bangladesh affairs, and environment each keep a slot when a story of theirs scores ≥ 70, even at priority 5–6 (they were under-represented). Only science topics fill the science slot. The lowest-scoring story of an over-represented subject makes way. A story that lost in the last edition loses 6 points, so it does not simply come back a day late; one about the same event as a story sent there is dropped.
-   - **Thin days.** When fewer than 5 stories pass (`edition.min_target_stories`), the run analyses up to 10 more screened stories of priority 6 (`selection.topup_min_priority`, 3 calls per missing story, within the run's 18), and the top-up may take one more story per topic and two more per topic over 7 days. Every other gate still holds: score ≥ 70, syllabus relevance ≥ 7, no repeats. This came after December 5–21, 2026 averaged 4.6 stories (one on two days) against 7.8 before. The run log marks these picks "(thin-day top-up)".
+   - **Thin days.** When fewer than 5 stories pass (`edition.min_target_stories`), the run analyses up to 10 more screened stories of priority 6 (`selection.topup_min_priority`, 3 calls per missing story, within the run's 18), and the top-up may take one more story per topic and two more per topic over 7 days. Every other gate still holds: score ≥ 70, syllabus relevance ≥ 7, no repeats. This came after December 5–21, 2026 averaged 4.6 stories (one on two days) against 7.8 before. The run log marks these picks "(thin-day top-up)". The daily edition only: a `live` run's extra edition carries only what is new and passes the usual bar.
 5. **No padding.** If only 2 stories pass even then, the edition has 2.
 
 Each story shows its **🎯 syllabus topic**, at most three **📌 must-remember facts** for prelims (chosen for durable exam value, not every number), **✍️ written-answer points**, and a BPSC-style **📝 written question**. The exam-focus label (প্রিলি / লিখিত / প্রিলি + লিখিত) is derived in code from those, not guessed. Every run logs a *selection report* (pre-filtered count, screening outcomes by reason, analysis rejections, selected stories with topic and score). See it under the run's "Run (…)" step in the Actions tab.
@@ -308,7 +308,7 @@ A normal day is about **20–30 model requests**: up to **4** screening calls (1
 | `app/pdf.py` | Edition PDF via headless Chrome |
 | `app/revision.py` | Weekly revision and the monthly PDF, from stored digests |
 | `app/telegram_delivery.py` | Chunking, sending, retries |
-| `app/feed.py` | The public app feed: each delivered edition as JSON, the archive index |
+| `app/feed.py` | The public app feed: each edition sent as JSON, the archive index |
 | `app/push.py` | App push notifications (Firebase Cloud Messaging HTTP v1) |
 | `app/subscribers.py` | `/start`, `/stop`, optional invite code, subscriber list |
 | `app/schedule_gate.py` | What a tick should do, and the overnight wait (sleep, wake, hand over). Standard library only. |
@@ -320,7 +320,7 @@ A normal day is about **20–30 model requests**: up to **4** screening calls (1
 | `app/util.py` | Time, hashing, URL and text helpers |
 | `config/` | `settings.toml`, `sources.toml`, `syllabus.toml` |
 | `state/state.json` | Created by the first live run, committed by the workflow |
-| `feed/` | The app feed (`feed/v1`), written after each delivered edition and committed by the workflow: it is also the archive |
+| `feed/` | The app feed (`feed/v1`), written after each edition is sent and committed by the workflow: it is also the archive |
 | `sample_data/` | Fictional feeds and articles for offline runs and tests |
 | `assets/` | Project logo (SVG and PNG) |
 | `tests/` | Pytest suite. External calls are mocked. |
@@ -371,9 +371,9 @@ Model ids and the prices in [Cost](#cost) came from third-party trackers and cou
 
 ## The app edition · Feed and push notifications
 
-For the mobile app ("Daily News Updates for BCS Preparation"). After each delivered edition the workflow:
+For the mobile app ("Daily News Updates for BCS Preparation"). Each run that sends an edition then:
 
-1. writes the **feed** (`python -m app feed`): `feed/v1/editions/<date>.json` for each edition (extra editions: `<date>-m1.json` …), `feed/v1/latest.json` (the newest daily edition, which the app opens on) and `feed/v1/index.json` (the archive, newest first, with a few headlines each). They are committed with the state.
+1. writes the **feed** (`python -m app feed`): `feed/v1/editions/<date>.json` for each edition (extra editions: `<date>-m1.json` …), `feed/v1/latest.json` (the newest daily edition, which the app opens on) and `feed/v1/index.json` (the archive, newest first, with a few headlines each). They are committed with the state. An edition goes in once its sending has started, so one subscriber whose Telegram send keeps failing doesn't hold it back; an edition built early and held for 08:00 never goes in before then.
 2. uploads `feed/` to **Cloudflare Pages**, once set up: `https://<project>.pages.dev/v1/latest.json`.
 3. sends one **push notification** (`python -m app push`) to the FCM topic every app install subscribes to, once the feed with the edition is online.
 
@@ -399,7 +399,7 @@ Until each part is set up, it is skipped and the Telegram edition is unaffected:
 3. Optional variable `FCM_TOPIC` (default `daily`): the topic the app subscribes every install to.
 4. Run the workflow in **`test-push`** mode: FCM validates the message for the latest edition and the key (`validate_only`). Nothing reaches any phone.
 
-The push goes out once per edition, only from the run that delivered it (`output/run-result.json` says `delivered`). On Android it uses the notification channel `daily_briefing`; a new briefing notification replaces the previous one, and FCM keeps it for 12 hours for a phone that is offline.
+The push goes out once per edition: from the run whose feed step first adds today's edition (`output/feed-result.json` lists it under `created`), after the upload succeeded. If that upload fails, the next run still uploads the edition, but no notification is sent for it; the app shows it when opened. A send is repeated only when the connection was never made or Google answers busy or a server error (as FCM advises), so a lost reply can't notify anyone twice. On Android it uses the notification channel `daily_briefing`; a new briefing notification replaces the previous one, and FCM keeps it for 12 hours for a phone that is offline.
 
 ---
 
@@ -801,8 +801,8 @@ Do not run `python -m app run`, `subscribers`, or `test-telegram` locally *and* 
 | `python -m app check-model` | Confirms each configured model id works with its key. Not proof of credit or quota. `--provider openai\|gemini\|ollama` checks one. |
 | `python -m app status` | Last edition, events by status, source health, last run. |
 | `python -m app notify-failure` | Send a crash notice unless this run already reported one. The workflow calls this. |
-| `python -m app feed` | Write the app feed (`feed/v1`) from the saved state. Reads only `state/state.json`; never saves the state. `--dir` writes elsewhere. |
-| `python -m app push` | Push notification for the edition this run delivered (needs `FIREBASE_SERVICE_ACCOUNT`). `--validate-only`: FCM checks the latest edition's message; nothing is sent. |
+| `python -m app feed` | Write the app feed (`feed/v1`) from the saved state, and its report (`output/feed-result.json`). Reads only `state/state.json`; never saves the state. `--dir` writes elsewhere. |
+| `python -m app push` | Push notification for today's edition that the last `feed` added (needs `FIREBASE_SERVICE_ACCOUNT`). `--validate-only`: FCM checks the latest edition's message; nothing is sent. |
 | `python -m app -v` before a command | Verbose logs. |
 
 Exit codes: `0` success, dry run, or already delivered; `1` failed; `2` failed but a failure notice was already sent to Telegram; `3` configuration error.

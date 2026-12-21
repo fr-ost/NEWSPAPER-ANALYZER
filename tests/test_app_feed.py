@@ -5,7 +5,7 @@ import copy
 import json
 
 from app.__main__ import main
-from app.feed import GK_NOTE, HEADERS_FILE, _order, feed_story, load_public_state, write_feed
+from app.feed import GK_NOTE, HEADERS_FILE, edition_order, feed_story, load_public_state, write_feed
 from app.util import group_figures
 
 from .conftest import NOW, FakeTelegram
@@ -91,6 +91,29 @@ def test_an_edition_file_is_kept_as_written_after_two_days(make_pipeline, settin
     assert report["written"] == [] and read(path)["stories"][0]["headline"] == "সংশোধিত শিরোনাম"
 
 
+def test_an_edition_goes_in_when_its_sending_starts_and_is_new_once(make_pipeline, settings, sources, tmp_path):
+    # Messages go round by round (101 #1, 102 #1, 101 #2, ...): the 3rd call
+    # fails, so 101 stays pending and the edition stays "delivering".
+    assert make_pipeline(telegram=FakeTelegram(subscribers=2, fail_on={3})).run(now=NOW).outcome == "failed"
+    state = load_public_state(settings.state_path)
+    assert state["editions"]["2026-10-23"]["status"] == "delivering"
+    pipe = make_pipeline()
+    pipe.state = state
+    root = tmp_path / "feed"
+    report = write_feed(state, root, sources, pipe._story_for_event, pipe._articles_of)
+    # The app gets it now (and its push announces it), not when the last send lands.
+    assert report["created"] == report["written"] == ["2026-10-23"] and report["latest"] == "2026-10-23"
+    path = root / "v1" / "editions" / "2026-10-23.json"
+    assert read(path)["delivered_at"] is None
+    # The last send lands: the file is brought up to date, but it is not new.
+    assert make_pipeline(telegram=FakeTelegram(subscribers=2)).run(now=NOW).outcome == "delivered"
+    state = load_public_state(settings.state_path)
+    pipe.state = state
+    report = write_feed(state, root, sources, pipe._story_for_event, pipe._articles_of)
+    assert report["created"] == [] and report["written"] == ["2026-10-23"]
+    assert read(path)["delivered_at"] == state["editions"]["2026-10-23"]["delivered_at"]
+
+
 def test_feed_skips_undelivered_dry_run_empty_and_odd_editions(make_pipeline, settings, sources, tmp_path):
     pipe, state = delivered(make_pipeline, settings)
     ed = state["editions"]["2026-10-23"]
@@ -119,7 +142,7 @@ def test_the_app_opens_on_the_newest_daily_edition_and_lists_extras(make_pipelin
     assert read(root / "v1" / "latest.json")["kind"] == "daily"
     extra = read(root / "v1" / "editions" / "2026-10-23-m2.json")
     assert extra["kind"] == "extra" and "অতিরিক্ত" in extra["title"]
-    assert sorted(["2026-10-23-m9", "2026-10-23-m10", "2026-10-22"], key=_order) == ["2026-10-22", "2026-10-23-m9", "2026-10-23-m10"]
+    assert sorted(["2026-10-23-m9", "2026-10-23-m10", "2026-10-22"], key=edition_order) == ["2026-10-22", "2026-10-23-m9", "2026-10-23-m10"]
 
 
 def test_only_http_links_reach_the_feed_and_text_stays_plain(sources):
@@ -167,6 +190,10 @@ def test_cli_feed_reads_only_the_public_state(make_pipeline, settings, monkeypat
     assert json.loads(capsys.readouterr().out)["written"] == ["2026-10-23"]
     assert settings.state_path.read_bytes() == state_before and private.read_bytes() == b"opaque ciphertext"
     assert (tmp_path / "feed" / "v1" / "editions" / "2026-10-23.json").exists()
+    # For the push step: what this run added to the feed. A second run adds nothing.
+    assert read(tmp_path / "out" / "feed-result.json")["created"] == ["2026-10-23"]
+    assert main(["feed", "--dir", str(tmp_path / "feed")]) == 0
+    assert read(tmp_path / "out" / "feed-result.json")["created"] == []
 
 
 def test_cli_feed_fails_cleanly_on_an_unreadable_state(monkeypatch, tmp_path):
@@ -175,5 +202,8 @@ def test_cli_feed_fails_cleanly_on_an_unreadable_state(monkeypatch, tmp_path):
     state.write_text("{not json", encoding="utf-8")
     monkeypatch.setenv("BCS_STATE_PATH", str(state))
     monkeypatch.setenv("BCS_OUTPUT_DIR", str(tmp_path / "out"))
+    stale = tmp_path / "out" / "feed-result.json"  # an earlier run's report: the push must not act on it
+    stale.parent.mkdir()
+    stale.write_text(json.dumps({"created": ["2026-10-23"]}), encoding="utf-8")
     assert main(["feed", "--dir", str(tmp_path / "feed")]) == 1
-    assert state.read_text(encoding="utf-8") == "{not json" and not (tmp_path / "feed").exists()
+    assert state.read_text(encoding="utf-8") == "{not json" and not (tmp_path / "feed").exists() and not stale.exists()

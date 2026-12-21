@@ -1,9 +1,9 @@
-"""The public app feed: every delivered edition as JSON, for the mobile app.
+"""The public app feed: every edition sent on Telegram, as JSON, for the mobile app.
 
 ``python -m app feed`` writes, under ``feed/v1/``:
 
-* ``editions/<key>.json``: one delivered edition, laid out as the Telegram
-  edition shows it (the stories' notes, the MCQs, the weekly revision);
+* ``editions/<key>.json``: one edition, laid out as the Telegram edition
+  shows it (the stories' notes, the MCQs, the weekly revision);
 * ``latest.json``: a copy of the newest daily edition, which the app opens on;
 * ``index.json``: the archive, newest first, with a few headlines each.
 
@@ -17,6 +17,10 @@ are from the report, ``claims`` are attributed and not verified,
 ``why_it_matters`` and ``written_points`` are AI analysis, and ``gk`` is
 background knowledge from the model, outside the report (``notes`` carries
 the wording to show with each).
+
+An edition goes in once its sending has started (status ``delivering``),
+so one recipient whose Telegram send keeps failing doesn't hold it back; an
+edition built and held for its send time (``ready``) never does.
 
 The committed feed directory is the archive. An edition's file is written
 once its stories are all in the state (a first run writes the editions of
@@ -50,6 +54,7 @@ FEED_DIR = "v1"
 # extra editions of that day. Anything else never becomes a file name.
 KEY_RX = re.compile(r"\d{4}-\d{2}-\d{2}(?:-m(\d{1,3}))?")
 INDEX_HEADLINES = 3
+RELEASED = ("delivering", "delivered")  # edition statuses the feed carries
 REWRITE_DAYS = 2
 # Wording the app shows with each part (the same as the Telegram edition).
 NOTES = {
@@ -193,11 +198,16 @@ def feed_weekly(weekly: dict, ed_date: date, lookup: dict) -> dict | None:
     return {"from": first, "to": ed_date.isoformat(), "items": items, "mcqs": [feed_mcq(i, q) for i, q in enumerate(mcqs, start=1)]}
 
 
+def _released(key: str, ed: object) -> bool:
+    """Sending has started (or finished), and it is not a dry run."""
+    return bool(KEY_RX.fullmatch(key)) and isinstance(ed, dict) and ed.get("status") in RELEASED and not ed.get("dry_run")
+
+
 def edition_feed(state: dict, key: str, sources: list[Source], story_for_event: Callable[[dict], dict], articles_of: Callable[[dict], list]) -> dict | None:
-    """A delivered edition as feed JSON; None when it can't be built whole
-    (not delivered, a dry run, no stories, or a story no longer in state)."""
+    """An edition as feed JSON; None when it can't be built whole (not sent,
+    a dry run, no stories, or a story no longer in state)."""
     ed = (state.get("editions") or {}).get(key)
-    if not KEY_RX.fullmatch(key) or not isinstance(ed, dict) or ed.get("status") != "delivered" or ed.get("dry_run"):
+    if not _released(key, ed):
         return None
     ids = ed.get("story_event_ids") or []
     events = [(state.get("events") or {}).get(eid) for eid in ids]
@@ -243,7 +253,7 @@ def _write_if_changed(path: Path, text: str) -> bool:
     return True
 
 
-def _order(key: str) -> tuple[str, int]:
+def edition_order(key: str) -> tuple[str, int]:
     """Oldest first: by date, then the day's extra editions in turn."""
     m = KEY_RX.fullmatch(key)
     return (key[:10], int(m.group(1)) if m and m.group(1) else 0)
@@ -302,14 +312,16 @@ def write_feed(
     articles_of: Callable[[dict], list],
     today: date | None = None,
 ) -> dict:
-    """Write the feed under ``root`` (feed/) and return what changed.
-    ``today`` (Bangladesh date) keeps files older than REWRITE_DAYS as they
-    are; without it every edition that can be built is rewritten."""
+    """Write the feed under ``root`` (feed/) and return what changed:
+    ``created`` lists the editions whose file is new (what the app's push
+    announces), ``written`` those created or rewritten. ``today``
+    (Bangladesh date) keeps files older than REWRITE_DAYS as they are;
+    without it every edition that can be built is rewritten."""
     base = root / FEED_DIR
-    written, unavailable = [], 0
-    for key in sorted(state.get("editions") or {}, key=_order):
+    written, created, unavailable = [], [], 0
+    for key in sorted(state.get("editions") or {}, key=edition_order):
         ed = state["editions"][key]
-        if not (KEY_RX.fullmatch(key) and isinstance(ed, dict) and ed.get("status") == "delivered" and not ed.get("dry_run")):
+        if not _released(key, ed):
             continue
         if not ed.get("story_event_ids"):
             continue  # a day without relevant news: nothing to read
@@ -324,8 +336,11 @@ def write_feed(
         if data is None:
             unavailable += 1  # its stories have left the state: a file written earlier stays
             continue
+        new = not path.exists()
         if _write_if_changed(path, _dump(data)):
             written.append(key)
+            if new:
+                created.append(key)
     # The archive: every edition file, also those whose stories have left the state.
     summaries: list[dict] = []
     folder = base / "editions"
@@ -339,7 +354,7 @@ def write_feed(
             summaries.append(_summary(path.stem, data))
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
             log.warning("Feed: %s left out of the index (%s)", path.name, type(exc).__name__)
-    summaries.sort(key=lambda s: _order(s["key"]), reverse=True)
+    summaries.sort(key=lambda s: edition_order(s["key"]), reverse=True)
     changed = list(written)
     # The app opens on the newest daily edition; an extra one is in the index.
     latest = next((s["key"] for s in summaries if s["kind"] == "daily"), summaries[0]["key"] if summaries else None)
@@ -351,4 +366,7 @@ def write_feed(
             changed.append("index")
         if _write_if_changed(root / "_headers", HEADERS_FILE):
             changed.append("_headers")
-    return {"written": written, "unavailable": unavailable, "changed": changed, "editions": len(summaries), "latest": latest}
+    return {
+        "written": written, "created": created, "unavailable": unavailable, "changed": changed,
+        "editions": len(summaries), "latest": latest, "today": today.isoformat() if today else None,
+    }
