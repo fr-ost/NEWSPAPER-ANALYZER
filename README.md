@@ -156,13 +156,14 @@ Selection was recalibrated after real editions included opinion columns, local n
    - **No repeats.** Screening sees the headlines sent in the last 7 days. A candidate about the same event, report, or data release is rejected unless it carries a genuine new development: only a decision, law, agreement, ruling, official data, outcome, appointment, or milestone counts. A follow-up gets a **🆕 নতুন কী** line and must add at least two facts not sent before. Deterministic checks catch what the model misses: the same syllabus topic and distinctive figures as a story already sent, a headline that nearly repeats one from the last week, or three shared rare words (one event, so the edition takes one report).
 3. **Full analysis with calibrated scoring.** The prompt defines what each score level means (most news is 3–6; 9–10 only for must-know items). A story needs **syllabus relevance ≥ 7** and a valid syllabus topic.
 4. **Ranking.** Total score **≥ 70** and screening priority **≥ 7** for a normal slot, at most **one story per syllabus topic** (two shipbreaking stories cannot both get in), at most **4 per topic over 7 days** (priority 9–10 exempt), at most **3 per subject**, and 8 at most. **Balance:** science & technology, Bangladesh affairs, and environment each keep a slot when a story of theirs scores ≥ 70, even at priority 5–6 (they were under-represented). Only science topics fill the science slot. The lowest-scoring story of an over-represented subject makes way. A story that lost in the last edition loses 6 points, so it does not simply come back a day late; one about the same event as a story sent there is dropped.
-5. **No padding.** If only 2 stories pass, the edition has 2.
+   - **Thin days.** When fewer than 5 stories pass (`edition.min_target_stories`), the run analyses up to 10 more screened stories of priority 6 (`selection.topup_min_priority`, 3 calls per missing story, within the run's 18), and the top-up may take one more story per topic and two more per topic over 7 days. Every other gate still holds: score ≥ 70, syllabus relevance ≥ 7, no repeats. This came after December 5–21, 2026 averaged 4.6 stories (one on two days) against 7.8 before. The run log marks these picks "(thin-day top-up)".
+5. **No padding.** If only 2 stories pass even then, the edition has 2.
 
 Each story shows its **🎯 syllabus topic**, at most three **📌 must-remember facts** for prelims (chosen for durable exam value, not every number), **✍️ written-answer points**, and a BPSC-style **📝 written question**. The exam-focus label (প্রিলি / লিখিত / প্রিলি + লিখিত) is derived in code from those, not guessed. Every run logs a *selection report* (pre-filtered count, screening outcomes by reason, analysis rejections, selected stories with topic and score). See it under the run's "Run (…)" step in the Actions tab.
 
 **Tuning**
 
-- Too strict or too loose? Adjust `selection.min_syllabus_relevance`, `edition.min_story_score`, `selection.min_priority_normal`, `selection.maybe_min_priority`, and `selection.max_stories_per_topic_week` in `config/settings.toml`.
+- Too strict or too loose? Adjust `selection.min_syllabus_relevance`, `edition.min_story_score`, `selection.min_priority_normal`, `selection.maybe_min_priority`, `selection.max_stories_per_topic_week`, and the thin-day top-up (`edition.min_target_stories`, `selection.topup_min_priority`, `analysis.topup_max_analyses`) in `config/settings.toml`.
 - Add or rename topics, or add good and bad examples, in `config/syllabus.toml`.
 - Drop a whole section with `filters.exclude_url_paths`.
 
@@ -901,12 +902,13 @@ Edit and commit. Defaults below are the values in this repository.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `edition.max_stories` / `min_target_stories` | 8 / 5 | Target range. A ceiling, not a quota. |
+| `edition.max_stories` / `min_target_stories` | 8 / 5 | Target range. A ceiling, not a quota: below 5 the thin-day top-up looks for more, never under the score and relevance floors. `0` = no top-up. |
 | `edition.min_story_score` | 70 | Stories below this (0–100) are never included. |
 | `edition.timezone` / `delivery_time` | `Asia/Dhaka` / `08:00` | When the held edition is released. |
 | `selection.min_syllabus_relevance` | 7 | Minimum syllabus relevance (0–10) from the full analysis. |
 | `selection.maybe_min_priority` | 7 | "Maybe" items below this screening priority are dropped (6 on `sci_*`/`env_*` topics). |
 | `selection.min_priority_normal` | 7 | Screening priority (0–10) a story needs for a normal slot. Priority 5–6 only fills a reserved subject's slot, and is analysed only on a topic that can fill one. |
+| `selection.topup_min_priority` | 6 | On a thin day, screening priority from which more stories are analysed and can be picked (at most `min_priority_normal`). |
 | `selection.max_stories_per_topic` | 1 | Stories per syllabus topic per edition. |
 | `selection.max_stories_per_topic_week` | 4 | Stories per syllabus topic over the last 7 days, this edition included. Priority ≥ 9 is exempt. `0` = no cap. |
 | `selection.max_stories_per_subject` | 3 | Stories per subject per edition. `0` = no cap. |
@@ -934,6 +936,7 @@ Edit and commit. Defaults below are the values in this repository.
 | `screening.max_candidates` / `batch_size` | 160 / 40 | Candidates screened per run / per call. |
 | `screening.max_candidates_per_source` | sciencedaily 8, bbc_science 8 | Newest candidates screened per run from these feeds alone. |
 | `analysis.max_analyses_per_run` | 18 | Model calls for analysis per run. One each is kept for the best science and environment item. |
+| `analysis.topup_max_analyses` | 10 | Most extra analysis calls on a thin day (3 per missing story), within `max_analyses_per_run`. `0` = none. |
 | `analysis.max_attempts_per_story` | 3 | Then the story is abandoned. |
 | `scoring.weights.*` | 0.30 / 0.25 / 0.20 / 0.15 / 0.10 | Rubric weights. Must sum to 1. |
 | `llm.provider` | `openai` | Primary: `openai`, `gemini`, `ollama`, or `mock`. |

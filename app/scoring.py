@@ -35,6 +35,13 @@ RARE_SHARE = 0.015
 TITLE_SHARED_TO_SKIP = 2
 # A topic that reached the weekly cap still takes a story this important.
 WEEK_CAP_EXEMPT_PRIORITY = 9
+# Thin-day top-up (rank_stories' min_count): the caps it loosens. In a replay
+# of the editions of 2026-12-17..20 (one to four stories), the topic cap held
+# out a second strong story on a picked topic (Dhaka-Chattogram rail loans
+# beside the Shahjalal terminal, UNIFIL's exit beside another UN story) and
+# the weekly cap the loss-and-damage fund's first grants, two days running.
+TOPUP_EXTRA_PER_TOPIC = 1
+TOPUP_EXTRA_PER_TOPIC_WEEK = 2
 # Reserved slots go to the subject's core topics only: bd_ict_digital is a
 # science_technology topic, but not the general science the slot is kept for.
 RESERVE_TOPIC_PREFIX = {"science_technology": "sci_"}
@@ -131,6 +138,8 @@ def rank_stories(
     same_event: Callable[[dict, dict], bool] | None = None,
     week_counts: dict[str, int] | None = None,
     max_per_topic_week: int = 0,
+    min_count: int = 0,
+    topup_min_priority: float | None = None,
 ) -> list[dict]:
     """Pick the best stories. Never pads: only those meeting ``min_score``.
 
@@ -148,6 +157,12 @@ def rank_stories(
     (today and the 6 days before): a topic that has ``max_per_topic_week``
     with them and this edition's picks gets no more unless the story's
     priority is at least WEEK_CAP_EXEMPT_PRIORITY.
+
+    Thin day: with fewer than ``min_count`` picks, stories of priority >=
+    ``topup_min_priority`` that meet ``min_score`` fill the edition up to
+    ``min_count``, best first, with TOPUP_EXTRA_PER_TOPIC more per topic and
+    TOPUP_EXTRA_PER_TOPIC_WEEK more in the weekly cap (same event and the
+    subject cap as before). They are marked ``topup``.
     """
     eligible = [s for s in stories if s.get("score", 0) >= min_score]
     eligible.sort(key=_rank_key)
@@ -156,14 +171,14 @@ def rank_stories(
     per_subject: dict[str, int] = {}
     week = week_counts or {}
 
-    def fits(story: dict) -> bool:
+    def fits(story: dict, extra_topic: int = 0, extra_week: int = 0) -> bool:
         topic, subject = _topic(story), _subject(story)
-        if max_per_topic and topic and per_topic.get(topic, 0) >= max_per_topic:
+        if max_per_topic and topic and per_topic.get(topic, 0) >= max_per_topic + extra_topic:
             return False
         if max_per_subject and subject and per_subject.get(subject, 0) >= max_per_subject:
             return False
         if (
-            max_per_topic_week and topic and week.get(topic, 0) + per_topic.get(topic, 0) >= max_per_topic_week
+            max_per_topic_week and topic and week.get(topic, 0) + per_topic.get(topic, 0) >= max_per_topic_week + extra_week
             and story.get("priority", 0) < WEEK_CAP_EXEMPT_PRIORITY
         ):
             return False
@@ -201,5 +216,17 @@ def rank_stories(
             if o_subject:
                 per_subject[o_subject] -= 1
         take(candidate)
+
+    target = min(min_count, max_stories)
+    if topup_min_priority is not None and len(picked) < target:
+        for story in eligible:
+            if len(picked) >= target:
+                break
+            if (
+                all(story is not p for p in picked) and story.get("priority", 0) >= topup_min_priority
+                and fits(story, TOPUP_EXTRA_PER_TOPIC, TOPUP_EXTRA_PER_TOPIC_WEEK)
+            ):
+                story["topup"] = True
+                take(story)
     picked.sort(key=_rank_key)
     return picked

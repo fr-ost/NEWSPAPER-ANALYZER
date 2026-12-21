@@ -120,6 +120,10 @@ RESERVED_ANALYSIS_MIN_PRIORITY = 5
 # edition and lost (it would otherwise come back a day late). One that is the
 # same event as a story sent there is dropped instead.
 LOST_BEFORE_PENALTY = 6
+# Thin day: extra analysis calls per missing story (analysis.topup_max_analyses
+# caps them). About half of the priority-6 candidates pass the analysis, and
+# some of those are the same event or topic as a pick.
+TOPUP_CALLS_PER_STORY = 3
 
 ArticleFetcher = Callable[[str], Extraction]
 PdfBuilder = Callable[[str], bytes]  # HTML -> PDF bytes
@@ -198,6 +202,8 @@ class Pipeline:
         if unknown:
             log.warning("screening.max_candidates_per_source names unknown sources (ignored): %s", unknown)
         self.prefiltered = 0
+        self.analyses_done = 0  # analysis calls this run (analysis.max_analyses_per_run)
+        self._attempted: set[str] = set()  # events analysed (or tried) this run
         self.screen_stats: dict[str, int] = {}
         self._pdf_cache: dict[str, bytes | None] = {}
         self.state: dict = {}
@@ -392,6 +398,9 @@ class Pipeline:
         self._analyse(now)
         self._save()
         stories = self._select(now)
+        if len(stories) < self.s.edition.min_target_stories and self._topup_analyses(now, len(stories)):
+            self._save()
+            stories = self._select(now)
         weekly_quiz = self._weekly_quiz_due(ed_date, manual)  # one more quiz and check later in this run
         self._enrich(stories, ed_date, weekly_quiz)
         self._save()
@@ -773,13 +782,15 @@ class Pipeline:
         return False
 
     # ------------------------------------------------------------------ Stage D-F
-    def _pending_analysis(self, now: datetime) -> list[dict]:
-        """Events still to analyse, in the order the per-run budget is spent."""
+    def _pending_analysis(self, now: datetime, topup: bool = False) -> list[dict]:
+        """Events still to analyse, in the order the per-run budget is spent;
+        with ``topup``, also those a thin day's top-up can pick (see
+        _could_be_picked), less any this run already tried."""
         maxa = self.s.analysis.max_attempts_per_story
         pending = [
             ev for ev in self.state["events"].values()
             if ev["status"] in ("selected", "maybe") and ev.get("attempts", 0) < maxa and self._fresh(self._event_time(ev), now)
-            and self._could_be_picked(ev)
+            and self._could_be_picked(ev, topup) and not (topup and ev["event_id"] in self._attempted)
         ]
         # Highest expected exam value first; at equal priority "select" before "maybe", then the newest.
         pending.sort(key=lambda ev: (-_priority(ev), ev["status"] != "selected", -_timestamp(self._event_time(ev)), ev["event_id"]))
@@ -798,12 +809,13 @@ class Pipeline:
             queue.append(ev)
         return self._reserve_analysis_calls(queue)
 
-    def _could_be_picked(self, ev: dict) -> bool:
+    def _could_be_picked(self, ev: dict, topup: bool = False) -> bool:
         """Ranking gives a normal slot only from selection.min_priority_normal;
         below it a story can only take a reserved subject's slot, so it gets an
-        analysis call only when its screening topic can fill one."""
+        analysis call only when its screening topic can fill one, or (``topup``)
+        on a thin day from selection.topup_min_priority."""
         sel = self.s.selection
-        if _priority(ev) >= sel.min_priority_normal:
+        if _priority(ev) >= (sel.topup_min_priority if topup else sel.min_priority_normal):
             return True
         topic = self.profile.topics.get(_screen_topic(ev))
         return topic is not None and can_fill_reserve(topic.id, topic.subject, sel.reserve_subjects)
@@ -869,14 +881,17 @@ class Pipeline:
                 excerpt_fallback = AnalysisInput(mode=mode, text=text, article_id=art["id"])
         return excerpt_fallback
 
-    def _analyse(self, now: datetime) -> None:
+    def _analyse(self, now: datetime, limit: int | None = None, topup: bool = False) -> None:
         if self.llm_stop_reason:
             return
-        budget = self.s.analysis.max_analyses_per_run
-        for ev in self._pending_analysis(now)[:budget]:
+        budget = self.s.analysis.max_analyses_per_run - self.analyses_done
+        if limit is not None:
+            budget = min(budget, limit)
+        for ev in self._pending_analysis(now, topup)[: max(budget, 0)]:
             if self.llm.quota_exhausted:
                 self.llm_stop_reason = self.llm_stop_reason or "quota"
                 break
+            self._attempted.add(ev["event_id"])
             inp = self._analysis_input(ev)
             if inp is None:
                 ev["status"] = "failed"
@@ -885,6 +900,7 @@ class Pipeline:
                 continue
             art = self.state["articles"][inp.article_id]
             ev["attempts"] = ev.get("attempts", 0) + 1
+            self.analyses_done += 1
             screening = ev.get("screening") or {}
             followup = None
             if isinstance(screening.get("followup_of"), dict):
@@ -928,6 +944,22 @@ class Pipeline:
             ev["updated_at"] = iso(now)
             self._save()  # checkpoint after every story
 
+    def _topup_analyses(self, now: datetime, have: int) -> int:
+        """Thin day: analyse screened stories of selection.topup_min_priority
+        that the normal queue skips, TOPUP_CALLS_PER_STORY per missing story
+        (at most analysis.topup_max_analyses, within the run's budget). The
+        ranking's top-up can then pick them. Returns the calls made."""
+        if self.llm_stop_reason or self.llm.quota_exhausted:
+            return 0
+        missing = self.s.edition.min_target_stories - have
+        limit = min(self.s.analysis.topup_max_analyses, TOPUP_CALLS_PER_STORY * missing)
+        before = self.analyses_done
+        if limit > 0:
+            self._analyse(now, limit=limit, topup=True)
+        made = self.analyses_done - before
+        log.info("Thin day: %d stories passed; %d more analysed (screening priority >= %s)", have, made, self.s.selection.topup_min_priority)
+        return made
+
     # ------------------------------------------------------------------ Stage E
     def _log_selection(self, stories: list[dict]) -> None:
         """Human-readable selection report in the run log (for tuning)."""
@@ -938,7 +970,7 @@ class Pipeline:
             log.info("  analysis rejected: %s :: %s", title[:80], ev["last_error"][:120])
         for st in stories:
             a = st["analysis"]
-            log.info("  SELECTED [%s] %s :: %s", a["score"], a.get("syllabus_topic"), a["headline_bn"][:90])
+            log.info("  SELECTED%s [%s] %s :: %s", " (thin-day top-up)" if st.get("topup") else "", a["score"], a.get("syllabus_topic"), a["headline_bn"][:90])
 
     def _story_for_event(self, ev: dict) -> dict:
         arts = self._articles_of(ev)
@@ -1051,6 +1083,8 @@ class Pipeline:
             same_event=lambda a, b: matcher.same(words[a["event_id"]], words[b["event_id"]]),
             week_counts=self._week_topic_counts(now),
             max_per_topic_week=sel.max_stories_per_topic_week,
+            min_count=self.s.edition.min_target_stories,
+            topup_min_priority=sel.topup_min_priority,
         )
 
     @staticmethod

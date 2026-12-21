@@ -6,7 +6,9 @@
 timezone = "Asia/Dhaka"
 # The scheduled edition is prepared early and released at this local time.
 delivery_time = "08:00"
-# Target story count. These are limits, not quotas: low-relevance days send fewer.
+# Story count. Below min_target_stories the run tops the edition up (see
+# selection.topup_min_priority); it still never pads with stories under the
+# score and relevance floors, so a day with too little news sends fewer.
 min_target_stories = 5
 max_stories = 8
 # Stories scoring below this (0-100) are never included, even on a thin day.
@@ -93,6 +95,15 @@ max_stories_per_topic_week = 4
 # topics fill the science slot (not bd_ict_digital).
 max_stories_per_subject = 3
 reserve_subjects = ["science_technology", "bangladesh_affairs", "environment_climate"]
+# Thin day: when fewer than edition.min_target_stories stories pass the rules
+# above, screened stories of at least this priority (which they skip) are
+# analysed too (analysis.topup_max_analyses), and the edition is filled up to
+# min_target_stories from them and from stories the caps above held out, with
+# one more story per topic and a weekly cap 2 higher. From 2026-12-05 to 12-21
+# editions averaged 4.6 stories (1 on two days) under the stricter rules, 7.8
+# before them, and the state then held 56 screened priority-6 stories that
+# were never analysed.
+topup_min_priority = 6
 
 [revision]
 # Weekly revision (local weekday, "" = off): the week's must-remember facts
@@ -143,6 +154,8 @@ max_candidates_per_source = { sciencedaily = 8, bbc_science = 8 }
 # Maximum full-article analyses per run (each is one model call). One call
 # each is kept for the best science and the best environment item.
 max_analyses_per_run = 18
+# At most this many of them go to a thin day's top-up (3 per missing story).
+topup_max_analyses = 10
 # A story that fails analysis this many times is abandoned.
 max_attempts_per_story = 3
 

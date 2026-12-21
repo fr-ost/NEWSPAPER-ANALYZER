@@ -34,7 +34,7 @@ def test_followup_glue_sends_the_earlier_facts(make_pipeline, settings):
 
     pipe = make_pipeline(provider=ScriptedProvider([analysis]), telegram=FakeTelegram())
     pipe.state = pipe.store.load()
-    pipe._pending_analysis = lambda now: [pipe.state["events"]["ev_follow"]]
+    pipe._pending_analysis = lambda now, topup=False: [pipe.state["events"]["ev_follow"]]
     pipe._analyse(NOW)
     assert len(seen) == 1
     prompt = seen[0].prompt
