@@ -790,6 +790,7 @@ Do not run `python -m app run`, `subscribers`, or `test-telegram` locally *and* 
 | `python -m app run --manual` | Extra edition with whatever is new since the last one. Any number of times. The workflow's manual `live` mode uses this. |
 | `python -m app run --no-pdf` | Do not create or send the PDF. |
 | `python -m app run --dry-run` | Real feeds and a real model. **Never sends.** Uses `output/dry-run-state.json` (fresh each time), so production state is untouched. |
+| `python -m app run --dry-run --from-saved-state` | A dry run from a copy of the saved state (its public part: no subscribers). It previews the next edition as the 08:00 run would pick it: stories already sent stay out and the weekly caps hold. Once the day's edition is out, it previews the next day's. The workflow's `preview` mode. |
 | `python -m app run --offline` | Bundled fictional sample data and the mock model. No network, no keys. Implies `--dry-run`. |
 | `python -m app run --date 2026-10-24` | Override the edition date (testing). |
 | `python -m app run --provider openai\|gemini\|ollama\|mock` | Use only that provider (no fallback). |
@@ -806,7 +807,7 @@ Do not run `python -m app run`, `subscribers`, or `test-telegram` locally *and* 
 
 Exit codes: `0` success, dry run, or already delivered; `1` failed; `2` failed but a failure notice was already sent to Telegram; `3` configuration error.
 
-Workflow modes (`workflow_dispatch` on **Daily BCS briefing**): `offline`, `dry-run`, `live`, `deliver`, `subscribers`, `test-telegram`, `collect`, `verify-sources`, `check-model`, `status`, `test-relay`, `test-push`, and `relay` (started by the workflow itself). `dry-run` never sends. `deliver` is the on-demand path used by the external 07:15 trigger (`python -m app run --hold`). `test-push` checks the app's push setup without sending (see [the app edition](#app)). Only `offline`, `dry-run`, `verify-sources`, `check-model`, `status`, `test-relay`, and `test-push` run on a branch other than the default one.
+Workflow modes (`workflow_dispatch` on **Daily BCS briefing**): `offline`, `dry-run`, `preview`, `live`, `deliver`, `subscribers`, `test-telegram`, `collect`, `verify-sources`, `check-model`, `status`, `test-relay`, `test-push`, and `relay` (started by the workflow itself). `dry-run` and `preview` never send. `deliver` is the on-demand path used by the external 07:15 trigger (`python -m app run --hold`). `test-push` checks the app's push setup without sending (see [the app edition](#app)). Only `offline`, `dry-run`, `preview`, `verify-sources`, `check-model`, `status`, `test-relay`, and `test-push` run on a branch other than the default one.
 
 <a id="state"></a>
 

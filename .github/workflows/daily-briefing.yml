@@ -52,6 +52,7 @@ on:
         options:
           - offline         # sample data + mock model: no API calls at all
           - dry-run         # real feeds + real model (OpenAI, Gemini fallback), no Telegram, state untouched
+          - preview         # like dry-run, from a copy of the saved state: the next edition as the 08:00 run would pick it
           - live            # send now: an extra edition with anything new (any number of times a day)
           - deliver         # today's scheduled edition: sent at 08:00 (waits if <=60 min early), at once if later
           - subscribers     # register new /start and /stop now, list subscribers
@@ -209,7 +210,7 @@ jobs:
     # A run on another branch never queues in (or displaces a delivery from)
     # the default branch's group.
     concurrency:
-      group: ${{ github.event_name == 'workflow_dispatch' && contains(fromJSON('["offline", "dry-run", "verify-sources", "check-model", "status", "test-push"]'), inputs.mode) && format('bcs-readonly-{0}', github.run_id) || (github.event_name == 'schedule' || github.ref_name == (github.event.repository.default_branch || 'main')) && 'bcs-briefing-state' || format('bcs-briefing-state-{0}', github.ref_name) }}
+      group: ${{ github.event_name == 'workflow_dispatch' && contains(fromJSON('["offline", "dry-run", "preview", "verify-sources", "check-model", "status", "test-push"]'), inputs.mode) && format('bcs-readonly-{0}', github.run_id) || (github.event_name == 'schedule' || github.ref_name == (github.event.repository.default_branch || 'main')) && 'bcs-briefing-state' || format('bcs-briefing-state-{0}', github.ref_name) }}
       cancel-in-progress: false
     env:
       # Only read-only modes run on a branch other than the default one: the
@@ -217,14 +218,14 @@ jobs:
       # their /start messages (which Telegram then forgets) and commit state there.
       MODE: >-
         ${{ (github.event_name == 'schedule' || github.ref_name == (github.event.repository.default_branch || 'main') ||
-             contains(fromJSON('["offline", "dry-run", "verify-sources", "check-model", "status", "test-push"]'), inputs.mode)) &&
+             contains(fromJSON('["offline", "dry-run", "preview", "verify-sources", "check-model", "status", "test-push"]'), inputs.mode)) &&
             (needs.wait.outputs.go == 'true' && 'scheduled' || needs.wait.outputs.handover == 'true' && 'collect' || github.event_name == 'schedule' && (needs.gate.outputs.run == 'true' && 'scheduled' || 'collect') || inputs.mode) ||
             'refused' }}
       # Crash notices (to the owner; to subscribers only when no owner chat is
       # set): manual/external runs and builds after an overnight wait always;
       # other scheduled runs only on the day's last chance (decided by the gate).
       NOTIFY_ON_FAILURE: ${{ github.event_name != 'schedule' || needs.gate.outputs.notify == 'true' || needs.wait.outputs.go == 'true' }}
-      PIPELINE_MODES: " scheduled deliver live dry-run offline "
+      PIPELINE_MODES: " scheduled deliver live dry-run preview offline "
       # The app feed goes online only once Cloudflare Pages is set up (README:
       # the app feed and push); until then it is written and committed only.
       PUBLISH_FEED: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && vars.CLOUDFLARE_ACCOUNT_ID != '' && vars.CF_PAGES_PROJECT != '' }}
@@ -299,6 +300,7 @@ jobs:
             deliver)        python -m app run --hold ;;   # same, on demand (external 07:15 trigger)
             live)           python -m app run --manual ;; # manual: extra edition with anything new
             dry-run)        python -m app run --dry-run ;;
+            preview)        python -m app run --dry-run --from-saved-state ;;   # never sends; the saved state is only read
             offline)        python -m app run --offline ;;
             collect)        python -m app collect ;;      # tick between briefings: feeds + /start
             subscribers)    python -m app subscribers ;;
@@ -313,7 +315,7 @@ jobs:
 
       - name: Show the dry-run edition
         # Dry runs never send anything; print what would have been sent.
-        if: always() && (env.MODE == 'dry-run' || env.MODE == 'offline')
+        if: always() && (env.MODE == 'dry-run' || env.MODE == 'preview' || env.MODE == 'offline')
         run: cat output/edition-*-dry-run.txt 2>/dev/null || echo "No edition text was written."
 
       - name: Notify Telegram about a failed run

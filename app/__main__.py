@@ -11,6 +11,10 @@ Commands:
   run --dry-run    Build with real feeds and the real model, but never send.
                    Uses a scratch state file, so production state is untouched.
   run --offline    Fully offline dry run: bundled sample feeds + mock model.
+  run --dry-run --from-saved-state
+                   A dry run that starts from a copy of the saved state (no
+                   subscribers), so it previews the next edition as the 08:00
+                   run would pick it: nothing sent before, weekly caps kept.
   subscribers      Read new /start and /stop messages now and list subscribers.
   test-telegram    Register new subscribers, then send each one a test message.
   verify-sources   Check every configured feed live (robots.txt, HTTP, parse).
@@ -20,6 +24,9 @@ Commands:
   status           Print a summary of the persisted state.
   notify-failure   Send a failure notice unless the run already reported one
                    (used by the workflow when a run crashes).
+  feed             Write the public app feed (feed/v1) from the saved state.
+  push             Notify the app's users of the edition this run delivered
+                   (--validate-only: FCM checks the message; nothing is sent).
 """
 
 from __future__ import annotations
@@ -157,18 +164,48 @@ def write_result(settings: Settings, payload: dict) -> None:
         log.warning("Could not write run result file")
 
 
+def seed_dry_run_state(settings: Settings, scratch: Path) -> dict | None:
+    """Start a dry run from a copy of the saved state's public part (never the
+    encrypted subscriber file), so it previews the next edition as the 08:00
+    run would build it. The copy is the dry run's own; the saved state is
+    only read."""
+    try:
+        state = load_public_state(settings.state_path)
+    except StateVersionError:
+        raise
+    except StateError as exc:
+        log.warning("Dry run starts from an empty state: %s", exc)
+        return None
+    scratch.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+    log.info("Dry run starts from a copy of the saved state (%d events, %d editions)", len(state["events"]), len(state["editions"]))
+    return state
+
+
+def next_edition_date(settings: Settings, state: dict, now) -> date | None:
+    """Tomorrow, once today's edition is out (a preview shows the next one)."""
+    from datetime import timedelta
+
+    today = now.astimezone(get_tz(settings.edition.timezone)).date()
+    edition = (state.get("editions") or {}).get(today.isoformat())
+    return today + timedelta(days=1) if isinstance(edition, dict) and edition.get("status") == "delivered" else None
+
+
 def cmd_run(settings: Settings, args) -> int:
     sources = load_sources(settings.config_dir)
     (settings.output_dir / RESULT_FILE).unlink(missing_ok=True)  # never act on a stale result
     offline = args.offline
     dry_run = args.dry_run or offline  # offline output is mock text: never send it
     provider_name = "mock" if offline else args.provider  # None -> configured chain with fallback
+    if args.from_saved_state and not dry_run:
+        log.error("--from-saved-state is for dry runs only (add --dry-run)")
+        return EXIT_CONFIG
 
     if dry_run:
         state_path = settings.output_dir / "dry-run-state.json"
         settings.output_dir.mkdir(parents=True, exist_ok=True)
         for p in (state_path, state_path.with_name(state_path.name + ".bak")):
             p.unlink(missing_ok=True)  # every dry run starts from a clean scratch state
+        seeded = seed_dry_run_state(settings, state_path) if args.from_saved_state else None
     else:
         state_path = settings.state_path
     # Dry runs use a throwaway state: nothing personal to protect there.
@@ -231,6 +268,10 @@ def cmd_run(settings: Settings, args) -> int:
         from datetime import datetime, timezone
 
         now = datetime(2026, 10, 23, 2, 0, tzinfo=timezone.utc)
+    if dry_run and args.from_saved_state and seeded is not None and edition_date is None:
+        edition_date = next_edition_date(settings, seeded, now)
+        if edition_date:
+            log.info("Today's edition is already out: previewing %s", edition_date.isoformat())
     hold_until = release_time(settings, now) if args.hold else None
     result = pipeline.run(now=now, edition_date=edition_date, manual=args.manual, hold_until=hold_until)
     if result.outcome == "prepared" and hold_until is not None:
@@ -552,6 +593,8 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--hold", action="store_true", help="prepare now but don't send before edition.delivery_time (early scheduled run)")
     run.add_argument("--manual", action="store_true", help="extra edition even if today's was already sent (only new stories)")
     run.add_argument("--no-pdf", action="store_true", help="don't create/send the PDF")
+    run.add_argument("--from-saved-state", action="store_true",
+                     help="dry run from a copy of the saved state (no subscribers): previews the next edition as production would pick it")
     sub.add_parser("test-telegram", help="register new subscribers and send each a test message")
     sub.add_parser("subscribers", help="read /start and /stop now and list subscribers")
     sub.add_parser("verify-sources", help="check configured feeds live")

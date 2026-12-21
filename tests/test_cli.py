@@ -45,3 +45,33 @@ def test_logs_redact_secrets(monkeypatch, tmp_path):
     msg = record.getMessage()
     assert "SECRETKEY" not in msg and "TOKENVALUE" not in msg
     assert "AIzaSECRETKEY123" not in repr(settings) and "TOKENVALUE" not in repr(settings)
+
+
+def test_preview_dry_run_starts_from_a_copy_of_the_saved_state(make_pipeline, settings, monkeypatch, tmp_path):
+    from .conftest import NOW, FakeTelegram
+
+    assert make_pipeline(telegram=FakeTelegram()).run(now=NOW).outcome == "delivered"
+    raw = json.loads(settings.state_path.read_text(encoding="utf-8"))
+    raw["private"] = {"file": "state.private.enc", "sha256": "0" * 64}  # as in the workflow
+    settings.state_path.write_text(json.dumps(raw), encoding="utf-8")
+    private = settings.state_path.with_name("state.private.enc")
+    private.write_bytes(b"opaque ciphertext")
+    saved = settings.state_path.read_bytes()
+    env(monkeypatch, tmp_path, BCS_STATE_PATH=str(settings.state_path), BCS_ENCRYPT_PRIVATE="1")
+    # The offline clock is the day the saved state already delivered: the
+    # preview shows the next day's edition, without the stories already sent.
+    assert main(["run", "--offline", "--from-saved-state", "--no-pdf"]) == 0
+    result = json.loads((tmp_path / "out" / "run-result.json").read_text())
+    assert result["outcome"] == "dry_run" and result["edition_date"] == "2026-10-24" and result["stories"] == 0
+    copy = json.loads((tmp_path / "out" / "dry-run-state.json").read_text())
+    assert copy["editions"]["2026-10-23"]["status"] == "delivered" and copy["subscribers"] == {} and "private" not in copy
+    # A plain dry run starts from nothing and builds the edition again.
+    assert main(["run", "--offline", "--no-pdf"]) == 0
+    assert json.loads((tmp_path / "out" / "run-result.json").read_text())["outcome"] == "dry_run"
+    assert settings.state_path.read_bytes() == saved and private.read_bytes() == b"opaque ciphertext"
+
+
+def test_from_saved_state_is_for_dry_runs_only(monkeypatch, tmp_path):
+    env(monkeypatch, tmp_path, GEMINI_API_KEY="k", TELE_BOT_TOKEN="123:abc")
+    assert main(["run", "--from-saved-state"]) == 3
+    assert not (tmp_path / "state" / "state.json").exists()
