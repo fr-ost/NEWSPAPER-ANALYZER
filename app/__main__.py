@@ -36,11 +36,13 @@ from urllib.parse import urlsplit
 from .collector import parse_feed
 from .config import PROJECT_ROOT, ConfigError, Settings, load_settings
 from .extractor import Extraction, clean_article_html, extract_article
+from .feed import FEED_DIR, KEY_RX, load_public_state, write_feed
 from .http import FetchError, Fetcher, RobotsDisallowed
 from .llm import LLMError, build_llm, build_provider
 from .pdf import make_pdf_builder
 from .pipeline import Pipeline
 from .privacy import masked
+from .push import PushError, build_message, load_service_account, send
 from .sources import load_sources
 from .state import StateError, StateStore, StateVersionError
 from .subscribers import active_subscribers, deactivate, sync_subscribers
@@ -374,6 +376,75 @@ def cmd_collect(settings: Settings, args) -> int:
     return EXIT_OK
 
 
+def cmd_feed(settings: Settings, args) -> int:
+    """Write the public app feed (feed/v1, app/feed.py) from the saved state.
+    Read only: the state is never saved, and its private part is never read."""
+    sources = load_sources(settings.config_dir)
+    try:
+        state = load_public_state(settings.state_path)
+    except StateVersionError:
+        raise
+    except StateError as exc:
+        log.error("App feed not written: %s", exc)
+        return EXIT_FAILED
+    pipeline = Pipeline(settings, sources, None, None, None)  # no store, model or Telegram: reads only
+    pipeline.state = state
+    root = Path(args.dir) if args.dir else PROJECT_ROOT / "feed"
+    today = utcnow().astimezone(get_tz(settings.edition.timezone)).date()
+    report = write_feed(state, root, sources, pipeline._story_for_event, pipeline._articles_of, today=today)
+    print(json.dumps(report, ensure_ascii=False, indent=1))
+    return EXIT_OK
+
+
+def cmd_push(settings: Settings, args) -> int:
+    """Notify the app's users of the edition this run delivered (Firebase
+    Cloud Messaging, app/push.py). Only after a run whose result
+    (output/run-result.json) is a delivered edition with stories, read from
+    the feed written by ``feed``. ``--validate-only``: FCM checks the latest
+    edition's message and the credentials; nothing reaches any phone."""
+    import os
+
+    raw = os.environ.get("FIREBASE_SERVICE_ACCOUNT", "")
+    topic = os.environ.get("FCM_TOPIC", "").strip() or "daily"
+    folder = (Path(args.dir) if args.dir else PROJECT_ROOT / "feed") / FEED_DIR
+    if not raw.strip():
+        print("App push skipped: the FIREBASE_SERVICE_ACCOUNT secret is not set (README: The app edition).")
+        return EXIT_CONFIG if args.validate_only else EXIT_OK
+    if args.validate_only:
+        path = folder / "latest.json"
+    else:
+        try:
+            result = json.loads((settings.output_dir / RESULT_FILE).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            result = {}
+        result = result if isinstance(result, dict) else {}
+        key = result.get("edition_date")
+        if result.get("outcome") != "delivered" or result.get("dry_run") or not result.get("stories") or not isinstance(key, str):
+            print("No app push: this run did not deliver a new edition with stories.")
+            return EXIT_OK
+        if not KEY_RX.fullmatch(key):
+            print(f"::error title=App push::Unexpected edition key in {RESULT_FILE}; nothing sent.")
+            return EXIT_FAILED
+        path = folder / "editions" / f"{key}.json"
+    try:
+        edition = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(edition, dict) or not isinstance(edition.get("key"), str):
+            raise ValueError("not an edition")
+    except (OSError, ValueError) as exc:
+        print(f"::error title=App push::{path.name} could not be read ({type(exc).__name__}); nothing sent. Run 'python -m app feed' first.")
+        return EXIT_FAILED
+    try:
+        message = build_message(edition, topic)
+        name = send(message, load_service_account(raw), validate_only=args.validate_only)
+    except PushError as exc:
+        print(f"::error title=App push::{settings.secrets.redact(str(exc))}")
+        return EXIT_FAILED
+    what = "checked by FCM (validate only: nothing was sent)" if args.validate_only else "sent"
+    print(f"App push {what}: edition {edition.get('key')} to topic '{topic}' ({name.rsplit('/', 1)[-1]}).")
+    print(f"  {message['notification']['title']}\n  {message['notification']['body']}")
+    return EXIT_OK
+
+
 def cmd_check_model(settings: Settings, args) -> int:
     names = [args.provider] if args.provider else list(dict.fromkeys([settings.llm.provider, *settings.llm.fallback_providers]))
     failed = 0
@@ -488,6 +559,11 @@ def main(argv: list[str] | None = None) -> int:
     cm = sub.add_parser("check-model", help="check the configured model is available")
     cm.add_argument("--provider", choices=["openai", "gemini", "ollama"])
     sub.add_parser("status", help="summarise persisted state")
+    feed = sub.add_parser("feed", help="write the public app feed (feed/v1) from the saved state")
+    feed.add_argument("--dir", help="feed folder (default: feed/ in the project)")
+    push = sub.add_parser("push", help="notify the app's users of the edition this run delivered (FCM)")
+    push.add_argument("--validate-only", action="store_true", help="FCM checks the message and credentials; nothing is sent")
+    push.add_argument("--dir", help="feed folder (default: feed/ in the project)")
     sub.add_parser("notify-failure", help="send a crash notice if none was sent")
     args = parser.parse_args(argv)
 
@@ -507,6 +583,8 @@ def main(argv: list[str] | None = None) -> int:
         "collect": cmd_collect,
         "check-model": cmd_check_model,
         "status": cmd_status,
+        "feed": cmd_feed,
+        "push": cmd_push,
         "notify-failure": cmd_notify_failure,
     }
     try:

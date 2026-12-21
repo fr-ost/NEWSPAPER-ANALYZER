@@ -61,10 +61,12 @@ on:
           - check-model     # check the OpenAI and Gemini model ids work with your keys
           - status          # print a summary of the saved state
           - test-relay      # check the overnight wait can start its follow-up run (starts a 'status' run)
+          - test-push       # check the app's push setup (Firebase): FCM validates the message, nothing reaches any phone
           - relay           # overnight wait until 07:15, then build and send at 08:00 (started by the workflow itself)
 
 # Least privilege: the only write is committing the saved state (news
-# history, and the subscriber list encrypted in state/state.private.enc). The wait job may also start a
+# history, and the subscriber list encrypted in state/state.private.enc) and
+# the public app feed (feed/). The wait job may also start a
 # run of this workflow (actions: write) to hand over a long overnight wait.
 permissions:
   contents: write
@@ -207,7 +209,7 @@ jobs:
     # A run on another branch never queues in (or displaces a delivery from)
     # the default branch's group.
     concurrency:
-      group: ${{ github.event_name == 'workflow_dispatch' && contains(fromJSON('["offline", "dry-run", "verify-sources", "check-model", "status"]'), inputs.mode) && format('bcs-readonly-{0}', github.run_id) || (github.event_name == 'schedule' || github.ref_name == (github.event.repository.default_branch || 'main')) && 'bcs-briefing-state' || format('bcs-briefing-state-{0}', github.ref_name) }}
+      group: ${{ github.event_name == 'workflow_dispatch' && contains(fromJSON('["offline", "dry-run", "verify-sources", "check-model", "status", "test-push"]'), inputs.mode) && format('bcs-readonly-{0}', github.run_id) || (github.event_name == 'schedule' || github.ref_name == (github.event.repository.default_branch || 'main')) && 'bcs-briefing-state' || format('bcs-briefing-state-{0}', github.ref_name) }}
       cancel-in-progress: false
     env:
       # Only read-only modes run on a branch other than the default one: the
@@ -215,7 +217,7 @@ jobs:
       # their /start messages (which Telegram then forgets) and commit state there.
       MODE: >-
         ${{ (github.event_name == 'schedule' || github.ref_name == (github.event.repository.default_branch || 'main') ||
-             contains(fromJSON('["offline", "dry-run", "verify-sources", "check-model", "status"]'), inputs.mode)) &&
+             contains(fromJSON('["offline", "dry-run", "verify-sources", "check-model", "status", "test-push"]'), inputs.mode)) &&
             (needs.wait.outputs.go == 'true' && 'scheduled' || needs.wait.outputs.handover == 'true' && 'collect' || github.event_name == 'schedule' && (needs.gate.outputs.run == 'true' && 'scheduled' || 'collect') || inputs.mode) ||
             'refused' }}
       # Crash notices (to the owner; to subscribers only when no owner chat is
@@ -223,6 +225,9 @@ jobs:
       # other scheduled runs only on the day's last chance (decided by the gate).
       NOTIFY_ON_FAILURE: ${{ github.event_name != 'schedule' || needs.gate.outputs.notify == 'true' || needs.wait.outputs.go == 'true' }}
       PIPELINE_MODES: " scheduled deliver live dry-run offline "
+      # The app feed goes online only once Cloudflare Pages is set up (README:
+      # the app feed and push); until then it is written and committed only.
+      PUBLISH_FEED: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && vars.CLOUDFLARE_ACCOUNT_ID != '' && vars.CF_PAGES_PROJECT != '' }}
       PYTHONUNBUFFERED: "1"
     steps:
       - name: Check out repository (includes saved state)
@@ -301,6 +306,7 @@ jobs:
             verify-sources) python -m app verify-sources ;;
             check-model)    python -m app check-model ;;
             status)         python -m app status ;;
+            test-push)      echo "The push check runs in the 'Notify the app' step below." ;;
             refused)        echo "::error::This mode sends to Telegram or changes the saved state, so it runs only on the default branch (this run is on ${GITHUB_REF_NAME}). Test a branch with offline or dry-run."; exit 3 ;;
             *) echo "::error::Unknown mode '$MODE'"; exit 3 ;;
           esac
@@ -330,6 +336,15 @@ jobs:
           --crash-notified "${{ steps.notify.outcome == 'success' }}"
           --lag-minutes "${{ needs.gate.outputs.lag_minutes }}"
 
+      - name: Write the app feed
+        # The public JSON the app reads (app/feed.py): each delivered edition
+        # and the archive index, committed with the state below. It only reads
+        # the state (never its private part) and never blocks saving it.
+        id: feed
+        if: always() && (env.MODE == 'scheduled' || env.MODE == 'deliver' || env.MODE == 'live')
+        continue-on-error: true
+        run: python -m app feed
+
       - name: Commit and push state
         if: always() && (env.MODE == 'scheduled' || env.MODE == 'deliver' || env.MODE == 'live' || env.MODE == 'collect' || env.MODE == 'subscribers' || env.MODE == 'test-telegram')
         run: |
@@ -343,6 +358,8 @@ jobs:
           # The encrypted subscriber file always goes in the same commit as the
           # state that refers to it.
           if [ -f state/state.private.enc ]; then git add state/state.private.enc; fi
+          # The app feed, written from this state, goes in the same commit.
+          if [ -d feed ]; then git add feed; fi
           if git diff --cached --quiet; then
             echo "State unchanged."
             exit 0
@@ -364,6 +381,52 @@ jobs:
           done
           echo "::error::Could not push state after 3 attempts. The state from this run is in the workflow artifact."
           exit 1
+
+      - name: Set up Node for the feed upload
+        if: always() && steps.feed.outcome == 'success' && env.PUBLISH_FEED == 'true'
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Publish the app feed (Cloudflare Pages)
+        # Uploads feed/ as it stands after this run, even if saving the state
+        # failed: it holds only editions that went out. Never fails the run.
+        id: publish
+        if: always() && steps.feed.outcome == 'success' && env.PUBLISH_FEED == 'true'
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CF_PAGES_PROJECT: ${{ vars.CF_PAGES_PROJECT }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          # The first upload creates the Pages project (an existing one is left as it is).
+          npx --yes wrangler@4.171.1 pages project create "$CF_PAGES_PROJECT" --production-branch main > /dev/null 2>&1 || true
+          npx --yes wrangler@4.171.1 pages deploy feed --project-name "$CF_PAGES_PROJECT" --branch main --commit-dirty=true
+          echo "published=true" >> "$GITHUB_OUTPUT"
+          echo "App feed online: https://${CF_PAGES_PROJECT}.pages.dev/v1/latest.json"
+
+      - name: Notify the app (Firebase Cloud Messaging)
+        # One notification for an edition this run delivered, once the feed
+        # with it is online (app/push.py); nothing without the
+        # FIREBASE_SERVICE_ACCOUNT secret. test-push: FCM checks the message
+        # and the credentials, and nothing reaches any phone.
+        if: >-
+          always() && (env.MODE == 'test-push' ||
+          (steps.publish.outputs.published == 'true' && (env.MODE == 'scheduled' || env.MODE == 'deliver' || env.MODE == 'live')))
+        continue-on-error: ${{ env.MODE != 'test-push' }}
+        timeout-minutes: 5
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FCM_TOPIC: ${{ vars.FCM_TOPIC }}
+        run: |
+          if [ "$MODE" = "test-push" ]; then
+            python -m app feed > /dev/null   # the latest edition, as the app would get it (not committed)
+            python -m app push --validate-only
+          else
+            python -m app push
+          fi
 
       - name: Upload edition and diagnostics
         if: always()

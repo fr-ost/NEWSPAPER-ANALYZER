@@ -308,6 +308,8 @@ A normal day is about **20–30 model requests**: up to **4** screening calls (1
 | `app/pdf.py` | Edition PDF via headless Chrome |
 | `app/revision.py` | Weekly revision and the monthly PDF, from stored digests |
 | `app/telegram_delivery.py` | Chunking, sending, retries |
+| `app/feed.py` | The public app feed: each delivered edition as JSON, the archive index |
+| `app/push.py` | App push notifications (Firebase Cloud Messaging HTTP v1) |
 | `app/subscribers.py` | `/start`, `/stop`, optional invite code, subscriber list |
 | `app/schedule_gate.py` | What a tick should do, and the overnight wait (sleep, wake, hand over). Standard library only. |
 | `app/pipeline.py` | Orchestration, checkpoints, idempotency |
@@ -318,10 +320,11 @@ A normal day is about **20–30 model requests**: up to **4** screening calls (1
 | `app/util.py` | Time, hashing, URL and text helpers |
 | `config/` | `settings.toml`, `sources.toml`, `syllabus.toml` |
 | `state/state.json` | Created by the first live run, committed by the workflow |
+| `feed/` | The app feed (`feed/v1`), written after each delivered edition and committed by the workflow: it is also the archive |
 | `sample_data/` | Fictional feeds and articles for offline runs and tests |
 | `assets/` | Project logo (SVG and PNG) |
 | `tests/` | Pytest suite. External calls are mocked. |
-| `.github/workflows/daily-briefing.yml` | Schedule, manual modes, state commit |
+| `.github/workflows/daily-briefing.yml` | Schedule, manual modes, state commit, app feed upload and push |
 
 <a id="stack"></a>
 
@@ -363,6 +366,40 @@ Model ids and the prices in [Cost](#cost) came from third-party trackers and cou
 - No PDF is sent for an empty "nothing new" edition or a failure notice.
 - Turn it off with `python -m app run --no-pdf`. Point at a browser with `CHROME_PATH`.
 - The PDF HTML escapes all article and model text. A Content-Security-Policy blocks scripts and external loads.
+
+<a id="app"></a>
+
+## The app edition · Feed and push notifications
+
+For the mobile app ("Daily News Updates for BCS Preparation"). After each delivered edition the workflow:
+
+1. writes the **feed** (`python -m app feed`): `feed/v1/editions/<date>.json` for each edition (extra editions: `<date>-m1.json` …), `feed/v1/latest.json` (the newest daily edition, which the app opens on) and `feed/v1/index.json` (the archive, newest first, with a few headlines each). They are committed with the state.
+2. uploads `feed/` to **Cloudflare Pages**, once set up: `https://<project>.pages.dev/v1/latest.json`.
+3. sends one **push notification** (`python -m app push`) to the FCM topic every app install subscribes to, once the feed with the edition is online.
+
+Until each part is set up, it is skipped and the Telegram edition is unaffected: without the Cloudflare settings the feed is only committed; without the Firebase secret there is no push. A failed upload or push never fails the run.
+
+**What the feed holds.** Exactly what the Telegram edition shows, each part labelled as there: `facts` (from the report, with the `prelims` flag), `claims` (attributed, not verified), `why_it_matters` and `written_points` (AI analysis), `gk` (background knowledge from the model, outside the report), the sources' links, the MCQs (`answer` is the option's index; `basis` `gk` marks a general-knowledge question) and, on Fridays, the weekly revision. `notes` and `labels` carry the Bengali wording to show with each part. The text comes from news articles and an AI model: **the app must show it as plain text, never as HTML or Markdown**. Only http(s) links from the app's own feed records are included.
+
+**What it never holds.** Subscribers, delivery records, runs or anything else from the state: `feed` reads `state/state.json` only (never the encrypted subscriber file) and never writes the state.
+
+**The archive.** The committed `feed/` is the archive: the state keeps an edition's stories for `state.retention_days` (14 days), so the first run writes the last 14 days. A file is updated if its content changes during the 2 days after its date and then stays as written. A file whose content would not change is not touched.
+
+**Set up Cloudflare Pages (free).**
+
+1. Create a free Cloudflare account. Note your **Account ID** (dashboard → *Workers & Pages*, right-hand column).
+2. *My Profile → API Tokens → Create Token → Custom token*: permission **Account · Cloudflare Pages · Edit**, for your account only. Copy the token.
+3. In GitHub (Step 4): secret `CLOUDFLARE_API_TOKEN`; variables `CLOUDFLARE_ACCOUNT_ID` and `CF_PAGES_PROJECT` (a name such as `bcs-daily-feed`: lowercase letters, digits and dashes; it becomes `bcs-daily-feed.pages.dev`).
+4. The next delivered edition (or a `live` run) creates the project and uploads the feed. The run log prints the address.
+
+**Set up push notifications (Firebase Cloud Messaging, free).**
+
+1. [console.firebase.google.com](https://console.firebase.google.com) → *Add project*. Add an Android app with the app's package name (the app build needs its `google-services.json`).
+2. *Project settings → Service accounts → Generate new private key*. Paste the **whole** downloaded JSON into the GitHub secret `FIREBASE_SERVICE_ACCOUNT`, then delete the file. Never commit it.
+3. Optional variable `FCM_TOPIC` (default `daily`): the topic the app subscribes every install to.
+4. Run the workflow in **`test-push`** mode: FCM validates the message for the latest edition and the key (`validate_only`). Nothing reaches any phone.
+
+The push goes out once per edition, only from the run that delivered it (`output/run-result.json` says `delivered`). On Android it uses the notification channel `daily_briefing`; a new briefing notification replaces the previous one, and FCM keeps it for 12 hours for a phone that is offline.
 
 ---
 
@@ -683,6 +720,7 @@ GitHub does not guarantee when scheduled runs start. Here they start hours late.
 - [ ] Actions enabled
 - [ ] Manual runs: `offline` → `verify-sources` (and adjust `sources.toml`) → `check-model` → `subscribers` → `test-telegram` → `dry-run` → `live`
 - [ ] Next morning: the briefing arrives and a `state: run for …` commit appears
+- [ ] Optional, for the app: Cloudflare Pages set up (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CF_PAGES_PROJECT`) and `FIREBASE_SERVICE_ACCOUNT` added; a `test-push` run passes
 
 <a id="configuration"></a>
 
@@ -762,11 +800,13 @@ Do not run `python -m app run`, `subscribers`, or `test-telegram` locally *and* 
 | `python -m app check-model` | Confirms each configured model id works with its key. Not proof of credit or quota. `--provider openai\|gemini\|ollama` checks one. |
 | `python -m app status` | Last edition, events by status, source health, last run. |
 | `python -m app notify-failure` | Send a crash notice unless this run already reported one. The workflow calls this. |
+| `python -m app feed` | Write the app feed (`feed/v1`) from the saved state. Reads only `state/state.json`; never saves the state. `--dir` writes elsewhere. |
+| `python -m app push` | Push notification for the edition this run delivered (needs `FIREBASE_SERVICE_ACCOUNT`). `--validate-only`: FCM checks the latest edition's message; nothing is sent. |
 | `python -m app -v` before a command | Verbose logs. |
 
 Exit codes: `0` success, dry run, or already delivered; `1` failed; `2` failed but a failure notice was already sent to Telegram; `3` configuration error.
 
-Workflow modes (`workflow_dispatch` on **Daily BCS briefing**): `offline`, `dry-run`, `live`, `deliver`, `subscribers`, `test-telegram`, `collect`, `verify-sources`, `check-model`, `status`, `test-relay`, and `relay` (started by the workflow itself). `dry-run` never sends. `deliver` is the on-demand path used by the external 07:15 trigger (`python -m app run --hold`). Only `offline`, `dry-run`, `verify-sources`, `check-model`, `status`, and `test-relay` run on a branch other than the default one.
+Workflow modes (`workflow_dispatch` on **Daily BCS briefing**): `offline`, `dry-run`, `live`, `deliver`, `subscribers`, `test-telegram`, `collect`, `verify-sources`, `check-model`, `status`, `test-relay`, `test-push`, and `relay` (started by the workflow itself). `dry-run` never sends. `deliver` is the on-demand path used by the external 07:15 trigger (`python -m app run --hold`). `test-push` checks the app's push setup without sending (see [the app edition](#app)). Only `offline`, `dry-run`, `verify-sources`, `check-model`, `status`, `test-relay`, and `test-push` run on a branch other than the default one.
 
 <a id="state"></a>
 
@@ -887,9 +927,10 @@ RUN_INTEGRATION=1 GEMINI_API_KEY=… TELE_BOT_TOKEN=… python -m pytest -m inte
 - **No secrets in logs.** The OpenAI and Gemini keys travel in headers, never URLs. A logging filter redacts credentials from every log line. urllib3 debug logging (which would print Telegram's token-bearing URL) is suppressed. The bot token is part of Telegram's request URL by their design, so it is never logged.
 - **Web content is untrusted.** Article text is wrapped in delimiters the article cannot forge. The model is told to treat it as data, and the model has no tools. Its output is parsed as JSON and validated. URLs are stripped from model text, all text is HTML-escaped, and links only ever come from our own feed records. A hostile article can at worst get itself rejected.
 - **Network hygiene.** Timeouts on every request, size caps (3 MB) on feeds and pages, `robots.txt` respected, honest user agent, no paywall or anti-bot bypass.
-- **Least privilege.** The briefing job's token has `contents: write`, used solely to commit the state files. The overnight wait job has `actions: write` only to start the next run of this workflow, and read access to the code. No force-push. The optional cron-job.org token is scoped to Actions on this one repository.
+- **Least privilege.** The briefing job's token has `contents: write`, used solely to commit the state files and the app feed. The overnight wait job has `actions: write` only to start the next run of this workflow, and read access to the code. No force-push. The optional cron-job.org token is scoped to Actions on this one repository.
 - **Data use.** OpenAI states API data is not used for training by default. On Gemini's free tier, Google may use prompts and responses to improve its products. Only public news text is sent to either.
 - **PDF.** Article and model text is escaped. The document's Content-Security-Policy blocks scripts and external loads.
+- **App feed and push.** The feed is public by design and holds only what the Telegram edition shows; it is written from `state/state.json` alone and never from the encrypted subscriber file. `CLOUDFLARE_API_TOKEN` reaches only the upload step and `FIREBASE_SERVICE_ACCOUNT` only the push step; neither is logged. The push signs a short-lived token request with the service-account key (RS256) and sends to Google's endpoints only, with timeouts and a response size cap.
 
 <a id="config-reference"></a>
 
