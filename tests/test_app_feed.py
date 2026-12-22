@@ -4,12 +4,21 @@ how the archive keeps editions whose stories have left the state."""
 import copy
 import json
 
-from app.__main__ import main
+import pytest
+
+from app.__main__ import EXIT_LEFT_OUT, main
 from app.feed import HEADERS_FILE, edition_order, feed_story, load_public_state, write_feed
 from app.render import CLAIMS_NOTE, GK_NOTE
 from app.util import group_figures
 
 from .conftest import NOW, FakeTelegram
+
+
+@pytest.fixture(autouse=True)
+def no_app_settings(monkeypatch):
+    """The real config/app.json is the owner's to change: no test may hang on
+    it, as the tests run right before the morning's edition."""
+    monkeypatch.setattr("app.__main__.load_app_config", lambda path, today, previous=None: (None, []))
 
 
 def delivered(make_pipeline, settings, tg=None):
@@ -195,6 +204,25 @@ def test_cli_feed_reads_only_the_public_state(make_pipeline, settings, monkeypat
     assert read(tmp_path / "out" / "feed-result.json")["created"] == ["2026-10-23"]
     assert main(["feed", "--dir", str(tmp_path / "feed")]) == 0
     assert read(tmp_path / "out" / "feed-result.json")["created"] == []
+
+
+def test_cli_feed_ends_with_an_error_when_a_file_was_left_out(make_pipeline, settings, monkeypatch, tmp_path, capsys):
+    """Whoever corrects an edition by hand must notice that it isn't in the
+    archive; the workflow knows the code and publishes the rest."""
+    delivered(make_pipeline, settings)
+    monkeypatch.setenv("BCS_STATE_PATH", str(settings.state_path))
+    monkeypatch.setenv("BCS_OUTPUT_DIR", str(tmp_path / "out"))
+    folder = tmp_path / "feed" / "v1" / "editions"
+    folder.mkdir(parents=True)
+    (folder / "2026-10-20.json").write_text('{"key": "2026-10-20", "rev": 2,', encoding="utf-8")
+    assert main(["feed", "--dir", str(tmp_path / "feed")]) == EXIT_LEFT_OUT not in (0, 1, 2, 3)
+    out = capsys.readouterr()
+    assert "::warning title=App feed::Not in the archive's index: 2026-10-20.json." in out.err
+    report = read(tmp_path / "out" / "feed-result.json")  # the push still finds the new edition
+    assert report == json.loads(out.out) and report["left_out"] == ["2026-10-20.json"] and report["created"] == ["2026-10-23"]
+    assert [e["key"] for e in read(folder.parent / "index.json")["editions"]] == ["2026-10-23"]
+    (folder / "2026-10-20.json").unlink()
+    assert main(["feed", "--dir", str(tmp_path / "feed")]) == 0
 
 
 def test_cli_feed_fails_cleanly_on_an_unreadable_state(monkeypatch, tmp_path):

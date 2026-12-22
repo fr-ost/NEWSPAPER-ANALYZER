@@ -347,7 +347,9 @@ jobs:
         id: feed
         if: always() && (env.MODE == 'scheduled' || env.MODE == 'deliver' || env.MODE == 'live' || env.MODE == 'collect')
         continue-on-error: true
-        run: python -m app feed
+        # 4: a broken file of the archive was left out of the index and the rest
+        # is written, so the edition goes online all the same.
+        run: python -m app feed || [ $? -eq 4 ]
 
       - name: Commit and push state
         id: state
@@ -449,7 +451,7 @@ jobs:
           FCM_TOPIC: ${{ vars.FCM_TOPIC }}
         run: |
           if [ "$MODE" = "test-push" ]; then
-            python -m app feed > /dev/null   # the latest edition, as the app would get it (not committed)
+            python -m app feed > /dev/null || [ $? -eq 4 ]   # the latest edition, as the app would get it (not committed)
             python -m app push --validate-only
           else
             python -m app push

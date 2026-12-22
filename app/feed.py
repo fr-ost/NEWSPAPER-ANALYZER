@@ -39,7 +39,9 @@ change is not touched.
 To correct a published edition by hand, change its file and set ``"rev": 2``
 in it (3 the next time), then run ``python -m app feed`` and commit
 ``feed/``: a file whose ``rev`` is above 1 is never written over, and the new
-hash in the index makes every phone fetch it again.
+hash in the index makes every phone fetch it again. A file that can't go into
+the index (broken JSON; a ``key`` or a ``date`` that isn't its name's) is left
+out, and the command then ends with an error code.
 """
 
 from __future__ import annotations
@@ -369,7 +371,8 @@ def write_feed(
 ) -> dict:
     """Write the feed under ``root`` (feed/) and return what changed:
     ``created`` lists the editions whose file is new (what the app's push
-    announces), ``written`` those created or rewritten. ``today``
+    announces), ``written`` those created or rewritten, ``left_out`` the files
+    of the archive that couldn't go into the index. ``today``
     (Bangladesh date) keeps files older than REWRITE_DAYS as they are;
     without it every edition that can be built is rewritten. ``app``: what
     config/app.json tells the installed apps (app/app_config.py)."""
@@ -402,18 +405,23 @@ def write_feed(
                 created.append(key)
     # The archive: every edition file, also those whose stories have left the state.
     summaries: list[dict] = []
+    left_out: list[str] = []
     folder = base / "editions"
     for path in sorted(folder.glob("*.json")) if folder.is_dir() else []:
-        if not KEY_RX.fullmatch(path.stem):
-            continue
         try:
+            if not KEY_RX.fullmatch(path.stem):
+                raise ValueError("its name is no edition's key")
             raw = path.read_bytes()
             data = json.loads(raw.decode("utf-8"))
             if not isinstance(data, dict) or data.get("key") != path.stem:
-                raise ValueError("not an edition file")
+                raise ValueError("its key isn't its name")
+            # The app keeps the editions by day: one that names another's would stand in its place.
+            if data.get("date") != path.stem[:10]:
+                raise ValueError(f"its date isn't its key's day but {data.get('date')!r}")
             summaries.append({**_summary(path.stem, data), "hash": hashlib.sha256(raw).hexdigest()[:16], "bytes": len(raw)})
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
-            log.warning("Feed: %s left out of the index (%s)", path.name, type(exc).__name__)
+            log.warning("Feed: %s left out of the index (%s: %s)", path.name, type(exc).__name__, exc)
+            left_out.append(path.name)
     summaries.sort(key=lambda s: edition_order(s["key"]), reverse=True)
     changed = list(written)
     # The app opens on the newest daily edition; an extra one is in the index.
@@ -430,6 +438,6 @@ def write_feed(
         if _write_if_changed(root / "404.html", NOT_FOUND_FILE):
             changed.append("404")
     return {
-        "written": written, "created": created, "unavailable": unavailable, "changed": changed,
+        "written": written, "created": created, "unavailable": unavailable, "left_out": left_out, "changed": changed,
         "editions": len(summaries), "latest": latest, "today": today.isoformat() if today else None,
     }
