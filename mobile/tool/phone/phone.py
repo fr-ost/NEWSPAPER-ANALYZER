@@ -259,6 +259,16 @@ class Phone:
             time.sleep(1)
         raise PhoneError(f"the picture of the screen came incomplete each time ({len(raw)} bytes)")
 
+    def file(self, path: str) -> bytes:
+        """One of the phone's files, and all of it."""
+        size, came = int(self.sh(f"stat -c %s '{path}'")), b""
+        for _ in range(4):
+            came = self.adb("exec-out", "cat", path, binary=True)
+            if len(came) == size:
+                return came
+            time.sleep(1)
+        raise PhoneError(f"{path} came with {len(came)} of its {size} bytes each time")
+
     # ---- the app
     def start(self, activity: str) -> int:
         """Opens the app from its icon; returns the milliseconds to its first picture."""
@@ -406,6 +416,22 @@ class Phone:
         out = self.sh("dumpsys alarm", check=False)
         mine = re.compile(rf"\s*RTC(_WAKEUP)? #\d+: Alarm\{{.*\b{re.escape(self.package)}\}}")
         return [ln.strip() for ln in out.splitlines() if mine.match(ln)]
+
+    def may_ring_exactly(self, may: str) -> None:
+        """Lets the app's alarms ring to the minute ("allow"), or not, as on
+        most phones ("default"). Android ends an app that loses this right, but
+        only after a second on a phone just switched on: that hit the app that
+        had been opened meanwhile (Android 17, 22 December 2026)."""
+
+        def lost() -> int:
+            return self.adb("logcat", "-d", "-s", "AlarmManager", check=False).count("lost permission to set exact alarms")
+
+        before = lost()
+        self.sh(f"appops set {self.package} SCHEDULE_EXACT_ALARM {may}")
+        end = time.monotonic() + 20
+        while may == "default" and lost() <= before and time.monotonic() < end:
+            time.sleep(0.5)
+        time.sleep(1)
 
     def jobs(self) -> list[int]:
         """The numbers of the background checks Android has planned for the app."""

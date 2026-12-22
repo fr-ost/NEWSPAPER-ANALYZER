@@ -387,7 +387,7 @@ class Tour:
         self.come_back()
         # The picture itself, as the other app gets it.
         for path in p.sh("find /data/data/%s/cache -name '*.png' 2>/dev/null" % PACKAGE, check=False).split():
-            (self.out / f"shared-{Path(path).name}").write_bytes(p.adb("exec-out", "cat", path, binary=True))
+            (self.out / f"shared-{Path(path).name}").write_bytes(p.file(path))
 
     def practice(self) -> None:
         p = self.phone
@@ -593,7 +593,7 @@ class Tour:
         p.shot("pdf-ready")
         made = p.sh(f"ls /data/data/{PACKAGE}/cache/pdf").split()
         check(made, "no PDF in the app's folder")
-        (self.out / made[0]).write_bytes(p.adb("exec-out", "cat", f"/data/data/{PACKAGE}/cache/pdf/{made[0]}", binary=True))
+        (self.out / made[0]).write_bytes(p.file(f"/data/data/{PACKAGE}/cache/pdf/{made[0]}"))
         check((self.out / made[0]).read_bytes().startswith(b"%PDF"), "it is no PDF")
         p.tap(S["pdfSave"])
         self.left_the_app("saving the PDF")
@@ -657,7 +657,7 @@ class Tour:
         p.home()
         p.install("-r", str(self.apks / "emulator-2.apk"))
         time.sleep(3)
-        check(p.alarms(), "the morning alarm is gone after an update")
+        self.alarms_set("the morning alarm is gone after an update")
         p.start(ACTIVITY)
         p.wait(f"{S['tabToday']}, ট্যাব", 40)
         p.shot("after-update")
@@ -687,18 +687,25 @@ class Tour:
         p.sh(f"am force-stop {browser}", check=False)
 
     # ---- the morning
+    def alarms_set(self, otherwise: str) -> list[str]:
+        """The app's alarms, which a slow phone sets a little later."""
+        end = time.monotonic() + 60
+        while not (now := self.phone.alarms()):
+            check(time.monotonic() < end, otherwise)
+            time.sleep(1)
+        return now
+
     def morning_alarm(self) -> None:
         """At 8:05, with the app closed and no new edition out yet."""
         p = self.phone
         if p.api >= 31:
-            p.sh(f"appops set {PACKAGE} SCHEDULE_EXACT_ALARM allow")
+            p.may_ring_exactly("allow")
         p.set_clock(self.at(7, 40))
         p.stop()
         p.start(ACTIVITY)
         p.wait_for_app()
         time.sleep(3)
-        check(p.alarms(), "no alarm is set")
-        print("      " + "\n      ".join(p.alarms()))
+        print("      " + "\n      ".join(self.alarms_set("no alarm is set")))
         p.kill()
         check(not p.notices(), "there is a notice already")
         p.set_clock(self.at(8, 4, 40))
@@ -782,17 +789,14 @@ class Tour:
         p = self.phone
         for may in ("allow", "default") if p.api >= 34 else ("",):
             if may:
-                p.sh(f"appops set {PACKAGE} SCHEDULE_EXACT_ALARM {may}")
+                p.may_ring_exactly(may)
             p.start(ACTIVITY)
             p.wait_for_app()
             time.sleep(3)
-            check(p.alarms(), f"no alarm is set, {may or 'as it stands'}")
+            self.alarms_set(f"no alarm is set, {may or 'as it stands'}")
             p.kill()
             p.reboot()
-            end = time.monotonic() + 60
-            while not p.alarms():
-                check(time.monotonic() < end, f"the morning alarm is gone after a restart, {may or 'as it stands'}")
-                time.sleep(2)
+            self.alarms_set(f"the morning alarm is gone after a restart, {may or 'as it stands'}")
 
     def forced_stop(self) -> None:
         """After 'Force stop' the next start sets the alarms again."""
@@ -802,7 +806,7 @@ class Tour:
         p.start(ACTIVITY)
         p.wait_for_app()
         time.sleep(3)
-        check(p.alarms(), "no alarm after the next start")
+        self.alarms_set("no alarm after the next start")
 
     def monkey(self) -> None:
         """Two thousand random taps and swipes, the same ones every time."""
