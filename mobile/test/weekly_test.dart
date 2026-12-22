@@ -98,10 +98,10 @@ void main() {
   testWidgets('a story the phone doesn\'t have leads to its source, until it comes', (tester) async {
     final app = await TestApp.open(tester);
     await app.show(before, size: whole);
-    // Four were first told before the 9th.
-    final items = Edition.fromJson(seedEditions[11]).weekly!.items, old = [...items.take(3), items.last];
+    // Three were told before the 9th.
+    final items = Edition.fromJson(seedEditions[11]).weekly!.items, old = items.take(3).toList();
     expect([for (final l in tester.widgetList<LinkRow>(find.byType(LinkRow))) l.link.uri], [for (final i in old) i.source!.uri]);
-    expect(find.text(S.quizOpenStory), findsNWidgets(6));
+    expect(find.text(S.quizOpenStory), findsNWidgets(7));
     await app.tap(find.byType(LinkRow).first);
     expect(app.links, [items.first.source!.uri]);
     await app.put([
