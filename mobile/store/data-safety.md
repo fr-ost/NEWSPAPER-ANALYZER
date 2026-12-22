@@ -38,7 +38,7 @@ Send this version of the form together with that release, not after it.
 | Data type | **Device or other IDs** only (Firebase installation ID) |
 | Collected / shared | **Collected**; not shared (Google works as the developer's service provider) |
 | Processed ephemerally? | **No** |
-| Required or optional? | **Users can choose** (the daily notification is off until the reader turns it on) |
+| Required or optional? | **Users can choose** (the daily notification is off until the reader turns it on: point 5 of [firebase-later.md](firebase-later.md)) |
 | Why is it collected? | **App functionality** (the 8 am notification is a feature of the app) |
 
 What the SDK sends, by Firebase's own table (https://firebase.google.com/docs/android/play-data-disclosure):

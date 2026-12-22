@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:bcs_daily_news/core/links.dart';
 import 'package:bcs_daily_news/core/strings.dart';
+import 'package:bcs_daily_news/data/feed.dart' show defaultBases;
 import 'package:bcs_daily_news/data/models.dart' show Json;
 import 'package:bcs_daily_news/services/licences.dart';
 import 'package:bcs_daily_news/services/outside.dart' as outside;
@@ -168,6 +169,9 @@ void main() {
     final all = jsonDecode(File('assets/legal.json').readAsStringSync()) as Json;
     const pages = [('privacy', PrivacyPage()), ('contact', ContactPage())];
 
+    /// The headings, paragraphs and entries of one of them, as written.
+    List<String> blocksOf(String name, String language) => [for (final block in ((all[name]! as Json)[language]! as List).cast<Json>()) (block['s']! as List).cast<Json>().map((s) => s['x']).join()];
+
     testWidgets('they fit every shape', (tester) async {
       final app = await open(tester);
       for (final (name, legal) in pages) {
@@ -190,10 +194,21 @@ void main() {
         await app.show(legal, size: whole);
         for (final language in ['bn', 'en']) {
           if (language == 'en') await app.tap(find.text('English'));
-          final blocks = [for (final block in ((all[name]! as Json)[language]! as List).cast<Json>()) (block['s']! as List).cast<Json>().map((s) => s['x']).join()];
+          final blocks = blocksOf(name, language);
           if (name == 'privacy') blocks.insert(1, language == 'bn' ? 'সংস্করণ ১.০ · ২২ ডিসেম্বর ২০২৬' : 'Version 1.0 · 22 December 2026');
           expect(texts(tester), blocks, reason: '$name, $language');
         }
+      }
+    });
+
+    test('they name the servers, a button and everyday words as the app does', () {
+      final servers = RegExp([for (final base in defaultBases) RegExp.escape(base.host)].join('.*'), dotAll: true);
+      for (final language in ['bn', 'en']) {
+        expect(blocksOf('privacy', language).join('\n'), allOf(contains(servers), contains('"${S.storyReport}"')), reason: language);
+      }
+      for (final (name, _) in pages) {
+        // One heading gives the English word too.
+        expect(blocksOf(name, 'bn').join('\n').replaceAll('(AI)', ''), isNot(contains(RegExp(r'ই-মেইল|\bAI\b|PDF'))), reason: name);
       }
     });
 
@@ -269,7 +284,7 @@ void main() {
       final app = await open(tester);
       outside.launcher = (_, _) async => false;
       await app.show(const ContactPage());
-      await app.tap(find.textContaining('ই-মেইল:'));
+      await app.tap(find.textContaining('ইমেইল:'));
       expect(copied, ['shahriar.bmb@gmail.com']);
       expect(find.byType(SnackBar), findsOneWidget);
     });
@@ -293,7 +308,7 @@ void main() {
       final app = await open(tester);
       for (final bold in [false, true]) {
         await app.show(const ContactPage(), bold: bold);
-        final line = tester.widget<RichText>(find.descendant(of: find.textContaining('ই-মেইল:'), matching: find.byType(RichText)));
+        final line = tester.widget<RichText>(find.descendant(of: find.textContaining('ইমেইল:'), matching: find.byType(RichText)));
         final weights = <FontWeight>[];
         line.text.visitChildren((span) {
           if (span is TextSpan && span.text != null) weights.add((line.text.style!.merge(span.style)).fontWeight!);

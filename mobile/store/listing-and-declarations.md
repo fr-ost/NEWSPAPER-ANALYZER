@@ -21,33 +21,33 @@ the national emblem, a red disc on green, the BPSC logo, a newspaper's logo.
 
 ## Short description (80 characters at most)
 
-- bn: প্রতিদিন সকাল ৮টায় বিসিএস-এর কারেন্ট অ্যাফেয়ার্স: বাছাই খবর, তথ্য ও MCQ
+- bn: প্রতিদিন সকাল ৮টায় বিসিএসের কারেন্ট অ্যাফেয়ার্স: বাছাই খবর, তথ্য ও MCQ
 - en: Current affairs in Bengali every morning at 8, with facts and MCQs for BCS.
 
 ## Full description, Bengali
 
 Daily News Updates for BCS Preparation: বিসিএস পরীক্ষার্থীদের জন্য প্রতিদিন সকালের খবর, বাংলায়, পরীক্ষার কথা ভেবে সাজানো।
 
-সরকারি অ্যাপ নয়। বাংলাদেশ সরকার বা বাংলাদেশ সরকারী কর্ম কমিশনের (বিপিএসসি) সঙ্গে এর কোনো সম্পর্ক নেই। পরীক্ষার বিজ্ঞপ্তি, তারিখ, সিলেবাস ও ফলের জন্য বিপিএসসি-র ওয়েবসাইট দেখুন: https://bpsc.gov.bd
+সরকারি অ্যাপ নয়। বাংলাদেশ সরকার বা বাংলাদেশ সরকারী কর্ম কমিশনের (বিপিএসসি) সঙ্গে এর কোনো সম্পর্ক নেই। পরীক্ষার বিজ্ঞপ্তি, তারিখ, সিলেবাস ও ফলের জন্য বিপিএসসির ওয়েবসাইট দেখুন: https://bpsc.gov.bd
 
 প্রতিদিন যা পাবেন
 • সকাল ৮টায় বাছাই করা কয়েকটি খবর: কী ঘটেছে, প্রিলির জন্য কী মনে রাখবেন, লিখিত উত্তরের পয়েন্ট
-• খবর থেকে বানানো ছোট অনুশীলনী, ব্যাখ্যাসহ
+• খবর ও তার সঙ্গে জড়িত সাধারণ জ্ঞান নিয়ে ছোট অনুশীলনী, ব্যাখ্যাসহ
 • শুক্রবারে সপ্তাহের রিভিশন, মাস শেষে মাসের রিভিশন
 • পুরোনো সব সংখ্যা, খোঁজার সুবিধাসহ, ইন্টারনেট ছাড়াও
 • টানা কত দিন পড়লেন আর কোন বিষয়ে কেমন করছেন, তার হিসাব
-• যেকোনো সংখ্যা PDF করে রাখার সুবিধা
+• যেকোনো সংখ্যা পিডিএফ করে রাখার সুবিধা
 • বড় লেখা ও রাতের গাঢ় রং
 
 লেখাগুলো কীভাবে তৈরি হয়
-সারাংশ, নোট ও প্রশ্ন তৈরি করে AI, নিচের প্রকাশকদের খবর থেকে। ভুল থাকতে পারে। কোন অংশ প্রতিবেদন থেকে আর কোন অংশ তার বাইরের, তা প্রতিটি জায়গায় লেখা থাকে। প্রতিটি খবরে প্রকাশকের নাম, তারিখ ও মূল প্রতিবেদনের লিংক আছে।
+সারাংশ, নোট ও প্রশ্ন তৈরি করে এআই, নিচের প্রকাশকদের খবর থেকে। ভুল থাকতে পারে। কোন অংশ প্রতিবেদন থেকে আর কোন অংশ তার বাইরের, তা প্রতিটি জায়গায় লেখা থাকে। প্রতিটি খবরে প্রকাশকের নাম, তারিখ ও মূল প্রতিবেদনের লিংক আছে।
 
 খবরের সূত্র: প্রথম আলো (prothomalo.com), The Daily Star (thedailystar.net), BBC News বাংলা (bbc.com/bengali), BBC News (bbc.com/news), UN News (news.un.org), ScienceDaily (sciencedaily.com)। এই প্রকাশকেরা অ্যাপটি তৈরি বা অনুমোদন করেনি।
 
 সরকারি তথ্য যাচাই করবেন এখানে: https://bpsc.gov.bd · https://www.bb.org.bd · https://bbs.gov.bd · https://mofa.gov.bd
 
 গোপনীয়তা
-অ্যাকাউন্ট লাগে না, বিজ্ঞাপন নেই। আপনার পড়া ও উত্তর আপনার ফোনেই থাকে।
+অ্যাকাউন্ট লাগে না, বিজ্ঞাপন নেই। আপনার পড়া ও উত্তর আপনার ফোনেই থাকে। ফোনে Google ব্যাকআপ চালু থাকলে একটি কপি আপনার নিজের Google অ্যাকাউন্টেও থাকে।
 
 যোগাযোগ: Shahriar Ahmed, shahriar.bmb@gmail.com
 
@@ -59,10 +59,10 @@ Not a government app. It is not connected with the Government of Bangladesh or t
 
 Every day
 • At 8 am, a few selected stories: what happened, what to remember for the preliminary test, points for written answers
-• A short quiz made from the news, with explanations
+• A short quiz on the news and the general knowledge around it, with explanations
 • A revision of the week on Fridays and of the month at its end
 • Every past edition, searchable, also without internet
-• How many days in a row you have read, and how you do in each subject
+• How many days in a row you have studied, and how you do in each subject
 • Any edition as a PDF
 • Larger text and a dark theme
 
@@ -74,7 +74,7 @@ News sources: Prothom Alo (prothomalo.com), The Daily Star (thedailystar.net), B
 Check official information at: https://bpsc.gov.bd · https://www.bb.org.bd · https://bbs.gov.bd · https://mofa.gov.bd
 
 Privacy
-No account and no ads. What you read and answer stays on your phone.
+No account and no ads. What you read and answer stays on your phone, with a copy in your own Google account if Google backup is on.
 
 Contact: Shahriar Ahmed, shahriar.bmb@gmail.com
 
@@ -97,7 +97,7 @@ opened.
 | – aggregator | Yes: all content comes from third-party publishers | answer/16189314 |
 | – type of entity | Other: "Free exam-study news digest by one independent developer". Change to Commercial/private when paid features come (judgement) | answer/16189314 |
 | – main content | News and current affairs; Education and research | answer/16189314 |
-| – contact page | the same public address that the app opens from "যোগাযোগ ও খবরের সূত্র"; the page shows the e-mail address. Social media links alone are not enough | answer/16189314 |
+| – contact page | the address at which [../legal/contact-and-sources.html](../legal/contact-and-sources.html) has been put online, which must be done first; the page shows the e-mail address. The app shows its own copy of it under "যোগাযোগ ও খবরের সূত্র". Social media links alone are not enough | answer/16189314 |
 | Financial features | My app doesn't provide any financial features | answer/13849271 |
 | Health apps | My app doesn't provide any health features | answer/14738291 |
 | Advertising ID | No (check: no AD_ID permission in the APK) | |
@@ -115,7 +115,7 @@ opened.
 | Permission | Why |
 |---|---|
 | INTERNET, ACCESS_NETWORK_STATE | fetch the editions, and wait for a connection to do so |
-| POST_NOTIFICATIONS | the morning and the evening notification, if the reader allows it |
+| POST_NOTIFICATIONS | the morning and the evening notification; from Android 13 on only if the reader allows it |
 | RECEIVE_BOOT_COMPLETED | set the two alarms again after a restart of the phone |
 | SCHEDULE_EXACT_ALARM | the morning notification at 8:05 and not up to an hour later; from Android 14 on only if the reader allows it |
 | VIBRATE | a notification may vibrate |
