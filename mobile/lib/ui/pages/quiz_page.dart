@@ -102,10 +102,9 @@ class _VisitState extends State<_Visit> with RestorationMixin {
   bool _calm = false;
   Timer? _calming;
 
-  /// The question or the mark, the row of the right answer, and the reason.
-  /// Others for each question, or the rows of two questions would be taken for
-  /// the same.
-  var _head = GlobalKey(), _right = GlobalKey(), _why = GlobalKey();
+  /// The question or the mark, and the row of the right answer. Others for
+  /// each question, or the rows of two questions would be taken for the same.
+  var _head = GlobalKey(), _right = GlobalKey();
 
   /// The first option, and the button at the foot.
   final _first = FocusNode(), _main = FocusNode();
@@ -195,7 +194,6 @@ class _VisitState extends State<_Visit> with RestorationMixin {
     final q = _question;
     _head = GlobalKey();
     _right = GlobalKey();
-    _why = GlobalKey();
     if (q == null) _fromResult = true;
     _hint = q != null && _choice(q) == null && !_looking && !context.read<Settings>().quizKnown;
     if (pause) _pause();
@@ -269,8 +267,9 @@ class _VisitState extends State<_Visit> with RestorationMixin {
     setState(() => _filling = false);
     final answer = S.quizAnswerIs(optionLetters[q.answer], q.options[q.answer]);
     _tell(choice == q.answer ? S.quizRight : '${choice == blank ? S.quizWasBlank : S.quizWrong}। $answer');
-    // The button that left it blank is no longer there.
-    if (choice == blank) takeAlong(_why);
+    // The button that left it blank is no longer there. Being led on may cut
+    // short what was just said, so the row says the answer again.
+    if (choice == blank) takeAlong(_right);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final row = _right.currentContext;
       if (!mounted || row == null) return;
@@ -391,7 +390,6 @@ class _VisitState extends State<_Visit> with RestorationMixin {
                   },
                   head: _head,
                   rightKey: _right,
-                  why: _why,
                   first: _first,
                 ),
               ),

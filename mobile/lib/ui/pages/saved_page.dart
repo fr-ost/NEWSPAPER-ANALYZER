@@ -272,13 +272,13 @@ class _QuestionRow extends StatefulWidget {
 }
 
 class _QuestionRowState extends State<_QuestionRow> {
-  final _why = GlobalKey();
+  final _right = GlobalKey();
 
   void _solve() {
     widget.onSolve();
     final q = widget.question;
     unawaited(SemanticsService.sendAnnouncement(View.of(context), S.quizAnswerIs(optionLetters[q.answer], q.options[q.answer]), Directionality.of(context)));
-    takeAlong(_why);
+    takeAlong(_right);
   }
 
   @override
@@ -291,7 +291,7 @@ class _QuestionRowState extends State<_QuestionRow> {
       children: [
         Stack(
           children: [
-            QuestionView(question: widget.question, from: _dayOf(widget.edition, widget.date), solved: widget.solved, head: widget.head, why: _why),
+            QuestionView(question: widget.question, from: _dayOf(widget.edition, widget.date), solved: widget.solved, head: widget.head, rightKey: _right),
             Positioned(
               top: _beside(context, 20),
               right: gutter - 12,

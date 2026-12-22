@@ -27,7 +27,6 @@ class QuestionView extends StatelessWidget {
     this.onStory,
     this.head,
     this.rightKey,
-    this.why,
     this.first,
     super.key,
   });
@@ -55,9 +54,9 @@ class QuestionView extends StatelessWidget {
   /// Leads to the story the question is about.
   final VoidCallback? onStory;
 
-  /// On the question itself, on the row of the right option and on the reason,
-  /// for a page that leads there.
-  final GlobalKey? head, rightKey, why;
+  /// On the question itself and on the row of the right option, for a page that
+  /// leads there.
+  final GlobalKey? head, rightKey;
 
   /// The focus of the first option, for who goes by keys.
   final FocusNode? first;
@@ -135,7 +134,6 @@ class QuestionView extends StatelessWidget {
             ),
           if (reason != null)
             Said(
-              key: why,
               padding: const EdgeInsets.fromLTRB(gutter, 18, gutter, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -147,7 +145,6 @@ class QuestionView extends StatelessWidget {
             )
           else
             Said(
-              key: why,
               padding: const EdgeInsets.fromLTRB(gutter, 14, gutter, 0),
               child: Text(q.generalKnowledge ? S.quizFromGk : S.quizFromReport, style: Type.meta.copyWith(color: p.ink3)),
             ),

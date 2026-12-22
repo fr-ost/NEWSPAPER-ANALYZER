@@ -734,7 +734,8 @@ void main() {
       await app.rewrite((asked) => [asked.first]);
       await app.open(daily);
       expect(find.text(S.resCounts(1, 0, 0)), findsOneWidget);
-      expect(find.text(S.resFirstWas(2, 1)), findsOneWidget);
+      expect(find.text(S.resFewer(1, 2, 1)), findsOneWidget);
+      expect(find.text(S.resFirstWas(2, 1)), findsNothing, reason: 'there was no second time');
     });
 
     testWidgets('a question that came later has no mark and counts nowhere', (tester) async {

@@ -394,8 +394,8 @@ void main() {
     }
     expect(raw.tries, 1);
     expect(jsd.tries, 6);
-    // It isn't needed as long as the other has everything. The next morning
-    // that one is behind, the first is asked too, and answers again.
+    // For some hours the other is enough, as it has everything. The next
+    // morning that one is behind, the first is asked too, and answers again.
     raw.down = false;
     now = dhaka(8, 3, 0, 23);
     final next = edited(

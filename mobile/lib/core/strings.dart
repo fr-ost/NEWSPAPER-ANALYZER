@@ -166,6 +166,7 @@ abstract final class S {
   static const resRetake = 'আবার উত্তর দিন';
   static const resRetakeNote = 'প্রথমবারের ফলই হিসাবে থাকবে।';
   static String resFirstWas(int n, int r) => 'প্রথমবার: ${_n(n)}টির মধ্যে ${_n(r)}টি সঠিক';
+  static String resFewer(int gone, int n, int r) => 'পরে ${_n(gone)}টি প্রশ্ন বাদ দেওয়া হয়েছে। আগের ফল: ${_n(n)}টির মধ্যে ${_n(r)}টি সঠিক।';
   static const resChanged = 'যে প্রশ্ন পরে যোগ হয়েছে, সেটি হিসাবে ধরা হয়নি।';
   static const resShare = 'ফল শেয়ার করুন';
 

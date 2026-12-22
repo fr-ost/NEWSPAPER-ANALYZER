@@ -49,7 +49,7 @@ class ResultView extends StatelessWidget {
     final retaken = first != null && library.isRetaken(quiz) && (first.right != score.right || first.wrong != score.wrong);
     // A correction has taken a question out: the lists go on saying how many
     // there were.
-    final fewer = first != null && first.total > score.total;
+    final gone = first == null ? 0 : first.total - score.total;
     final small = Type.meta.copyWith(color: p.ink3);
     return CustomScrollView(
       key: PageStorageKey('result $tries'),
@@ -82,7 +82,8 @@ class ResultView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(_word(score), style: Type.ui.copyWith(color: p.ink)),
-                    if (retaken || fewer) Text(S.resFirstWas(first.total, first.right), style: Type.meta.copyWith(color: p.ink2)),
+                    if (first != null && (retaken || gone > 0))
+                      Text(retaken ? S.resFirstWas(first.total, first.right) : S.resFewer(gone, first.total, first.right), style: Type.meta.copyWith(color: p.ink2)),
                     if (changed) Text(S.resChanged, style: Type.meta.copyWith(color: p.ink2)),
                   ],
                 ),

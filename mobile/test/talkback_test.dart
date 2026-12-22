@@ -128,10 +128,16 @@ void main() {
       talk.dispose();
     });
 
-    testWidgets('from "leave blank" to the reason', (tester) async {
+    testWidgets('from "leave blank" and "show the answer" to the right option', (tester) async {
       final app = await TestApp.open(tester), talk = _Listener(app);
-      await app.show(const QuizPage(quiz: 'daily:2026-12-22'));
-      expect(await talk.press(S.quizBlank), endsWith(Quiz.daily(app.library.latest!)!.questions.first.explanation!));
+      final Edition(:key, :mcqs) = app.library.latest!;
+      final q = mcqs.first;
+      final right = '${S.a11yOption(optionLetters[q.answer], q.options[q.answer])}, ${S.quizOptionRight}';
+      await app.show(QuizPage(quiz: 'daily:$key'));
+      expect(await talk.press(S.quizBlank), right);
+      await tester.runAsync(() => app.library.toggleSaved(kind: Saved.question, id: q.id, edition: key, body: q.raw));
+      await app.show(const SavedPage());
+      expect(await talk.press(S.meShowAnswer), right);
       talk.dispose();
     });
 
