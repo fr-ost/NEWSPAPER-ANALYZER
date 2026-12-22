@@ -82,19 +82,22 @@ jobs:
           flutter build apk --release --target-platform android-arm,android-arm64 -P compact-libs=true
           cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/apk/phone.apk"
           tool/check_release.sh "$RUNNER_TEMP/apk/phone.apk" trial
-      - name: For the emulators, reading a feed on this machine
+      - name: For the emulators
         if: matrix.for == 'emulators'
         # The same code for x86-64, twice: the second with a higher number, to
-        # try an update over the first.
+        # try an update over the first. And once more with this branch's own
+        # feed on GitHub, to try the way over the internet.
         working-directory: mobile
         run: |
           export JAVA_HOME=$JAVA_HOME_21_X64
           mkdir -p "$RUNNER_TEMP/apk"
-          for n in 1 2; do
-            flutter build apk --release --target-platform android-x64 -P compact-libs=true \
-              --build-number "$n" --dart-define=FEED=http://10.0.2.2:8787/v1/
-            cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/apk/emulator-$n.apk"
-          done
+          build() {
+            flutter build apk --release --target-platform android-x64 -P compact-libs=true --build-number "$2" --dart-define=FEED="$3"
+            cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/apk/$1.apk"
+          }
+          build emulator-1 1 http://10.0.2.2:8787/v1/
+          build emulator-2 2 http://10.0.2.2:8787/v1/
+          build emulator-real 1 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_REF/feed/v1/"
       - uses: actions/upload-artifact@v6
         with:
           name: apk-${{ matrix.for }}

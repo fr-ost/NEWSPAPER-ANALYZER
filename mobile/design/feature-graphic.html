@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- Google Play's feature graphic, 1024 x 500, in the app's own type and
+     colours: the morning paper, and beside it the sheet it is answered on.
+     design/feature-graphic.png is a picture of this page (Chromium). -->
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Head; font-weight: 700; src: url(../assets/fonts/AnekBangla_SemiCondensed-Bold.ttf); }
+  @font-face { font-family: Anek; font-weight: 600; src: url(../assets/fonts/AnekBangla-SemiBold.ttf); }
+  @font-face { font-family: Anek; font-weight: 500; src: url(../assets/fonts/AnekBangla-Medium.ttf); }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1024px; height: 500px; overflow: hidden; background: #FBFDFB; color: #12201A; display: flex; }
+  .paper { width: 596px; padding: 0 0 6px 60px; display: flex; flex-direction: column; justify-content: center; }
+  .rule { border-top: 6px solid #12201A; border-bottom: 1.5px solid #12201A; height: 11px; }
+  h1 { font: 700 67px/1.32 Head; word-spacing: 5px; color: #00694A; white-space: nowrap; margin-top: 22px; }
+  p { font: 600 33px/1.5 Anek; margin-top: 12px; }
+  .days { margin-top: 26px; font: 500 25px/1.5 Anek; color: #4A5D55; }
+  .sheet { flex: 1; margin-left: 40px; background: #fff; border-left: 2px solid #D6157F; }
+  .row { display: flex; align-items: center; gap: 16px; height: 100px; padding-left: 28px; border-bottom: 1.5px solid #F3BFDB; }
+  .row:nth-child(even) { background: #FDEFF7; }
+  .n { width: 42px; font: 600 27px/1 Anek; }
+  .b { width: 56px; height: 56px; flex: none; border: 3px solid #D6157F; border-radius: 50%; display: grid; place-items: center; font: 600 27px/1 Anek; padding-top: 3px; }
+  .b.on { background: #12201A; border-color: #12201A; color: #fff; }
+</style>
+</head>
+<body>
+  <div class="paper">
+    <div class="rule"></div>
+    <h1>বিসিএস দৈনিক ব্রিফিং</h1>
+    <p>প্রতিদিন সকাল ৮টায়<br>বিসিএসের জন্য বাছাই করা খবর</p>
+    <div class="days">পড়ুন · মনে রাখুন · নিজেকে যাচাই করুন</div>
+  </div>
+  <div class="sheet" id="sheet"></div>
+  <script>
+    const filled = [1, 3, 0, null, null]
+    const digits = ['০১', '০২', '০৩', '০৪', '০৫']
+    document.getElementById('sheet').innerHTML = digits.map((d, r) =>
+      `<div class="row"><span class="n">${d}</span>${['ক', 'খ', 'গ', 'ঘ'].map((l, c) => `<span class="b${filled[r] === c ? ' on' : ''}">${l}</span>`).join('')}</div>`).join('')
+  </script>
+</body>
+</html>

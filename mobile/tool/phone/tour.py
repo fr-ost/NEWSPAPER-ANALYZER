@@ -12,6 +12,7 @@ Ends with an error if a step failed.
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 import tempfile
@@ -639,6 +640,31 @@ class Tour:
         p.shot("on-a-new-phone")
         check(norm(S["streakZero"]) not in norm(p.text()), "the days in a row are gone")
 
+    def real_feed(self) -> None:
+        """Over the internet, from GitHub, as on a reader's phone: with this
+        Android's certificates and the host's own answers. The oldest edition
+        isn't in the app and can only have come that way."""
+        p, apk, feed = self.phone, self.apks / "emulator-real.apk", Path(__file__).resolve().parents[3] / "feed" / "v1"
+        if not apk.exists() or not (feed / "index.json").exists():
+            print("      left out: there is no feed yet")
+            return
+        key = min(e["key"] for e in json.loads((feed / "index.json").read_text(encoding="utf-8"))["editions"])
+        oldest = json.loads((feed / "editions" / f"{key}.json").read_text(encoding="utf-8"))
+        p.adb("uninstall", PACKAGE)
+        p.adb("install", str(apk), timeout=180)
+        p.set_clock(datetime.now(DHAKA))
+        p.online()
+        self.straight_in()
+        self.top_of("tabArchive")
+        p.wait("নভেম্বর", 60)
+        p.tap(p.scroll_to(oldest["stories"][0]["headline"], most=40))
+        # The list has only the first headline of an edition.
+        p.wait(oldest["stories"][0]["what_happened"][:40], 40)
+        p.shot("real-feed")
+        said = self.through("real-feed", 6)
+        for s in oldest["stories"]:
+            check(norm(s["headline"]) in said, f"not on the page: {s['headline']}")
+
     def as_handed_out(self) -> None:
         """The very build that goes to readers, where this phone can run it."""
         p, apk = self.phone, self.apks / "phone.apk"
@@ -649,7 +675,7 @@ class Tour:
         p.adb("uninstall", PACKAGE)
         p.adb("install", str(apk), timeout=180)
         p.start(ACTIVITY)
-        p.wait(S["onbTitle"], 90)
+        p.wait(S["onb1"], 90)
         p.shot("as-handed-out")
 
     def run(self) -> int:
@@ -659,7 +685,7 @@ class Tour:
         else:
             self.step("first-start", self.first_start, needs=True)
         for name in ("today", "reader", "links", "came_back", "quiz", "share_result", "practice", "archive", "me", "developer", "about", "settings", "dark", "large", "pdf",
-                     "offline", "update", "morning_alarm", "background_check", "tap_notice", "new_edition", "evening", "forced_stop", "restart", "monkey", "new_phone", "as_handed_out"):  # fmt: skip
+                     "offline", "update", "morning_alarm", "background_check", "tap_notice", "new_edition", "evening", "forced_stop", "restart", "monkey", "new_phone", "real_feed", "as_handed_out"):  # fmt: skip
             self.step(name.replace("_", "-"), getattr(self, name))
         print(f"{len(self.failed)} step(s) failed" + (": " + ", ".join(self.failed) if self.failed else ""))
         return 1 if self.failed else 0
