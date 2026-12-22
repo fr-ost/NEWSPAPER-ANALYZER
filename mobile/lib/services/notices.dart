@@ -6,6 +6,8 @@
 /// never sees two.
 library;
 
+import 'dart:ui' show Color;
+
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -68,6 +70,9 @@ class Notices {
 
   static const _icon = 'ic_stat_paper';
 
+  /// The paper's green; Android lightens it by itself where it is dark.
+  static const _colour = Color(0xFF00694A);
+
   /// Once, when the app starts. [open] is told of every tap on a notice,
   /// including the one that started the app.
   Future<void> init(void Function(Tap tap) open) async {
@@ -101,7 +106,15 @@ class Notices {
       body: S.notifEveningBody,
       payload: 'quiz',
       details: NotificationDetails(
-        android: AndroidNotificationDetails(_evening.id, _evening.name, channelDescription: _evening.description, icon: _icon, tag: eveningTag, timeoutAfter: const Duration(hours: 6).inMilliseconds),
+        android: AndroidNotificationDetails(
+          _evening.id,
+          _evening.name,
+          channelDescription: _evening.description,
+          icon: _icon,
+          color: _colour,
+          tag: eveningTag,
+          timeoutAfter: const Duration(hours: 6).inMilliseconds,
+        ),
       ),
     );
   }
@@ -147,6 +160,7 @@ class Notices {
       _morning.name,
       channelDescription: _morning.description,
       icon: _icon,
+      color: _colour,
       tag: morningTag,
       importance: Importance.high,
       priority: Priority.high,

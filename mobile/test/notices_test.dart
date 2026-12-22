@@ -3,12 +3,15 @@ import 'dart:convert';
 import 'package:bcs_daily_news/core/bn.dart';
 import 'package:bcs_daily_news/core/strings.dart';
 import 'package:bcs_daily_news/data/library.dart';
+import 'package:bcs_daily_news/data/models.dart';
 import 'package:bcs_daily_news/data/settings.dart';
 import 'package:bcs_daily_news/data/store.dart';
 import 'package:bcs_daily_news/domain/quiz.dart';
 import 'package:bcs_daily_news/services/background.dart';
 import 'package:bcs_daily_news/services/notices.dart';
 import 'package:bcs_daily_news/services/reminders.dart';
+import 'package:bcs_daily_news/ui/theme.dart';
+import 'package:flutter/painting.dart' show Color;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -104,6 +107,17 @@ void main() {
       // It goes before the next one comes, or that one would be silent.
       expect(how['timeoutAfter'], lessThan(const Duration(hours: 24).inMilliseconds));
     });
+  });
+
+  test('every notice wears the paper\'s green', () async {
+    final notices = noticesAt('2026-12-22T01:00:00');
+    await notices.armMorning();
+    await notices.armEvening(skipToday: false);
+    await notices.announce(Edition.fromJson(seedEditions.first));
+    for (final call in ['zonedSchedule:0', 'zonedSchedule:100', 'show:0']) {
+      final how = phone.how(call);
+      expect(Color.fromARGB(how['colorAlpha']! as int, how['colorRed']! as int, how['colorGreen']! as int, how['colorBlue']! as int), Palette.light.green, reason: call);
+    }
   });
 
   group('the evening alarm', () {
