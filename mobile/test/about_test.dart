@@ -365,13 +365,31 @@ void main() {
       });
       addLicences();
       final app = await open(tester);
-      await app.show(null);
+      await app.show(null, size: const Size(360, 1400));
       app.go.licences();
       await app.settle();
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
       ready.complete();
       await loaded(app);
-      expect(texts(tester), [S.licNote, 'Anek Bangla', 'flutter', '২টি লাইসেন্স', 'flutter_local_notifications_platform_interface', 'Noto Serif Bengali', 'Skia', 'sqflite']);
+      expect(texts(tester), [
+        S.licNote,
+        'AndroidX',
+        'Anek Bangla',
+        'desugar_jdk_libs',
+        'flutter',
+        '২টি লাইসেন্স',
+        'flutter_local_notifications_platform_interface',
+        'Gson',
+        'Guava',
+        'Kotlin',
+        'kotlinx.coroutines',
+        'Material Icons',
+        'Noto Serif Bengali',
+        'Protocol Buffers',
+        'ReLinker',
+        'Skia',
+        'sqflite',
+      ]);
 
       await app.tap(find.text('flutter'));
       expect(texts(tester), [
@@ -397,6 +415,23 @@ void main() {
       await loaded(app);
       await app.tap(find.text('Anek Bangla'));
       expect(find.textContaining('SIL Open Font License', findRichText: true), findsWidgets);
+    });
+
+    testWidgets('what Android brings has its own licence, to the last line', (tester) async {
+      addLicences();
+      final app = await open(tester);
+      for (final (name, first, last) in const [
+        ('AndroidX', 'Apache License', 'limitations under the License.'),
+        ('Protocol Buffers', 'Copyright 2008 Google Inc.', 'covered by the above license.'),
+        ('desugar_jdk_libs', 'The GNU General Public License (GPL)', 'delete this exception statement from your version.'),
+      ]) {
+        await app.show(LicencePage(package: name), size: whole);
+        await loaded(app);
+        final words = texts(tester);
+        expect(words.first, name);
+        expect(words[1], startsWith(first));
+        expect(words.last, endsWith(last));
+      }
     });
 
     testWidgets('when they can\'t be read, the reader can try again', (tester) async {
