@@ -249,9 +249,15 @@ class Phone:
         return path
 
     def picture(self) -> Picture:
-        raw = self.adb("exec-out", "screencap", binary=True)
-        width, height = struct.unpack_from("<II", raw)
-        return Picture(width, height, raw[len(raw) - 4 * width * height :])
+        """Android 7 once sent only a part of it (22 December 2026)."""
+        for _ in range(4):
+            raw = self.adb("exec-out", "screencap", binary=True)
+            if len(raw) > 12:
+                width, height = struct.unpack_from("<II", raw)
+                if len(raw) >= 12 + 4 * width * height:
+                    return Picture(width, height, raw[len(raw) - 4 * width * height :])
+            time.sleep(1)
+        raise PhoneError(f"the picture of the screen came incomplete each time ({len(raw)} bytes)")
 
     # ---- the app
     def start(self, activity: str) -> int:
