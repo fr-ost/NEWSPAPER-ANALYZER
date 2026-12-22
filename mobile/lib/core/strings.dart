@@ -19,17 +19,14 @@ abstract final class S {
   static const tabMe = 'আমার';
 
   // Buttons
-  static const btnStart = 'শুরু করুন';
-  static const btnContinue = 'চালিয়ে যান';
   static const btnClose = 'বন্ধ করুন';
-  static const btnCancel = 'বাতিল করুন';
+  static const btnBack = 'ফিরে যান';
   static const btnOk = 'ঠিক আছে';
   static const btnRetry = 'আবার চেষ্টা করুন';
   static const btnShare = 'শেয়ার করুন';
   static const btnSave = 'সংরক্ষণ করুন';
   static const btnUnsave = 'সংরক্ষণ থেকে সরান';
   static const btnUndo = 'ফিরিয়ে আনুন';
-  static const btnLater = 'পরে';
   static const btnUpdate = 'আপডেট করুন';
   static const btnTurnOn = 'চালু করুন';
   static const btnMore = 'বিস্তারিত দেখুন';
@@ -56,20 +53,15 @@ abstract final class S {
   static const todayNothingNew = 'এখন নতুন কিছু নেই।';
   static const todaySmall = 'এই সংখ্যা ছোট। বিসিএসে কাজে লাগার মতো খবর কম পাওয়া গেছে।';
   static const todayPartial = 'এই সংখ্যা আংশিক। কারিগরি কারণে সব খবর তৈরি করা যায়নি।';
-  static const todayStart = 'পড়া শুরু করুন';
-  static const todayResume = 'বাকি খবর পড়ুন';
-  static const todayAllRead = 'সব খবর পড়া হয়েছে';
   static const todayExtra = 'অতিরিক্ত আপডেট';
   static const todayWeekly = 'সাপ্তাহিক রিভিশন';
   static const todayPdf = 'পিডিএফ';
-  static const todayLast7 = 'গত ৭ দিন';
   static const todayNoticesOff = 'নোটিফিকেশন বন্ধ আছে।';
   static const todayEmpty = 'এখনো কোনো সংখ্যা নেই। ইন্টারনেট চালু করে আবার চেষ্টা করুন।';
 
   // Which exam a story is for
   static const focusPrelims = 'প্রিলি';
   static const focusWritten = 'লিখিত';
-  static const focusBoth = 'প্রিলি ও লিখিত';
 
   /// Named only when a story isn't for both, as most are.
   static String? onlyFor(Focus focus) => switch (focus) {
@@ -79,7 +71,6 @@ abstract final class S {
   };
 
   // A story
-  static String storyPosition(int i, int n) => 'খবর ${_n(i)}/${_n(n)}';
   static const storyTextSize = 'লেখার আকার';
   static String storyPublished(String date) => 'প্রকাশ: $date';
   static const storyUndated = 'প্রকাশের তারিখ জানা যায়নি';
@@ -88,7 +79,6 @@ abstract final class S {
   static String storyFollowup(String dayMonth) => 'এ নিয়ে আগের খবর: $dayMonth';
   static const storyReport = 'ভুল চোখে পড়েছে? জানান';
   static const storyNext = 'পরের খবর';
-  static const storyPrev = 'আগের খবর';
 
   // A story's parts
   static const secNew = 'নতুন কী';
@@ -128,7 +118,6 @@ abstract final class S {
   static const endStart = 'অনুশীলনী শুরু করুন';
   static const endDone = 'এই সংখ্যার অনুশীলনীও শেষ হয়েছে।';
   static const endNoQuiz = 'এই সংখ্যায় প্রশ্ন নেই। আজকের বৃত্ত ভরাট হয়েছে।';
-  static const endNoQuestions = 'এই সংখ্যায় প্রশ্ন নেই।';
 
   // The quiz
   static const quizToday = 'আজকের অনুশীলনী';
@@ -213,7 +202,6 @@ abstract final class S {
   // The month's revision
   static const monthlyRevision = 'মাসিক রিভিশন';
   static String monthlyTitle(String monthYear) => '$monthlyRevision · $monthYear';
-  static const monthlyFacts = 'প্রিলির তথ্য, বিষয় অনুযায়ী';
   static String monthlyFactsMeta(int s, int f) => '${_n(s)}টি খবরের ${_n(f)}টি তথ্য';
   static const monthlyQuiz = 'মাসের সব প্রশ্ন';
   static const monthlyQuizWait = 'মাস শেষ হলে সব প্রশ্ন এখানে একসঙ্গে পাবেন।';
@@ -260,11 +248,9 @@ abstract final class S {
   static const setThemeSystem = 'ফোনের মতো';
   static const setThemeLight = 'হালকা';
   static const setThemeDark = 'গাঢ়';
-  static const setTextSize = 'লেখার আকার';
   static const setTextSample = 'খবরের লেখা এই আকারে দেখাবে।';
   static const setTextSizes = ['ছোট', 'স্বাভাবিক', 'বড়', 'আরও বড়', 'সবচেয়ে বড়'];
   static const setDaily = 'সকাল ৮টার নোটিফিকেশন';
-  static const setDailySub = 'নতুন সংখ্যা এলে জানাবে';
   static const setEvening = 'রাতের রিমাইন্ডার';
   static const setEveningSub = 'শুধু দিনের অনুশীলনী বাকি থাকলে';
   static const setEveningTime = 'রিমাইন্ডারের সময়';
@@ -316,7 +302,6 @@ abstract final class S {
   static const notifLocalBody = 'আজকের ব্রিফিং পড়ার সময় হয়েছে।';
   static String notifTitle(String dayMonth) => 'বিসিএস দৈনিক ব্রিফিং · $dayMonth';
   static String notifBody(String headline, int n, int q, {required bool weekly}) => '$headline · ${[S.counts(n, q), if (weekly) 'সঙ্গে সাপ্তাহিক রিভিশন'].join(', ')}';
-  static String notifExtraTitle(String dayMonth) => 'অতিরিক্ত আপডেট · $dayMonth';
   static const notifEveningTitle = 'আজকের অনুশীলনী বাকি আছে';
   static const notifEveningBody = 'কয়েকটি প্রশ্ন, দু-এক মিনিটেই হয়ে যাবে।';
 
@@ -324,9 +309,9 @@ abstract final class S {
   static const errNetwork = 'ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না।';
   static const errServer = 'এই মুহূর্তে সংখ্যা আনা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।';
   static const errClock = 'নিরাপদ সংযোগ পাওয়া যাচ্ছে না। ফোনের তারিখ ও সময় ঠিক আছে কি না দেখুন।';
-  static const errBadFile = 'সংখ্যাটি ঠিকভাবে নামেনি। আবার চেষ্টা করুন।';
   static const errNotOnPhone = 'এই সংখ্যাটি ফোনে নেই। ইন্টারনেট চালু করে আবার খুলুন।';
-  static const errLink = 'লিংকটি খোলা যায়নি।';
+  static const errLink = 'খোলার মতো অ্যাপ পাওয়া যায়নি, তাই ঠিকানাটি কপি করা হয়েছে';
+  static String pdfName(String date, String channel) => '$appLine · $date · টেলিগ্রাম $channel';
   static const errPdf = 'পিডিএফ তৈরি করা যায়নি। ফোনে জায়গা আছে কি না দেখে আবার চেষ্টা করুন।';
   static const errPdfOpen = 'পিডিএফ খোলার মতো অ্যাপ এই ফোনে নেই। ফাইলটি ফোনে রাখতে বা শেয়ার করতে পারেন।';
   static const errPdfSave = 'পিডিএফ ফোনে রাখা যায়নি।';
@@ -410,12 +395,12 @@ abstract final class S {
   static const a11yWasRead = 'পড়া হয়েছে';
   static String a11yRead(int n) => 'খবর ${_n(n)}, পড়া হয়েছে';
   static String a11yUnread(int n) => 'খবর ${_n(n)}, পড়া হয়নি';
+  static String a11yTab(String name) => '$name, ট্যাব';
+  static String a11yQuestion(int n, String said) => 'প্রশ্ন ${_n(n)}: $said';
   static String a11yPager(int i, int n, int read) => 'খবর ${_n(i)}, মোট ${_n(n)}টি, ${_n(read)}টি পড়া হয়েছে';
   static const a11yPagerHint = 'সব খবর দেখুন';
   static String a11yOption(String opt, String text) => 'উত্তর $opt: $text';
   static const a11yChosen = 'আপনার উত্তর';
-  static String a11yDayDone(String date) => '$date, বৃত্ত ভরাট';
-  static String a11yDayOpen(String date) => '$date, বৃত্ত ফাঁকা';
   static String a11yMonth(String month, int days, int done) => done == 0 ? '$month, কোনো দিনের বৃত্ত ভরাট হয়নি' : '$month, ${_n(days)} দিনের মধ্যে ${_n(done)} দিনের বৃত্ত ভরাট';
 
   // Times

@@ -67,7 +67,7 @@ class StoryEnd extends StatelessWidget {
               ),
         child: Text(
           quiz == null
-              ? (_countsToday(library) ? S.endNoQuiz : S.endNoQuestions)
+              ? (_countsToday(library) ? S.endNoQuiz : S.quizNoneHere)
               : done
               ? S.endDone
               : S.endBody(open),

@@ -12,6 +12,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/strings.dart';
+
 /// How links are opened; a test puts its own in place.
 @visibleForTesting
 Future<bool> Function(Uri uri, LaunchMode mode) launcher = (uri, mode) => launchUrl(uri, mode: mode);
@@ -31,7 +33,7 @@ Future<void> openLink(BuildContext context, Uri uri, {bool ownApp = false}) asyn
     }
   }
   await copyText(uri.isScheme('mailto') ? uri.path : uri.toString());
-  messenger?.showSnackBar(const SnackBar(content: Text('খোলার মতো অ্যাপ পাওয়া যায়নি, তাই ঠিকানাটি কপি করা হয়েছে')));
+  messenger?.showSnackBar(const SnackBar(content: Text(S.errLink)));
 }
 
 Future<void> copyText(String text) => Clipboard.setData(ClipboardData(text: text));

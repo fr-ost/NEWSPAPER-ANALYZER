@@ -82,7 +82,7 @@ class _AnswerRow extends StatelessWidget {
     };
     return MergeSemantics(
       child: Semantics(
-        label: 'প্রশ্ন ${bnDigits(number)}: $said',
+        label: S.a11yQuestion(number, said),
         button: onTap != null,
         child: InkWell(
           onTap: onTap,

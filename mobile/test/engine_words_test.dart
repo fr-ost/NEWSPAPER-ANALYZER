@@ -11,7 +11,7 @@ void main() {
   test('the engine words a pushed notification as the app does', () {
     final push = File('../app/push.py').readAsStringSync();
     expect(S.notifTitle('X'), 'বিসিএস দৈনিক ব্রিফিং · X');
-    expect(S.notifExtraTitle('X'), 'অতিরিক্ত আপডেট · X');
+    expect(S.todayExtra, 'অতিরিক্ত আপডেট');
     expect(push, contains("{'অতিরিক্ত আপডেট' if extra else 'বিসিএস দৈনিক ব্রিফিং'} · {_day_month(edition)}"));
     expect(S.notifBody('H', 5, 3, weekly: true), 'H · ৫টি খবর · ৩টি প্রশ্ন, সঙ্গে সাপ্তাহিক রিভিশন');
     expect(S.notifBody('H', 5, 0, weekly: false), 'H · ৫টি খবর');

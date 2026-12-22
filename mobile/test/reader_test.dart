@@ -1,20 +1,11 @@
 import 'dart:convert';
 
-import 'package:bcs_daily_news/core/bn.dart';
-import 'package:bcs_daily_news/core/links.dart';
 import 'package:bcs_daily_news/core/strings.dart';
 import 'package:bcs_daily_news/data/models.dart';
-import 'package:bcs_daily_news/domain/quiz.dart';
-import 'package:bcs_daily_news/services/outside.dart' as outside;
-import 'package:bcs_daily_news/ui/pages/quiz_page.dart';
 import 'package:bcs_daily_news/ui/pages/reader_page.dart';
-import 'package:bcs_daily_news/ui/widgets/bubble.dart';
-import 'package:bcs_daily_news/ui/widgets/choice.dart';
-import 'package:bcs_daily_news/ui/widgets/story.dart';
 import 'package:bcs_daily_news/ui/widgets/story_pager.dart';
 import 'package:bcs_daily_news/ui/widgets/story_view.dart';
 import 'package:flutter/semantics.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

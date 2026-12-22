@@ -4,6 +4,7 @@ library;
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/strings.dart';
 import '../theme.dart';
 import 'bubble.dart';
 
@@ -222,7 +223,7 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Row(
               children: [
-                IconButton(onPressed: onLeave ?? () => Navigator.maybePop(context), icon: Icon(close ? Icons.close : Icons.arrow_back), tooltip: close ? 'বন্ধ করুন' : 'ফিরে যান'),
+                IconButton(onPressed: onLeave ?? () => Navigator.maybePop(context), icon: Icon(close ? Icons.close : Icons.arrow_back), tooltip: close ? S.btnClose : S.btnBack),
                 Expanded(
                   child:
                       middle ??

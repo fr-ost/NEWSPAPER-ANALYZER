@@ -148,7 +148,7 @@ class _Bar extends StatelessWidget {
                     child: Semantics(
                       selected: t == selected,
                       button: true,
-                      label: '${t.label}, ট্যাব',
+                      label: S.a11yTab(t.label),
                       onTap: () => onTap(t),
                       child: ExcludeSemantics(
                         child: InkResponse(

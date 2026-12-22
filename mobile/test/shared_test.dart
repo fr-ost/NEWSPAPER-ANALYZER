@@ -137,7 +137,7 @@ void main() {
         const StreakBlock(),
         LinkRow(e.stories.first.sources.first),
         const TextSizeChooser(),
-        SwitchRow(S.setDaily, note: S.setDailySub, value: true, onChanged: (_) {}),
+        SwitchRow(S.setDaily, note: S.setDailyWhen, value: true, onChanged: (_) {}),
       ]),
       'shape',
     );

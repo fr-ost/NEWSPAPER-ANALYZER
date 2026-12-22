@@ -33,7 +33,7 @@ class PdfService {
     final name = 'BCS-Daily-News-${edition.key}.pdf';
     final r = await _channel.invokeMapMethod<String, Object?>('make', {
       'name': name,
-      'footer': '${S.appLine} · ${bnDate(edition.date)} · টেলিগ্রাম $channelHandle',
+      'footer': S.pdfName(bnDate(edition.date), channelHandle),
       'warning': S.pdfFooter,
       'pageWord': S.pdfPage,
       'blocks': editionBlocks(edition),
