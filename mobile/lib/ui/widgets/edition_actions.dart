@@ -19,38 +19,18 @@ import 'paper.dart';
 import 'story.dart';
 
 /// Side by side, or under each other where the text is too large for that.
-class EditionActions extends StatefulWidget {
+class EditionActions extends StatelessWidget {
   const EditionActions(this.edition, {super.key});
 
   final Edition edition;
-
-  @override
-  State<EditionActions> createState() => _EditionActionsState();
-}
-
-class _EditionActionsState extends State<EditionActions> {
-  bool _sharing = false;
-
-  Future<void> _share() async {
-    // The phone takes its time: a second tap would open a second list.
-    if (_sharing) return;
-    _sharing = true;
-    try {
-      await shareEdition(widget.edition, context.read<Sync>().info);
-    } on Exception {
-      if (mounted) say(context, S.errShare);
-    } finally {
-      _sharing = false;
-    }
-  }
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: gutter - 12),
     child: Wrap(
       children: [
-        QuietButton(S.todayPdf, icon: Icons.picture_as_pdf_outlined, onPressed: () => unawaited(showPdf(context, widget.edition))),
-        QuietButton(S.btnShare, icon: Icons.share_outlined, onPressed: () => unawaited(_share())),
+        QuietButton(S.todayPdf, icon: Icons.picture_as_pdf_outlined, onPressed: () => unawaited(showPdf(context, edition))),
+        QuietButton(S.btnShare, icon: Icons.share_outlined, onPressed: () => unawaited(sharing(context, shareEdition(edition, context.read<Sync>().info)))),
       ],
     ),
   );
@@ -152,7 +132,7 @@ class _PdfSheetState extends State<_PdfSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        BlockHead(S.todayPdf, note: bnDate(widget.edition.date), padding: const EdgeInsets.fromLTRB(gutter, 0, gutter, 0)),
+        BlockHead(S.todayPdf, note: bnDate(widget.edition.date), padding: const EdgeInsets.fromLTRB(gutter, 0, gutter, 0), sheet: true),
         Padding(
           padding: const EdgeInsets.fromLTRB(gutter, 0, gutter, 10),
           child: Semantics(

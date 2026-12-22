@@ -7,6 +7,7 @@ import 'app.dart';
 import 'boot.dart';
 import 'core/bn.dart';
 import 'core/strings.dart';
+import 'data/library.dart';
 import 'data/models.dart';
 import 'domain/quiz.dart';
 import 'services/device.dart';
@@ -31,7 +32,7 @@ void main() {
 class Start extends StatefulWidget {
   const Start({this.open = Boot.open, super.key});
 
-  final Future<Boot> Function() open;
+  final Future<Boot> Function({bool afresh}) open;
 
   @override
   State<Start> createState() => _StartState();
@@ -61,15 +62,27 @@ class _StartState extends State<Start> {
     unawaited(_open());
   }
 
-  Future<void> _open() async {
+  /// The reader's second attempt gives up the editions on the phone if it has
+  /// to: they can be fetched again, and what they hold may be what stops the
+  /// app.
+  Future<Boot> _again() async {
     try {
-      final boot = await widget.open();
+      return await widget.open();
+    } on Object {
+      return widget.open(afresh: true);
+    }
+  }
+
+  Future<void> _open({bool again = false}) async {
+    try {
+      final boot = await (again ? _again() : widget.open());
       if (!mounted) return;
       final reminders = Reminders(settings: boot.settings, library: boot.library, notices: Notices(boot.settings));
       setState(() {
         _boot = boot;
         _reminders = reminders;
       });
+      Device.whenOnline(boot.sync.online);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         unawaited(boot.sync.resume());
         unawaited(reminders.start(_tapped));
@@ -99,9 +112,15 @@ class _StartState extends State<Start> {
         // The newest one is what the first page shows, or is about to.
         if (latest != null && compareEditions(key, latest.key) < 0) Go(nav).edition(key);
       case QuizTap():
-        final quiz = latest == null || latest.key != isoDay(boot.library.today) ? null : Quiz.daily(latest);
-        if (quiz != null && !boot.library.isDone(quiz)) Go(nav).quiz(quiz.id);
+        unawaited(_toQuiz(nav, boot.library));
     }
+  }
+
+  /// The day's quiz is asked for by its name: the tap comes before the app has
+  /// looked what the check in the background has stored.
+  Future<void> _toQuiz(NavigatorState nav, Library library) async {
+    final quiz = await library.quiz(quizId(QuizKind.daily, isoDay(library.today)));
+    if (quiz != null && !library.isDone(quiz) && nav.mounted) Go(nav).quiz(quiz.id);
   }
 
   @override
@@ -127,7 +146,7 @@ class _StartState extends State<Start> {
             action: S.btnRetry,
             onAction: () {
               setState(() => _failed = false);
-              unawaited(_open());
+              unawaited(_open(again: true));
             },
           ),
         ),

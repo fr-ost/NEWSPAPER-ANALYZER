@@ -44,11 +44,7 @@ class EditionBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final library = context.watch<Library>();
-    final e = edition, weekly = e.weekly, quiz = Quiz.daily(e);
-    final extras = [
-      for (final x in library.extras(e))
-        if (x.key != e.key) x,
-    ];
+    final e = edition, weekly = e.weekly, quiz = Quiz.daily(e), extras = library.extras(e);
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(child: _Dateline(e)),
@@ -60,7 +56,7 @@ class EditionBody extends StatelessWidget {
                 _Lead(key: ValueKey(s.id), story: s, read: library.isRead(e.key, s.id), onTap: () => Go.of(context).story(e.key, s.id))
               else
                 StoryRow(key: ValueKey(s.id), story: s, number: i + 1, read: library.isRead(e.key, s.id), onTap: () => Go.of(context).story(e.key, s.id)),
-            if (quiz == null) _NoQuiz(e) else _QuizBlock(quiz, today: e.date == library.date),
+            if (quiz == null) _NoQuiz(e) else _QuizBlock(quiz),
             if (weekly != null || extras.isNotEmpty) const Padding(padding: EdgeInsets.only(top: 24), child: Divider()),
             if (weekly != null)
               _Further(
@@ -226,11 +222,11 @@ class _Lead extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              Text(story.headline, style: titleStyle(story.headline).copyWith(color: read ? p.ink2 : p.ink)),
+              Text(setHeadline(context, story.headline), style: titleStyle(story.headline).copyWith(color: read ? p.ink2 : p.ink)),
               if (story.whatHappened.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Text(
-                  story.whatHappened.replaceAll('\n', ' '),
+                  setText(context, story.whatHappened.replaceAll('\n', ' ')),
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: Type.excerpt.copyWith(color: p.ink2),
@@ -246,12 +242,9 @@ class _Lead extends StatelessWidget {
 
 /// The edition's questions as the sheet they are answered on.
 class _QuizBlock extends StatelessWidget {
-  const _QuizBlock(this.quiz, {required this.today});
+  const _QuizBlock(this.quiz);
 
   final Quiz quiz;
-
-  /// It is the quiz of the date it is, not one of a past day.
-  final bool today;
 
   @override
   Widget build(BuildContext context) {
@@ -260,7 +253,15 @@ class _QuizBlock extends StatelessWidget {
     void open([String? question]) => Go.of(context).quiz(quiz.id, question: question);
     return Column(
       children: [
-        BlockHead(today ? S.quizToday : quiz.title, note: result == null ? S.quizMeta(quiz.questions.length) : S.pracDone(result.right, result.total)),
+        BlockHead(
+          quizTitle(library, quiz),
+          note: result == null
+              ? S.quizMeta(quiz.questions.length)
+              // The sheet under it is of a later try than the result.
+              : library.isRetaken(quiz)
+              ? S.resFirstWas(result.total, result.right)
+              : S.pracDone(result.right, result.total),
+        ),
         AnswerSheet(questions: quiz.questions, answers: library.answers(quiz.id), onTap: (i) => open(quiz.questions[i].id)),
         Padding(
           padding: const EdgeInsets.fromLTRB(gutter, 16, gutter, 0),
@@ -309,8 +310,7 @@ class _Further extends StatelessWidget {
           decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: p.rule)),
           ),
-          // The arrow itself, not the box around it, ends at the margin.
-          padding: const EdgeInsets.fromLTRB(gutter, 12, gutter - 8, 13),
+          padding: const EdgeInsets.fromLTRB(gutter, 12, gutter, 13),
           child: Row(
             children: [
               Expanded(
@@ -322,7 +322,7 @@ class _Further extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right, color: p.green),
+              Icon(Icons.arrow_forward, size: 20, color: p.green),
             ],
           ),
         ),

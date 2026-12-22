@@ -43,9 +43,14 @@ class Quiz {
   /// The key of the edition [q] is from, if it is known.
   String? editionOf(Mcq q) => origins[q.id] ?? (kind == QuizKind.daily ? key : null);
 
-  static Quiz? daily(Edition e) => e.mcqs.isEmpty ? null : Quiz(kind: QuizKind.daily, key: e.key, title: S.quizOfDate(bnDayMonthOf(e.date)), questions: e.mcqs);
+  /// The same quiz with its questions as they stand in [now], by their ids. (A
+  /// question with other words has another id.)
+  Quiz withKeys(Map<String, Mcq> now) => Quiz(kind: kind, key: key, title: title, questions: [for (final q in questions) now[q.id] ?? q], origins: origins);
 
-  static Quiz? weekly(Edition e) => e.weekly == null || e.weekly!.mcqs.isEmpty ? null : Quiz(kind: QuizKind.weekly, key: e.key, title: S.todayWeekly, questions: e.weekly!.mcqs);
+  static Quiz? daily(Edition e) =>
+      e.mcqs.isEmpty ? null : Quiz(kind: QuizKind.daily, key: e.key, title: e.extra ? S.quizOfExtra(bnDayMonthOf(e.date)) : S.quizOfDate(bnDayMonthOf(e.date)), questions: e.mcqs);
+
+  static Quiz? weekly(Edition e) => e.weekly == null || e.weekly!.mcqs.isEmpty ? null : Quiz(kind: QuizKind.weekly, key: e.key, title: S.weeklyQuiz, questions: e.weekly!.mcqs);
 }
 
 String quizId(QuizKind kind, String key) => '${kind.name}:$key';

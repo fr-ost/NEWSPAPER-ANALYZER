@@ -6,13 +6,14 @@ import 'dart:typed_data';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+import '../core/bn.dart';
 import '../core/search_text.dart';
 import 'models.dart';
 
 /// An edition as the archive lists it: known from the index, and perhaps
 /// also on the phone.
 class EditionInfo {
-  const EditionInfo({required this.key, required this.date, required this.stories, required this.mcqs, required this.weekly, required this.weeklyMcqs, required this.headlines, required this.stored});
+  const EditionInfo({required this.key, required this.date, required this.stories, required this.mcqs, required this.weekly, required this.weeklyMcqs, required this.headlines, required this.hash});
 
   final String key;
   final DateTime date;
@@ -24,10 +25,38 @@ class EditionInfo {
   final int weeklyMcqs;
   final List<String> headlines;
 
+  /// The mark of the file that is on the phone; null when none is.
+  final String? hash;
+
   /// The whole edition is on the phone.
-  final bool stored;
+  bool get stored => hash != null;
 
   bool get extra => editionSeq(key) > 0;
+}
+
+/// An edition as it goes to the phone: its text packed, and what the search
+/// looks through. To make one takes a cheap phone longer than there is between
+/// two frames.
+class PackedEdition {
+  /// [hash] is that of the file as it came, if [text] was one.
+  PackedEdition(this.edition, String text, {String? hash})
+    : hash = hash ?? fileHash(utf8.encode(text)),
+      body = Uint8List.fromList(gzip.encode(utf8.encode(text))),
+      search = [for (final s in edition.stories.take(100)) SearchText(s.texts.join('\n')).text];
+
+  final Edition edition;
+  final String hash;
+  final Uint8List body;
+
+  /// One text for each story.
+  final List<String> search;
+
+  /// A [file] of the feed, read and packed beside the app's own work. It must
+  /// hold the edition [key].
+  static Future<PackedEdition> of(Uint8List file, String key) => Isolate.run(() {
+    final text = utf8.decode(file);
+    return PackedEdition(Edition.fromJson(jsonDecode(text), expectedKey: key), text, hash: fileHash(file));
+  });
 }
 
 /// A story the search found.
@@ -93,7 +122,11 @@ class Store {
   /// [shared] is for the app itself. The background check runs in an engine
   /// of its own and must have its own connection: the plugin would otherwise
   /// hand it the app's, and closing one would close both.
-  static Future<Store> open({required DatabaseFactory factory, String? folder, bool shared = true}) async {
+  ///
+  /// [afresh] begins with an empty content database, whatever the old one
+  /// held. The reader's own is never thrown away.
+  static Future<Store> open({required DatabaseFactory factory, String? folder, bool shared = true, bool afresh = false}) async {
+    if (afresh && folder != null) await factory.deleteDatabase(p.join(folder, contentFile));
     Future<Database> file(String name, List<String> schema) async {
       final path = folder == null ? inMemoryDatabasePath : p.join(folder, name);
       Future<Database> open() => factory.openDatabase(
@@ -169,7 +202,9 @@ class Store {
   // ---- Editions
 
   Future<List<EditionInfo>> editions() async {
-    final rows = await _content.rawQuery('SELECT key, day, stories, mcqs, weekly, weekly_mcqs, headlines, body IS NOT NULL AS stored FROM editions ORDER BY day DESC, seq ASC');
+    final rows = await _content.rawQuery(
+      "SELECT key, day, stories, mcqs, weekly, weekly_mcqs, headlines, CASE WHEN body IS NOT NULL THEN ifnull(hash, '') END AS mark FROM editions ORDER BY day DESC, seq ASC",
+    );
     return [
       for (final r in rows)
         EditionInfo(
@@ -180,17 +215,46 @@ class Store {
           weekly: r['weekly'] == 1,
           weeklyMcqs: r['weekly_mcqs']! as int,
           headlines: (jsonDecode(r['headlines']! as String) as List).cast<String>(),
-          stored: r['stored'] == 1,
+          hash: r['mark'] as String?,
         ),
     ];
   }
 
-  static Uint8List _pack(String json) => Uint8List.fromList(gzip.encode(utf8.encode(json)));
+  /// Another number once an edition has come, changed or gone, or the list
+  /// names others: also by the check in the background, which writes over a
+  /// connection of its own.
+  Future<String?> changes() => meta('changes');
+  static const _changed = "INSERT OR REPLACE INTO meta(k, v) VALUES('changes', ifnull((SELECT v FROM meta WHERE k = 'changes'), 0) + 1)";
+
   static Edition _unpack(Object? body) => Edition.fromJson(jsonDecode(utf8.decode(gzip.decode(body! as Uint8List))));
 
+  static Edition? _whole(Object? body) {
+    try {
+      return _unpack(body);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// The edition [key], or null when it isn't on the phone. One whose text was
+  /// damaged there isn't any more, so that it is fetched again.
   Future<Edition?> edition(String key) async {
     final rows = await _content.query('editions', columns: ['body'], where: 'key = ? AND body IS NOT NULL', whereArgs: [key]);
-    return rows.isEmpty ? null : _unpack(rows.first['body']);
+    if (rows.isEmpty) return null;
+    final edition = _whole(rows.first['body']);
+    if (edition == null) await _drop([key]);
+    return edition;
+  }
+
+  Future<void> _drop(List<String> keys) async {
+    if (keys.isEmpty) return;
+    final batch = _content.batch()..rawInsert(_changed);
+    for (final key in keys) {
+      batch
+        ..delete('stories', where: 'edition = ?', whereArgs: [key])
+        ..update('editions', {'body': null, 'hash': null, 'tried': 0}, where: 'key = ?', whereArgs: [key]);
+    }
+    await batch.commit(noResult: true);
   }
 
   /// The newest edition on the phone that has the story [id].
@@ -201,12 +265,17 @@ class Store {
 
   /// All editions on the phone of [month] (yyyy-MM), newest first.
   Future<List<Edition>> month(String month) async {
-    final rows = await _content.query('editions', columns: ['body'], where: 'day LIKE ? AND body IS NOT NULL', whereArgs: ['$month-%'], orderBy: 'day DESC, seq ASC');
+    final rows = await _content.query('editions', columns: ['key', 'body'], where: 'day LIKE ? AND body IS NOT NULL', whereArgs: ['$month-%'], orderBy: 'day DESC, seq ASC');
     // Up to 31 editions: too much to unpack between two frames.
-    return _unpackAll([for (final r in rows) r['body']]);
+    final editions = await _unpackAll([for (final r in rows) r['body']]);
+    await _drop([
+      for (final (i, e) in editions.indexed)
+        if (e == null) rows[i]['key']! as String,
+    ]);
+    return editions.nonNulls.toList();
   }
 
-  static Future<List<Edition>> _unpackAll(List<Object?> bodies) => Isolate.run(() => [for (final b in bodies) _unpack(b)]);
+  static Future<List<Edition?>> _unpackAll(List<Object?> bodies) => Isolate.run(() => [for (final b in bodies) _whole(b)]);
 
   /// The editions whose text is on the phone.
   Future<Set<String>> stored() async => {
@@ -221,31 +290,44 @@ class Store {
 
   /// What to fetch, newest first and at most [limit]: the editions whose text
   /// isn't here or isn't the feed's any more, but nothing that was asked for
-  /// in vain after [before]. A list without marks doesn't say what has
-  /// changed: then the days from [rewritten] on are asked for again.
-  Future<List<({String key, String? hash})>> wanted(int limit, {required DateTime before, required DateTime rewritten}) async {
+  /// in vain after [before]. (After [now] can only have been a clock that ran
+  /// ahead.) What was never asked for goes before what was. A list without
+  /// marks doesn't say what has changed: then the days from [rewritten] on
+  /// are asked for again.
+  Future<List<({String key, String? hash})>> wanted(int limit, {required DateTime now, required DateTime before, required DateTime rewritten}) async {
     final rows = await _content.rawQuery(
       '''
       SELECT key, feed_hash FROM editions
-      WHERE listed = 1 AND tried <= ? AND (body IS NULL OR CASE WHEN feed_hash IS NULL THEN day >= ? ELSE feed_hash IS NOT hash END)
-      ORDER BY day DESC, seq ASC LIMIT ?''',
-      [before.millisecondsSinceEpoch, _day(rewritten), limit],
+      WHERE listed = 1 AND (tried <= ? OR tried > ?) AND (body IS NULL OR CASE WHEN feed_hash IS NULL THEN day >= ? ELSE feed_hash IS NOT hash END)
+      ORDER BY tried > 0, day DESC, seq ASC LIMIT ?''',
+      [before.millisecondsSinceEpoch, now.millisecondsSinceEpoch, _day(rewritten), limit],
     );
     return [for (final r in rows) (key: r['key']! as String, hash: r['feed_hash'] as String?)];
   }
 
   Future<void> setTried(String key, DateTime at) => _content.update('editions', {'tried': at.millisecondsSinceEpoch}, where: 'key = ?', whereArgs: [key]);
 
-  /// Takes over the feed's list, with the notes in [meta] that belong to it.
-  /// An edition that is already on the phone keeps what its own text says,
-  /// and one the list no longer names stays.
-  Future<void> putIndex(FeedIndex index, {Map<String, String?> meta = const {}}) => _content.transaction((txn) async {
-    final batch = txn.batch();
+  /// Takes over the feed's list, written at [writtenAt] if that is known, with
+  /// the notes in [meta] that belong to it. An edition that is already on the
+  /// phone keeps what its own text says, and stays also when the list no
+  /// longer names it. Two kinds go: what earlier lists named and this one
+  /// doesn't, if its text isn't here, and an edition of a day after the list
+  /// was written, which can only have come from a false one.
+  Future<void> putIndex(FeedIndex index, {String writtenAt = '', Map<String, String?> meta = const {}}) => _content.transaction((txn) async {
+    final batch = txn.batch()
+      ..rawInsert(_changed)
+      ..rawUpdate('UPDATE editions SET listed = 2 WHERE listed = 1');
     for (final e in index.entries) {
       batch.rawInsert('INSERT OR IGNORE INTO editions(key, day, seq, stories, mcqs, weekly, headlines) VALUES(?,?,?,?,?,?,?)', _row(e));
       batch.rawUpdate('UPDATE editions SET stories = ?, mcqs = ?, weekly = ?, headlines = ? WHERE key = ? AND body IS NULL', [e.stories, e.mcqs, e.weekly ? 1 : 0, jsonEncode(e.headlines), e.key]);
-      batch.rawUpdate('UPDATE editions SET listed = 1, feed_hash = ?, tried = 0 WHERE key = ? AND (listed = 0 OR feed_hash IS NOT ?)', [e.hash, e.key, e.hash]);
+      batch.rawUpdate('UPDATE editions SET tried = CASE WHEN listed = 0 OR feed_hash IS NOT ? THEN 0 ELSE tried END, listed = 1, feed_hash = ? WHERE key = ?', [e.hash, e.hash, e.key]);
     }
+    final written = DateTime.tryParse(writtenAt);
+    final gone = 'listed = 2 AND (body IS NULL${written == null ? '' : " OR day > '${_day(toDhaka(written))}'"})';
+    batch
+      ..rawDelete('DELETE FROM stories WHERE edition IN (SELECT key FROM editions WHERE $gone)')
+      ..rawDelete('DELETE FROM editions WHERE $gone')
+      ..rawUpdate('UPDATE editions SET listed = 0 WHERE listed = 2');
     for (final MapEntry(:key, :value) in meta.entries) {
       _putMeta(batch, key, value);
     }
@@ -255,16 +337,24 @@ class Store {
   static List<Object?> _row(IndexEntry e) => [e.key, _day(e.date), editionSeq(e.key), e.stories, e.mcqs, e.weekly ? 1 : 0, jsonEncode(e.headlines)];
 
   /// Stores [edition], whose text is [body], in place of an older version.
-  /// [hash] is of the file as it came.
-  Future<void> putEdition(Edition edition, String body, {String? hash}) => putEditions([(edition, body)], hash: hash);
+  Future<void> putEdition(Edition edition, String body) => put([PackedEdition(edition, body)]);
 
   /// Several at once, or none if one fails.
-  Future<void> putEditions(List<(Edition, String)> editions, {String? hash}) async {
-    assert(hash == null || editions.length == 1);
+  Future<void> putEditions(List<(Edition, String)> editions) => put([for (final (e, body) in editions) PackedEdition(e, body)]);
+
+  Future<void> put(List<PackedEdition> editions) async {
     if (editions.isEmpty) return;
+    // The answer keys as they were.
+    final here = await stored(), were = <String, int>{};
+    for (final PackedEdition(edition: e) in editions) {
+      if (!here.contains(e.key)) continue;
+      for (final q in (await edition(e.key))?.questions ?? const <Mcq>[]) {
+        were[q.id] = q.answer;
+      }
+    }
     await _content.transaction((txn) async {
-      final batch = txn.batch();
-      for (final (e, body) in editions) {
+      final batch = txn.batch()..rawInsert(_changed);
+      for (final PackedEdition(edition: e, :hash, :body, :search) in editions) {
         batch.rawInsert('INSERT OR IGNORE INTO editions(key, day, seq, stories, mcqs, weekly, headlines) VALUES(?,?,?,0,0,0,?)', [e.key, _day(e.date), e.seq, '[]']);
         batch.update(
           'editions',
@@ -274,14 +364,14 @@ class Store {
             'weekly': e.weekly == null ? 0 : 1,
             'weekly_mcqs': e.weekly?.mcqs.length ?? 0,
             'headlines': jsonEncode([for (final s in e.stories.take(3)) s.headline]),
-            'body': _pack(body),
-            'hash': hash ?? fileHash(utf8.encode(body)),
+            'body': body,
+            'hash': hash,
           },
           where: 'key = ?',
           whereArgs: [e.key],
         );
         batch.delete('stories', where: 'edition = ?', whereArgs: [e.key]);
-        for (final (i, s) in e.stories.take(100).indexed) {
+        for (final (i, s) in e.stories.take(search.length).indexed) {
           batch.insert('stories', {
             'ord': _ord(e, i),
             'edition': e.key,
@@ -289,22 +379,45 @@ class Store {
             'headline': s.headline,
             // With separators at both ends, so ",id," finds a whole id.
             'subjects': ',${s.subjects.map((x) => x.id).join(',')},',
-            'search': SearchText(s.texts.join('\n')).text,
+            'search': search[i],
           });
         }
       }
       await batch.commit(noResult: true);
     });
-    // Where the answer key was corrected, the reader's first answers are
-    // marked again. Finished quizzes keep their result.
+    // A correction also reaches what the reader noted of the edition: the
+    // copies they keep and, where the answer key was wrong, the marks.
+    final kept = {
+      for (final r in await _user.query('saved', columns: ['kind', 'id'])) (r['kind'], r['id']),
+    };
     final batch = _user.batch();
-    for (final (e, _) in editions) {
-      for (final q in [...e.mcqs, ...?e.weekly?.mcqs]) {
+    for (final PackedEdition(edition: e) in editions) {
+      for (final s in e.stories.where((s) => kept.contains((Saved.story, s.id)))) {
+        batch.update('saved', {'body': jsonEncode(s.raw)}, where: 'kind = ? AND id = ? AND edition = ?', whereArgs: [Saved.story, s.id, e.key]);
+      }
+      for (final q in e.questions) {
+        if (kept.contains((Saved.question, q.id))) batch.update('saved', {'body': jsonEncode(q.raw)}, where: 'kind = ? AND id = ?', whereArgs: [Saved.question, q.id]);
         batch.rawUpdate('UPDATE firsts SET mark = (choice = ?) WHERE question = ? AND choice >= 0', [q.answer, q.id]);
+        final was = were[q.id];
+        if (was == null || was == q.answer) continue;
+        batch
+          ..rawUpdate(_remark, [-1, 1, q.id, was])
+          ..rawUpdate(_remark, [1, -1, q.id, q.answer]);
       }
     }
     await batch.commit(noResult: true);
   }
+
+  /// For the results of the sheets on which a question has the answer given
+  /// last: so many more right and wrong. A result whose sheet has made room
+  /// for another try stays as it is.
+  static const _remark =
+      'UPDATE results SET right = right + ?, wrong = wrong + ? '
+      'WHERE quiz IN (SELECT quiz FROM answers WHERE question = ? AND choice = ?) AND NOT $_later';
+
+  /// The sheet of a result is of a later try: it was begun after that. (The
+  /// second is for the time the last answer took to be written.)
+  static const _later = 'at + 1000 < (SELECT min(answers.at) FROM answers WHERE answers.quiz = results.quiz)';
 
   /// The number of the story at [place] in [e]: the later the day the higher,
   /// and within a day the morning edition and its first story highest.
@@ -348,8 +461,11 @@ class Store {
     return out;
   }
 
-  Future<void> putRead(String edition, String story, DateTime at) =>
-      _user.insert('reads', {'edition': edition, 'story': story, 'at': at.millisecondsSinceEpoch}, conflictAlgorithm: ConflictAlgorithm.ignore);
+  /// Notes that a story was read and, if that makes it count, the [day].
+  Future<void> putRead(String edition, String story, DateTime at, {String? day}) => _user.transaction((txn) async {
+    await txn.insert('reads', {'edition': edition, 'story': story, 'at': at.millisecondsSinceEpoch}, conflictAlgorithm: ConflictAlgorithm.ignore);
+    if (day != null) await _putDay(txn, day);
+  });
 
   /// The answers given in every quiz: quiz id → question id → choice.
   Future<Map<String, Map<String, int>>> answers() async {
@@ -361,14 +477,26 @@ class Store {
   }
 
   /// Notes the answer, and for the subject's score only the first one ever
-  /// given to this question. [mark] is 1 right, 0 wrong, -1 left blank.
-  Future<void> putAnswer(String quiz, Mcq question, int choice, {required int mark, required DateTime at}) => _user.transaction((txn) async {
+  /// given to this question. [mark] is 1 right, 0 wrong, -1 left blank. With
+  /// the one that completes the sheet come the [result] and the [day].
+  Future<void> putAnswer(String quiz, Mcq question, int choice, {required int mark, required DateTime at, QuizResult? result, String? day}) => _user.transaction((txn) async {
     final ms = at.millisecondsSinceEpoch;
     await txn.insert('answers', {'quiz': quiz, 'question': question.id, 'choice': choice, 'at': ms}, conflictAlgorithm: ConflictAlgorithm.replace);
     await txn.insert('firsts', {'question': question.id, 'subject': question.subject.id, 'choice': choice, 'mark': mark, 'at': ms}, conflictAlgorithm: ConflictAlgorithm.ignore);
+    if (result != null) await _putResult(txn, result);
+    if (day != null) await _putDay(txn, day);
   });
 
+  /// When the last answer on the sheet of [quiz] was given.
+  Future<DateTime?> lastAnswer(String quiz) async {
+    final at = (await _user.rawQuery('SELECT max(at) AS at FROM answers WHERE quiz = ?', [quiz])).first['at'] as int?;
+    return at == null ? null : DateTime.fromMillisecondsSinceEpoch(at);
+  }
+
   Future<void> clearAnswers(String quiz) => _user.delete('answers', where: 'quiz = ?', whereArgs: [quiz]);
+
+  /// The quizzes whose sheet is of a later try than their result.
+  Future<Set<String>> retaken() async => {for (final r in await _user.rawQuery('SELECT quiz FROM results WHERE $_later')) r['quiz']! as String};
 
   Future<Map<String, QuizResult>> results() async => {
     for (final r in await _user.query('results'))
@@ -381,9 +509,15 @@ class Store {
       ),
   };
 
-  /// Keeps the first result of a quiz; a later one changes nothing.
-  Future<void> putResult(QuizResult r) =>
-      _user.insert('results', {'quiz': r.quiz, 'right': r.right, 'wrong': r.wrong, 'blank': r.left, 'at': r.at.millisecondsSinceEpoch}, conflictAlgorithm: ConflictAlgorithm.ignore);
+  /// Keeps the first result of a quiz, and the [day] if it makes that count; a
+  /// later one changes nothing.
+  Future<void> putResult(QuizResult r, {String? day}) => _user.transaction((txn) async {
+    await _putResult(txn, r);
+    if (day != null) await _putDay(txn, day);
+  });
+
+  static Future<void> _putResult(DatabaseExecutor db, QuizResult r) =>
+      db.insert('results', {'quiz': r.quiz, 'right': r.right, 'wrong': r.wrong, 'blank': r.left, 'at': r.at.millisecondsSinceEpoch}, conflictAlgorithm: ConflictAlgorithm.ignore);
 
   /// Right and wrong first answers by subject.
   Future<List<SubjectScore>> subjectScores() async {
@@ -421,7 +555,9 @@ class Store {
 
   Future<Set<String>> days() async => {for (final r in await _user.query('days')) r['day']! as String};
 
-  Future<void> putDay(String day) => _user.insert('days', {'day': day}, conflictAlgorithm: ConflictAlgorithm.ignore);
+  Future<void> putDay(String day) => _putDay(_user, day);
+
+  static Future<void> _putDay(DatabaseExecutor db, String day) => db.insert('days', {'day': day}, conflictAlgorithm: ConflictAlgorithm.ignore);
 
   // ---- Notes the app keeps for itself
 

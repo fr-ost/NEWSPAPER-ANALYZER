@@ -92,6 +92,17 @@ void main() {
       expect(says(6, 0, abroad: true), startsWith(S.todayBefore8Dhaka));
     });
 
+    test('the edition that is due', () {
+      for (final (now, day) in [
+        (dhaka(22, 8, 0), DateTime.utc(2026, 12, 22)),
+        (dhaka(22, 23, 59), DateTime.utc(2026, 12, 22)),
+        (dhaka(22, 7, 59), DateTime.utc(2026, 12, 21)),
+        (dhaka(1, 0, 0), DateTime.utc(2026, 11, 30)),
+      ]) {
+        expect(newestDue(now), day, reason: '$now');
+      }
+    });
+
     test('offline only when something is missing and no host answered', () {
       expect(says(9, 0, report: none), S.todayOffline(S.timeMin(5)));
       expect(says(9, 0, report: none, latest: day22), isNull);
@@ -105,6 +116,14 @@ void main() {
       expect(says(9, 0, report: stale), '${S.errServer} $old');
       expect(says(8, 10, report: stale), '${S.todayArriving} $old');
       expect(says(23, 0, report: stale), '${S.errServer} $old');
+    });
+
+    test('nothing new, said by an address that may be behind', () {
+      const behind = SyncReport(answered: true, current: true, sure: false);
+      expect(says(9, 0, report: behind), '${S.errServer} $old');
+      expect(says(22, 5, report: behind), '${S.errServer} $old');
+      expect(says(8, 10, report: behind), '${S.todayArriving} $old');
+      expect(says(9, 0, report: behind, latest: day22), isNull);
     });
 
     test('while asking, and before the first answer', () {

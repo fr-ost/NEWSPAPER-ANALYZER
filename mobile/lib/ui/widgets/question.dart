@@ -16,7 +16,21 @@ import 'story.dart';
 /// would cost the mark on a real sheet. Right and wrong are said in words as
 /// well as in colour.
 class QuestionView extends StatelessWidget {
-  const QuestionView({required this.question, this.number, this.choice, this.solved = false, this.onPick, this.hint = '', this.from = '', this.onStory, this.rightKey, super.key});
+  const QuestionView({
+    required this.question,
+    this.number,
+    this.choice,
+    this.solved = false,
+    this.onPick,
+    this.hint = '',
+    this.from = '',
+    this.onStory,
+    this.head,
+    this.rightKey,
+    this.why,
+    this.first,
+    super.key,
+  });
 
   final Mcq question;
 
@@ -41,17 +55,22 @@ class QuestionView extends StatelessWidget {
   /// Leads to the story the question is about.
   final VoidCallback? onStory;
 
-  /// On the row of the right option, for a page that scrolls to it.
-  final GlobalKey? rightKey;
+  /// On the question itself, on the row of the right option and on the reason,
+  /// for a page that leads there.
+  final GlobalKey? head, rightKey, why;
+
+  /// The focus of the first option, for who goes by keys.
+  final FocusNode? first;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final q = question, why = q.explanation, source = q.source;
+    final q = question, reason = q.explanation, source = q.source;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
+        Said(
+          key: head,
           padding: const EdgeInsets.fromLTRB(gutter, 20, gutter, 18),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,7 +97,7 @@ class QuestionView extends StatelessWidget {
                         padding: const EdgeInsets.only(bottom: 2),
                         child: Text(from, style: Type.meta.copyWith(color: p.ink3)),
                       ),
-                    Text(q.question, style: Type.question.copyWith(color: p.ink)),
+                    Text(setHeadline(context, q.question), style: Type.question.copyWith(color: p.ink)),
                   ],
                 ),
               ),
@@ -86,7 +105,7 @@ class QuestionView extends StatelessWidget {
           ),
         ),
         if (hint.isNotEmpty)
-          Padding(
+          Said(
             padding: const EdgeInsets.fromLTRB(gutter, 0, gutter, 14),
             child: Text(hint, style: Type.meta.copyWith(color: p.ink2)),
           ),
@@ -96,29 +115,39 @@ class QuestionView extends StatelessWidget {
           child: Column(
             children: [
               for (final (i, text) in q.options.indexed)
-                _Option(key: i == q.answer ? rightKey : null, number: i, text: text, choice: choice, right: solved ? q.answer : null, onTap: onPick == null ? null : () => onPick!(i)),
+                _Option(
+                  key: i == q.answer ? rightKey : null,
+                  number: i,
+                  text: text,
+                  choice: choice,
+                  right: solved ? q.answer : null,
+                  focus: i == 0 ? first : null,
+                  onTap: onPick == null ? null : () => onPick!(i),
+                ),
             ],
           ),
         ),
         if (solved) ...[
           if (choice == blank)
-            Padding(
+            Said(
               padding: const EdgeInsets.fromLTRB(gutter, 14, gutter, 0),
               child: Text(S.quizWasBlank, style: Type.button.copyWith(color: p.ink2)),
             ),
-          if (why != null)
-            Padding(
+          if (reason != null)
+            Said(
+              key: why,
               padding: const EdgeInsets.fromLTRB(gutter, 18, gutter, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SectionHead(S.quizExplanation, note: q.generalKnowledge ? S.quizFromGk : S.noteReport),
-                  Text(why, style: Type.body.copyWith(color: p.ink)),
+                  Text(setText(context, reason), style: Type.body.copyWith(color: p.ink)),
                 ],
               ),
             )
           else
-            Padding(
+            Said(
+              key: why,
               padding: const EdgeInsets.fromLTRB(gutter, 14, gutter, 0),
               child: Text(q.generalKnowledge ? S.quizFromGk : S.quizFromReport, style: Type.meta.copyWith(color: p.ink3)),
             ),
@@ -126,22 +155,7 @@ class QuestionView extends StatelessWidget {
           // General knowledge isn't in the report: the link only says what
           // the question came from.
           if (source != null) LinkRow(source, note: q.generalKnowledge ? S.quizContext : S.secSources, rule: onStory != null),
-          if (onStory != null)
-            Pressable(
-              onTap: onStory,
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 48),
-                padding: const EdgeInsets.symmetric(horizontal: gutter, vertical: 6),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(S.quizOpenStory, style: Type.button.copyWith(color: p.green)),
-                    ),
-                    Icon(Icons.arrow_forward, size: 20, color: p.green),
-                  ],
-                ),
-              ),
-            ),
+          if (onStory != null) ToStory(onStory!),
         ],
       ],
     );
@@ -149,7 +163,7 @@ class QuestionView extends StatelessWidget {
 }
 
 class _Option extends StatelessWidget {
-  const _Option({required this.number, required this.text, required this.choice, required this.right, required this.onTap, super.key});
+  const _Option({required this.number, required this.text, required this.choice, required this.right, required this.focus, required this.onTap, super.key});
 
   final int number;
   final String text;
@@ -157,6 +171,7 @@ class _Option extends StatelessWidget {
 
   /// The right option, once it may be shown.
   final int? right;
+  final FocusNode? focus;
   final VoidCallback? onTap;
 
   @override
@@ -169,8 +184,8 @@ class _Option extends StatelessWidget {
         : wrong
         ? S.quizOptionWrong
         : null;
-    final color = isRight ? p.green : p.red;
-    final still = MediaQuery.disableAnimationsOf(context);
+    final still = MediaQuery.disableAnimationsOf(context), large = largeText(context);
+    final verdict = said == null ? null : _Verdict(said, right: isRight);
     return MergeSemantics(
       child: Semantics(
         button: onTap != null,
@@ -178,6 +193,7 @@ class _Option extends StatelessWidget {
         label: [S.a11yOption(optionLetters[number], text), if (chosen) S.a11yChosen, ?said].join(', '),
         child: InkWell(
           onTap: onTap,
+          focusNode: focus,
           child: AnimatedContainer(
             duration: still ? Duration.zero : const Duration(milliseconds: 220),
             constraints: const BoxConstraints(minHeight: 60),
@@ -206,20 +222,25 @@ class _Option extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(text, style: Type.option.copyWith(color: !shown || chosen || isRight ? p.ink : p.ink3)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(text, style: Type.option.copyWith(color: !shown || chosen || isRight ? p.ink : p.ink3)),
+                        // Beside large text it would break the option's words.
+                        if (large) ?verdict,
+                      ],
+                    ),
                   ),
-                  if (said != null)
+                  // Its place is free from the start, or an option that is just
+                  // as wide would grow by a line when it is marked.
+                  if (!large)
                     Padding(
                       padding: const EdgeInsets.only(left: 10),
-                      child: Row(
+                      child: Stack(
+                        alignment: Alignment.centerRight,
                         children: [
-                          Icon(isRight ? Icons.check : Icons.close, size: 18, color: color),
-                          const SizedBox(width: 3),
-                          Text(
-                            said,
-                            textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
-                            style: Type.metaStrong.copyWith(color: color),
-                          ),
+                          const Visibility.maintain(visible: false, child: _Verdict(S.quizOptionRight, right: true)),
+                          ?verdict,
                         ],
                       ),
                     ),
@@ -229,6 +250,31 @@ class _Option extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// What an option turned out to be, in a word and a sign.
+class _Verdict extends StatelessWidget {
+  const _Verdict(this.word, {required this.right});
+
+  final String word;
+  final bool right;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = right ? context.palette.green : context.palette.red;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(right ? Icons.check : Icons.close, size: 18, color: color),
+        const SizedBox(width: 3),
+        Text(
+          word,
+          textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
+          style: Type.metaStrong.copyWith(color: color),
+        ),
+      ],
     );
   }
 }

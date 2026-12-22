@@ -90,6 +90,18 @@ class Phone:
     def sh(self, command: str, **kw) -> str:
         return self.adb("shell", command, **kw)
 
+    def install(self, *what: str) -> None:
+        """Once in a while the emulator doesn't answer to this (Android 7, 22
+        December 2026: nothing at all in its log for three minutes)."""
+        try:
+            self.adb("install", *what, timeout=120)
+        except PhoneError as e:
+            if "no answer" not in str(e):
+                raise
+            self.adb("reconnect", check=False)
+            self.adb("wait-for-device", timeout=60)
+            self.adb("install", *what, timeout=180)
+
     def root(self) -> None:
         """The emulator's system lets a test set its clock and read the app's files."""
         self.adb("root", check=False)

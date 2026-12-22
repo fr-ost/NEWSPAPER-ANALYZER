@@ -98,7 +98,7 @@ class _LegalPageState extends State<LegalPage> with RestorationMixin {
       body: Loaded<LegalText>(
         peek: (_) => LegalText.ready(widget.name),
         load: (_, _) => LegalText.read(widget.name),
-        renew: false,
+        version: Loaded.once,
         missing: (_) => S.errPart,
         frame: (_, body) => body,
         builder: (context, text) {

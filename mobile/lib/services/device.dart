@@ -44,6 +44,23 @@ abstract final class Device {
     }
   }
 
+  /// The proxy Android goes through to reach [address], as host:port, or null.
+  static Future<String?> proxyTo(Uri address) async {
+    try {
+      return await _channel.invokeMethod<String>('proxy', '$address');
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
+  /// Has [then] called whenever the phone finds a connection while the app is
+  /// open, and once when it is opened with one.
+  static void whenOnline(VoidCallback then) => _channel.setMethodCallHandler((call) async {
+    if (call.method == 'online') then();
+  });
+
   /// This app's page; false when the phone doesn't show one.
   static Future<bool> openAppSettings() => _open('appSettings');
 

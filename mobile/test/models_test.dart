@@ -100,6 +100,55 @@ void main() {
     expect(e.stories.first.headline, 'র\u200D্যাব  abc');
   });
 
+  test('the quick look for texts that are clean changes nothing', () {
+    // What the app does to the others, without that look.
+    final unwanted = RegExp('[\u0000-\u0009\u000B-\u001F\u007F-\u009F\u200E\u200F\u202A-\u202E\u2060-\u2069\uFEFF\uFFF9-\uFFFB]');
+    final halves = RegExp('[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]');
+    String text(String v) => v.replaceAll(unwanted, ' ').trim().replaceAll(halves, '\uFFFD');
+    String line(String v, int limit) {
+      final t = text(v).replaceAll(RegExp(r'\s+'), ' ');
+      return t.length <= limit ? t : '${t.substring(0, limit).replaceAll(halves, '').trimRight()}…';
+    }
+
+    Iterable<String> texts(Object? v) => switch (v) {
+      final String s => [s],
+      final List<Object?> l => l.expand(texts),
+      final Map<Object?, Object?> m => m.values.expand(texts),
+      _ => const [],
+    };
+    final all = [
+      ...texts(raw),
+      ...['', ' ', '\n', 'ক\n\nখ', 'ক  খ', '👍', 'ক👍', '\uD83D', 'ক\uDC4D'],
+      // Every letter that could matter: first, last, between two, after a
+      // space and twice.
+      for (var c = 0; c <= 0xFFFF; c += c < 0x3100 || c >= 0xFE00 ? 1 : 61)
+        for (final l in [String.fromCharCode(c)]) ...['$lক', 'ক$l', 'ক$lখ', 'ক $lখ', 'ক$l$lখ'],
+    ];
+    final wrong = [
+      for (final s in all)
+        if (cleanLine(s, 300) != line(s, 300) || cleanLine(s, 2) != line(s, 2)) s,
+    ];
+    expect(wrong, isEmpty);
+    final story = Edition.fromJson({
+      ...raw.first,
+      'stories': [
+        {'id': 'a', 'headline': 'b', 'what_happened': 'x', 'gk': all},
+      ],
+    }).stories.first;
+    expect(story.gk, [
+      for (final s in all)
+        if (text(s).isNotEmpty) text(s),
+    ]);
+  });
+
+  test('the list keeps three short headlines of an edition', () {
+    final all = [for (var i = 0; i < 40; i++) i == 1 ? '  ' : 'শিরোনাম $i ${'ক' * 400}'];
+    final e = IndexEntry.parse({'key': '2026-12-22', 'date': '1999-01-01', 'headlines': all})!;
+    expect(e.headlines, hasLength(2));
+    expect(e.headlines.every((h) => h.length == 301 && h.endsWith('…')), isTrue);
+    expect(e.date, DateTime.utc(2026, 12, 22));
+  });
+
   test('editions sort by day, then extra number', () {
     final keys = ['2026-12-22-m10', '2026-12-21', '2026-12-22-m2', '2026-12-22']..sort(compareEditions);
     expect(keys, ['2026-12-21', '2026-12-22', '2026-12-22-m2', '2026-12-22-m10']);

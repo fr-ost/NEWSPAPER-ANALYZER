@@ -23,7 +23,7 @@ import 'story.dart';
 /// bar, what is for the written exam. What doesn't come from the report lies
 /// on a tinted ground.
 class StoryView extends StatelessWidget {
-  const StoryView({required this.edition, required this.date, required this.story, this.copy = false, this.head, this.end, this.foot, super.key});
+  const StoryView({required this.edition, required this.date, required this.story, this.copy = false, this.scroll, this.head, this.end, this.foot, super.key});
 
   /// The key of the edition the story is from, and its day.
   final String edition;
@@ -32,6 +32,8 @@ class StoryView extends StatelessWidget {
 
   /// The reader's own copy of it: the edition may say something else by now.
   final bool copy;
+
+  final ScrollController? scroll;
 
   /// The headline's.
   final Key? head;
@@ -48,6 +50,7 @@ class StoryView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
     primary: false,
+    controller: scroll,
     restorationId: 'story-${story.id}',
     child: _KeepLines(
       child: Column(
@@ -76,7 +79,8 @@ class StoryView extends StatelessWidget {
               key: head,
               container: true,
               header: true,
-              child: Text(s.headline, style: titleStyle(s.headline).copyWith(color: p.ink)),
+              namesRoute: true,
+              child: Text(setHeadline(context, s.headline), style: titleStyle(s.headline).copyWith(color: p.ink)),
             ),
             for (final note in [if (old) S.noteOld(bnDayMonthOf(date)), if (s.excerptOnly) S.storyExcerptOnly])
               Padding(
@@ -126,8 +130,8 @@ class StoryView extends StatelessWidget {
                 child: QuietButton(S.storyReport, icon: Icons.mail_outline, onPressed: () => _report(context)),
               ),
               SlowPress(
-                onPress: () => unawaited(_share(context)),
-                child: QuietButton(S.btnShare, icon: Icons.share_outlined, onPressed: () => unawaited(_share(context))),
+                onPress: () => _share(context),
+                child: QuietButton(S.btnShare, icon: Icons.share_outlined, onPressed: () => _share(context)),
               ),
             ],
           ),
@@ -143,13 +147,7 @@ class StoryView extends StatelessWidget {
   void _report(BuildContext context) =>
       unawaited(openLink(context, mailTo(Developer.email, subject: S.reportSubject(edition, story.id), body: S.reportBody(story.headline, context.read<Boot>().version)), ownApp: true));
 
-  Future<void> _share(BuildContext context) async {
-    try {
-      await shareStory(story, date, context.read<Sync>().info);
-    } on Exception {
-      if (context.mounted) say(context, S.errShare);
-    }
-  }
+  void _share(BuildContext context) => unawaited(sharing(context, shareStory(story, date, context.read<Sync>().info)));
 }
 
 /// A part of a story: its name, where it comes from, and what it says.
@@ -181,7 +179,7 @@ class _Body extends StatelessWidget {
   final TextStyle style;
 
   @override
-  Widget build(BuildContext context) => Text(text, style: style.copyWith(color: context.palette.ink));
+  Widget build(BuildContext context) => Text(setText(context, text), style: style.copyWith(color: context.palette.ink));
 }
 
 /// The ground under what doesn't come from the report.
@@ -400,7 +398,7 @@ class SlowPress extends StatelessWidget {
 }
 
 /// Text copied out of [child] keeps its lines: by itself each paragraph would
-/// run on into the next.
+/// run on into the next. Its spaces are ordinary ones again.
 class _KeepLines extends StatefulWidget {
   const _KeepLines({required this.child});
 
@@ -427,6 +425,6 @@ class _Lines extends StaticSelectionContainerDelegate {
   @override
   SelectedContent? getSelectedContent() {
     final lines = [for (final s in selectables) ?s.getSelectedContent()?.plainText];
-    return lines.isEmpty ? null : SelectedContent(plainText: lines.join('\n'));
+    return lines.isEmpty ? null : SelectedContent(plainText: lines.join('\n').replaceAll('\u00A0', ' '));
   }
 }

@@ -238,7 +238,7 @@ void main() {
       expect(find.text(S.todaySyncing), findsOneWidget);
       await app.settle();
       await app.settle();
-      expect(find.text(seedEditions.first.headline), findsOneWidget);
+      expect(feedText(seedEditions.first.headline), findsOneWidget);
       expect(field, findsOneWidget);
     });
 
@@ -492,7 +492,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     await app.show(page);
     await type(app, 'রিজার্ভ');
-    final e = (await tester.runAsync(() => app.library.edition('2026-12-12')))!, headline = find.text(e.stories.first.headline);
+    final e = (await tester.runAsync(() => app.library.edition('2026-12-12')))!, headline = feedText(e.stories.first.headline);
     Color? colour() => tester.widget<Text>(headline).style!.color;
     expect(colour(), Palette.light.ink);
     expect(tester.getSemantics(headline).label, startsWith('${bnDate(e.date)}, '));
@@ -574,7 +574,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       tester.view.viewInsets = FakeViewPadding(bottom: keys * 2);
       await type(app, 'রিজার্ভ');
-      final headline = find.text(tester.widget<SearchHit>(hits.first).hit.headline);
+      final headline = feedText(tester.widget<SearchHit>(hits.first).hit.headline);
       expect(tester.getTopLeft(headline).dy + 60, lessThan(size.height - keys), reason: name);
       await app.shot('keyboard_$name');
       tester.view.resetViewInsets();

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:sqflite/sqflite.dart';
 
+import 'data/feed.dart';
 import 'data/library.dart';
 import 'data/models.dart';
 import 'data/settings.dart';
@@ -16,7 +17,7 @@ import 'services/device.dart';
 
 /// Everything the pages work with.
 class Boot {
-  const Boot({required this.store, required this.settings, required this.library, required this.sync, required this.version, required this.build});
+  const Boot({required this.store, required this.settings, required this.library, required this.sync, required this.version, required this.build, this.fromPlay = false});
 
   final Store store;
   final Settings settings;
@@ -27,13 +28,22 @@ class Boot {
   final String version;
   final int build;
 
-  static Future<Boot> open() async {
+  /// Google Play installed it, and lets it be renewed from there only.
+  final bool fromPlay;
+
+  /// [afresh]: see [Store.open].
+  static Future<Boot> open({bool afresh = false}) async {
     await trustNewerRoots(rootBundle);
-    final (app, settings, store) = await (PackageInfo.fromPlatform(), Settings.load(), getDatabasesPath().then((folder) => Store.open(factory: databaseFactory, folder: folder))).wait;
-    return ready(store, settings, version: app.version, build: int.tryParse(app.buildNumber) ?? 0);
+    final (app, settings, store) = await (PackageInfo.fromPlatform(), Settings.load(), getDatabasesPath().then((folder) => Store.open(factory: databaseFactory, folder: folder, afresh: afresh))).wait;
+    try {
+      return await ready(store, settings, version: app.version, build: int.tryParse(app.buildNumber) ?? 0, fromPlay: app.installerStore == 'com.android.vending');
+    } on Object {
+      await store.close();
+      rethrow;
+    }
   }
 
-  static Future<Boot> ready(Store store, Settings settings, {AssetBundle? assets, String version = '1.0.0', int build = 1}) async {
+  static Future<Boot> ready(Store store, Settings settings, {AssetBundle? assets, String version = '1.0.0', int build = 1, bool fromPlay = false}) async {
     // This file isn't in the phone's backup, the settings are: without the
     // mark they have come from another phone, or from an earlier installation.
     if (await store.meta('phone') == null) {
@@ -43,9 +53,17 @@ class Boot {
     await plant(store, assets ?? rootBundle, build: build);
     final library = Library(store);
     await library.load();
-    final sync = Sync(store, library);
+    final sync = Sync(
+      store,
+      library,
+      proxy: () async {
+        final proxy = await Device.proxyTo(defaultBases.first);
+        await settings.setProxy(proxy);
+        return proxy;
+      },
+    );
     await sync.load();
-    return Boot(store: store, settings: settings, library: library, sync: sync, version: version, build: build);
+    return Boot(store: store, settings: settings, library: library, sync: sync, version: version, build: build, fromPlay: fromPlay);
   }
 }
 

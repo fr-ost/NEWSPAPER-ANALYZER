@@ -31,13 +31,13 @@ void main() {
   tearDown(phone.unplug);
 
   /// The whole app as main() starts it, with the bundled editions.
-  Future<TestApp> start(WidgetTester tester, {Map<String, Object> settings = const {}, Future<Boot> Function(Boot)? open}) async {
+  Future<TestApp> start(WidgetTester tester, {Map<String, Object> settings = const {}, Future<Boot> Function(Boot boot, bool afresh)? open}) async {
     final app = await TestApp.open(tester, settings: settings);
     tester.view.physicalSize = const Size(720, 1600);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     WidgetsBinding.instance.deferFirstFrame();
-    await tester.pumpWidget(Start(open: () => open == null ? Future.value(app.boot) : open(app.boot)));
+    await tester.pumpWidget(Start(open: ({afresh = false}) => open == null ? Future.value(app.boot) : open(app.boot, afresh)));
     await app.settle();
     return app;
   }
@@ -55,12 +55,82 @@ void main() {
 
   testWidgets('a start that fails says so and can be tried again', (tester) async {
     var full = true;
-    final app = await start(tester, open: (boot) => full ? Future.error(StateError('no space')) : Future.value(boot));
+    final tried = <bool>[];
+    final app = await start(
+      tester,
+      open: (boot, afresh) {
+        tried.add(afresh);
+        return full ? Future.error(StateError('no space')) : Future.value(boot);
+      },
+    );
+    expect(tester.takeException(), isStateError);
+    expect(find.text(S.errStart), findsOneWidget);
+    await app.tap(find.text(S.btnRetry));
     expect(tester.takeException(), isStateError);
     expect(find.text(S.errStart), findsOneWidget);
     full = false;
     await app.tap(find.text(S.btnRetry));
     expect(find.byType(TodayPage), findsOneWidget);
+    // The editions on the phone are given up only after a second failure.
+    expect(tried, [false, false, true, false]);
+  });
+
+  testWidgets('what the editions on the phone hold stops the app: a second attempt does without them', (tester) async {
+    final app = await start(tester, open: (boot, afresh) => afresh ? Future.value(boot) : Future.error(StateError('row too big')));
+    expect(tester.takeException(), isStateError);
+    await app.tap(find.text(S.btnRetry));
+    expect(find.byType(TodayPage), findsOneWidget);
+  });
+
+  testWidgets('an answer is not waited for by the pages behind the quiz; they know of it when they are seen again', (tester) async {
+    final app = await TestApp.open(tester);
+    await app.show(null);
+    for (final t in [...ShellTab.values, ShellTab.today]) {
+      await app.tap(find.bySemanticsLabel(S.a11yTab(t.label)));
+    }
+    final quiz = Quiz.daily(app.library.latest!)!;
+    app.go.edition(app.library.latest!.key);
+    await app.settle();
+    app.go.quiz(quiz.id);
+    await app.settle();
+    await app.settle();
+    final pages = <String>{};
+    debugOnRebuildDirtyWidget = (e, _) {
+      final name = '${e.widget.runtimeType}';
+      if (name.endsWith('Page') || name == 'EditionBody') pages.add(name);
+    };
+    addTearDown(() => debugOnRebuildDirtyWidget = null);
+    await tester.runAsync(() async {
+      for (final q in quiz.questions) {
+        await app.library.answer(quiz, q, q.answer);
+      }
+    });
+    await app.settle();
+    expect(pages.difference({'QuizPage'}), isEmpty);
+    // The page beneath, and the first one beneath that.
+    for (final page in [EditionPage, TodayPage]) {
+      await tester.binding.handlePopRoute();
+      await app.settle();
+      await app.settle();
+      expect(find.byType(page), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text(S.pracDone(2, 2)),
+        300,
+        scrollable: find.descendant(of: find.byType(page), matching: find.byType(Scrollable)).first,
+      );
+    }
+    pages.clear();
+    await app.tap(find.bySemanticsLabel(S.a11yTab(S.tabMe)));
+    expect(pages, contains('MePage'));
+    // Nothing has changed since: then nothing is built again either.
+    app.go.about();
+    await app.settle();
+    await app.settle();
+    pages.clear();
+    await tester.binding.handlePopRoute();
+    await app.settle();
+    expect(pages, isEmpty);
+    debugOnRebuildDirtyWidget = null;
   });
 
   testWidgets('back leads from the other tabs to the first one', (tester) async {

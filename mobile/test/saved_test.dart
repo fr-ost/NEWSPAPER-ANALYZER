@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:bcs_daily_news/core/links.dart';
 import 'package:bcs_daily_news/core/strings.dart';
 import 'package:bcs_daily_news/data/models.dart';
 import 'package:bcs_daily_news/data/store.dart';
@@ -43,9 +44,9 @@ void main() {
   List<String> shown(WidgetTester tester, List<String> of) {
     final here = [
       for (final h in of)
-        if (find.text(h).evaluate().isNotEmpty) h,
+        if (feedText(h).evaluate().isNotEmpty) h,
     ];
-    return here..sort((a, b) => tester.getTopLeft(find.text(a)).dy.compareTo(tester.getTopLeft(find.text(b)).dy));
+    return here..sort((a, b) => tester.getTopLeft(feedText(a)).dy.compareTo(tester.getTopLeft(feedText(b)).dy));
   }
 
   testWidgets('what was kept last stands first, with its day and subject', (tester) async {
@@ -76,7 +77,7 @@ void main() {
     final app = await TestApp.open(tester);
     await app.keepFirst([21]);
     await app.show(const SavedPage());
-    final story = _edition(21).stories.first, row = find.text(story.headline);
+    final story = _edition(21).stories.first, row = feedText(story.headline);
     // Pressed twice before the phone has read the edition.
     final press = tester.widget<InkWell>(find.ancestor(of: row, matching: find.byType(InkWell))).onTap!;
     press();
@@ -106,14 +107,14 @@ void main() {
       await app.library.refresh();
     });
     await app.settle();
-    await app.tap(find.text(story.headline));
+    await app.tap(feedText(story.headline));
     expect(find.byType(ReaderPage), findsNothing);
     expect(find.byType(SavedStoryPage), findsOneWidget);
-    expect(find.text(story.headline), findsOneWidget);
+    expect(feedText(story.headline), findsOneWidget);
     expect(find.text(S.noteOld('২২ ডিসেম্বরের')), findsOneWidget);
-    expect(find.text(story.whatHappened), findsOneWidget);
-    await tester.scrollUntilVisible(find.text(story.sources.first.name), 300);
-    await app.tap(find.text(story.sources.first.name));
+    expect(feedText(story.whatHappened), findsOneWidget);
+    await tester.scrollUntilVisible(find.text(publisherOf(story.sources.first.uri, story.sources.first.name)), 300);
+    await app.tap(find.text(publisherOf(story.sources.first.uri, story.sources.first.name)));
     expect(app.links, [story.sources.first.uri]);
 
     // It comes back after the phone has ended the app.
@@ -129,7 +130,7 @@ void main() {
     await app.tap(find.byTooltip(S.btnUnsave));
     app.navigator.currentState!.pop();
     await app.settle();
-    expect(find.text(story.headline), findsNothing);
+    expect(feedText(story.headline), findsNothing);
   });
 
   testWidgets('and so does one whose edition isn\'t on the phone, without the internet', (tester) async {
@@ -138,7 +139,7 @@ void main() {
     final story = _edition(20).stories.last;
     await app.keepStory(story, edition: '2026-12-20');
     await app.show(const SavedPage());
-    await app.tap(find.text(story.headline));
+    await app.tap(feedText(story.headline));
     expect(find.byType(SavedStoryPage), findsOneWidget);
     expect(find.text(S.errNotOnPhone), findsNothing);
   });
@@ -149,8 +150,8 @@ void main() {
     await app.show(const SavedPage(), size: const Size(360, 1060));
     await app.tap(find.text(S.quizMeta(2)));
     final first = _edition(22).mcqs.first, second = _edition(21).mcqs.first;
-    expect(find.text(first.question), findsOneWidget);
-    expect(find.text(S.quizOptionRight), findsNothing);
+    expect(feedText(first.question), findsOneWidget);
+    expect(seen(S.quizOptionRight), findsNothing);
     expect(find.text(S.quizExplanation), findsNothing);
     expect(tester.widgetList<Bubble>(find.descendant(of: find.byType(QuestionView), matching: find.byType(Bubble))).map((b) => b.mark).toSet(), {Mark.empty});
     // Options can't be chosen here.
@@ -160,21 +161,21 @@ void main() {
 
     await app.tap(find.text(S.meShowAnswer).first);
     await app.shot('saved_answer');
-    expect(find.text(S.quizOptionRight), findsOneWidget);
-    expect(find.text(first.explanation!), findsOneWidget);
+    expect(seen(S.quizOptionRight), findsOneWidget);
+    expect(feedText(first.explanation!), findsOneWidget);
     expect(find.text(S.meShowAnswer), findsOneWidget);
     // It stays: after a look at the stories, and after the phone ended the app.
     await app.tap(find.text(S.counts(2, 0)));
-    expect(find.text(first.question), findsNothing);
+    expect(feedText(first.question), findsNothing);
     await app.tap(find.text(S.quizMeta(2)));
-    expect(find.text(S.quizOptionRight), findsOneWidget);
+    expect(seen(S.quizOptionRight), findsOneWidget);
     await tester.restartAndRestore();
     await app.settle();
-    expect(find.text(first.question), findsOneWidget);
-    expect(find.text(S.quizOptionRight), findsOneWidget);
+    expect(feedText(first.question), findsOneWidget);
+    expect(seen(S.quizOptionRight), findsOneWidget);
     await app.tap(find.text(S.meShowAnswer));
-    expect(find.text(S.quizOptionRight), findsNWidgets(2));
-    expect(find.text(second.explanation!), findsOneWidget);
+    expect(seen(S.quizOptionRight), findsNWidgets(2));
+    expect(feedText(second.explanation!), findsOneWidget);
   });
 
   testWidgets('one that is let go can be taken back to its place', (tester) async {
@@ -205,13 +206,13 @@ void main() {
     // Not to the questions, where the reader wasn't.
     expect(find.text(S.meSavedEmpty), findsOneWidget);
     expect(find.text(S.meSavedStories), findsOneWidget);
-    expect(find.text(_edition(22).mcqs.first.question), findsNothing);
+    expect(feedText(_edition(22).mcqs.first.question), findsNothing);
     await app.tap(find.text(S.quizMeta(1)));
     await app.tap(find.byTooltip(S.btnUnsave));
     expect(find.text(S.meSavedEmpty), findsOneWidget);
     expect(find.text(S.meSavedQuestions), findsNothing);
     await app.tap(find.text(S.btnUndo));
-    expect(find.text(_edition(22).mcqs.first.question), findsOneWidget);
+    expect(feedText(_edition(22).mcqs.first.question), findsOneWidget);
   });
 
   testWidgets('with questions alone it opens at them', (tester) async {

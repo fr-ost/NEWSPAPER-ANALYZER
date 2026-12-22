@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -30,9 +32,6 @@ class App extends StatelessWidget {
   /// the app is a sheet of paper in the middle: longer lines are hard to read.
   static const _widest = 640.0;
 
-  /// What is left of the phone's [insets] inside that [margin].
-  static EdgeInsets _within(EdgeInsets insets, double margin) => insets.copyWith(left: math.max(0, insets.left - margin), right: math.max(0, insets.right - margin));
-
   static final _light = appTheme(Brightness.light);
   static final _dark = appTheme(Brightness.dark);
 
@@ -55,26 +54,30 @@ class App extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         locale: const Locale('bn'),
         supportedLocales: const [Locale('bn'), Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: const [_WordsDelegate(), ...GlobalMaterialLocalizations.delegates],
         theme: _light,
         darkTheme: _dark,
         themeMode: look.$1,
+        // Half-way between the two, words and paper have the same grey.
+        themeAnimationStyle: AnimationStyle.noAnimation,
         builder: (context, page) {
           final media = MediaQuery.of(context);
+          // Nor does it reach under a camera or the phone's buttons at a side.
           final margin = math.max(0.0, (media.size.width - _widest) / 2);
+          final left = math.max(margin, media.padding.left), right = math.max(margin, media.padding.right);
           return AnnotatedRegion<SystemUiOverlayStyle>(
             value: context.phoneBars(),
             child: MediaQuery(
               data: media.copyWith(
-                size: Size(media.size.width - 2 * margin, media.size.height),
-                padding: _within(media.padding, margin),
-                viewPadding: _within(media.viewPadding, margin),
+                size: Size(media.size.width - left - right, media.size.height),
+                padding: media.padding.copyWith(left: 0, right: 0),
+                viewPadding: media.viewPadding.copyWith(left: 0, right: 0),
                 textScaler: ReaderScaler(media.textScaler, look.$2),
               ),
               child: ColoredBox(
                 color: context.palette.tint,
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: margin),
+                  padding: EdgeInsets.only(left: left, right: right),
                   child: page,
                 ),
               ),
@@ -85,6 +88,45 @@ class App extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// What Material's own parts say, in the app's words where TalkBack would
+/// call a sheet "dialogue" and its handle "reject": each sheet has a heading
+/// that says what it is. No page shows a date or a number of Material's.
+class _Words extends MaterialLocalizationBn {
+  _Words()
+    : super(
+        fullYearFormat: _date,
+        compactDateFormat: _date,
+        shortDateFormat: _date,
+        mediumDateFormat: _date,
+        longDateFormat: _date,
+        yearMonthFormat: _date,
+        shortMonthDayFormat: _date,
+        decimalFormat: _number,
+        twoDigitZeroPaddedFormat: _number,
+      );
+
+  static final _date = DateFormat(), _number = NumberFormat();
+
+  @override
+  String get dialogLabel => '';
+
+  @override
+  String get modalBarrierDismissLabel => S.btnClose;
+}
+
+class _WordsDelegate extends LocalizationsDelegate<MaterialLocalizations> {
+  const _WordsDelegate();
+
+  @override
+  bool isSupported(Locale locale) => locale.languageCode == 'bn';
+
+  @override
+  Future<MaterialLocalizations> load(Locale locale) => SynchronousFuture(_Words());
+
+  @override
+  bool shouldReload(_WordsDelegate old) => false;
 }
 
 /// The welcome until the reader has been through it, then the four tabs.

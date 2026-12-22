@@ -16,17 +16,21 @@ import 'paper.dart';
 /// The [options] side by side, each with a small bubble; the row scrolls if
 /// they don't fit. For what a page shows: a subject, a kind of quiz.
 class ChoiceRow<T extends Object> extends StatelessWidget {
-  const ChoiceRow({required this.options, required this.selected, required this.onSelect, super.key});
+  const ChoiceRow({required this.options, required this.selected, required this.onSelect, this.restorationId, super.key});
 
   final List<(T, String)> options;
   final T selected;
   final ValueChanged<T> onSelect;
+
+  /// Keeps the row's place when the phone ends the app.
+  final String? restorationId;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
+      restorationId: restorationId,
       padding: const EdgeInsets.symmetric(horizontal: gutter - 8),
       child: Row(
         children: [
@@ -87,7 +91,7 @@ Future<T?> chooseOne<T extends Object>(BuildContext context, {required String ti
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            BlockHead(title, padding: const EdgeInsets.fromLTRB(gutter, 0, gutter, 8)),
+            BlockHead(title, padding: const EdgeInsets.fromLTRB(gutter, 0, gutter, 8), sheet: true),
             for (final (i, (value, words)) in options.indexed)
               MergeSemantics(
                 child: Semantics(
@@ -131,12 +135,15 @@ Future<void> showTextSize(BuildContext context) => showModalBottomSheet<void>(
   barrierLabel: S.btnClose,
   // The page behind is what the reader wants to look at.
   barrierColor: Colors.transparent,
-  builder: (context) => const SafeArea(child: SingleChildScrollView(child: TextSizeChooser())),
+  builder: (context) => const SafeArea(child: SingleChildScrollView(child: TextSizeChooser(sheet: true))),
 );
 
 /// The sizes on offer as five bubbles, over a line of text in the size chosen.
 class TextSizeChooser extends StatelessWidget {
-  const TextSizeChooser({super.key});
+  const TextSizeChooser({this.sheet = false, super.key});
+
+  /// It is a sheet by itself.
+  final bool sheet;
 
   @override
   Widget build(BuildContext context) {
@@ -150,7 +157,7 @@ class TextSizeChooser extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const BlockHead(S.storyTextSize, padding: EdgeInsets.fromLTRB(gutter, 0, gutter, 4)),
+          BlockHead(S.storyTextSize, padding: const EdgeInsets.fromLTRB(gutter, 0, gutter, 4), sheet: sheet),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             crossAxisAlignment: CrossAxisAlignment.center,

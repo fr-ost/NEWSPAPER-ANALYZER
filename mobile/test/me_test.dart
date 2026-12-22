@@ -27,6 +27,14 @@ DateTime _d(String day) => parseDay(day)!;
 /// The clock in Dhaka: `_dhaka('2026-12-22 07:59')`.
 DateTime _dhaka(String at) => DateTime.parse('${at.replaceFirst(' ', 'T')}:00Z').subtract(dhakaOffset);
 
+/// Whether the arrow can be pressed. One that can't stays where it is, unseen,
+/// so that TalkBack keeps its place.
+bool _leads(WidgetTester tester, Finder arrow) {
+  final button = tester.widget<IconButton>(find.ancestor(of: arrow, matching: find.byType(IconButton)));
+  expect(button.disabledColor, Colors.transparent);
+  return button.onPressed != null;
+}
+
 /// Counts [days] for the reader.
 Future<void> _count(TestApp app, List<String> days) => app.tester.runAsync(() async {
   for (final d in days) {
@@ -253,7 +261,7 @@ void main() {
       await _count(app, ['2026-11-28']);
       await app.show(_page);
       final back = find.byTooltip(S.mePrevMonth), on = find.byTooltip(S.meNextMonth);
-      expect(on, findsNothing);
+      expect(_leads(tester, on), isFalse);
       final middle = tester.getCenter(find.text('ডিসেম্বর ২০২৬')).dx;
       await app.tap(back);
       expect(
@@ -261,14 +269,14 @@ void main() {
         '...........................'
         'xoo',
       );
-      expect(back, findsNothing);
+      expect(_leads(tester, back), isFalse);
       expect(tester.getCenter(find.text('নভেম্বর ২০২৬')).dx, middle);
       await tester.restartAndRestore();
       await app.settle();
       expect(find.text('নভেম্বর ২০২৬'), findsOneWidget);
       await app.tap(on);
       expect(find.text('ডিসেম্বর ২০২৬'), findsOneWidget);
-      expect(on, findsNothing);
+      expect(_leads(tester, on), isFalse);
     });
 
     testWidgets('has nothing to turn to for a reader of this month, whatever the phone\'s clock once said', (tester) async {
@@ -282,8 +290,8 @@ void main() {
         'T'
         '.........',
       );
-      expect(find.byTooltip(S.mePrevMonth), findsNothing);
-      expect(find.byTooltip(S.meNextMonth), findsNothing);
+      expect(_leads(tester, find.byTooltip(S.mePrevMonth)), isFalse);
+      expect(_leads(tester, find.byTooltip(S.meNextMonth)), isFalse);
     });
 
     testWidgets('turns with the year by itself', (tester) async {

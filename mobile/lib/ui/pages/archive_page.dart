@@ -156,11 +156,7 @@ class _ArchivePageState extends State<ArchivePage> with RestorationMixin {
     final found = await _ask(words, subject, again ? _count.value : _step);
     if (!mounted || turn != _turn) return;
     final scroll = PrimaryScrollController.of(context);
-    if (_returning) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _showSubject());
-    } else if (shown == null) {
-      _place.value = scroll.offset;
-    }
+    if (!_returning && shown == null) _place.value = scroll.offset;
     _count.value = math.max(_step, found.hits.length);
     setState(() {
       _found = found;
@@ -222,7 +218,7 @@ class _ArchivePageState extends State<ArchivePage> with RestorationMixin {
   /// The row comes to a subject that is tapped by itself, but not to one
   /// chosen in another way.
   void _showSubject() {
-    if (!_subjectsRow.hasClients) return;
+    if (!_subjectsRow.hasClients || !_subjectsRow.position.hasContentDimensions) return;
     final i = subjects.indexWhere((s) => s.id == _subject.value) + 1;
     _subjectsRow.jumpTo(_subjectsRow.position.maxScrollExtent * i / subjects.length);
   }
@@ -277,6 +273,7 @@ class _ArchivePageState extends State<ArchivePage> with RestorationMixin {
             controller: _subjectsRow,
             scrollDirection: Axis.horizontal,
             child: ChoiceRow(
+              restorationId: 'archive subjects',
               options: [('', S.archAll), for (final s in subjects) (s.id, s.name)],
               selected: _subject.value,
               onSelect: (id) {
@@ -442,9 +439,13 @@ class _SearchField extends StatelessWidget {
             fillColor: p.sheet,
             constraints: const BoxConstraints(minHeight: 48),
             contentPadding: const EdgeInsets.symmetric(vertical: 10),
-            hintText: S.archHint,
-            hintMaxLines: 1,
-            hintStyle: style.copyWith(color: p.ink3),
+            hint: Text(
+              largeText(context) ? S.archHintShort : S.archHint,
+              semanticsLabel: S.archHint,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: style.copyWith(color: p.ink3),
+            ),
             prefixIcon: Icon(Icons.search, size: 22, color: p.ink3),
             suffixIcon: text.text.isEmpty ? null : IconButton(onPressed: onClear, icon: const Icon(Icons.close, size: 20), tooltip: S.archClear),
             enabledBorder: outline(p.line, 1),

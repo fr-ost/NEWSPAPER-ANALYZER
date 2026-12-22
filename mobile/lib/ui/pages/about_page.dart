@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -24,14 +23,6 @@ import '../widgets/story.dart';
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
 
-  Future<void> _share(BuildContext context) async {
-    try {
-      await shareApp(context.read<Sync>().info);
-    } on PlatformException {
-      if (context.mounted) say(context, S.errShare);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final p = context.palette, go = Go.of(context);
@@ -50,9 +41,10 @@ class AboutPage extends StatelessWidget {
         padding: EdgeInsets.only(top: 10, bottom: pageEnd(context)),
         children: [
           const Masthead(),
-          inside(
-            top: 14,
-            Column(
+          Said(
+            padding: const EdgeInsets.fromLTRB(gutter, 14, gutter, 0),
+            whole: false,
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Semantics(
@@ -88,7 +80,7 @@ class AboutPage extends StatelessWidget {
           row(S.meDeveloper, Icons.arrow_forward, go.developer, note: Developer.name),
           row(S.setChannel, Icons.open_in_new, () => unawaited(openLink(context, channelUrl, ownApp: true)), note: channelHandle),
           row(S.setBot, Icons.open_in_new, () => unawaited(openLink(context, botUrl, ownApp: true)), note: botHandle),
-          row(S.setShareApp, Icons.share_outlined, () => unawaited(_share(context))),
+          row(S.setShareApp, Icons.share_outlined, () => unawaited(sharing(context, shareApp(context.read<Sync>().info)))),
         ],
       ),
     );

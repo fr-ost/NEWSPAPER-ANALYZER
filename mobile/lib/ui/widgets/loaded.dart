@@ -18,22 +18,34 @@ import 'paper.dart';
 /// Shows what [load] finds. Meanwhile, and when it finds nothing, there is a
 /// line in the [frame], which keeps the page's way back.
 class Loaded<T extends Object> extends StatefulWidget {
-  const Loaded({required this.load, required this.builder, this.peek, this.renew = true, this.missing = _notHere, this.frame = barePage, super.key});
+  const Loaded({required this.load, required this.builder, this.peek, this.version = _any, this.missing = _notHere, this.frame = barePage, super.key});
 
   /// What is at hand without waiting.
   final T? Function(Library library)? peek;
   final Future<T?> Function(Library library, Sync sync) load;
   final Widget Function(BuildContext context, T value) builder;
 
-  /// Look again when an edition has come or changed. What is shown stays
+  /// It is looked for again whenever this says something else: without a word
+  /// from the page, once any edition has come or changed. What is shown stays
   /// until there is something newer.
-  final bool renew;
+  final Object? Function(Library library) version;
 
   /// What to say when there is nothing.
   final String Function(BuildContext context) missing;
   final Widget Function(BuildContext context, Widget body) frame;
 
-  static String _notHere(BuildContext context) => context.read<Sync>().full ? S.errSpace : S.errNotOnPhone;
+  static Object? _any(Library library) => library.revision;
+
+  /// A [version] for what never changes while it is shown.
+  static Object? once(Library _) => null;
+
+  static String _notHere(BuildContext context) => switch (context.read<Sync>()) {
+    Sync(full: true) => S.errSpace,
+    Sync(fetched: SyncReport(clockWrong: true)) => S.errClock,
+    Sync(fetched: SyncReport(needsUpdate: true)) => S.errSchema,
+    Sync(fetched: SyncReport(answered: true)) => S.errServer,
+    _ => S.errNotOnPhone,
+  };
 
   @override
   State<Loaded<T>> createState() => _LoadedState<T>();
@@ -44,8 +56,8 @@ Widget barePage(BuildContext context, Widget body) => Scaffold(appBar: const Top
 
 class _LoadedState<T extends Object> extends State<Loaded<T>> {
   T? _value;
-  bool _failed = false;
-  int? _revision;
+  bool _asked = false, _failed = false;
+  Object? _version;
   int _turn = 0;
 
   Future<void> _load() async {
@@ -65,9 +77,10 @@ class _LoadedState<T extends Object> extends State<Loaded<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final revision = context.select((Library l) => l.revision);
-    if (_revision == null || (widget.renew && revision != _revision)) {
-      _revision = revision;
+    final version = context.select((Library l) => widget.version(l));
+    if (!_asked || version != _version) {
+      _asked = true;
+      _version = version;
       final ready = widget.peek?.call(context.read<Library>());
       if (ready != null) {
         _turn++;
@@ -83,13 +96,17 @@ class _LoadedState<T extends Object> extends State<Loaded<T>> {
       context,
       _failed
           ? SingleChildScrollView(
-              child: EmptyNote(
-                title: widget.missing(context),
-                action: S.btnRetry,
-                onAction: () {
-                  setState(() => _failed = false);
-                  unawaited(_load());
-                },
+              // TalkBack stands on the button that brought the reader here.
+              child: Semantics(
+                liveRegion: true,
+                child: EmptyNote(
+                  title: widget.missing(context),
+                  action: S.btnRetry,
+                  onAction: () {
+                    setState(() => _failed = false);
+                    unawaited(_load());
+                  },
+                ),
               ),
             )
           : const Waiting(),
@@ -108,6 +125,7 @@ class EditionLoaded extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Loaded<Edition>(
     key: ValueKey(edition),
+    version: (library) => library.versionOf(edition),
     peek: (library) => library.peek(edition),
     load: (library, sync) async => await library.edition(edition) ?? await sync.fetch(edition),
     builder: builder,
@@ -129,7 +147,7 @@ class QuizLoaded extends StatelessWidget {
     final name = quizName(quiz);
     return Loaded<Quiz>(
       key: ValueKey(quiz),
-      renew: false,
+      version: Loaded.once,
       load: (library, sync) async {
         if (name != null && name.$1 != QuizKind.monthly && await library.edition(name.$2) == null) await sync.fetch(name.$2);
         return library.quiz(quiz);
@@ -174,7 +192,7 @@ class _WaitingState extends State<Waiting> {
   Widget build(BuildContext context) => _shown
       ? const Align(
           alignment: Alignment.topCenter,
-          child: LinearProgressIndicator(minHeight: 3, semanticsLabel: S.todaySyncing),
+          child: LinearProgressIndicator(minHeight: 3, semanticsLabel: S.waiting),
         )
       : const SizedBox.shrink();
 }

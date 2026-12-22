@@ -82,17 +82,11 @@ class _MonthPageState extends State<MonthPage> with RestorationMixin {
       if (!e.stored && e.key.startsWith('${widget.month}-')) e.key,
   ];
 
-  /// Gets them, one after the other. One may be gone from the feed; when two
-  /// don't come, it is left to the reader to try again.
+  /// Gets them for as long as the page is open. If some don't come, it is left
+  /// to the reader to try again.
   Future<void> _fetch() async {
-    final sync = context.read<Sync>();
-    var failures = 0;
-    for (final key in _missing(context.read<Library>())) {
-      if (await sync.fetch(key) == null) failures++;
-      if (!mounted) return;
-      if (failures > 1) break;
-    }
-    setState(() => _fetching = false);
+    await context.read<Sync>().fetchAll(_missing(context.read<Library>()), wanted: () => mounted);
+    if (mounted) setState(() => _fetching = false);
   }
 
   void _retry() {
@@ -239,7 +233,7 @@ class _Story extends StatelessWidget {
                         children: [
                           Text(bnDayMonth(story.date), style: Type.meta.copyWith(color: p.ink3)),
                           const SizedBox(height: 2),
-                          Text(story.headline, style: Type.headlineSmall.copyWith(color: p.ink)),
+                          Text(setHeadline(context, story.headline), style: Type.headlineSmall.copyWith(color: p.ink)),
                         ],
                       ),
                     ),
@@ -250,7 +244,7 @@ class _Story extends StatelessWidget {
               ),
             ),
           ),
-          Padding(padding: const EdgeInsets.fromLTRB(gutter, 0, gutter, 6), child: FactList(story.facts)),
+          Said(padding: const EdgeInsets.fromLTRB(gutter, 0, gutter, 6), whole: false, child: FactList(story.facts)),
         ],
       ),
     );

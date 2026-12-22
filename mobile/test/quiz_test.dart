@@ -72,6 +72,9 @@ extension on Map<String, Object?> {
   Map<String, Object?> asking(String question) => {...this, 'question': question};
 }
 
+/// The arrow back to the question before.
+final _previous = find.widgetWithIcon(OutlinedButton, Icons.chevron_left);
+
 /// An option that is wrong.
 int wrong(Mcq q) => (q.answer + 1) % q.options.length;
 
@@ -136,7 +139,7 @@ void main() {
       await app.open(daily);
       expect(find.text(S.quizToday), findsOneWidget);
       expect(find.text('১/২'), findsOneWidget);
-      expect(find.text(q[0].question), findsOneWidget);
+      expect(feedText(q[0].question), findsOneWidget);
       expect(find.text(S.quizHint), findsOneWidget);
       expect(find.text(S.quizBlank), findsOneWidget);
       expect(find.text(S.quizNext), findsNothing);
@@ -144,7 +147,7 @@ void main() {
 
       await app.tap(find.text(q[0].options[q[0].answer]));
       expect(app.library.answers(daily), {q[0].id: q[0].answer});
-      expect(find.text(S.quizOptionRight), findsOneWidget);
+      expect(seen(S.quizOptionRight), findsOneWidget);
       expect(find.text(S.quizOptionWrong), findsNothing);
       expect(find.text(S.quizExplanation), findsOneWidget);
       expect(find.text(S.quizBlank), findsNothing);
@@ -157,12 +160,12 @@ void main() {
       expect(tester.takeAnnouncements().single.message, S.quizProgress(2, 2));
       expect(find.text('২/২'), findsOneWidget);
       expect(find.text(S.quizHint), findsOneWidget);
-      expect(find.text(S.quizOptionRight), findsNothing);
+      expect(seen(S.quizOptionRight), findsNothing);
       expect(app.settings.quizKnown, isFalse);
 
       await app.tap(find.text(q[1].options[wrong(q[1])]));
       expect(app.settings.quizKnown, isTrue);
-      expect(find.text(S.quizOptionRight), findsOneWidget);
+      expect(seen(S.quizOptionRight), findsOneWidget);
       expect(find.text(S.quizOptionWrong), findsOneWidget);
       expect(find.text(S.quizNext), findsNothing);
       await app.tap(find.text(S.quizResult));
@@ -221,7 +224,7 @@ void main() {
       await tester.tap(find.text(q.options[q.answer]));
       await tester.pump();
       expect(marks(tester)[q.answer], Mark.filled);
-      expect(find.text(S.quizOptionRight), findsOneWidget);
+      expect(seen(S.quizOptionRight), findsOneWidget);
       expect(find.text(S.quizNext), findsOneWidget);
       await app.settle();
     });
@@ -274,7 +277,7 @@ void main() {
       final q = app.today.questions[0];
       await app.show(const Scaffold());
       app.go.quiz(daily);
-      for (var i = 0; i < 100 && find.text(q.question).evaluate().isEmpty; i++) {
+      for (var i = 0; i < 100 && feedText(q.question).evaluate().isEmpty; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
         await tester.pump(const Duration(milliseconds: 20));
       }
@@ -332,7 +335,7 @@ void main() {
       }
       // Leafing on is as fast as the finger.
       await app.dab(find.text(S.quizNext));
-      await app.dab(find.byTooltip(S.quizPrev));
+      await app.dab(_previous);
       await app.dab(find.text(S.quizNext));
       expect(find.text('২/২'), findsOneWidget);
     });
@@ -354,7 +357,7 @@ void main() {
       expect(find.text(S.quizLeft), findsOneWidget);
       app.go.quiz(daily);
       await app.settle();
-      expect(find.text(q[1].question), findsOneWidget);
+      expect(feedText(q[1].question), findsOneWidget);
       expect(find.text('২/২'), findsOneWidget);
     });
 
@@ -372,7 +375,7 @@ void main() {
       expect(find.text('১/৪'), findsOneWidget);
       await app.open(weekly, question: q[3].id);
       expect(find.text(S.quizExplanation), findsOneWidget);
-      expect(find.byTooltip(S.quizPrev), findsNothing);
+      expect(_previous, findsNothing);
       await app.tap(find.text(S.quizNext));
       expect(find.text('১/৪'), findsOneWidget);
       await app.open(weekly, question: 'gone');
@@ -390,7 +393,7 @@ void main() {
       expect(find.text(S.quizLeft), findsNothing);
       await app.open(daily, question: quiz.questions[1].id);
       expect(find.text('২/২'), findsOneWidget);
-      expect(find.byTooltip(S.quizPrev), findsOneWidget);
+      expect(_previous, findsOneWidget);
       await app.back();
       expect(find.text('under'), findsOneWidget);
     });
@@ -502,7 +505,7 @@ void main() {
       await app.replaceSecond();
       await app.settle();
       await app.tap(find.text(q[1].options[q[1].answer]));
-      expect(find.text(S.quizOptionRight), findsOneWidget);
+      expect(seen(S.quizOptionRight), findsOneWidget);
       await app.tap(find.text(S.quizResult));
       expect(find.text(S.resAll), findsOneWidget);
       expect(find.text(S.resChanged), findsNothing);
@@ -531,7 +534,7 @@ void main() {
       await app.settle();
       expect(app.library.latest!.key, '2026-12-22');
       expect(find.text('১/২'), findsOneWidget);
-      expect(find.text(q.question), findsOneWidget);
+      expect(feedText(q.question), findsOneWidget);
     });
   });
 
@@ -655,12 +658,12 @@ void main() {
       expect(find.text('৩/৪'), findsOneWidget);
       expect(find.text(S.quizOptionWrong), findsOneWidget);
       expect(find.text(S.quizBlank), findsNothing);
-      await app.tap(find.byTooltip(S.quizPrev));
+      await app.tap(_previous);
       expect(find.text('২/৪'), findsOneWidget);
       expect(find.text(S.quizWasBlank), findsOneWidget);
-      await app.tap(find.byTooltip(S.quizPrev));
+      await app.tap(_previous);
       expect(find.text('১/৪'), findsOneWidget);
-      await app.tap(find.byTooltip(S.quizPrev));
+      await app.tap(_previous);
       expect(find.text('১/৪'), findsOneWidget, reason: 'there is none before it');
       for (final n in ['২/৪', '৩/৪', '৪/৪']) {
         await app.tap(find.text(S.quizNext));
@@ -711,7 +714,7 @@ void main() {
       expect(find.bySemanticsLabel(RegExp('^প্রশ্ন ২: ${S.quizOpen}')), findsOneWidget);
       await app.shot('result_changed');
       await app.tap(find.bySemanticsLabel(RegExp('^প্রশ্ন ২:')));
-      expect(find.text('একটি সংশোধিত প্রশ্ন?'), findsOneWidget);
+      expect(feedText('একটি সংশোধিত প্রশ্ন?'), findsOneWidget);
       expect(marks(tester), [Mark.empty, Mark.empty, Mark.empty, Mark.right]);
       expect(find.text(S.quizWasBlank), findsNothing);
       expect(find.text(S.quizOptionWrong), findsNothing);
@@ -726,7 +729,7 @@ void main() {
     final quiz = await app.quiz(weekly), q = quiz.questions.first;
     final story = await tester.runAsync(() => app.library.findStory(q.storyId!));
     await app.open(weekly);
-    expect(find.text(S.todayWeekly), findsOneWidget);
+    expect(find.text(S.weeklyQuiz), findsOneWidget);
     expect(find.textContaining('খবর থেকে'), findsOneWidget);
     await app.shot('week_open');
     await app.give(quiz, [for (final q in quiz.questions) q.answer]);
@@ -803,7 +806,7 @@ void main() {
       await app.shot('month_sheet');
       await tester.tapAt(const Offset(180, 400));
       await app.settle();
-      expect(find.byTooltip(S.quizPrev), findsOneWidget);
+      expect(_previous, findsOneWidget);
       expect(find.textContaining('খবর থেকে'), findsOneWidget);
       await app.shot('month_look');
       await app.back();

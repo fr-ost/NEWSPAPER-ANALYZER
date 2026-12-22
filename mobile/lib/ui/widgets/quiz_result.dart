@@ -19,9 +19,15 @@ Score scoreOf(Library library, Quiz quiz) {
 
 /// A finished quiz: the mark, the marked sheet, and what to do with them.
 class ResultView extends StatelessWidget {
-  const ResultView({required this.quiz, required this.onQuestion, required this.onRetake, super.key});
+  const ResultView({required this.quiz, required this.onQuestion, required this.onRetake, this.head, this.tries = 0, super.key});
 
   final Quiz quiz;
+
+  /// On the mark, for a page that leads TalkBack there.
+  final GlobalKey? head;
+
+  /// How often the reader has begun again: another result opens at its top.
+  final int tries;
 
   /// Opens a question of the sheet, solved.
   final ValueChanged<int> onQuestion;
@@ -40,16 +46,17 @@ class ResultView extends StatelessWidget {
     final answers = library.answers(quiz.id), first = library.result(quiz.id);
     final score = scoreOf(library, quiz);
     final changed = quiz.questions.any((q) => !answers.containsKey(q.id));
-    final retaken = first != null && (first.right != score.right || first.wrong != score.wrong);
+    final retaken = first != null && library.isRetaken(quiz) && (first.right != score.right || first.wrong != score.wrong);
     final small = Type.meta.copyWith(color: p.ink3);
     return CustomScrollView(
-      key: const PageStorageKey('result'),
-      restorationId: 'result',
+      key: PageStorageKey('result $tries'),
+      restorationId: 'result $tries',
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(gutter, 24, gutter, 20),
             child: MergeSemantics(
+              key: head,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

@@ -5,6 +5,9 @@ import android.app.ActivityManager
 import android.app.UiModeManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -20,6 +23,10 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.net.InetSocketAddress
+import java.net.Proxy
+import java.net.ProxySelector
+import java.net.URI
 import java.util.concurrent.Executors
 
 /** Lets a PDF reader open a finished PDF from the cache, and nothing else. */
@@ -38,11 +45,70 @@ class MainActivity : FlutterActivity() {
     private var saving: File? = null
     private var savingResult: MethodChannel.Result? = null
 
-    // A phone short of memory may end the app while the reader picks a folder.
-    // The file is then written all the same when they come back.
+    private var system: MethodChannel? = null
+
+    /**
+     * Tells the app of every connection the phone finds while it is open, and
+     * once more when that one proves to lead to the internet: a Wi-Fi may want
+     * to be logged in to first.
+     */
+    private val connections = object : ConnectivityManager.NetworkCallback() {
+        private var proven: Network? = null
+
+        override fun onAvailable(network: Network) = online()
+
+        override fun onCapabilitiesChanged(network: Network, can: NetworkCapabilities) {
+            if (!can.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) {
+                if (proven == network) proven = null
+            } else if (proven != network) {
+                proven = network
+                online()
+            }
+        }
+
+        private fun online() {
+            main.post { system?.invokeMethod("online", null) }
+        }
+    }
+    private var listening = false
+
+    // A phone short of memory may end the app while the reader is elsewhere, and
+    // starts it again as it was first started. If that was by a tap on a notice,
+    // the tap has been answered: they come back to where they were.
+    // The same while they pick a folder: the file is then still written.
     override fun onCreate(savedInstanceState: Bundle?) {
+        if (savedInstanceState != null) {
+            intent = Intent(this, javaClass).setAction(Intent.ACTION_MAIN)
+        } else if (isSecond()) {
+            // Leaving comes first, or the notice would be given to this one.
+            finish()
+            if (intent.action != Intent.ACTION_MAIN) startActivity(Intent(intent).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        }
         super.onCreate(savedInstanceState)
         savedInstanceState?.getString(SAVING)?.let { saving = pdf(it) }
+    }
+
+    /**
+     * Whether the app lies open below, under a news report. Once a notice has
+     * started it, Android takes a tap on its icon for a start of another kind,
+     * and would put a second copy on top of the report. The reader wants the
+     * report back, and what a notice says is for the first one.
+     */
+    private fun isSecond(): Boolean = !isTaskRoot && runCatching {
+        getSystemService(ActivityManager::class.java).appTasks.any { it.taskInfo?.persistentId == taskId }
+    }.getOrDefault(false)
+
+    override fun onStart() {
+        super.onStart()
+        // Android refuses it to an app that asks too often, and some versions
+        // now and then for no reason. The app then looks when it is opened.
+        listening = runCatching { getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(connections) }.isSuccess
+    }
+
+    override fun onStop() {
+        if (listening) runCatching { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(connections) }
+        listening = false
+        super.onStop()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -60,10 +126,13 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "bcs/system").setMethodCallHandler { call, result ->
+        val system = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "bcs/system")
+        this.system = system
+        system.setMethodCallHandler { call, result ->
             when (call.method) {
                 "appSettings" -> result.success(start(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))))
                 "batterySettings" -> result.success(battery())
+                "proxy" -> result.success(proxy(call.arguments as String))
                 "theme" -> {
                     theme(call.arguments)
                     result.success(null)
@@ -81,6 +150,14 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    // Some networks, such as those of university halls, let nothing out but
+    // through a proxy the reader has entered in the phone's settings.
+    private fun proxy(address: String): String? = ProxySelector.getDefault()
+        ?.select(URI(address))
+        ?.firstOrNull { it.type() == Proxy.Type.HTTP }
+        ?.let { it.address() as? InetSocketAddress }
+        ?.let { "${it.hostString}:${it.port}" }
+
     // The launch screen is Android's. From version 12 on it can be told to be
     // as dark or light as the app, not as the phone.
     private fun theme(name: Any?) {
@@ -92,6 +169,11 @@ class MainActivity : FlutterActivity() {
                 else -> UiModeManager.MODE_NIGHT_AUTO
             },
         )
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        system = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     override fun onDestroy() {

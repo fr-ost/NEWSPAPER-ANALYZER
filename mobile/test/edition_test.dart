@@ -70,6 +70,7 @@ void main() {
     await app.settle();
     expect(find.byType(EditionPage), findsOneWidget);
     expect(find.descendant(of: find.byType(TopBar), matching: find.text(S.appLine)), findsOneWidget);
+    expect(find.bySemanticsLabel('${S.appLine}, ১৮ ডিসেম্বর ২০২৬'), findsOneWidget);
     expect(find.text('১৮'), findsOneWidget);
     await app.tap(find.byTooltip('ফিরে যান'));
     expect(find.byType(EditionPage), findsNothing);
@@ -102,7 +103,7 @@ void main() {
       await app.settle();
     }
 
-    await app.tap(find.text(e.stories[3].headline));
+    await app.tap(feedText(e.stories[3].headline));
     final reader = tester.widget<ReaderPage>(find.byType(ReaderPage));
     expect((reader.edition, reader.story), (e.key, e.stories[3].id));
     await back();
@@ -180,7 +181,7 @@ void main() {
     app.host.down = false;
     await app.tap(find.text(S.btnRetry));
     expect(find.text(S.errNotOnPhone), findsNothing);
-    expect(find.text(seedHeadline(22)), findsOneWidget);
+    expect(feedText(seedHeadline(22)), findsOneWidget);
     expect(app.host.asked, ['editions/2026-12-22.json']);
   });
 
@@ -193,11 +194,11 @@ void main() {
     stories.first['headline'] = 'সংশোধিত শিরোনাম';
     stories.first['what_happened'] = '';
     await app.put(editionLike(18, {'stories': stories, 'mcqs': <Object>[]}));
-    expect(find.text('সংশোধিত শিরোনাম'), findsOneWidget);
+    expect(feedText('সংশোধিত শিরোনাম'), findsOneWidget);
     // Nothing but the padding is left between the lead and the next story.
-    final next = tester.getRect(find.text(stories[1]['headline'] as String));
-    expect(next.top - tester.getRect(find.text('সংশোধিত শিরোনাম')).bottom, lessThan(56));
-    expect(find.text(seedHeadline(18)), findsNothing);
+    final next = tester.getRect(feedText(stories[1]['headline'] as String));
+    expect(next.top - tester.getRect(feedText('সংশোধিত শিরোনাম')).bottom, lessThan(56));
+    expect(feedText(seedHeadline(18)), findsNothing);
     await toEnd(app);
     expect(find.text(S.quizNone), findsOneWidget);
   });
@@ -229,6 +230,7 @@ void main() {
         final date = DateTime.utc(2026, 1, 28).add(Duration(days: i * 11));
         final e = Edition.fromJson({
           ...seedEditions[0],
+          'key': isoDay(date),
           'date': isoDay(date),
           'stories': [for (var n = 0; n <= i % 30; n++) stories[n % stories.length]],
           if (i.isEven) 'mcqs': <Object>[],
@@ -309,7 +311,7 @@ void main() {
       expect(app.buttons(), containsAll([S.a11yUnread(1), S.endStart, S.todayWeekly, S.todayPdf, S.btnShare]));
       await app.press(find.text(S.todayPdf));
       expect(app.buttons(), containsAllInOrder([S.pdfOpen, S.pdfSave, S.btnShare]));
-      expect(find.bySemanticsLabel(S.btnClose), findsOneWidget, reason: 'the page behind, which closes the sheet');
+      expect(find.bySemanticsLabel(S.btnClose), findsNWidgets(2), reason: 'the handle, and the page behind');
       semantics.dispose();
     });
 

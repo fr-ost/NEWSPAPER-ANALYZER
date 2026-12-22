@@ -1,11 +1,15 @@
 import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:bcs_daily_news/core/search_text.dart';
 import 'package:bcs_daily_news/data/library.dart';
 import 'package:bcs_daily_news/data/models.dart';
 import 'package:bcs_daily_news/data/store.dart';
+import 'package:bcs_daily_news/data/sync.dart';
 import 'package:bcs_daily_news/domain/quiz.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'support/data.dart';
 
@@ -43,6 +47,26 @@ void main() {
     expect(await store.hashOf(j['key']! as String), fileHash(utf8.encode(jsonEncode(changed))));
   });
 
+  test('begun afresh, the editions are gone and what the reader did is there', () async {
+    final folder = await Directory.systemTemp.createTemp('afresh');
+    addTearDown(() => folder.delete(recursive: true));
+    Future<Store> open({bool afresh = false}) => Store.open(factory: databaseFactoryFfiNoIsolate, folder: folder.path, afresh: afresh);
+    var phone = await open();
+    await fill(phone);
+    final library = Library(phone, clock: () => DateTime.utc(2026, 12, 22, 3));
+    await library.load();
+    final quiz = Quiz.daily(library.latest!)!;
+    await library.answer(quiz, quiz.questions.first, 1);
+    await phone.close();
+    phone = await open(afresh: true);
+    addTearDown(phone.close);
+    expect(await phone.stored(), isEmpty);
+    await fill(phone);
+    final again = Library(phone, clock: () => DateTime.utc(2026, 12, 22, 3));
+    await again.load();
+    expect(again.isOpen(quiz) || again.isDone(quiz), isTrue);
+  });
+
   group('search', () {
     setUp(() => fill(store));
 
@@ -76,17 +100,22 @@ void main() {
   });
 
   group('library', () {
+    late Directory folder;
     late Library library;
     late Edition edition;
     var now = DateTime(2026, 12, 22, 9);
 
     setUp(() async {
       now = DateTime(2026, 12, 22, 9);
+      await store.close();
+      folder = await Directory.systemTemp.createTemp('library');
+      store = await Store.open(factory: databaseFactoryFfiNoIsolate, folder: folder.path, shared: false);
       await fill(store);
       library = Library(store, clock: () => now);
       await library.load();
       edition = library.latest!;
     });
+    tearDown(() => folder.delete(recursive: true));
 
     Future<Library> reopened() async {
       final l = Library(store, clock: () => now);
@@ -127,9 +156,150 @@ void main() {
         await library.answer(quiz, x, x.answer);
       }
       expect(library.result(quiz.id)!.wrong, 1);
-      final scores = await library.subjectScores();
+      final scores = library.scores;
       expect(scores.fold(0, (n, s) => n + s.wrong), 1);
       expect(scores.fold(0, (n, s) => n + s.right), quiz.questions.length - 1);
+    });
+
+    /// The newest edition again with other contents, as text.
+    String corrected(void Function(Map<String, Object?> e) change) {
+      final e = (jsonDecode(seedTexts.first) as Map).cast<String, Object?>();
+      change(e);
+      return jsonEncode(e);
+    }
+
+    Future<void> comes(Library l, String text) async {
+      await store.putEdition(Edition.fromJson(jsonDecode(text)), text);
+      await l.refresh();
+    }
+
+    Future<void> file(String name, String sql, [List<Object?>? args]) async {
+      final db = await databaseFactoryFfiNoIsolate.openDatabase('${folder.path}/$name', options: OpenDatabaseOptions(singleInstance: false));
+      await db.execute(sql, args);
+      await db.close();
+    }
+
+    test('a full phone: an answer that can\'t be kept says so, and leaves nothing half done', () async {
+      await file(Store.userFile, "CREATE TRIGGER full BEFORE INSERT ON results BEGIN SELECT RAISE(ABORT, 'database or disk is full'); END");
+      final quiz = Quiz.daily(edition)!, last = quiz.questions.last;
+      for (final q in quiz.questions) {
+        await (q == last ? expectLater(library.answer(quiz, q, q.answer), throwsA(isA<DatabaseException>())) : library.answer(quiz, q, q.answer));
+      }
+      // It stands as long as the app does.
+      expect(library.result(quiz.id)!.right, quiz.questions.length);
+      // Then the last question is open again: no answer without its result.
+      final again = await reopened();
+      expect((again.isDone(quiz), again.isOpen(quiz), again.answers(quiz.id).containsKey(last.id), again.streak.doneToday), (false, true, false, false));
+      await file(Store.userFile, 'DROP TRIGGER full');
+      await again.answer(quiz, last, last.answer);
+      expect((await reopened()).result(quiz.id)!.right, quiz.questions.length);
+    });
+
+    test('a full phone: what can\'t be saved isn\'t shown as saved', () async {
+      await file(Store.userFile, "CREATE TRIGGER full BEFORE INSERT ON saved BEGIN SELECT RAISE(ABORT, 'database or disk is full'); END");
+      final s = edition.stories.first;
+      await expectLater(library.toggleSaved(kind: Saved.story, id: s.id, edition: edition.key, body: s.raw), throwsA(isA<DatabaseException>()));
+      expect(library.isSaved(Saved.story, s.id), isFalse);
+    });
+
+    test('an edition whose text is damaged is as one that isn\'t here', () async {
+      await file(Store.contentFile, "UPDATE editions SET body = ? WHERE key = '2026-12-22'", [Uint8List(4000)]);
+      final l = await reopened();
+      expect(l.latest!.key, '2026-12-21');
+      expect(l.info('2026-12-22')!.stored, isFalse);
+      expect(await store.stored(), isNot(contains('2026-12-22')));
+      await file(Store.contentFile, "UPDATE editions SET body = ? WHERE key = '2026-12-10'", [Uint8List(4000)]);
+      expect((await store.month('2026-12')).map((e) => e.key), allOf(isNot(contains('2026-12-10')), contains('2026-12-09')));
+      expect(await store.stored(), isNot(contains('2026-12-10')));
+      // The feed gives them again.
+      final host = FakeHost('raw.example')..publish(seedTexts, '2026-12-22T02:00:40Z');
+      final r = await FeedSync(store, clientOf([host]), clock: () => DateTime.utc(2026, 12, 22, 3)).run(pulled: true);
+      expect(r.fresh, ['2026-12-22', '2026-12-10']);
+    });
+
+    test('a quiz is done when the only open question is taken out', () async {
+      final quiz = Quiz.daily(edition)!;
+      for (final q in quiz.questions.take(quiz.questions.length - 1)) {
+        await library.answer(quiz, q, q.answer);
+      }
+      expect(library.isDone(quiz), isFalse);
+      now = DateTime(2026, 12, 23, 9);
+      await comes(library, corrected((e) => (e['mcqs']! as List).removeLast()));
+      expect(library.result(quiz.id)!.right, quiz.questions.length - 1);
+      // The day is the one on which it was answered.
+      expect(library.days, {'2026-12-22'});
+      final again = await reopened();
+      expect(again.result(quiz.id)!.right, quiz.questions.length - 1);
+      expect(again.days, {'2026-12-22'});
+    });
+
+    test('a corrected answer key marks the first try again, not a later one', () async {
+      final quiz = Quiz.daily(edition)!, q = quiz.questions.first, right = (q.answer + 1) % 4;
+      final other = corrected((e) => ((e['mcqs']! as List).first as Map)['answer'] = right);
+      for (final x in quiz.questions) {
+        await library.answer(quiz, x, x == q ? right : x.answer);
+      }
+      expect(library.result(quiz.id)!.wrong, 1);
+      await comes(library, other);
+      expect((library.result(quiz.id)!.right, library.result(quiz.id)!.wrong), (quiz.questions.length, 0));
+      expect(library.isRetaken(quiz), isFalse);
+      expect((await reopened()).result(quiz.id)!.wrong, 0);
+      // Back to the old key, after a second try that has the old answer.
+      now = now.add(const Duration(minutes: 5));
+      await library.retake(quiz);
+      for (final x in quiz.questions) {
+        await library.answer(quiz, x, x.answer);
+      }
+      expect((library.isRetaken(quiz), (await reopened()).isRetaken(quiz)), (true, true));
+      await comes(library, seedTexts.first);
+      expect(library.result(quiz.id)!.wrong, 0, reason: 'that sheet is gone; its result stays as it was');
+    });
+
+    test('the key is corrected while the quiz is open: what is right now counts', () async {
+      final quiz = Quiz.daily(edition)!, q = quiz.questions.first, right = (q.answer + 1) % 4;
+      await comes(library, corrected((e) => ((e['mcqs']! as List).first as Map)['answer'] = right));
+      expect(library.corrected(quiz).questions.first.answer, right);
+      await library.answer(quiz, q, right);
+      expect(library.scores.single.right, 1);
+    });
+
+    test('a correction reaches what the reader has saved', () async {
+      final s = edition.stories.first, q = edition.mcqs.first;
+      await library.toggleSaved(kind: Saved.story, id: s.id, edition: edition.key, body: s.raw);
+      await library.toggleSaved(kind: Saved.question, id: q.id, edition: edition.key, body: q.raw);
+      await comes(
+        library,
+        corrected((e) {
+          ((e['stories']! as List).first as Map)['headline'] = 'ঠিক করা শিরোনাম';
+          ((e['mcqs']! as List).first as Map)['explanation'] = 'ঠিক করা ব্যাখ্যা';
+        }),
+      );
+      for (final l in [library, await reopened()]) {
+        expect(Story.parse(l.saved.firstWhere((x) => x.kind == Saved.story).body)!.headline, 'ঠিক করা শিরোনাম');
+        expect(Mcq.parse(l.saved.firstWhere((x) => x.kind == Saved.question).body)!.explanation, 'ঠিক করা ব্যাখ্যা');
+      }
+    });
+
+    test('a day with nothing but an extra edition shows that', () async {
+      final extra = corrected(
+        (e) => e
+          ..['key'] = '2026-12-23-m1'
+          ..['date'] = '2026-12-23'
+          ..['kind'] = 'extra',
+      );
+      await comes(library, extra);
+      expect(library.latest!.key, '2026-12-23-m1');
+      expect(library.extras(library.latest!), isEmpty);
+      await comes(
+        library,
+        corrected(
+          (e) => e
+            ..['key'] = '2026-12-23'
+            ..['date'] = '2026-12-23',
+        ),
+      );
+      expect(library.latest!.key, '2026-12-23');
+      expect(library.extras(library.latest!).single.key, '2026-12-23-m1');
     });
 
     test('reading counts the day only when the edition has no quiz', () async {

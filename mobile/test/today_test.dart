@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:bcs_daily_news/app.dart';
 import 'package:bcs_daily_news/core/bn.dart';
+import 'package:bcs_daily_news/core/links.dart';
 import 'package:bcs_daily_news/core/strings.dart';
 import 'package:bcs_daily_news/domain/quiz.dart';
 import 'package:bcs_daily_news/services/outside.dart' as outside;
@@ -72,11 +73,11 @@ void main() {
     final app = await TestApp.open(tester);
     Iterable<Rect> headlines() => [
       for (final s in app.library.latest!.stories)
-        if (find.text(s.headline).evaluate().isNotEmpty) tester.getRect(find.text(s.headline)),
+        if (feedText(s.headline).evaluate().isNotEmpty) tester.getRect(feedText(s.headline)),
     ];
     await app.show(null);
     // The lead shows how it begins, in three lines.
-    final excerpt = tester.renderObject<RenderParagraph>(find.textContaining(app.library.latest!.stories.first.whatHappened.substring(0, 20)));
+    final excerpt = tester.renderObject<RenderParagraph>(feedText(app.library.latest!.stories.first.whatHappened.substring(0, 20), part: true));
     expect(excerpt.didExceedMaxLines, isTrue);
     expect(excerpt.size.height, closeTo(3 * 26, 3));
     final bar = tester.getRect(find.byIcon(Icons.newspaper)).top - 12;
@@ -146,8 +147,8 @@ void main() {
     final e = app.library.latest!;
     await app.show(null);
     for (final s in [e.stories.first, e.stories[2]]) {
-      await tester.tap(find.text(s.headline));
-      await tester.tap(find.text(s.headline), warnIfMissed: false);
+      await tester.tap(feedText(s.headline));
+      await tester.tap(feedText(s.headline), warnIfMissed: false);
       await app.settle();
       final open = tester.widget<ReaderPage>(find.byType(ReaderPage, skipOffstage: false));
       expect((open.edition, open.story), (e.key, s.id));
@@ -161,7 +162,7 @@ void main() {
     final app = await TestApp.open(tester);
     final e = app.library.latest!;
     await app.show(null);
-    Color? ink(int i) => tester.widget<Text>(find.text(e.stories[i].headline)).style!.color;
+    Color? ink(int i) => tester.widget<Text>(feedText(e.stories[i].headline)).style!.color;
     expect([ink(0), ink(1)], [Palette.light.ink, Palette.light.ink]);
     await tester.runAsync(() => app.library.markRead(e, e.stories[0]));
     await app.settle();
@@ -210,12 +211,12 @@ void main() {
     // Another try begins with an empty sheet; the first result stays.
     await tester.runAsync(() => app.library.retake(quiz));
     await app.settle();
-    expect(find.text(S.pracDone(1, 2)), findsOneWidget);
+    expect(find.text(S.resFirstWas(2, 1)), findsOneWidget);
     expect(find.text('+১'), findsNothing);
     // Left half-way, it opens where it stopped, and the button says so.
     await tester.runAsync(() => app.library.answer(quiz, quiz.questions[0], blank));
     await app.settle();
-    expect(find.text(S.pracDone(1, 2)), findsOneWidget);
+    expect(find.text(S.resFirstWas(2, 1)), findsOneWidget);
     expect(find.text(S.resReview), findsNothing);
     await opens(find.text(S.quizResume), null);
     await tester.runAsync(() => app.library.answer(quiz, quiz.questions[1], blank));
@@ -420,7 +421,7 @@ void main() {
       app.host.down = false;
       app.serve();
       await app.press(find.text(S.btnRetry));
-      expect(find.text(app.library.latest!.stories.first.headline), findsOneWidget);
+      expect(feedText(app.library.latest!.stories.first.headline), findsOneWidget);
       expect(app.library.latest!.key, '2026-12-22');
       expect(find.byType(StatusBand), findsNothing);
     });
@@ -500,6 +501,26 @@ void main() {
       expect(find.text(S.updTitle), findsOneWidget);
       await app.press(find.text(S.btnUpdate));
       expect(app.links.single, Uri.parse(updatePage));
+    });
+
+    testWidgets('a copy from Google Play is renewed from there only', (tester) async {
+      final app = await TestApp.open(tester, fromPlay: true);
+      Object info(String url, {int min = 1}) => {
+        'android': {'latest_code': 2, 'min_code': min, 'url': url},
+      };
+      // A new version may be in the channel before Google has let it through.
+      app.serve(app: info('https://t.me/BCSDailyNews/57'));
+      await app.sync();
+      await app.show(null);
+      expect(find.text(S.updTitle), findsNothing);
+      app.serve(app: info('$playPage'));
+      await app.sync();
+      expect(find.text(S.updTitle), findsOneWidget);
+      app.serve(app: info('https://t.me/BCSDailyNews/57', min: 2));
+      await app.sync();
+      expect(find.text(S.updMust), findsOneWidget);
+      await app.press(find.text(S.btnUpdate));
+      expect(app.links, [playPage]);
     });
 
     testWidgets('a word from the owner, until it is over or closed', (tester) async {
@@ -688,9 +709,19 @@ void main() {
       await pull(app);
       await tester.pump(const Duration(seconds: 4));
       await app.settle();
-      expect(find.text(app.library.latest!.stories.first.headline), findsOneWidget);
+      expect(feedText(app.library.latest!.stories.first.headline), findsOneWidget);
       expect(app.library.latest!.key, '2026-12-22');
       expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('where a provider blocks the first address: only a missing edition is spoken of', (tester) async {
+      for (final without in [0, 1]) {
+        final app = await TestApp.open(tester, without: without, before: FakeHost('blocked.example')..down = true);
+        app.serve(without: without);
+        await app.show(null);
+        await pull(app);
+        expect(find.text(without == 0 ? S.todayNothingNew : S.errServer), findsOneWidget);
+      }
     });
 
     testWidgets('older editions that came are nothing new here', (tester) async {
@@ -734,7 +765,7 @@ void main() {
       await app.settle();
     }
     expect(find.text(S.todayEmpty), findsNothing);
-    expect(find.text(app.library.latest!.stories.first.headline), findsOneWidget);
+    expect(feedText(app.library.latest!.stories.first.headline), findsOneWidget);
   });
 
   group('while the page is open', () {
@@ -744,11 +775,11 @@ void main() {
       await app.sync();
       await app.show(null);
       final old = app.library.latest!;
-      expect(find.text(old.stories.first.headline), findsOneWidget);
+      expect(feedText(old.stories.first.headline), findsOneWidget);
       app.serve();
       await app.sync();
-      expect(find.text(old.stories.first.headline), findsNothing);
-      expect(find.text(app.library.latest!.stories.first.headline), findsOneWidget);
+      expect(feedText(old.stories.first.headline), findsNothing);
+      expect(feedText(app.library.latest!.stories.first.headline), findsOneWidget);
       expect(find.text('২২'), findsWidgets);
       expect(find.byType(StatusBand), findsNothing);
     });
@@ -758,7 +789,7 @@ void main() {
       app.notices.isAllowed = false;
       await app.show(null);
       // Six stories: the bands are far above by the fourth.
-      final headline = find.text(app.library.latest!.stories[3].headline);
+      final headline = feedText(app.library.latest!.stories[3].headline);
       await tester.drag(page, const Offset(0, -420));
       await app.settle();
       final place = tester.getRect(headline);

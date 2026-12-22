@@ -22,13 +22,21 @@ import json
 import re
 from datetime import date
 from pathlib import Path
-from urllib.parse import SplitResult, parse_qs, urlsplit
+from urllib.parse import SplitResult, urlsplit
 
 SCHEMA = 1
 MAX_BASES = 3
 APP_ID = "net.shahriarahmed.bcsdailynews"
 OWN_DOMAIN = "shahriarahmed.net"
 OWN_TELEGRAM = ("BCSDailyNews", "BCSNWZ_bot", "igfrostt")
+PLAY_PAGE = f"https://play.google.com/store/apps/details?id={APP_ID}"
+_TO_V1 = r"/(?:[A-Za-z0-9._~-]+/)*v1/"
+# Only the branch main: GitHub and jsDelivr also give out what strangers have
+# put into a pull request, under the owner's name.
+_FOLDERS = {
+    "raw.githubusercontent.com": re.compile(r"/fr-ost/[A-Za-z0-9._-]+/main" + _TO_V1),
+    "cdn.jsdelivr.net": re.compile(r"/gh/fr-ost/[A-Za-z0-9._-]+@main" + _TO_V1),
+}
 _RELEASES = re.compile(r"/fr-ost/[A-Za-z0-9._-]+/releases(?:/.*)?")
 _POST = re.compile(r"/BCSDailyNews/\d{1,9}")
 _NAME = re.compile(r"\d{1,4}(?:\.\d{1,4}){1,3}")
@@ -37,8 +45,8 @@ _NOTICE_ID = re.compile(r"[A-Za-z0-9._-]{1,40}")
 
 def _https(value: object) -> SplitResult | None:
     """The parts of a plain https address: no port, user, control character
-    or space."""
-    if not isinstance(value, str) or not value.isascii() or len(value) > 300 or re.search(r"[\s\x00-\x20\x7f\\<>\"]", value):
+    or space, and no way back up."""
+    if not isinstance(value, str) or not value.isascii() or len(value) > 300 or re.search(r"[\s\x00-\x20\x7f\\<>\"]|(?:\.|%2e){2}", value, re.I):
         return None
     try:
         parts = urlsplit(value)
@@ -52,26 +60,32 @@ def _own_host(host: str | None) -> bool:
     return host == OWN_DOMAIN or (host or "").endswith("." + OWN_DOMAIN)
 
 
+def _bare(value: object) -> SplitResult | None:
+    """The same with nothing after the path."""
+    parts = _https(value)
+    return parts if parts and "?" not in value and "#" not in value else None
+
+
 def feed_base(value: object) -> str | None:
     """A mirror's address: the folder of the owner's that holds index.json,
     so it ends in /v1/."""
-    parts = _https(value)
-    if not parts or parts.query or parts.fragment or value[-1:] != "/" or ".." in parts.path or "//" in parts.path or not parts.path.endswith("/v1/"):
+    parts = _bare(value)
+    if not parts:
         return None
-    own = {"raw.githubusercontent.com": parts.path.startswith("/fr-ost/"), "cdn.jsdelivr.net": parts.path.startswith("/gh/fr-ost/")}
-    return value if own.get(parts.hostname or "", _own_host(parts.hostname)) else None
+    folder = _FOLDERS.get(parts.hostname or "", re.compile(_TO_V1) if _own_host(parts.hostname) else None)
+    return value if folder and folder.fullmatch(parts.path) else None
 
 
 def update_page(value: object) -> str | None:
     """Where a newer version of the app may be offered: its page on Google
     Play, a post in the owner's Telegram channel, the owner's releases on
-    GitHub."""
-    parts = _https(value)
-    if not parts:
-        return None
-    play = parts.hostname == "play.google.com" and parts.path == "/store/apps/details" and parse_qs(parts.query).get("id") == [APP_ID]
-    others = {"t.me": _POST, "github.com": _RELEASES}.get(parts.hostname or "")
-    return value if play or (others and others.fullmatch(parts.path)) else None
+    GitHub. Nothing may follow the address: of two ids Google Play takes the
+    first, and ``?comment=`` opens a stranger's words under a post."""
+    if value == PLAY_PAGE:
+        return PLAY_PAGE
+    parts = _bare(value)
+    pages = {"t.me": _POST, "github.com": _RELEASES}.get(parts.hostname or "") if parts else None
+    return value if pages and pages.fullmatch(parts.path) else None
 
 
 def own_page(value: object) -> str | None:
@@ -79,7 +93,7 @@ def own_page(value: object) -> str | None:
     parts = _https(value)
     if not parts:
         return None
-    telegram = parts.hostname == "t.me" and parts.path.split("/")[1:2] and parts.path.split("/")[1] in OWN_TELEGRAM
+    telegram = _bare(value) and parts.hostname == "t.me" and parts.path.split("/")[1:2] and parts.path.split("/")[1] in OWN_TELEGRAM
     return value if update_page(value) or _own_host(parts.hostname) or telegram else None
 
 
@@ -118,7 +132,7 @@ def checked(raw: object, today: date) -> tuple[dict, list[str]]:
         if latest and least and least <= latest and name and _NAME.fullmatch(name) and url:
             out["android"] = {"latest_code": latest, "latest_name": name, "min_code": least, "url": url}
         else:
-            warnings.append("android: needs latest_code >= min_code >= 1, latest_name like 1.2.0 and the url of the app's page on Google Play, of a post in the Telegram channel or of the releases on GitHub")
+            warnings.append("android: needs latest_code >= min_code >= 1, latest_name like 1.2.0 and the url of the app's page on Google Play, of a post in the Telegram channel or of the releases on GitHub, with nothing after it")
     if raw.get("notice") is not None:
         n = raw["notice"] if isinstance(raw["notice"], dict) else {}
         try:

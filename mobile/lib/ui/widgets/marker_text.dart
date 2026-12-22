@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/figures.dart';
 import '../theme.dart';
-import 'paper.dart' show largeText;
+import 'paper.dart' show largeText, setText;
 
 /// Text with a highlighter stroke behind its figures, or behind [spans]. The
 /// strokes are drawn under an ordinary [Text], so selecting, copying and
@@ -27,7 +27,14 @@ class MarkerText extends StatelessWidget {
     final bold = MediaQuery.boldTextOf(context) ? FontWeight.bold : null;
     final effective = DefaultTextStyle.of(context).style.merge(style ?? Type.body).copyWith(color: style?.color ?? p.ink, fontWeight: bold);
     final marked = spans ?? figureSpans(text);
-    final shown = spans == null && !largeText(context) ? unbroken(text, marked) : text;
+    final shown = spans == null
+        ? largeText(context)
+              ? text
+              : unbroken(text, marked)
+        // The words of a search stand where they were found.
+        : marked.isEmpty
+        ? setText(context, text)
+        : text;
     final child = Text(shown, style: effective, maxLines: maxLines, overflow: maxLines == null ? null : TextOverflow.ellipsis);
     if (marked.isEmpty) return child;
     return CustomPaint(

@@ -20,6 +20,15 @@ final publishers = [
   ('ScienceDaily', Uri.parse('https://www.sciencedaily.com/')),
 ];
 
+/// Whose page [link] is, in the publisher's own words. The feed calls some by
+/// a part of the paper, as in 'UN News — All'.
+String publisherOf(Uri link, String name) {
+  for (final (known, home) in publishers) {
+    if (link.host == home.host && link.path.startsWith(home.path)) return known;
+  }
+  return name.split(' — ').first;
+}
+
 const channelHandle = '@BCSDailyNews';
 const botHandle = '@BCSNWZ_bot';
 
@@ -29,22 +38,21 @@ const appId = 'net.shahriarahmed.bcsdailynews';
 /// The owner's domain or one below it.
 bool isOwnHost(String host) => host == 'shahriarahmed.net' || host.endsWith('.shahriarahmed.net');
 
+/// The app's page on Google Play.
+final playPage = Uri.parse('https://play.google.com/store/apps/details?id=$appId');
+
 /// A page that a newer version of the app may be offered on. The feed's
 /// settings are not signed, so whoever could change them must not be able to
-/// send readers to an app of their own.
-bool isUpdatePage(Uri u) =>
-    _isPlain(u) &&
-    switch (u.host) {
-      'play.google.com' => u.path == '/store/apps/details' && u.queryParameters['id'] == appId,
-      't.me' => _post.hasMatch(u.path),
-      'github.com' => _releases.hasMatch(u.path),
-      _ => false,
-    };
+/// send readers to an app of their own. Nothing may follow the address: of two
+/// ids Google Play takes the first, and `?comment=` opens a stranger's words
+/// under a post.
+bool isUpdatePage(Uri u) => u == playPage || (_isBare(u) && ((u.host == 't.me' && _post.hasMatch(u.path)) || (u.host == 'github.com' && _releases.hasMatch(u.path))));
 
 /// A page of the owner's, which the feed's settings may name.
-bool isOwnPage(Uri u) => isUpdatePage(u) || (_isPlain(u) && (isOwnHost(u.host) || (u.host == 't.me' && _ownTelegram.contains(u.pathSegments.firstOrNull))));
+bool isOwnPage(Uri u) => isUpdatePage(u) || (_isPlain(u) && isOwnHost(u.host)) || (_isBare(u) && u.host == 't.me' && _ownTelegram.contains(u.pathSegments.firstOrNull));
 
 bool _isPlain(Uri u) => u.isScheme('https') && !u.hasPort && u.userInfo.isEmpty;
+bool _isBare(Uri u) => _isPlain(u) && !u.hasQuery && !u.hasFragment;
 final _post = RegExp(r'^/BCSDailyNews/\d{1,9}$');
 final _releases = RegExp(r'^/fr-ost/[A-Za-z0-9._-]+/releases(/|$)');
 const _ownTelegram = {'BCSDailyNews', 'BCSNWZ_bot', 'igfrostt'};

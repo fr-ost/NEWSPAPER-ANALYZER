@@ -26,8 +26,10 @@ String streakZero(Library library) => library.latest?.mcqs.isEmpty ?? false ? S.
 
 Future<void> showStreakRule(BuildContext context) => showDialog<void>(
   context: context,
+  barrierLabel: S.btnClose,
   builder: (context) => AlertDialog(
     scrollable: true,
+    semanticLabel: S.streakHowTitle,
     title: const Text(S.streakHowTitle),
     content: const Text(S.streakHow),
     actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text(S.btnOk))],

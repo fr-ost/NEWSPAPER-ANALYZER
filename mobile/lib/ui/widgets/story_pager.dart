@@ -17,6 +17,7 @@ import '../../domain/quiz.dart';
 import '../theme.dart';
 import 'bubble.dart';
 import 'paper.dart';
+import 'quiz_state.dart';
 
 /// A dot for each story, filled once it is read. The one on the screen is a
 /// larger ring with its number, which moves along while the pages turn. All
@@ -153,7 +154,7 @@ Future<void> showStories(BuildContext context, {required Edition edition, requir
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              BlockHead(bnDate(edition.date), note: S.counts(edition.stories.length, edition.mcqs.length), padding: const EdgeInsets.fromLTRB(gutter, 0, gutter, 8)),
+              BlockHead(bnDate(edition.date), note: S.counts(edition.stories.length, edition.mcqs.length), padding: const EdgeInsets.fromLTRB(gutter, 0, gutter, 8), sheet: true),
               for (final (i, s) in edition.stories.indexed)
                 _Entry(
                   key: s.id == at ? here : null,
@@ -168,7 +169,7 @@ Future<void> showStories(BuildContext context, {required Edition edition, requir
                     Navigator.pop(context);
                     onStory(s.id);
                   },
-                  child: Text(s.headline, style: Type.headlineSmall.copyWith(color: library.isRead(edition.key, s.id) && s.id != at ? p.ink2 : p.ink)),
+                  child: Text(setHeadline(context, s.headline), style: Type.headlineSmall.copyWith(color: library.isRead(edition.key, s.id) && s.id != at ? p.ink2 : p.ink)),
                 ),
               if (quiz != null)
                 _Entry(
@@ -180,7 +181,7 @@ Future<void> showStories(BuildContext context, {required Edition edition, requir
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(edition.date == library.date ? S.quizToday : quiz.title, style: Type.headlineSmall.copyWith(color: p.ink)),
+                      Text(quizTitle(library, quiz), style: Type.headlineSmall.copyWith(color: p.ink)),
                       Text(result == null ? S.quizMeta(quiz.questions.length) : S.pracDone(result.right, result.total), style: Type.meta.copyWith(color: p.ink3)),
                     ],
                   ),
@@ -193,7 +194,8 @@ Future<void> showStories(BuildContext context, {required Edition edition, requir
   );
 }
 
-/// A row of the sheet, on a pale ground when it is where the reader is.
+/// A row of the sheet, on a pale ground and with a bar of ink at its edge when
+/// it is where the reader is.
 class _Entry extends StatelessWidget {
   const _Entry({required this.bubble, required this.child, required this.onTap, this.here = false, super.key});
 
@@ -212,6 +214,11 @@ class _Entry extends StatelessWidget {
         color: here ? context.palette.tint : null,
         border: Border(top: BorderSide(color: context.palette.rule)),
       ),
+      foregroundDecoration: here
+          ? BoxDecoration(
+              border: Border(left: BorderSide(color: context.palette.ink, width: 3)),
+            )
+          : null,
       child: BubbleRow(
         bubble: bubble,
         onTap: onTap,

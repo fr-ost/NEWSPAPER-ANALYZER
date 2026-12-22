@@ -25,7 +25,7 @@ abstract final class S {
   static const btnRetry = 'আবার চেষ্টা করুন';
   static const btnShare = 'শেয়ার করুন';
   static const btnSave = 'সংরক্ষণ করুন';
-  static const btnUnsave = 'সংরক্ষণ থেকে সরান';
+  static const btnUnsave = 'সংরক্ষিত তালিকা থেকে সরান';
   static const btnUndo = 'ফিরিয়ে আনুন';
   static const btnUpdate = 'আপডেট করুন';
   static const btnTurnOn = 'চালু করুন';
@@ -33,7 +33,7 @@ abstract final class S {
 
   // Short messages
   static const toastSaved = 'সংরক্ষণ করা হয়েছে';
-  static const toastUnsaved = 'সংরক্ষণ থেকে সরানো হয়েছে';
+  static const toastUnsaved = 'সংরক্ষিত তালিকা থেকে সরানো হয়েছে';
   static const toastCopied = 'কপি হয়েছে';
 
   // Today
@@ -50,9 +50,10 @@ abstract final class S {
   static String todayOffline(String when) => 'ইন্টারনেট নেই · সর্বশেষ হালনাগাদ $when';
   static const todayOfflineNew = 'ইন্টারনেট নেই। সংযোগ পেলে নতুন সংখ্যা আসবে।';
   static const todaySyncing = 'নতুন সংখ্যা খোঁজা হচ্ছে…';
+  static const waiting = 'আনা হচ্ছে…';
   static const todayNothingNew = 'এখন নতুন কিছু নেই।';
   static const todaySmall = 'এই সংখ্যা ছোট। বিসিএসে কাজে লাগার মতো খবর কম পাওয়া গেছে।';
-  static const todayPartial = 'এই সংখ্যা আংশিক। কারিগরি কারণে সব খবর তৈরি করা যায়নি।';
+  static const todayPartial = 'এই সংখ্যা আংশিক। কারিগরি কারণে সব খবর দেওয়া যায়নি।';
   static const todayExtra = 'অতিরিক্ত আপডেট';
   static const todayWeekly = 'সাপ্তাহিক রিভিশন';
   static const todayPdf = 'পিডিএফ';
@@ -92,14 +93,14 @@ abstract final class S {
   static const secQuestion = 'সম্ভাব্য লিখিত প্রশ্ন';
   static const secPoints = 'লিখিত উত্তরের পয়েন্ট';
   static const secBackground = 'পটভূমি';
-  static const secClaims = 'উদ্ধৃত দাবি';
+  static const secClaims = 'বক্তাদের দাবি';
   static const secWhy = 'বিসিএসে কেন গুরুত্বপূর্ণ';
   static const secSources = 'সূত্র';
   static const secOfficial = 'সংশ্লিষ্ট দপ্তরের ওয়েবসাইট';
 
   // Where a part comes from
   static const noteReport = 'প্রতিবেদন থেকে';
-  static const noteClaims = 'বক্তার নিজের কথা, যাচাই করা তথ্য নয়';
+  static const noteClaims = 'কথার সারমর্ম, হুবহু উদ্ধৃতি বা যাচাই করা তথ্য নয়';
   static const noteAi = 'এআই বিশ্লেষণ';
   static const noteGk = 'প্রতিবেদনে নেই, এআইয়ের দেওয়া। পরীক্ষার আগে বইয়ের সঙ্গে মিলিয়ে নিন।';
 
@@ -116,15 +117,16 @@ abstract final class S {
   static String endSomeLeft(int k) => '${_n(k)}টি খবর এখনো পড়া হয়নি';
   static String endBody(int q) => 'এবার ${_n(q)}টি প্রশ্নের উত্তর দিন।';
   static const endStart = 'অনুশীলনী শুরু করুন';
-  static const endDone = 'এই সংখ্যার অনুশীলনীও শেষ হয়েছে।';
+  static const endDone = 'এই সংখ্যার অনুশীলনী শেষ হয়েছে।';
   static const endNoQuiz = 'এই সংখ্যায় প্রশ্ন নেই। আজকের বৃত্ত ভরাট হয়েছে।';
 
   // The quiz
   static const quizToday = 'আজকের অনুশীলনী';
   static String quizOfDate(String dayMonthOf) => '$dayMonthOf অনুশীলনী';
+  static String quizOfExtra(String dayMonthOf) => '$dayMonthOf অতিরিক্ত অনুশীলনী';
   static String quizMeta(int q) => '${_n(q)}টি প্রশ্ন';
   static const quizNoneHere = 'এই সংখ্যায় প্রশ্ন নেই।';
-  static const quizNone = 'এই সংখ্যায় প্রশ্ন নেই। একটি খবর পড়লেই আজকের বৃত্ত ভরাট হবে।';
+  static const quizNone = 'এই সংখ্যায় প্রশ্ন নেই। একটি খবর পড়লেই দিনের বৃত্ত ভরাট হবে।';
   static const quizResume = 'বাকিটা শেষ করুন';
   static String quizProgress(int i, int n) => 'প্রশ্ন ${_n(i)}/${_n(n)}';
   static const quizHint = 'একবার বৃত্ত ভরাট করলে উত্তর আর বদলানো যায় না। নিশ্চিত না হলে ফাঁকা রাখুন।';
@@ -145,7 +147,7 @@ abstract final class S {
   static const quizOptionWrong = 'ভুল';
   static const quizOpenStory = 'খবরটি দেখুন';
   static const quizMade = 'প্রশ্ন ও ব্যাখ্যা এআই দিয়ে তৈরি; এগুলো বিপিএসসির প্রশ্ন নয়।';
-  static const quizLeft = 'উত্তরগুলো রাখা আছে। পরে এখান থেকেই শুরু করতে পারবেন।';
+  static const quizLeft = 'আপনার উত্তর রাখা আছে। পরে যেখানে থেমেছেন, সেখান থেকেই শুরু করতে পারবেন।';
   static String quizAskedOn(String dayMonthOf) => '$dayMonthOf খবর থেকে';
 
   // The result
@@ -195,13 +197,13 @@ abstract final class S {
   // The week's revision
   static String weeklyMeta(int i, int q, int m) => '${_n(i)}টি খবর · ${_n(q)}টি প্রশ্ন · প্রায় ${_n(m)} মিনিট';
   static const weeklyRead = 'রিভিশন পড়ুন';
-  static const weeklyQuiz = 'রিভিশনের অনুশীলনী';
+  static const weeklyQuiz = 'সাপ্তাহিক অনুশীলনী';
   static String weeklyDays(int d) => '${_n(d)} দিন খবরে ছিল';
   static const weeklyEmpty = 'প্রতি শুক্রবার সপ্তাহের রিভিশন এখানে আসবে।';
 
   // The month's revision
   static const monthlyRevision = 'মাসিক রিভিশন';
-  static String monthlyTitle(String monthYear) => '$monthlyRevision · $monthYear';
+  static String monthlyQuizOf(String monthYear) => 'মাসিক অনুশীলনী · $monthYear';
   static String monthlyFactsMeta(int s, int f) => '${_n(s)}টি খবরের ${_n(f)}টি তথ্য';
   static const monthlyQuiz = 'মাসের সব প্রশ্ন';
   static const monthlyQuizWait = 'মাস শেষ হলে সব প্রশ্ন এখানে একসঙ্গে পাবেন।';
@@ -211,6 +213,7 @@ abstract final class S {
 
   // Archive
   static const archHint = 'খবর, নাম বা তথ্য লিখে খুঁজুন';
+  static const archHintShort = 'লিখে খুঁজুন';
   static const archClear = 'লেখা মুছুন';
   static const archAll = 'সব বিষয়';
   static String archOnPhone(int n) => 'ফোনে ${_n(n)}টি সংখ্যা আছে, ইন্টারনেট ছাড়াই পড়া যাবে';
@@ -229,7 +232,7 @@ abstract final class S {
 
   // The reader's own page
   static String meQuizzes(int n) => '${_n(n)}টি অনুশীলনী শেষ';
-  static String meRight(int a, int r) => '${_n(a)}টি প্রশ্নের ${_n(r)}টি সঠিক';
+  static String meRight(int a, int r) => '${_n(a)}টি প্রশ্নের মধ্যে ${_n(r)}টির উত্তর সঠিক';
   static const mePrevMonth = 'আগের মাস';
   static const meNextMonth = 'পরের মাস';
   static const meBySubject = 'বিষয় অনুযায়ী';
@@ -257,7 +260,10 @@ abstract final class S {
   static const setEveningTimes = ['সন্ধ্যা ৭টা', 'রাত ৮টা', 'রাত ৯টা', 'রাত ১০টা', 'রাত ১১টা'];
   static const setBlocked = 'ফোনের সেটিংসে এই অ্যাপের নোটিফিকেশন বন্ধ আছে।';
   static const setBlockedOne = 'ফোনের সেটিংসে এই নোটিফিকেশনটি বন্ধ আছে।';
-  static const setDailyWhen = 'সাধারণত সকাল ৮টা থেকে ৯টার মধ্যে আসে। ফোন ব্যাটারি বাঁচাতে গেলে আরও দেরি হতে পারে।';
+
+  /// Abroad the clock on the wall says something else.
+  static String dhakaTime(String time, {required bool abroad}) => abroad ? 'বাংলাদেশ সময় $time' : time;
+  static String setDailyWhen({required bool abroad}) => 'সাধারণত ${dhakaTime('সকাল ৮টা থেকে ৯টার', abroad: abroad)} মধ্যে আসে। ফোন ব্যাটারি বাঁচাতে গেলে আরও দেরি হতে পারে।';
   static const setNotifHelp = 'নোটিফিকেশন আসছে না?';
   static const setStorage = 'স্টোরেজ';
   static String setStorageMeta(int n, String mb) => 'ফোনে ${_n(n)}টি সংখ্যা · $mb এমবি';
@@ -272,12 +278,16 @@ abstract final class S {
 
   // When no notification comes
   static const help1 = 'এই অ্যাপের নোটিফিকেশন চালু আছে কি না দেখুন।';
-  static const help2 = 'ব্যাটারি সেটিংসে অ্যাপটিকে Unrestricted বা No restrictions করে দিন। ব্যাটারি বাঁচাতে গিয়ে ফোন অনেক সময় নোটিফিকেশন আটকে দেয়।';
+  static const help2 = 'ব্যাটারি সেটিংসে অ্যাপটিকে Unrestricted বা No restrictions করে দিন। $_help2Why';
+
+  /// Up to Android 11 that page lists all apps.
+  static const help2Old = 'ব্যাটারি সেটিংসের পাতায় All apps বেছে অ্যাপটি খুঁজে নিন, তারপর Don’t optimize করে দিন। $_help2Why';
+  static const _help2Why = 'ব্যাটারি বাঁচাতে গিয়ে ফোন অনেক সময় নোটিফিকেশন আটকে দেয়।';
   static const helpXiaomi = 'অ্যাপটির Autostart চালু করুন।';
   static const helpOppo = 'অ্যাপটির Allow auto-launch ও Allow background activity চালু করুন।';
   static const helpTecno = 'Phone Master-এর Auto-start management-এ অ্যাপটি চালু করুন।';
   static const helpSamsung = 'Background usage limits থেকে অ্যাপটি Never sleeping apps-এ রাখুন।';
-  static const helpAlarm = 'ঠিক ৮টা ৫ মিনিটে পেতে সময়মতো অ্যালার্মের অনুমতি দিন।';
+  static const helpAlarm = 'নোটিফিকেশন ঠিক ৮টা ৫ মিনিটে পেতে ‘অ্যালার্ম ও রিমাইন্ডার’-এর অনুমতি দিন।';
   static const helpStopped = 'Force stop করলে বা সাম্প্রতিক অ্যাপের তালিকা থেকে মুছে দিলে কিছু ফোনে অ্যাপ আবার না খোলা পর্যন্ত নোটিফিকেশন আসে না।';
   static const helpBtn = 'ফোনের সেটিংস খুলুন';
   static const helpNote = 'নোটিফিকেশন না এলেও অ্যাপ খুললেই নতুন সংখ্যা পাবেন।';
@@ -303,7 +313,7 @@ abstract final class S {
   static String notifTitle(String dayMonth) => 'বিসিএস দৈনিক ব্রিফিং · $dayMonth';
   static String notifBody(String headline, int n, int q, {required bool weekly}) => '$headline · ${[S.counts(n, q), if (weekly) 'সঙ্গে সাপ্তাহিক রিভিশন'].join(', ')}';
   static const notifEveningTitle = 'আজকের অনুশীলনী বাকি আছে';
-  static const notifEveningBody = 'কয়েকটি প্রশ্ন, দু-এক মিনিটেই হয়ে যাবে।';
+  static const notifEveningBody = 'দু-এক মিনিটেই শেষ করা যাবে।';
 
   // When something fails
   static const errNetwork = 'ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না।';
@@ -317,6 +327,8 @@ abstract final class S {
   static const errPdfSave = 'পিডিএফ ফোনে রাখা যায়নি।';
   static const errShare = 'শেয়ার করা যায়নি।';
   static const errSpace = 'ফোনে জায়গা কম। নতুন সংখ্যা রাখা যাচ্ছে না।';
+  static const errSpaceAnswers = 'ফোনে জায়গা কম। আপনার উত্তর রাখা যাচ্ছে না।';
+  static const errSpaceSave = 'ফোনে জায়গা কম। সংরক্ষণ করা যায়নি।';
   static const errStart = 'অ্যাপটি খোলা যাচ্ছে না। ফোনে জায়গা আছে কি না দেখে আবার চেষ্টা করুন।';
   static const errPart = 'এই অংশটি দেখানো যাচ্ছে না।';
   static const errSettings = 'ফোনের সেটিংস খোলা যায়নি।';

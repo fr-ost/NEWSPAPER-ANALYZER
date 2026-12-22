@@ -3,9 +3,13 @@ library;
 
 import 'dart:math' as math;
 
+import '../../core/bn.dart';
 import '../../core/strings.dart';
 import '../../data/library.dart';
 import '../../domain/quiz.dart';
+
+/// Its name. The quiz of the date it is has one of its own.
+String quizTitle(Library library, Quiz quiz) => quiz.id == quizId(QuizKind.daily, isoDay(library.date)) ? S.quizToday : quiz.title;
 
 /// The quiz [id] of so many [questions]: still to do, begun and how far, or
 /// done and how well.

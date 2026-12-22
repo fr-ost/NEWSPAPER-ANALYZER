@@ -62,7 +62,7 @@ class Settings extends ChangeNotifier {
   /// A backup has brought the settings to another phone: what was true of the
   /// old one only is dropped.
   Future<void> forgetPhone() async {
-    for (final k in const ['noticeAsked', 'noticeHintClosed', 'notified']) {
+    for (final k in const ['noticeAsked', 'noticeHintClosed', 'notified', 'proxy']) {
       await _prefs.remove(k);
     }
   }
@@ -85,6 +85,13 @@ class Settings extends ChangeNotifier {
   /// The key of the last edition a notification went out for.
   String? get notified => _prefs.getString('notified');
   Future<void> setNotified(String key) => _prefs.setString('notified', key);
+
+  /// The proxy of the network the phone was in when the app was last open, for
+  /// the background check, which can't ask for it.
+  String? get proxy => _prefs.getString('proxy');
+  Future<void> setProxy(String? v) async {
+    if (v != proxy) await (v == null ? _prefs.remove('proxy') : _prefs.setString('proxy', v));
+  }
 
   /// Reads the file again: the background check is another process image of
   /// the app, with its own copy.

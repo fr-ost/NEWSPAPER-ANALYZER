@@ -20,12 +20,16 @@ class EditionPage extends StatelessWidget {
   /// After so many days a story's facts may have changed.
   static const _old = Duration(days: 30);
 
-  static Widget _frame(BuildContext context, Widget body) => Scaffold(
+  Widget _frame(BuildContext context, Widget body) => Scaffold(
     appBar: TopBar(
       middle: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Semantics(
           header: true,
+          // What TalkBack says when the page opens: which edition it is.
+          namesRoute: true,
+          label: '${S.appLine}, ${bnDate(parseDay(edition.substring(0, 10))!)}',
+          excludeSemantics: true,
           child: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,

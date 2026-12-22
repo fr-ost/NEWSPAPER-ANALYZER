@@ -47,7 +47,7 @@ void main() {
     expect(find.text(S.weeklyMeta(10, 4, weekly.minutes)), findsOneWidget);
     expect([for (final n in tester.widgetList<NumeralBox>(find.byType(NumeralBox))) n.text], [for (var i = 1; i <= 10; i++) bnDigits(i)]);
     for (final item in weekly.items) {
-      expect(find.text(item.headline), findsWidgets);
+      expect(feedText(item.headline), findsWidgets);
     }
     // What is in the reports is marked, general knowledge isn't.
     final lists = tester.widgetList<FactList>(find.byType(FactList));
@@ -132,7 +132,7 @@ void main() {
       }),
     ]);
     await app.show(friday);
-    expect(find.text(item['headline']! as String), findsNWidgets(2));
+    expect(feedText(item['headline']! as String), findsNWidgets(2));
     expect(find.byType(LinkRow), findsNothing);
     expect(find.text(S.quizOpenStory), findsNothing);
     await app.shot('weekly_bare');
@@ -168,7 +168,7 @@ void main() {
       ..publish(seedTexts, '2026-12-22T02:00:40Z');
     await app.tap(find.text(S.btnRetry));
     expect(find.text('১২–১৮ ডিসেম্বর'), findsOneWidget);
-    expect(find.text(weekly.items.first.headline), findsOneWidget);
+    expect(feedText(weekly.items.first.headline), findsOneWidget);
   });
 
   testWidgets('an edition corrected meanwhile changes in place', (tester) async {
@@ -186,7 +186,7 @@ void main() {
         ],
       }),
     ]);
-    expect(find.text('সংশোধিত শিরোনাম'), findsOneWidget);
+    expect(feedText('সংশোধিত শিরোনাম'), findsOneWidget);
     expect(at(), closeTo(500, 1));
   });
 

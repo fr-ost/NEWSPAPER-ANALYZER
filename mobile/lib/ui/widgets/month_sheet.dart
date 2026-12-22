@@ -12,13 +12,13 @@ import 'bubble.dart';
 
 /// The first day the reader could have done: that of the first use, or a day
 /// before it that counts all the same. A phone that lost its time starts in
-/// 1970 or runs ahead, so nothing before the [oldest] edition or after [today]
-/// is taken for the first use.
+/// 1970 or 2015 or runs ahead, so nothing before the [oldest] edition or after
+/// [today] is taken for the first use, and no day from before there was an app.
 DateTime firstDayOf(Set<String> days, {required DateTime firstUse, required DateTime today, DateTime? oldest}) {
   var first = oldest != null && firstUse.isBefore(oldest) ? oldest : firstUse;
   for (final day in days) {
     final d = parseDay(day);
-    if (d != null && d.isBefore(first)) first = d;
+    if (d != null && d.year >= 2026 && d.isBefore(first)) first = d;
   }
   return first.isAfter(today) ? today : first;
 }
@@ -62,10 +62,14 @@ class _MonthBlockState extends State<MonthBlock> with RestorationMixin {
     Widget arrow(int by, IconData icon, String name) {
       final to = DateTime.utc(month.year, month.month + by);
       final there = !to.isBefore(oldest) && !to.isAfter(newest);
-      // One that leads nowhere leaves its place free, so that the name stays.
-      return there
-          ? IconButton(onPressed: () => setState(() => _month.value = to == newest ? null : isoDay(to).substring(0, 7)), icon: Icon(icon), tooltip: name)
-          : const SizedBox.square(dimension: 48);
+      // One that leads nowhere stays, or TalkBack would lose its place there;
+      // but it isn't seen.
+      return IconButton(
+        onPressed: there ? () => setState(() => _month.value = to == newest ? null : isoDay(to).substring(0, 7)) : null,
+        icon: Icon(icon),
+        disabledColor: Colors.transparent,
+        tooltip: name,
+      );
     }
 
     return Column(
@@ -152,7 +156,13 @@ class MonthSheet extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: gutter - 5),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [for (var c = 0; c < 7; c++) SizedBox(width: 40, child: Center(child: cell(c)))],
+        // On the narrowest screens the columns move closer together.
+        children: [
+          for (var c = 0; c < 7; c++)
+            Flexible(
+              child: SizedBox(width: 40, child: Center(child: cell(c))),
+            ),
+        ],
       ),
     );
     return Semantics(

@@ -450,6 +450,18 @@ The push goes out once per edition: from the run whose feed step first adds toda
 
 **Google Play.** At the first upload choose *use my own app signing key*, not one made by Google: otherwise phones that have the APK can't update from Play.
 
+**What only you can do**
+
+| When | What | Why |
+|---|---|---|
+| At once | Keep the signing key and its password in two safe places, neither of them online | Without them no update can ever be made |
+| Before sharing it widely | Use the app for three mornings on a real phone, best a Xiaomi, Realme or Tecno | Some makers' battery savers hold back the 08:05 notification, and only a real phone shows it |
+| Soon | Set up Cloudflare Pages ([above](#app)) with the address `bcs.shahriarahmed.net` | The app already asks there when GitHub and jsDelivr fail. GitHub may turn readers away when many share one internet address, as on mobile data |
+| Before Google Play | Put the pages from `mobile/legal/` online, for example at `shahriarahmed.net/bcs-daily-news/privacy` and `/contact` | Google wants a public privacy policy and a contact page |
+| Before Google Play | Ask Prothom Alo and The Daily Star for permission in writing, and switch off the two BBC feeds in `config/sources.toml` | Their terms of use ask for it. A publisher's complaint can take down the whole app |
+| Google Play | Follow "Order of work for the store" in [`listing-and-declarations.md`](mobile/store/listing-and-declarations.md): the account, then 12 testers for 14 days | Google's rules for new personal accounts |
+| By 1 March 2027 | Register as a verified Android developer, with the app's package name and key | From 2027 on Android installs apps of unregistered developers only after a warning and a day's wait |
+
 ---
 
 **IV · Circulation**

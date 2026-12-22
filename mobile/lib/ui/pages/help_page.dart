@@ -55,7 +55,7 @@ class _HelpPageState extends State<HelpPage> with PhoneWatch {
     final steps = <_Step>[
       (text: S.help1, fine: (settings.dailyNotice || settings.eveningNotice) && _passes(settings), button: S.btnTurnOn, onPressed: _turnOn),
       if (_alarm) (text: S.helpAlarm, fine: phone?.punctual ?? false, button: S.helpBtn, onPressed: () => unawaited(ask(context.read<Notices>().askPunctual))),
-      (text: S.help2, fine: phone?.device.free ?? false, button: S.helpBtn, onPressed: () => _open(Device.openBatterySettings)),
+      (text: (phone?.device.sdk ?? 31) < 31 ? S.help2Old : S.help2, fine: phone?.device.free ?? false, button: S.helpBtn, onPressed: () => _open(Device.openBatterySettings)),
       if (maker != null) (text: maker.line, fine: null, button: S.helpBtn, onPressed: maker.ownPage ? () => _open(Device.openAppSettings) : null),
       (text: S.helpStopped, fine: null, button: '', onPressed: null),
     ];

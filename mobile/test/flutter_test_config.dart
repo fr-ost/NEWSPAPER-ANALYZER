@@ -25,7 +25,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   await load('NotoSerifBengali', [
     for (final w in ['Regular', 'Medium']) 'assets/fonts/NotoSerifBengali-$w.ttf',
   ]);
-  await load('NotoDate', ['assets/fonts/NotoSerifBengali-Black.ttf']);
+  await load('NotoDate', ['assets/fonts/NotoSerifBengali-Black-digits.ttf']);
   final root = Platform.environment['FLUTTER_ROOT'];
   final icons = File('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (root != null && icons.existsSync()) await load('MaterialIcons', [icons.path]);

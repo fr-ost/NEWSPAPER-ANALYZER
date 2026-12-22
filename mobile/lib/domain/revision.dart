@@ -51,7 +51,7 @@ class MonthRevision {
   Quiz? quiz({List<String>? only}) {
     final byId = {for (final q in questions) q.id: q};
     final asked = only == null ? questions : [for (final id in only) ?byId[id]];
-    return asked.isEmpty ? null : Quiz(kind: QuizKind.monthly, key: month, title: S.monthlyTitle(bnMonthYear(date)), questions: asked, origins: origins);
+    return asked.isEmpty ? null : Quiz(kind: QuizKind.monthly, key: month, title: S.monthlyQuizOf(bnMonthYear(date)), questions: asked, origins: origins);
   }
 
   /// From the month's [editions], in any order. A question of general

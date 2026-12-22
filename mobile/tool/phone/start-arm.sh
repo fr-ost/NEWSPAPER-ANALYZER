@@ -12,8 +12,10 @@ image=${1:?usage: start-arm.sh IMAGE}
 mkdir -p "$RUNNER_TEMP/phone"
 
 sudo apt-get update -qq
-sudo apt-get install -y -qq adb "linux-modules-extra-$(uname -r)" > /dev/null
-sudo modprobe binder_linux devices=binder,hwbinder,vndbinder
+sudo apt-get install -y -qq adb > /dev/null
+binder() { sudo modprobe binder_linux devices=binder,hwbinder,vndbinder; }
+# A newer kernel brings the module along, an older one keeps it in a package.
+binder 2> /dev/null || { sudo apt-get install -y -qq "linux-modules-extra-$(uname -r)" > /dev/null; binder; }
 
 # The same addresses as on an emulator: this machine is 10.0.2.2.
 docker network create --subnet 10.0.2.0/24 --gateway 10.0.2.2 phone > /dev/null

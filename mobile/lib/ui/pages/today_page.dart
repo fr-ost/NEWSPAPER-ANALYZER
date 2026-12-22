@@ -14,6 +14,7 @@ import '../../domain/day_note.dart';
 import '../../services/notices.dart';
 import '../../services/outside.dart';
 import '../theme.dart';
+import '../widgets/day_turn.dart';
 import '../widgets/edition_body.dart';
 import '../widgets/masthead.dart';
 import '../widgets/paper.dart';
@@ -27,10 +28,14 @@ class TodayPage extends StatefulWidget {
   State<TodayPage> createState() => _TodayPageState();
 }
 
-class _TodayPageState extends State<TodayPage> {
+class _TodayPageState extends State<TodayPage> with DayTurn {
   final _refresh = GlobalKey<RefreshIndicatorState>();
-  late final AppLifecycleListener _life;
-  Timer? _next, _closing;
+  Timer? _closing;
+
+  /// The edition the page shows, and whether the reader has moved the page
+  /// since they came to the app.
+  String? _shown;
+  bool _moved = false;
 
   /// The phone lets the morning's notification through, as far as is known.
   bool _allowed = true;
@@ -44,32 +49,38 @@ class _TodayPageState extends State<TodayPage> {
   @override
   void initState() {
     super.initState();
-    _life = AppLifecycleListener(onResume: _resumed);
-    _wait();
     unawaited(_askPhone());
   }
 
   @override
   void dispose() {
-    _next?.cancel();
     _closing?.cancel();
-    _life.dispose();
     super.dispose();
   }
 
-  void _resumed() {
-    setState(() => _outdated = context.read<Sync>().report);
-    _wait();
+  @override
+  void cameBack() {
+    _outdated = context.read<Sync>().report;
+    _moved = false;
     unawaited(_askPhone());
   }
 
-  /// The clock alone can change what the page says.
-  void _wait() {
-    _next?.cancel();
-    _next = Timer(untilNextNote(context.read<Library>().now), () {
-      setState(() {});
-      _wait();
-    });
+  /// A new edition is read from its top, wherever the one before was left. But
+  /// nothing moves under the eyes of who is reading.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final latest = context.watch<Library>().latest?.key;
+    if (latest == _shown) return;
+    if (_shown != null && !_moved) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final scroll = mounted ? PrimaryScrollController.of(context) : null;
+        if (scroll == null || !scroll.hasClients) return;
+        // Under another page since the app was started again it has no size yet.
+        scroll.position.hasContentDimensions ? scroll.jumpTo(0) : scroll.position.correctPixels(0);
+      });
+    }
+    _shown = latest;
   }
 
   Future<void> _askPhone() async {
@@ -104,14 +115,18 @@ class _TodayPageState extends State<TodayPage> {
     String said;
     try {
       final report = await sync.run(pulled: true);
+      final date = library.latest?.date;
       // Older editions may have come too, but they are not seen here.
-      final day = library.latest == null ? '' : isoDay(library.latest!.date);
+      final day = date == null ? '' : isoDay(date);
       if (report.needsUpdate || [...report.fresh, ...report.changed].any((key) => key.startsWith(day))) return;
+      final awaited = date == null || date.isBefore(newestDue(library.now));
       said = report.clockWrong
           ? S.errClock
           : report.unreachable
           ? S.errNetwork
-          : report.current
+          // An address that is behind can't know that the day's edition isn't
+          // out yet; that there is none after it needs no telling.
+          : report.current && (report.sure || !awaited)
           ? S.todayNothingNew
           : S.errServer;
     } on Exception {
@@ -127,19 +142,15 @@ class _TodayPageState extends State<TodayPage> {
 
   /// How things stand, the weightiest first and never more than two.
   List<Widget> _lines(BuildContext context) {
-    final build = context.read<Boot>().build, library = context.watch<Library>(), sync = context.watch<Sync>(), settings = context.watch<Settings>();
+    final Boot(:build, :fromPlay) = context.read<Boot>();
+    final library = context.watch<Library>(), sync = context.watch<Sync>(), settings = context.watch<Settings>();
     final info = sync.info, latest = library.latest, now = library.now;
-    final note = dayNote(
-      now: now,
-      latest: latest?.date,
-      report: sync.report,
-      running: sync.running && identical(sync.report, _outdated),
-      full: sync.full,
-      last: sync.last,
-      abroad: now.toLocal().timeZoneOffset != dhakaOffset,
-    );
+    final note = dayNote(now: now, latest: latest?.date, report: sync.report, running: sync.running && identical(sync.report, _outdated), full: sync.full, last: sync.last, abroad: isAbroad(now));
     final tooOld = info.minCode > build, notice = info.notice;
-    Widget update(String text) => switch (info.updateUrl) {
+    // Google Play lets an app it has installed be renewed from there only, and
+    // may have a new version later than the other places.
+    final newer = info.latestCode > build && (!fromPlay || info.updateUrl == playPage);
+    Widget update(String text) => switch (fromPlay ? playPage : info.updateUrl) {
       null => StatusBand(text),
       final page => StatusBand(text, action: S.btnUpdate, onAction: () => unawaited(openLink(context, page, ownApp: true))),
     };
@@ -161,7 +172,7 @@ class _TodayPageState extends State<TodayPage> {
           onAction: () => unawaited(openLink(context, notice.url!, ownApp: !isOwnHost(notice.url!.host))),
           onClose: () => _close(() => settings.closedNotice = notice.id),
         ),
-      if (info.latestCode > build && !tooOld && !(note?.update ?? false)) update(S.updTitle),
+      if (newer && !tooOld && !(note?.update ?? false)) update(S.updTitle),
       // Who has just said "not now" on the first page isn't asked again at once.
       if (settings.dailyNotice && !_allowed && !settings.noticeHintClosed && settings.welcomedOn != isoDay(library.date))
         _ClosingBand(S.todayNoticesOff, action: S.btnTurnOn, onAction: () => unawaited(_allow()), onClose: () => _close(() => settings.noticeHintClosed = true)),
@@ -184,22 +195,29 @@ class _TodayPageState extends State<TodayPage> {
         onRefresh: _pull,
         elevation: 0,
         backgroundColor: context.palette.tint,
-        child: CustomScrollView(
-          primary: true,
-          restorationId: 'today',
-          slivers: [
-            const SliverToBoxAdapter(child: Masthead()),
-            if (latest != null)
-              EditionBody(latest, lines: lines)
-            else
-              SliverList.list(
-                children: [
-                  if (lines.isNotEmpty) const Padding(padding: EdgeInsets.only(top: 12), child: Divider()),
-                  ...lines,
-                  EmptyNote(title: S.todayEmpty, action: S.btnRetry, onAction: _retry),
-                ],
-              ),
-          ],
+        child: NotificationListener<UserScrollNotification>(
+          onNotification: (_) {
+            _moved = true;
+            return false;
+          },
+          child: CustomScrollView(
+            primary: true,
+            // A place kept belongs to one edition.
+            restorationId: 'today ${latest?.key}',
+            slivers: [
+              const SliverToBoxAdapter(child: Masthead()),
+              if (latest != null)
+                EditionBody(latest, lines: lines)
+              else
+                SliverList.list(
+                  children: [
+                    if (lines.isNotEmpty) const Padding(padding: EdgeInsets.only(top: 12), child: Divider()),
+                    ...lines,
+                    EmptyNote(title: S.todayEmpty, action: S.btnRetry, onAction: _retry),
+                  ],
+                ),
+            ],
+          ),
         ),
       ),
     );

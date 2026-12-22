@@ -119,7 +119,7 @@ class _Way extends StatelessWidget {
                     children: [
                       Text(why, style: Type.meta.copyWith(color: p.ink3)),
                       const SizedBox(height: 2),
-                      Text(to.headline, style: Type.headline.copyWith(color: p.ink)),
+                      Text(setHeadline(context, to.headline), style: Type.headline.copyWith(color: p.ink)),
                     ],
                   ),
                 ),

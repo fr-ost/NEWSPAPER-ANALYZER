@@ -15,6 +15,9 @@ import android.text.TextPaint
 import android.text.style.MetricAffectingSpan
 import android.text.style.ScaleXSpan
 import java.io.File
+import java.io.FilterOutputStream
+import java.io.IOException
+import java.io.OutputStream
 import java.util.IdentityHashMap
 
 /**
@@ -59,7 +62,8 @@ class PdfMaker(assets: AssetManager, assetPath: (String) -> String) {
     private val semiBold = Typeface.createFromAsset(assets, assetPath("assets/fonts/AnekBangla-SemiBold.ttf"))
     private val headline = Typeface.createFromAsset(assets, assetPath("assets/fonts/AnekBangla_SemiCondensed-Bold.ttf"))
     private val serif = Typeface.createFromAsset(assets, assetPath("assets/fonts/NotoSerifBengali-Regular.ttf"))
-    private val numeral = Typeface.createFromAsset(assets, assetPath("assets/fonts/NotoSerifBengali-Black.ttf"))
+    /** It has the digits only. */
+    private val numeral = Typeface.createFromAsset(assets, assetPath("assets/fonts/NotoSerifBengali-Black-digits.ttf"))
 
     /**
      * [pitch] is the distance from line to line and [gap] the space between
@@ -207,7 +211,12 @@ class PdfMaker(assets: AssetManager, assetPath: (String) -> String) {
             lay(blocks)
             file.parentFile?.mkdirs()
             val part = File(file.path + ".part")
-            part.outputStream().use { doc.writeTo(it) }
+            val out = Watched(part.outputStream())
+            out.use { doc.writeTo(it) }
+            out.trouble?.let {
+                part.delete()
+                throw it
+            }
             if (!part.renameTo(file)) {
                 part.copyTo(file, overwrite = true)
                 part.delete()
@@ -483,4 +492,29 @@ class PdfMaker(assets: AssetManager, assetPath: (String) -> String) {
     }
 
     private fun bengali(n: Int): String = n.toString().map { '\u09E6' + (it - '0') }.joinToString("")
+}
+
+/**
+ * Remembers the first write that failed. Android's PDF writer passes over it,
+ * and on a full phone the reader would be told that half a file is ready.
+ */
+private class Watched(out: OutputStream) : FilterOutputStream(out) {
+    var trouble: IOException? = null
+        private set
+
+    private fun watch(step: () -> Unit) {
+        try {
+            step()
+        } catch (e: IOException) {
+            if (trouble == null) trouble = e
+        }
+    }
+
+    override fun write(b: Int) = watch { out.write(b) }
+
+    override fun write(b: ByteArray, off: Int, len: Int) = watch { out.write(b, off, len) }
+
+    override fun flush() = watch { out.flush() }
+
+    override fun close() = watch { out.close() }
 }

@@ -15,9 +15,11 @@ import '../../services/outside.dart';
 import '../../services/share.dart';
 import '../routes.dart';
 import '../theme.dart';
+import '../widgets/day_turn.dart';
 import '../widgets/month_sheet.dart';
 import '../widgets/paper.dart';
 import '../widgets/part_rule.dart';
+import '../widgets/story.dart';
 import '../widgets/streak.dart';
 
 /// What the reader has done and kept, and the way to the settings.
@@ -28,63 +30,11 @@ class MePage extends StatefulWidget {
   State<MePage> createState() => _MePageState();
 }
 
-class _MePageState extends State<MePage> {
-  late final AppLifecycleListener _life;
-  late Timer _eight;
-  List<SubjectScore>? _scores;
-  int _turn = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _awaitEight();
-    // A timer stands still while the phone sleeps.
-    _life = AppLifecycleListener(
-      onResume: () {
-        _eight.cancel();
-        setState(_awaitEight);
-      },
-    );
-  }
-
-  /// The reader's day turns at eight in Bangladesh, also while it is looked
-  /// at.
-  void _awaitEight() {
-    final now = context.read<Library>().now;
-    final next = readingDay(now).add(const Duration(days: 1, hours: 8));
-    _eight = Timer(next.difference(toDhaka(now)), () => setState(_awaitEight));
-  }
-
-  /// Runs again whenever the library changes, and not before the frame after
-  /// that: an answer is told of before it is written.
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    unawaited(_read(context.watch<Library>()));
-  }
-
-  Future<void> _read(Library library) async {
-    final turn = ++_turn;
-    var scores = const <SubjectScore>[];
-    try {
-      scores = await library.subjectScores();
-    } on Exception catch (e, stack) {
-      FlutterError.reportError(FlutterErrorDetails(exception: e, stack: stack, context: ErrorDescription('while the scores were read')));
-    }
-    if (mounted && turn == _turn) setState(() => _scores = scores);
-  }
-
-  @override
-  void dispose() {
-    _life.dispose();
-    _eight.cancel();
-    super.dispose();
-  }
-
+class _MePageState extends State<MePage> with DayTurn {
   @override
   Widget build(BuildContext context) {
     final library = context.watch<Library>(), p = context.palette;
-    final today = library.today, days = library.days, results = library.results.values, scores = _scores;
+    final today = library.today, days = library.days, results = library.results.values;
     final stories = library.saved.where((s) => s.kind == Saved.story).length, questions = library.saved.length - stories;
     final go = Icon(Icons.arrow_forward, size: 20, color: p.green);
     return SafeArea(
@@ -116,32 +66,29 @@ class _MePageState extends State<MePage> {
                 ),
               ),
             ),
-          // All of it at once, a moment later, rather than rows that jump.
-          if (scores != null) ...[
-            const Padding(padding: EdgeInsets.only(top: 22), child: PartHead(S.meBySubject)),
-            _Subjects(scores),
-            const PartRule(above: 26),
-            ListRow(
-              S.meSaved,
-              note: library.saved.isEmpty ? S.meSavedEmpty : [if (stories > 0) S.counts(stories, 0), if (questions > 0) S.quizMeta(questions)].join(' · '),
-              trailing: go,
-              onTap: () => Go.of(context).saved(),
-            ),
-            ListRow(S.meSettings, trailing: go, onTap: () => Go.of(context).settings()),
-            ListRow(
-              S.setShareApp,
-              trailing: Icon(Icons.share_outlined, size: 20, color: p.green),
-              onTap: () => unawaited(shareApp(context.read<Sync>().info)),
-            ),
-            ListRow(
-              S.setChannel,
-              note: channelHandle,
-              trailing: Icon(Icons.open_in_new, size: 20, color: p.green),
-              onTap: () => unawaited(openLink(context, channelUrl, ownApp: true)),
-            ),
-            ListRow(S.meAbout, trailing: go, onTap: () => Go.of(context).about()),
-            ListRow(S.meDeveloper, note: Developer.name, trailing: go, onTap: () => Go.of(context).developer()),
-          ],
+          const Padding(padding: EdgeInsets.only(top: 22), child: PartHead(S.meBySubject)),
+          _Subjects(library.scores),
+          const PartRule(above: 26),
+          ListRow(
+            S.meSaved,
+            note: library.saved.isEmpty ? S.meSavedEmpty : [if (stories > 0) S.counts(stories, 0), if (questions > 0) S.quizMeta(questions)].join(' · '),
+            trailing: go,
+            onTap: () => Go.of(context).saved(),
+          ),
+          ListRow(S.meSettings, trailing: go, onTap: () => Go.of(context).settings()),
+          ListRow(
+            S.setShareApp,
+            trailing: Icon(Icons.share_outlined, size: 20, color: p.green),
+            onTap: () => unawaited(sharing(context, shareApp(context.read<Sync>().info))),
+          ),
+          ListRow(
+            S.setChannel,
+            note: channelHandle,
+            trailing: Icon(Icons.open_in_new, size: 20, color: p.green),
+            onTap: () => unawaited(openLink(context, channelUrl, ownApp: true)),
+          ),
+          ListRow(S.meAbout, trailing: go, onTap: () => Go.of(context).about()),
+          ListRow(S.meDeveloper, note: Developer.name, trailing: go, onTap: () => Go.of(context).developer()),
         ],
       ),
     );

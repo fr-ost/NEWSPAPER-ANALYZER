@@ -17,6 +17,7 @@ import '../widgets/loaded.dart';
 import '../widgets/paper.dart';
 import '../widgets/question.dart';
 import '../widgets/quiz_result.dart';
+import '../widgets/quiz_state.dart';
 import '../widgets/result_card.dart';
 import '../widgets/story.dart';
 
@@ -36,7 +37,7 @@ class QuizPage extends StatelessWidget {
     builder: (_, quiz) => quiz.kind == QuizKind.weekly
         // Its questions don't say which day's news they are about.
         ? Loaded<Map<String, String>>(
-            renew: false,
+            version: Loaded.once,
             load: (library, _) => _origins(library, quiz),
             frame: _frame,
             builder: (_, origins) => _Visit(quiz: quiz, origins: origins, question: question),
@@ -78,8 +79,9 @@ class _VisitState extends State<_Visit> with RestorationMixin {
   final _again = RestorableBool(false);
 
   /// Another try has begun in this visit: now the sheet is open until it is
-  /// full.
+  /// full. How many have begun tells one result from the next.
   bool _begun = false;
+  final _tries = RestorableInt(0);
 
   /// Back leads from a solved question to the result, not out of the quiz.
   /// One that was opened at a question has shown no result yet.
@@ -100,15 +102,18 @@ class _VisitState extends State<_Visit> with RestorationMixin {
   bool _calm = false;
   Timer? _calming;
 
-  /// The row of the right answer. Another one for each question, or the rows
-  /// of two questions would be taken for the same.
-  var _right = GlobalKey();
+  /// The question or the mark, and the row of the right answer. Others for
+  /// each question, or the rows of two questions would be taken for the same.
+  var _head = GlobalKey(), _right = GlobalKey();
 
-  bool _sharing = false;
+  /// The first option, and the button at the foot.
+  final _first = FocusNode(), _main = FocusNode();
+
+  bool _sharing = false, _full = false;
   final _stories = <String, Future<(Edition, Story)?>>{};
 
-  Quiz get quiz => widget.quiz;
   late final _library = context.read<Library>();
+  Quiz get quiz => _library.corrected(widget.quiz);
 
   @override
   String get restorationId => 'quiz';
@@ -117,6 +122,7 @@ class _VisitState extends State<_Visit> with RestorationMixin {
   void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
     registerForRestoration(_at, 'at');
     registerForRestoration(_again, 'again');
+    registerForRestoration(_tries, 'tries');
     _arrive();
   }
 
@@ -126,6 +132,9 @@ class _VisitState extends State<_Visit> with RestorationMixin {
     _calming?.cancel();
     _at.dispose();
     _again.dispose();
+    _tries.dispose();
+    _first.dispose();
+    _main.dispose();
     super.dispose();
   }
 
@@ -170,10 +179,22 @@ class _VisitState extends State<_Visit> with RestorationMixin {
     });
     _arrive(pause: !leafing);
     _tell(question == null ? S.resTitle : S.quizProgress(quiz.questions.indexOf(question) + 1, quiz.questions.length));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // What TalkBack stood on may have gone with the question before.
+      _head.currentContext?.findRenderObject()?.sendSemanticsEvent(const FocusSemanticEvent());
+      _lead(question == null || _looking ? _main : _first);
+    });
+  }
+
+  /// Takes along who goes by keys: else they would start at the top again.
+  void _lead(FocusNode to) {
+    if (FocusManager.instance.highlightMode == FocusHighlightMode.traditional) to.requestFocus();
   }
 
   void _arrive({bool pause = true}) {
     final q = _question;
+    _head = GlobalKey();
     _right = GlobalKey();
     if (q == null) _fromResult = true;
     _hint = q != null && _choice(q) == null && !_looking && !context.read<Settings>().quizKnown;
@@ -216,7 +237,8 @@ class _VisitState extends State<_Visit> with RestorationMixin {
     if (_again.value) {
       _again.value = false;
       _begun = true;
-      unawaited(_library.retake(quiz));
+      _tries.value++;
+      unawaited(_keep(_library.retake(quiz)));
     }
     final write = choice != blank && !MediaQuery.disableAnimationsOf(context);
     setState(() {
@@ -224,11 +246,23 @@ class _VisitState extends State<_Visit> with RestorationMixin {
       _given = choice;
       _filling = write;
     });
-    unawaited(_library.answer(quiz, q, choice));
+    unawaited(_keep(_library.answer(quiz, q, choice)));
     if (choice != blank) unawaited(HapticFeedback.lightImpact());
     if (_open() == null) context.read<Settings>().quizKnown = true;
     // As in the exam hall: first the bubble is filled in, then it is marked.
     write ? _pen = Timer(const Duration(milliseconds: 280), () => _solve(q, choice)) : _solve(q, choice);
+  }
+
+  /// Waits until an answer is written down. A full phone can't keep it, which
+  /// is said once: the quiz goes on all the same.
+  Future<void> _keep(Future<void> write) async {
+    try {
+      await write;
+    } on Exception {
+      if (!mounted || _full) return;
+      _full = true;
+      say(context, S.errSpaceAnswers);
+    }
   }
 
   void _solve(Mcq q, int choice) {
@@ -238,6 +272,7 @@ class _VisitState extends State<_Visit> with RestorationMixin {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final row = _right.currentContext;
       if (!mounted || row == null) return;
+      _lead(_main);
       unawaited(Scrollable.ensureVisible(row, alignment: 0.5, duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200), curve: Curves.easeOutCubic));
     });
   }
@@ -267,7 +302,6 @@ class _VisitState extends State<_Visit> with RestorationMixin {
     final q = _question, all = quiz.questions;
     final at = q == null ? -1 : all.indexOf(q);
     final back = q != null && _fromResult && (_looking || _again.value);
-    final today = quiz.kind == QuizKind.daily && quiz.key == isoDay(library.date);
     final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
     final counter = all.length < 10 ? 48.0 : 64.0;
     return PopScope(
@@ -287,8 +321,9 @@ class _VisitState extends State<_Visit> with RestorationMixin {
                 fit: BoxFit.scaleDown,
                 child: Semantics(
                   header: true,
+                  namesRoute: true,
                   child: Text(
-                    today ? S.quizToday : quiz.title,
+                    quizTitle(library, quiz),
                     textScaler: scaler,
                     style: Type.headline.copyWith(color: p.ink),
                   ),
@@ -319,7 +354,7 @@ class _VisitState extends State<_Visit> with RestorationMixin {
         body: _Appear(
           // Something new for each question, which so begins at its top.
           key: ValueKey(q?.id),
-          child: q == null ? ResultView(quiz: quiz, onQuestion: (i) => _show(all[i]), onRetake: _retake) : _page(context, q, at),
+          child: q == null ? ResultView(quiz: quiz, head: _head, tries: _tries.value, onQuestion: (i) => _show(all[i]), onRetake: _retake) : _page(context, q, at),
         ),
         bottomNavigationBar: _foot(q, at),
       ),
@@ -352,10 +387,12 @@ class _VisitState extends State<_Visit> with RestorationMixin {
                     (final edition, final story)? => () => Go.of(context).story(edition.key, story.id),
                     null => null,
                   },
+                  head: _head,
                   rightKey: _right,
+                  first: _first,
                 ),
               ),
-              Padding(
+              Said(
                 padding: const EdgeInsets.fromLTRB(gutter, 24, gutter, 16),
                 child: Text(S.quizMade, style: Type.meta.copyWith(color: context.palette.ink3)),
               ),
@@ -367,7 +404,13 @@ class _VisitState extends State<_Visit> with RestorationMixin {
   }
 
   Widget _foot(Mcq? q, int at) {
-    if (q == null) return _Foot([Expanded(child: MainButton(S.resReview, onPressed: _review))]);
+    if (q == null) {
+      return _Foot([
+        Expanded(
+          child: MainButton(S.resReview, focusNode: _main, onPressed: _review),
+        ),
+      ]);
+    }
     if (!_looking && (_filling || _choice(q) == null)) {
       return _Foot([TextButton(onPressed: () => _answer(q, blank), child: const Text(S.quizBlank))]);
     }
@@ -380,6 +423,7 @@ class _VisitState extends State<_Visit> with RestorationMixin {
           padding: const EdgeInsets.only(right: 8),
           child: Tooltip(
             message: S.quizPrev,
+            excludeFromSemantics: true,
             child: OutlinedButton(
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.square(52),
@@ -387,11 +431,13 @@ class _VisitState extends State<_Visit> with RestorationMixin {
                 side: at == 0 ? BorderSide(color: context.palette.rule) : null,
               ),
               onPressed: at == 0 ? null : () => _show(quiz.questions[at - 1]),
-              child: const Icon(Icons.chevron_left, size: 24),
+              child: const Icon(Icons.chevron_left, size: 24, semanticLabel: S.quizPrev),
             ),
           ),
         ),
-      Expanded(child: MainButton(last ? S.quizResult : S.quizNext, onPressed: () => _next(at))),
+      Expanded(
+        child: MainButton(last ? S.quizResult : S.quizNext, focusNode: _main, onPressed: () => _next(at)),
+      ),
     ], left: gutter - 12);
   }
 }

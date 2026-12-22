@@ -11,6 +11,7 @@ import '../routes.dart';
 import '../theme.dart';
 import '../widgets/bubble.dart';
 import '../widgets/choice.dart';
+import '../widgets/day_turn.dart';
 import '../widgets/loaded.dart';
 import '../widgets/paper.dart';
 import '../widgets/quiz_state.dart';
@@ -23,7 +24,7 @@ class PracticePage extends StatefulWidget {
   State<PracticePage> createState() => _PracticePageState();
 }
 
-class _PracticePageState extends State<PracticePage> with RestorationMixin {
+class _PracticePageState extends State<PracticePage> with RestorationMixin, DayTurn {
   final _kind = RestorableEnum(QuizKind.daily, values: QuizKind.values);
 
   @override
@@ -105,7 +106,7 @@ class _PracticePageState extends State<PracticePage> with RestorationMixin {
     final id = quizId(QuizKind.daily, e.key);
     return _QuizRow(
       number: e.date.day,
-      title: !e.extra && e.date == library.date ? S.quizToday : '${bnWeekday(e.date)}, ${bnDayMonth(e.date)}',
+      title: e.key == isoDay(library.date) ? S.quizToday : '${bnWeekday(e.date)}, ${bnDayMonth(e.date)}',
       small: [if (e.extra) S.todayExtra, S.quizMeta(e.mcqs), if (library.result(id) == null) quizState(library, id, e.mcqs)].join(' · '),
       result: library.result(id),
       onTap: () => Go.of(context).quiz(id),

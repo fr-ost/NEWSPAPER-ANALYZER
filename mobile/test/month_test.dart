@@ -109,7 +109,7 @@ void main() {
     // Each under its own headline, with its day.
     for (final (i, s) in stories.indexed.take(12)) {
       final facts = tester.getRect(find.byType(FactList).at(i));
-      final title = tester.getRect(find.text(s.headline).first), day = tester.getRect(find.text(bnDayMonth(s.date)).first);
+      final title = tester.getRect(feedText(s.headline).first), day = tester.getRect(find.text(bnDayMonth(s.date)).first);
       expect(title.bottom, lessThanOrEqualTo(facts.top), reason: s.headline);
       expect(day.top, lessThan(title.top), reason: s.headline);
     }
@@ -128,7 +128,7 @@ void main() {
     expect(find.byType(PartHead), findsOneWidget);
     expect(head(names[1]), findsOneWidget);
     final first = month.stories.values.elementAt(1).first;
-    expect(find.text(first.headline).hitTestable(), findsOneWidget);
+    expect(feedText(first.headline).hitTestable(), findsOneWidget);
     expect(tester.widget<FactList>(find.byType(FactList).first).facts, first.facts);
     expect(tester.getTopLeft(head(names[1])).dy, greaterThan(tester.getBottomLeft(find.byType(ChoiceRow<String>)).dy));
     await app.shot('month_one');
@@ -180,7 +180,7 @@ void main() {
     final app = await TestApp.open(tester);
     await open(app, december);
     final s = month.stories.values.first[1];
-    await app.tapHard(find.text(s.headline));
+    await app.tapHard(feedText(s.headline));
     final page = tester.widget<ReaderPage>(find.byType(ReaderPage));
     expect((page.edition, page.story), (s.edition, s.id));
     await app.back();

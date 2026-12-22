@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/bn.dart';
 import '../../core/figures.dart';
+import '../../core/links.dart';
 import '../../core/strings.dart';
 import '../../data/library.dart';
 import '../../data/models.dart';
@@ -53,7 +54,7 @@ class StoryRow extends StatelessWidget {
           children: [
             Text(subjectLine(story), style: Type.meta.copyWith(color: p.ink3)),
             const SizedBox(height: 2),
-            Text(story.headline, style: Type.headline.copyWith(color: read ? p.ink2 : p.ink)),
+            Text(setHeadline(context, story.headline), style: Type.headline.copyWith(color: read ? p.ink2 : p.ink)),
           ],
         ),
       ),
@@ -102,7 +103,7 @@ class LinkRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final host = link.uri.host.replaceFirst('www.', '');
+    final host = link.uri.host.replaceFirst('www.', ''), name = publisherOf(link.uri, link.name);
     return Semantics(
       link: true,
       container: true,
@@ -121,10 +122,10 @@ class LinkRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(link.name, style: Type.button.copyWith(color: p.green)),
-                    if (host != link.name || note.isNotEmpty)
+                    Text(name, style: Type.button.copyWith(color: p.green)),
+                    if (host != name || note.isNotEmpty)
                       Text(
-                        [if (note.isNotEmpty) note, if (host != link.name) host].join(' · '),
+                        [if (note.isNotEmpty) note, if (host != name) host].join(' · '),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Type.meta.copyWith(color: p.ink3),
@@ -134,6 +135,37 @@ class LinkRow extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Icon(Icons.open_in_new, size: 18, color: p.green),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Leads from a question or a revision to the story it is about.
+class ToStory extends StatelessWidget {
+  const ToStory(this.onTap, {super.key});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Semantics(
+      container: true,
+      button: true,
+      child: Pressable(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: gutter, vertical: 6),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(S.quizOpenStory, style: Type.button.copyWith(color: p.green)),
+              ),
+              Icon(Icons.arrow_forward, size: 20, color: p.green),
             ],
           ),
         ),
@@ -168,25 +200,48 @@ class SaveButton extends StatelessWidget {
 /// something was let go, a way to take that back.
 Future<void> toggleSaved(BuildContext context, {required String kind, required String id, required String edition, required Json body}) async {
   final library = context.read<Library>(), messenger = ScaffoldMessenger.of(context);
+  // Who listens to the page needs longer to reach the button: for them the
+  // line stays until it is used or another one comes.
+  final listening = MediaQuery.accessibleNavigationOf(context);
   final at = library.saved.where((s) => s.kind == kind && s.id == id).firstOrNull?.at;
-  Future<bool> toggle() => library.toggleSaved(kind: kind, id: id, edition: edition, body: body, at: at);
-  final kept = await toggle();
-  messenger
+  void line(SnackBar bar) => messenger
     ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(kept ? S.toastSaved : S.toastUnsaved),
-        duration: Duration(seconds: kept ? 2 : 5),
-        action: kept
-            ? null
-            : SnackBarAction(
-                label: S.btnUndo,
-                onPressed: () {
-                  if (!library.isSaved(kind, id)) unawaited(toggle());
-                },
-              ),
-      ),
-    );
+    ..showSnackBar(bar);
+  Future<bool?> toggle() async {
+    try {
+      return await library.toggleSaved(kind: kind, id: id, edition: edition, body: body, at: at);
+    } on Exception {
+      line(const SnackBar(content: Text(S.errSpaceSave)));
+      return null;
+    }
+  }
+
+  final kept = await toggle();
+  if (kept == null) return;
+  line(
+    SnackBar(
+      content: Text(kept ? S.toastSaved : S.toastUnsaved),
+      duration: Duration(seconds: kept ? 2 : 5),
+      persist: !kept && listening,
+      action: kept
+          ? null
+          : SnackBarAction(
+              label: S.btnUndo,
+              onPressed: () {
+                if (!library.isSaved(kind, id)) unawaited(toggle());
+              },
+            ),
+    ),
+  );
+}
+
+/// Waits for a [share] that was begun, and says so if it didn't work.
+Future<void> sharing(BuildContext context, Future<void> share) async {
+  try {
+    await share;
+  } on Exception {
+    if (context.mounted) say(context, S.errShare);
+  }
 }
 
 /// A line at the foot of the page that goes by itself.

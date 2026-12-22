@@ -20,6 +20,24 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'data.dart';
 import 'shots.dart';
 
+/// A text of the feed on the page, or a [part] of one, whichever of its spaces
+/// keep a line together there.
+Finder feedText(String text, {bool part = false}) {
+  String plain(String s) => s.replaceAll('\u00A0', ' ');
+  final wanted = plain(text);
+  return find.byWidgetPredicate((w) {
+    final said = switch (w) {
+      Text(:final data?) => data,
+      Text(:final textSpan?) => textSpan.toPlainText(),
+      _ => null,
+    };
+    return said != null && (part ? plain(said).contains(wanted) : plain(said) == wanted);
+  }, description: 'the words "$text"');
+}
+
+/// A text that is there to be seen: some keep a place free until they are.
+Finder seen(String text) => find.byElementPredicate((e) => e.widget is Text && (e.widget as Text).data == text && Visibility.of(e), description: 'the word "$text", visible');
+
 /// The app with the bundled editions on the phone, a feed in memory and a
 /// clock that stands still, to show any page in:
 ///
@@ -54,8 +72,10 @@ class TestApp {
 
   /// [now] is nine in the morning of 22 December 2026 in Dhaka unless given,
   /// the newest bundled edition's day. The newest [without] editions are not
-  /// on the phone. [settings] are the stored preferences.
-  static Future<TestApp> open(WidgetTester tester, {DateTime? now, int without = 0, Map<String, Object> settings = const {}}) async {
+  /// on the phone. [settings] are the stored preferences, [fromPlay] who
+  /// installed the app.
+  /// [before] is an address that is asked before [host].
+  static Future<TestApp> open(WidgetTester tester, {DateTime? now, int without = 0, Map<String, Object> settings = const {}, bool fromPlay = false, FakeHost? before}) async {
     SharedPreferences.setMockInitialValues({'welcomed': true, ...settings});
     final clock = [now ?? DateTime.utc(2026, 12, 22, 3)];
     final host = FakeHost('raw.example');
@@ -68,10 +88,10 @@ class TestApp {
       final prefs = await Settings.load();
       final library = Library(store, clock: () => clock.first);
       await library.load();
-      final sync = Sync(store, library, client: (_) => clientOf([host]), clock: () => clock.first);
+      final sync = Sync(store, library, client: (_) => clientOf([?before, host]), clock: () => clock.first);
       await sync.load();
       notices = FakeNotices(prefs);
-      boot = Boot(store: store, settings: prefs, library: library, sync: sync, version: '1.0.0', build: 1);
+      boot = Boot(store: store, settings: prefs, library: library, sync: sync, version: '1.0.0', build: 1, fromPlay: fromPlay);
     });
     final app = TestApp._(tester, boot, notices, host, clock);
     outside.doubleTap = Duration.zero;
@@ -139,8 +159,43 @@ class TestApp {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline), reason: '$name, ${s.name}');
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline), reason: '$name, ${s.name}');
       expect(_deadButtons(), isEmpty, reason: '$name, ${s.name}: a screen reader calls these buttons, but can\'t press them');
+      expect(_saidTooEarly(), isEmpty, reason: '$name, ${s.name}: a screen reader says these before what stands above them');
     }
     semantics.dispose();
+  }
+
+  /// Texts that TalkBack reads before others which stand above them. Flutter
+  /// melts plain texts into the block around them, and that is read before
+  /// anything in it that stands by itself: the facts before their headline.
+  List<String> _saidTooEarly() {
+    SemanticsNode? speaker(RenderObject? object) {
+      while (object != null) {
+        final node = object.debugSemantics;
+        if (node != null && !node.isMergedIntoParent) return node;
+        object = object.parent;
+      }
+      return null;
+    }
+
+    final texts = <({String words, Rect at, SemanticsNode node})>[];
+    for (final e in find.byType(RichText).evaluate()) {
+      final box = e.renderObject! as RenderBox, words = (e.widget as RichText).text.toPlainText(includePlaceholders: false).trim();
+      final node = speaker(box);
+      if (words.isEmpty || node == null || !node.getSemanticsData().label.contains(words)) continue;
+      texts.add((words: words, at: box.localToGlobal(Offset.zero) & box.size, node: node));
+    }
+    bool holds(SemanticsNode outer, SemanticsNode? inner) {
+      for (var n = inner?.parent; n != null; n = n.parent) {
+        if (identical(n, outer)) return true;
+      }
+      return false;
+    }
+
+    return [
+      for (final early in texts)
+        for (final late in texts)
+          if (late.at.top + 4 < early.at.top && holds(early.node, late.node)) '"${early.words}" before "${late.words}"',
+    ];
   }
 
   List<String> _deadButtons() {

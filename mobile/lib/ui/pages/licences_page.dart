@@ -39,7 +39,7 @@ class LicencesPage extends StatelessWidget {
     body: Loaded<_Licences>(
       peek: (_) => _ready,
       load: (_, _) => _read(),
-      renew: false,
+      version: Loaded.once,
       missing: (_) => S.errPart,
       frame: (_, body) => body,
       builder: (context, all) {
@@ -82,7 +82,7 @@ class LicencePage extends StatelessWidget {
     body: Loaded<List<LicenseEntry>>(
       peek: (_) => _ready?[package],
       load: (_, _) async => (await _read())[package],
-      renew: false,
+      version: Loaded.once,
       missing: (_) => S.errPart,
       frame: (_, body) => body,
       builder: (context, licences) {

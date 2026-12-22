@@ -161,7 +161,7 @@ void _story(List<Block> out, Story s, int n) {
     list(s.gk);
   }
   if (s.otherFacts.isNotEmpty) {
-    label(s.prelimsFacts.isEmpty ? S.secFactsOnly : S.secFacts);
+    label(s.prelimsFacts.isEmpty ? S.secFactsOnly : S.secFacts, S.noteReport);
     list([for (final f in s.otherFacts) f.text]);
   }
   if (s.likelyQuestion != null) {
@@ -184,9 +184,9 @@ void _story(List<Block> out, Story s, int n) {
     label(S.secWhy, S.noteAi);
     body(s.whyItMatters!);
   }
-  final from = [for (final l in s.sources) '${l.name} (${l.uri.host.replaceFirst('www.', '')})'];
-  if (from.isNotEmpty) out.add(small('${S.secSources}: ${from.join(', ')}', before: 7, keep: false));
-  if (s.official.isNotEmpty) out.add(small('${S.secOfficial}: ${s.official.map((l) => '${l.name} (${l.uri.host.replaceFirst('www.', '')})').join(', ')}', keep: false));
+  String links(List<SourceLink> all) => [for (final l in all) '${publisherOf(l.uri, l.name)} (${l.uri.host.replaceFirst('www.', '')})'].join(', ');
+  if (s.sources.isNotEmpty) out.add(small('${S.secSources}: ${links(s.sources)}', before: 7, keep: false));
+  if (s.official.isNotEmpty) out.add(small('${S.secOfficial}: ${links(s.official)}', keep: false));
 }
 
 void _questions(List<Block> out, List<Mcq> questions) {

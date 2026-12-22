@@ -7,6 +7,7 @@ import 'pages/me_page.dart';
 import 'pages/practice_page.dart';
 import 'pages/today_page.dart';
 import 'theme.dart';
+import 'widgets/awake.dart';
 
 /// The four pages behind the bar at the bottom.
 enum ShellTab {
@@ -110,7 +111,10 @@ class ShellState extends State<Shell> with RestorationMixin {
             if (_opened.contains(t))
               PrimaryScrollController(
                 controller: _scrolls[t]!,
-                child: TickerMode(enabled: t == tab, child: _page(t)),
+                child: TickerMode(
+                  enabled: t == tab,
+                  child: Awake(child: _page(t)),
+                ),
               )
             else
               const SizedBox.shrink(),

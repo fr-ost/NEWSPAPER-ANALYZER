@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:isolate';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -17,6 +18,7 @@ class SyncReport {
     this.changed = const [],
     this.answered = false,
     this.current = false,
+    this.sure = true,
     this.listed = false,
     this.busy = false,
     this.needsUpdate = false,
@@ -31,11 +33,14 @@ class SyncReport {
 
   /// A host answered, if only that it has no such file; or none was asked
   /// because all of them are to be left alone for a while, which is said only
-  /// of hosts that did answer.
+  /// when one did answer.
   final bool answered;
 
   /// A host gave the list as it is now: what it doesn't name isn't there yet.
   final bool current;
+
+  /// And that was the first address. The others may be half a day behind it.
+  final bool sure;
 
   /// The phone's list of editions is another one than before, or was read on
   /// another day.
@@ -59,16 +64,23 @@ class _Round {
 
   /// The hosts to ask, in order. One that fails is not asked again.
   final List<Uri> open;
+
+  /// Those that said nothing (see FeedSync._settle).
+  final silent = <Uri>{};
   final void Function()? onStored;
   final fresh = <String>[], changed = <String>[];
+
+  /// Editions of which every host had only an older version.
+  int old = 0;
   bool answered, busy;
-  bool current = false, listed = false, needsUpdate = false, clockWrong = false;
+  bool current = false, sure = false, listed = false, needsUpdate = false, clockWrong = false;
 
   SyncReport get report => SyncReport(
     fresh: fresh..sort((a, b) => compareEditions(b, a)),
     changed: changed..sort((a, b) => compareEditions(b, a)),
     answered: answered,
     current: current,
+    sure: sure,
     listed: listed,
     busy: busy,
     needsUpdate: needsUpdate,
@@ -83,7 +95,8 @@ class _Round {
 /// The rule that matters is that the newest answer counts, not the first: a
 /// host that is behind answers 200 like any other. The list's updated_at says
 /// how new it is, and an edition's hash in it whether a file is the right one.
-/// Nothing is ever taken off the phone.
+/// What the reader could read is never taken off the phone (see
+/// Store.putIndex).
 class FeedSync {
   FeedSync(this.store, this.client, {DateTime Function()? clock, Random? random}) : _clock = clock ?? DateTime.now, _random = random ?? Random();
 
@@ -138,13 +151,15 @@ class FeedSync {
     await _list(round, today: today, due: since >= _due ? today : isoDay(dhaka.subtract(const Duration(days: 1))), now: now);
 
     if (round.current && !round.needsUpdate) {
-      final wanted = await store.wanted(limit, before: pulled ? now : now.subtract(const Duration(minutes: 5)), rewritten: dhaka.subtract(_rewritten));
-      var failures = 0, next = 0;
+      final wanted = await store.wanted(limit, now: now, before: pulled ? now : now.subtract(const Duration(minutes: 5)), rewritten: dhaka.subtract(_rewritten));
+      var next = 0;
       Future<void> worker() async {
-        while (next < wanted.length && failures < 2 && !round.busy) {
+        // Files that aren't there cost little and say nothing of the others.
+        // Old ones do: the hosts are still behind with all of them. One that
+        // refuses isn't asked again, but the next may have everything.
+        while (next < wanted.length && round.old < 2 && round.open.isNotEmpty && !round.needsUpdate) {
           final (:key, :hash) = wanted[next++];
           final got = await _edition(round, key, hash) != null;
-          if (!got) failures++;
           // Without a mark in the list, one that is here is asked for again.
           if (!got || hash == null) await store.setTried(key, now);
         }
@@ -154,6 +169,7 @@ class FeedSync {
       // one to the pages.
       await Future.wait([worker(), worker()]);
     }
+    await _settle(round);
     return round.report;
   }
 
@@ -162,7 +178,11 @@ class FeedSync {
   /// behind, or there is no edition: every one is asked, at most every
   /// quarter of an hour.
   Future<void> _list(_Round round, {required String today, required String due, required DateTime now}) async {
-    var known = await store.meta('updatedAt') ?? '';
+    // A list from after tomorrow can't be: taken at its word, it would shut
+    // out every true one after it.
+    final last = now.add(const Duration(days: 1)).toIso8601String();
+    String possible(String at) => at.compareTo(last) > 0 ? '' : at;
+    var known = possible(await store.meta('updatedAt') ?? '');
     final all = await _passed('comparedAt', const Duration(minutes: 15), now);
     for (final base in [...round.open]) {
       final mark = _Mark.of(await store.meta('list $base'));
@@ -172,28 +192,29 @@ class FeedSync {
         case null || Missing():
           continue;
         case Unchanged():
-          at = mark!.at;
+          at = possible(mark!.at);
         case Fresh():
           final FeedIndex list;
           try {
-            list = FeedIndex.fromJson(answer.json);
+            list = await _readList(answer.bytes);
           } on NewerSchemaException {
             round.needsUpdate = true;
             return;
           } on FormatException {
-            await _down(round, base, const FeedTrouble('no list'));
+            await _down(round, base, const FeedTrouble('no list', status: 200));
             continue;
           }
-          at = list.updatedAt;
+          at = possible(list.updatedAt);
           final notes = {'list $base': answer.tag == null ? null : '$at ${answer.tag}'};
           if (at.compareTo(known) > 0 || known == '') {
-            await store.putIndex(list, meta: {...notes, 'updatedAt': known = at, 'info': list.app == null ? null : jsonEncode(list.app)});
+            await store.putIndex(list, writtenAt: at, meta: {...notes, 'updatedAt': known = at, 'info': _settings(list.app)});
             round.listed = true;
           } else {
             await store.setMeta('list $base', notes['list $base']);
           }
       }
       if (at.compareTo(known) < 0) continue;
+      if (base == client.bases.first) round.sure = true;
       if (!round.current) {
         round.current = true;
         if (await store.meta('listedOn') != today) round.listed = true;
@@ -205,63 +226,101 @@ class FeedSync {
     }
   }
 
+  // Not in the round's own function: the other isolate would be sent all of it.
+  static Future<FeedIndex> _readList(Uint8List file) => Isolate.run(() => FeedIndex.fromJson(jsonDecode(utf8.decode(file))));
+
   /// Fetches an edition and stores it; null when no host has it. A file with
   /// another hash than the list's is an old copy: the next host is asked, and
   /// it is kept only where the phone has nothing.
   Future<Edition?> _edition(_Round round, String key, String? hash) async {
-    (Edition, Fresh)? older;
+    PackedEdition? older;
     for (final base in [...round.open]) {
       final answer = await _ask(round, base, 'editions/$key.json', maxBytes: FeedClient.editionBytes);
       if (answer is! Fresh) continue;
-      final Edition edition;
+      final PackedEdition file;
       try {
-        edition = Edition.fromJson(answer.json, expectedKey: key);
+        file = await PackedEdition.of(answer.bytes, key);
       } on NewerSchemaException {
         round.needsUpdate = true;
         return null;
       } on FormatException {
         // With the right hash it is the feed's fault, not the host's.
-        if (answer.hash == hash) return null;
-        await _down(round, base, const FeedTrouble('no edition'));
+        if (fileHash(answer.bytes) == hash) return null;
+        await _down(round, base, const FeedTrouble('no edition', status: 200));
         continue;
       }
-      if (hash == null || answer.hash == hash) return _put(round, edition, answer);
-      older ??= (edition, answer);
+      if (hash == null) {
+        // Without a mark in the list only the editions themselves say which
+        // is the newer one.
+        final mine = await store.edition(key);
+        return mine != null && mine.rev > file.edition.rev ? mine : _put(round, file);
+      }
+      if (file.hash == hash) return _put(round, file);
+      older ??= file;
     }
-    if (older == null || await store.hashOf(key) != null) return null;
-    return _put(round, older.$1, older.$2);
+    if (older == null) return null;
+    if (await store.hashOf(key) != null) {
+      round.old++;
+      return null;
+    }
+    return _put(round, older);
   }
 
-  Future<Edition> _put(_Round round, Edition edition, Fresh file) async {
-    final mine = await store.hashOf(edition.key);
+  Future<Edition> _put(_Round round, PackedEdition file) async {
+    final key = file.edition.key, mine = await store.hashOf(key);
     if (mine != file.hash) {
-      await store.putEdition(edition, file.text, hash: file.hash);
-      (mine == null ? round.fresh : round.changed).add(edition.key);
+      await store.put([file]);
+      (mine == null ? round.fresh : round.changed).add(key);
       round.onStored?.call();
     }
-    return edition;
+    return file.edition;
   }
 
-  /// One edition the reader opens that isn't on the phone.
-  Future<Edition?> fetch(String key) async => _edition(_Round(await _hosts(true)), key, null);
+  /// One edition the reader opens that isn't on the phone, and how the search
+  /// for it went.
+  Future<(Edition?, SyncReport)> fetch(String key) async {
+    final round = _Round(await _hosts(true)), edition = await _edition(round, key, null);
+    await _settle(round);
+    return (edition, round.report);
+  }
+
+  /// Several of them, two at a time over the same connections, for as long as
+  /// [wanted] says so. One may be gone from the feed; when two don't come, the
+  /// rest wouldn't either.
+  Future<SyncReport> fetchAll(List<String> keys, {bool Function()? wanted, void Function()? onStored}) async {
+    final round = _Round(await _hosts(true), onStored: onStored);
+    var next = 0, missed = 0;
+    Future<void> worker() async {
+      while (next < keys.length && missed < 2 && round.open.isNotEmpty && !round.needsUpdate && (wanted?.call() ?? true)) {
+        if (await _edition(round, keys[next++], null) == null) missed++;
+      }
+    }
+
+    await Future.wait([worker(), worker()]);
+    await _settle(round);
+    return round.report;
+  }
 
   // ---- The hosts
 
   /// Those not in a pause, and whether one is because too many asked. After
-  /// such a refusal a pull doesn't end the pause.
+  /// such a refusal a pull doesn't end the pause. No pause is longer than half
+  /// an hour and a fifth (see _pause): one that seems to be is from a clock
+  /// that ran ahead. A host that kept the app waiting for nothing comes last
+  /// until it answers again.
   Future<({List<Uri> open, bool busy})> _hosts(bool pulled) async {
     final now = _clock().toUtc();
-    final open = <Uri>[];
+    final open = <Uri>[], last = <Uri>[];
     var busy = false;
     for (final base in client.bases) {
       final p = _Pause.of(await store.meta('pause $base'));
-      if (p.until.isBefore(now) || (pulled && !p.busy)) {
-        open.add(base);
+      if (p.until.isBefore(now) || p.until.difference(now) > const Duration(minutes: 36) || (pulled && !p.busy)) {
+        (p.silent ? last : open).add(base);
       } else {
         busy |= p.busy;
       }
     }
-    return (open: open, busy: busy);
+    return (open: open + last, busy: busy);
   }
 
   Future<FeedAnswer?> _ask(_Round round, Uri base, String path, {String? tag, required int maxBytes}) async {
@@ -280,22 +339,57 @@ class FeedSync {
     }
   }
 
-  /// Not asked again in this round, and by later ones only after 2, 4, 8 …
-  /// 30 minutes. What Retry-After says counts within the same limits: jsDelivr
-  /// has asked for 38 hours and answered again after a minute. A fifth more or
-  /// less, so that phones don't come back all at once.
+  /// Not asked again in this round.
   Future<void> _down(_Round round, Uri base, FeedTrouble e) async {
     round.open.remove(base);
-    if (e.network) return;
+    e.silent ? round.silent.add(base) : await _pause(base, e);
+  }
+
+  /// At the end of a round: a host that said nothing while another one did
+  /// answer is at fault itself, as where a provider lets nothing through to
+  /// it. If none answered it was the connection, and that may be good again in
+  /// a minute.
+  Future<void> _settle(_Round round) async {
+    if (!round.answered) return;
+    for (final base in round.silent) {
+      await _pause(base, const FeedTrouble('silent'));
+    }
+  }
+
+  /// Later rounds ask it only after 2, 4, 8 … 30 minutes. What Retry-After
+  /// says counts within the same limits: jsDelivr has asked for 38 hours and
+  /// answered again after a minute. A fifth more or less, so that phones don't
+  /// come back all at once.
+  Future<void> _pause(Uri base, FeedTrouble e) async {
     final fails = _Pause.of(await store.meta('pause $base')).fails;
     final seconds = (e.retryAfter?.inSeconds ?? 60 * (2 << min(fails, 4))).clamp(60, 1800) * (0.8 + 0.4 * _random.nextDouble());
-    await store.setMeta('pause $base', _Pause(_clock().toUtc().add(Duration(seconds: seconds.round())), fails + 1, busy: e.busy).toString());
+    await store.setMeta(
+      'pause $base',
+      _Pause(
+        _clock().toUtc().add(Duration(seconds: seconds.round())),
+        fails + 1,
+        busy: e.busy,
+        silent: e.silent,
+      ).toString(),
+    );
   }
 
   /// The note [key] is older than [time], or from a clock that ran ahead.
   Future<bool> _passed(String key, Duration time, DateTime now) async {
     final at = DateTime.tryParse(await store.meta(key) ?? '');
     return at == null || now.difference(at).abs() >= time;
+  }
+
+  /// The owner's settings as text. More than they could ever need is none at
+  /// all: Android can't read a row above 2 MB again.
+  static String? _settings(Object? app) {
+    if (app is! Map) return null;
+    try {
+      final text = jsonEncode(app);
+      return text.length > 16 * 1024 ? null : text;
+    } on StackOverflowError {
+      return null;
+    }
   }
 
   static Future<RemoteInfo> savedInfo(Store store) async {
@@ -321,32 +415,56 @@ class _Mark {
 }
 
 class _Pause {
-  const _Pause(this.until, this.fails, {required this.busy});
+  const _Pause(this.until, this.fails, {this.busy = false, this.silent = false});
   final DateTime until;
   final int fails;
-  final bool busy;
+  final bool busy, silent;
 
-  static final _none = _Pause(DateTime.utc(2000), 0, busy: false);
+  static final _none = _Pause(DateTime.utc(2000), 0);
 
   static _Pause of(String? note) => switch (note?.split(' ')) {
-    [final until, final fails, final busy] when DateTime.tryParse(until) != null => _Pause(DateTime.parse(until), int.tryParse(fails) ?? 0, busy: busy == 'busy'),
+    [final until, final fails, final why] when DateTime.tryParse(until) != null => _Pause(DateTime.parse(until), int.tryParse(fails) ?? 0, busy: why == 'busy', silent: why == 'silent'),
     _ => _none,
   };
 
   @override
-  String toString() => '${until.toIso8601String()} $fails ${busy ? 'busy' : 'down'}';
+  String toString() =>
+      '${until.toIso8601String()} $fails ${busy
+          ? 'busy'
+          : silent
+          ? 'silent'
+          : 'down'}';
+}
+
+/// Has the library look while editions are still coming: soon after the first
+/// one, which is the newest, then in longer steps.
+class _Steps {
+  _Steps(this._library);
+
+  final Library _library;
+  Timer? _next;
+  var _wait = const Duration(milliseconds: 400);
+
+  void take() => _next ??= Timer(_wait, () {
+    _next = null;
+    _wait = const Duration(seconds: 2);
+    unawaited(_library.wake());
+  });
+
+  void end() => _next?.cancel();
 }
 
 /// The feed as the screens see it: when it was last read, whether it is being
 /// read now, and what went wrong.
 class Sync extends ChangeNotifier {
-  Sync(this._store, this._library, {FeedClient Function(RemoteInfo info)? client, DateTime Function()? clock})
-    : _client = client ?? ((info) => FeedClient(bases: feedBases(info))),
+  /// [proxy] is asked before every round: the phone may be in another network.
+  Sync(this._store, this._library, {Future<String?> Function()? proxy, FeedClient Function(RemoteInfo info)? client, DateTime Function()? clock})
+    : _client = client == null ? ((info) async => FeedClient(bases: feedBases(info), proxy: await proxy?.call())) : ((info) async => client(info)),
       _clock = clock ?? DateTime.now;
 
   final Store _store;
   final Library _library;
-  final FeedClient Function(RemoteInfo info) _client;
+  final Future<FeedClient> Function(RemoteInfo info) _client;
   final DateTime Function() _clock;
 
   /// Opening the app again within this time doesn't read the feed again,
@@ -355,10 +473,12 @@ class Sync extends ChangeNotifier {
 
   Future<SyncReport>? _running;
   DateTime? _last, _tried;
-  bool _front = false;
+
+  /// The app is in front; and a connection was found during this round.
+  bool _front = false, _found = false;
   Timer? _next;
   RemoteInfo _info = RemoteInfo.none;
-  SyncReport? _report;
+  SyncReport? _report, _fetched;
   bool _full = false;
 
   bool get running => _running != null;
@@ -369,6 +489,9 @@ class Sync extends ChangeNotifier {
 
   /// What the last round brought; null before the first one has ended.
   SyncReport? get report => _report;
+
+  /// How the last search for one edition went (see [fetch]).
+  SyncReport? get fetched => _fetched;
 
   /// Nothing could be stored lately, as on a phone without room. A round that
   /// broke off so has no report.
@@ -384,16 +507,33 @@ class Sync extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// When the app comes to the front.
+  /// When the app comes to the front. That may be from the place where the
+  /// reader has just switched the internet on: a round that reached nobody
+  /// doesn't count, and costs nothing as long as there is no connection.
   Future<void> resume() async {
     _front = true;
     await load();
-    await _library.refresh();
+    await _library.wake();
     final tried = _tried, wait = _awaitingToday() ? _awaited : _settled;
-    if (tried == null || _clock().difference(tried).abs() > wait) {
+    if (tried == null || _cutOff || _clock().difference(tried).abs() > wait) {
       await _look();
     } else {
       _plan();
+    }
+  }
+
+  /// The last round reached nobody.
+  bool get _cutOff => _report?.unreachable ?? false;
+
+  /// The phone has found a connection. Who waits for one with the app open
+  /// needn't do anything.
+  void online() {
+    if (running) {
+      _found = true;
+    } else if (_front && _cutOff) {
+      // It says nothing any more.
+      _report = null;
+      unawaited(_look());
     }
   }
 
@@ -422,17 +562,18 @@ class Sync extends ChangeNotifier {
   /// It is past eight and the phone doesn't have the day's edition.
   bool _awaitingToday() {
     final now = toDhaka(_clock());
-    final latest = _library.latest;
-    return now.hour >= 8 && (latest == null || isoDay(latest.date) != isoDay(now));
+    return now.hour >= 8 && _library.latest?.key != isoDay(now);
   }
 
   /// Reads the feed now; a round already on its way is joined.
   Future<SyncReport> run({String? want, bool pulled = false}) {
     final going = _running;
     if (going != null) return going;
+    _found = false;
     final round = _round(want, pulled).whenComplete(() {
       _running = null;
       _plan();
+      if (_found) online();
       notifyListeners();
     });
     _running = round;
@@ -442,34 +583,21 @@ class Sync extends ChangeNotifier {
 
   Future<SyncReport> _round(String? want, bool pulled) async {
     _tried = _clock();
-    final client = _client(_info);
+    final client = await _client(_info), steps = _Steps(_library);
     try {
-      final sync = FeedSync(_store, client, clock: _clock);
-      var dirty = false;
-      Timer? soon;
-      final report = await sync.run(
-        want: want,
-        pulled: pulled,
-        onStored: () {
-          // The first new edition shows at once, a long archive in steps.
-          dirty = true;
-          soon ??= Timer(const Duration(milliseconds: 400), () {
-            soon = null;
-            dirty = false;
-            unawaited(_library.refresh());
-          });
-        },
-      );
-      soon?.cancel();
+      final report = await FeedSync(_store, client, clock: _clock).run(want: want, pulled: pulled, onStored: steps.take);
       _report = report;
       _full = false;
-      if (dirty || report.stored || report.listed) await _library.refresh();
+      await (report.listed ? _library.refresh() : _library.wake());
       await load();
       return report;
     } on Exception catch (e) {
       _full = _isFull(e);
+      // Something may have come before the phone was full.
+      await _library.wake();
       rethrow;
     } finally {
+      steps.end();
       client.close();
     }
   }
@@ -482,19 +610,34 @@ class Sync extends ChangeNotifier {
 
   /// One edition the archive lists but the phone doesn't have.
   Future<Edition?> fetch(String key) async {
-    final client = _client(_info);
+    final client = await _client(_info);
     try {
-      final edition = await FeedSync(_store, client, clock: _clock).fetch(key);
-      if (edition != null) {
-        _full = false;
-        await _library.refresh();
-      }
-      return edition;
+      final (edition, report) = await FeedSync(_store, client, clock: _clock).fetch(key);
+      _fetched = report;
+      if (edition == null) return null;
+      _full = false;
+      await _library.wake();
+      return await _library.edition(key) ?? edition;
     } on Exception catch (e) {
       _full = _isFull(e);
       return null;
     } finally {
       client.close();
     }
+  }
+
+  /// Several of them, for as long as [wanted] says so.
+  Future<void> fetchAll(List<String> keys, {bool Function()? wanted}) async {
+    final client = await _client(_info), steps = _Steps(_library);
+    try {
+      _fetched = await FeedSync(_store, client, clock: _clock).fetchAll(keys, wanted: wanted, onStored: steps.take);
+      _full = false;
+    } on Exception catch (e) {
+      _full = _isFull(e);
+    } finally {
+      steps.end();
+      client.close();
+    }
+    await _library.wake();
   }
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -9,6 +10,7 @@ import '../../core/strings.dart';
 import '../../data/library.dart';
 import '../../data/models.dart';
 import '../../data/store.dart';
+import '../../domain/quiz.dart';
 import '../routes.dart';
 import '../theme.dart';
 import '../widgets/choice.dart';
@@ -190,7 +192,7 @@ class _StoryRow extends StatelessWidget {
                     children: [
                       Text('${_dayOf(edition, date)} · ${subjectLine(story)}', style: Type.meta.copyWith(color: p.ink3)),
                       const SizedBox(height: 2),
-                      Text(story.headline, style: Type.headline.copyWith(color: p.ink)),
+                      Text(setHeadline(context, story.headline), style: Type.headline.copyWith(color: p.ink)),
                     ],
                   ),
                 ),
@@ -207,7 +209,7 @@ class _StoryRow extends StatelessWidget {
   }
 }
 
-class _QuestionRow extends StatelessWidget {
+class _QuestionRow extends StatefulWidget {
   const _QuestionRow({required this.question, required this.edition, required this.date, required this.solved, required this.onSolve, super.key});
 
   final Mcq question;
@@ -215,6 +217,21 @@ class _QuestionRow extends StatelessWidget {
   final DateTime date;
   final bool solved;
   final VoidCallback onSolve;
+
+  @override
+  State<_QuestionRow> createState() => _QuestionRowState();
+}
+
+class _QuestionRowState extends State<_QuestionRow> {
+  final _why = GlobalKey();
+
+  /// The button goes with this, and TalkBack stood on it.
+  void _solve() {
+    widget.onSolve();
+    final q = widget.question;
+    unawaited(SemanticsService.sendAnnouncement(View.of(context), S.quizAnswerIs(optionLetters[q.answer], q.options[q.answer]), Directionality.of(context)));
+    WidgetsBinding.instance.addPostFrameCallback((_) => _why.currentContext?.findRenderObject()?.sendSemanticsEvent(const FocusSemanticEvent()));
+  }
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -226,14 +243,14 @@ class _QuestionRow extends StatelessWidget {
       children: [
         Stack(
           children: [
-            QuestionView(question: question, from: _dayOf(edition, date), solved: solved),
-            Positioned(top: _beside(context, 20), right: gutter - 12, child: SaveButton.question(edition, question)),
+            QuestionView(question: widget.question, from: _dayOf(widget.edition, widget.date), solved: widget.solved, why: _why),
+            Positioned(top: _beside(context, 20), right: gutter - 12, child: SaveButton.question(widget.edition, widget.question)),
           ],
         ),
-        if (!solved)
+        if (!widget.solved)
           Padding(
             padding: const EdgeInsets.fromLTRB(gutter - 12, 4, gutter - 12, 4),
-            child: QuietButton(S.meShowAnswer, icon: Icons.visibility_outlined, onPressed: onSolve),
+            child: QuietButton(S.meShowAnswer, icon: Icons.visibility_outlined, onPressed: _solve),
           ),
       ],
     ),

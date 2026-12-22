@@ -197,8 +197,33 @@ void main() {
 
     test('ends at four in the afternoon and with its day', () async {
       expect(await check('2026-12-22', '2026-12-22T09:59:00'), isFalse);
-      expect(await check('2026-12-22', '2026-12-22T10:00:00'), isTrue);
+      // The next day's own check is about to run, and its alarm may be late.
       expect(await check('2026-12-22', '2026-12-23T02:10:00'), isTrue);
+      expect(phone.calls, isEmpty);
+      expect(await check('2026-12-22', '2026-12-22T10:00:00'), isTrue);
+      expect(host.asked, everyElement('editions/2026-12-22.json'));
+    });
+
+    test('keeps the alarms going on a phone that is online only later', () async {
+      // The 22nd is seen and done: both alarms are set for the 23rd, once.
+      await settings.setNotified('2026-12-22');
+      Future<void> once() async {
+        await noticesAt('2026-12-22T02:02:00').armMorning();
+        await noticesAt('2026-12-22T04:00:00').armEvening(skipToday: true);
+        expect((phone.alarm(0), phone.alarm(100)), ('2026-12-23T08:05, once', '2026-12-23T21:00, once'));
+      }
+
+      await once();
+      expect(await check('2026-12-23', '2026-12-23T12:00:00'), isTrue);
+      expect((phone.alarm(0), phone.alarm(100)), ('2026-12-24T08:05, every day', '2026-12-23T21:00, every day'));
+      // Or only in the night after.
+      await once();
+      expect(await check('2026-12-23', '2026-12-23T22:00:00'), isTrue);
+      expect((phone.alarm(0), phone.alarm(100)), ('2026-12-24T08:05, every day', '2026-12-24T21:00, every day'));
+      // The app was open in the meantime and has seen to them.
+      await fill(store);
+      phone.calls.clear();
+      expect(await check('2026-12-21', '2026-12-22T11:00:00'), isTrue);
       expect(phone.calls, isEmpty);
     });
   });

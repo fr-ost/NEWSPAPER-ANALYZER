@@ -20,6 +20,8 @@ class Library extends ChangeNotifier {
   Map<String, Set<String>> _reads = {};
   Map<String, Answers> _answers = {};
   Map<String, QuizResult> _results = {};
+  Set<String> _retaken = {};
+  List<SubjectScore> _scores = const [];
   List<Saved> _saved = const [];
   Set<String> _days = {};
   Map<String, List<String>> _sheets = {};
@@ -45,65 +47,124 @@ class Library extends ChangeNotifier {
 
   /// Reads everything the first screen needs.
   Future<void> load() async {
-    final loaded = await (_store.reads(), _store.answers(), _store.results(), _store.saved(), _store.days(), _store.sheets()).wait;
+    final loaded = await (_store.reads(), _store.answers(), _store.results(), _store.retaken(), _store.saved(), _store.days(), _store.sheets(), _store.firstDay(today)).wait;
     _reads = loaded.$1;
     _answers = loaded.$2;
     _results = loaded.$3;
-    _saved = loaded.$4;
-    _days = loaded.$5;
-    _sheets = loaded.$6;
-    _firstDay = await _store.firstDay(today);
+    _retaken = loaded.$4;
+    _saved = loaded.$5;
+    _days = loaded.$6;
+    _sheets = loaded.$7;
+    _firstDay = loaded.$8;
     await refresh();
   }
 
-  /// Reads the list of editions again, after the feed or the background
-  /// check has stored something.
+  /// Looks whether something was stored meanwhile, by the check in the
+  /// background too, or whether another day has begun.
+  Future<void> wake() async {
+    if (await _store.changes() != _seen) return refresh();
+    if (_asOf == (today, date)) return;
+    _asOf = (today, date);
+    notifyListeners();
+  }
+
+  /// What the pages were last told of: the store's number of it, and the day.
+  String? _seen;
+  (DateTime, DateTime)? _asOf;
+
+  /// Reads the list of editions again. An edition whose file is the same stays
+  /// the same: who reads in it isn't disturbed.
   Future<void> refresh() async {
     final turn = ++_turn;
+    // First of all, so that what comes from now on is looked for again.
+    final changes = await _store.changes();
     final editions = await _store.editions();
-    final newest = editions.where((e) => e.stored && !e.extra).firstOrNull;
-    final latest = newest == null ? null : await _store.edition(newest.key);
+    final marks = {
+      for (final e in editions)
+        if (e.stored) e.key: e.hash!,
+    };
+    // A day's morning edition comes before its extra ones.
+    final newest = editions.where((e) => e.stored).firstOrNull;
+    final latest = newest == null
+        ? null
+        : newest.key == _latest?.key && newest.hash == _marks[newest.key]
+        ? _latest
+        : await _store.edition(newest.key);
+    // Its text was damaged and is gone now: then the one before it.
+    if (newest != null && latest == null && turn == _turn) return refresh();
     final listedOn = await _store.meta('listedOn');
+    final results = await _store.results(), scores = await _store.subjectScores(), saved = {for (final s in await _store.saved()) (s.kind, s.id): s};
     // A later call has read something newer.
     if (turn != _turn) return;
+    _seen = changes;
+    _asOf = (today, date);
     _listedOn = listedOn;
     _editions = editions;
     _latest = latest;
-    _open.clear();
+    _open.removeWhere((key, _) => marks[key] != _marks[key]);
     if (latest != null) _open[latest.key] = latest;
-    _revision++;
+    if (!mapEquals(marks, _marks)) _revision++;
+    _marks = marks;
+    // A corrected edition may have changed what was noted of it. What the
+    // reader has done meanwhile isn't undone.
+    _scores = scores;
+    _results.updateAll((quiz, was) => results[quiz] ?? was);
+    _saved = [for (final s in _saved) saved[(s.kind, s.id)] ?? s];
     notifyListeners();
+    if (latest == null) return;
+    await _settle(Quiz.daily(latest));
+    await _settle(Quiz.weekly(latest));
   }
 
   int _turn = 0, _revision = 0;
 
-  /// Another number once an edition may have come or changed: what is read
+  /// The mark of each edition's file on the phone.
+  Map<String, String> _marks = const {};
+
+  /// Another number once an edition has come, changed or gone: what is read
   /// from the phone has to be read again then.
   int get revision => _revision;
+
+  /// Another word once the edition [key] itself has; null while it isn't here.
+  String? versionOf(String key) => _marks[key];
 
   // ---- Editions
 
   /// Newest first; a day's extra editions follow its morning one.
   List<EditionInfo> get editions => _editions;
 
-  /// The newest morning edition on the phone.
+  /// The newest edition on the phone: a day's morning one or, as long as there
+  /// is none, its first extra one.
   Edition? get latest => _latest;
 
-  /// The day's extra editions that are on the phone.
+  /// The day's extra editions that are on the phone, without [of] itself.
   List<EditionInfo> extras(Edition of) => [
     for (final e in _editions)
-      if (e.extra && e.stored && e.date == of.date) e,
+      if (e.extra && e.stored && e.date == of.date && e.key != of.key) e,
   ];
 
   EditionInfo? info(String key) => _editions.where((e) => e.key == key).firstOrNull;
 
   /// The edition from the phone, or null when it isn't here.
   Future<Edition?> edition(String key) async {
-    final open = _open.remove(key) ?? await _store.edition(key);
-    if (open == null) return null;
-    _open[key] = open;
+    final open = _open.remove(key);
+    if (open != null) return _open[key] = open;
+    // Those who ask while it is being read wait for the same one.
+    return _opening[key] ??= _read(key).whenComplete(() {
+      _opening.remove(key);
+    });
+  }
+
+  final _opening = <String, Future<Edition?>>{};
+
+  Future<Edition?> _read(String key) async {
+    final mark = _marks[key], edition = await _store.edition(key);
+    // It has changed in the meantime.
+    if (_marks[key] != mark) return _read(key);
+    if (edition == null) return null;
+    _open[key] = edition;
     if (_open.length > _openLimit) _open.remove(_open.keys.first);
-    return open;
+    return edition;
   }
 
   /// The edition if it was opened lately, without waiting.
@@ -125,10 +186,9 @@ class Library extends ChangeNotifier {
   Future<void> markRead(Edition edition, Story story) async {
     if (isRead(edition.key, story.id)) return;
     (_reads[edition.key] ??= {}).add(story.id);
-    final done = edition.mcqs.isEmpty && await _countDay();
+    final day = edition.mcqs.isEmpty ? _count(today) : null;
     notifyListeners();
-    await _store.putRead(edition.key, story.id, now);
-    if (done) notifyListeners();
+    await _store.putRead(edition.key, story.id, now, day: day);
   }
 
   // ---- Quizzes
@@ -145,39 +205,72 @@ class Library extends ChangeNotifier {
   /// Started for the first time and not finished.
   bool isOpen(Quiz quiz) => !isDone(quiz) && answers(quiz.id).isNotEmpty;
 
+  /// The sheet is of a later try than the result, which is the first one's.
+  bool isRetaken(Quiz quiz) => _retaken.contains(quiz.id);
+
+  /// [quiz] with its questions as they are now: the answer key may have been
+  /// corrected while it was open. That is the newest edition's, which is at
+  /// hand.
+  Quiz corrected(Quiz quiz) => quiz.withKeys({
+    for (final e in [..._open.values, ?_latest])
+      for (final q in e.questions) q.id: q,
+  });
+
   /// Fills in one answer. The one that completes the sheet makes the result,
-  /// if this quiz has none yet, and counts the day.
+  /// if this quiz has none yet, and counts the day. Throws when it couldn't be
+  /// written down: until the app is ended it stands all the same.
   Future<void> answer(Quiz quiz, Mcq question, int choice) async {
-    final sheet = _answers[quiz.id] ??= {};
+    final sheet = _answers[quiz.id] ??= {}, at = now;
     if (sheet.containsKey(question.id)) return;
     sheet[question.id] = choice;
-    if (quiz.kind == QuizKind.monthly && !_sheets.containsKey(quiz.id)) {
-      await _store.putSheet(quiz.id, _sheets[quiz.id] = [for (final q in quiz.questions) q.id]);
-    }
-    final score = Score.of(quiz.questions, sheet);
+    final marked = corrected(quiz), score = Score.of(marked.questions, sheet);
     QuizResult? first;
+    String? day;
     if (score.finished) {
-      if (!_results.containsKey(quiz.id)) {
-        first = QuizResult(quiz: quiz.id, right: score.right, wrong: score.wrong, left: score.left, at: now);
-        _results[quiz.id] = first;
-      }
-      await _countDay();
+      if (!isDone(quiz)) _results[quiz.id] = first = QuizResult(quiz: quiz.id, right: score.right, wrong: score.wrong, left: score.left, at: at);
+      day = _count(readingDay(at));
     }
+    List<String>? asked;
+    if (quiz.kind == QuizKind.monthly && !_sheets.containsKey(quiz.id)) _sheets[quiz.id] = asked = [for (final q in quiz.questions) q.id];
     notifyListeners();
-    await _store.putAnswer(quiz.id, question, choice, mark: choice == blank ? -1 : (choice == question.answer ? 1 : 0), at: now);
-    if (first != null) await _store.putResult(first);
+    if (asked != null) await _store.putSheet(quiz.id, asked);
+    final right = marked.questions.firstWhere((q) => q.id == question.id, orElse: () => question).answer;
+    await _store.putAnswer(quiz.id, question, choice, mark: choice == blank ? -1 : (choice == right ? 1 : 0), at: at, result: first, day: day);
+    _scores = await _store.subjectScores();
+    notifyListeners();
+  }
+
+  /// A sheet can become full without another answer: when a correction takes
+  /// the question out that was still open. The day of the last answer counts
+  /// then.
+  Future<void> _settle(Quiz? quiz) async {
+    if (quiz == null || isDone(quiz) || answers(quiz.id).isEmpty) return;
+    final score = Score.of(quiz.questions, answers(quiz.id));
+    if (!score.finished) return;
+    final at = await _store.lastAnswer(quiz.id) ?? now;
+    if (isDone(quiz)) return;
+    final result = _results[quiz.id] = QuizResult(quiz: quiz.id, right: score.right, wrong: score.wrong, left: score.left, at: at);
+    final day = _count(readingDay(at));
+    notifyListeners();
+    try {
+      await _store.putResult(result, day: day);
+    } on Exception {
+      // It is found again when the app starts the next time.
+    }
   }
 
   /// A clean sheet for another try; the first result stays.
   Future<void> retake(Quiz quiz) async {
     _answers.remove(quiz.id);
+    if (isDone(quiz)) _retaken.add(quiz.id);
     notifyListeners();
     await _store.clearAnswers(quiz.id);
   }
 
   Map<String, QuizResult> get results => _results;
 
-  Future<List<SubjectScore>> subjectScores() => _store.subjectScores();
+  /// How the first answers went, by subject.
+  List<SubjectScore> get scores => _scores;
 
   Future<MonthRevision> month(String month) async => MonthRevision.of(month, await _store.month(month));
 
@@ -185,19 +278,15 @@ class Library extends ChangeNotifier {
   /// phone or asks nothing, and for a month that isn't over.
   Future<Quiz?> quiz(String id) async {
     final (kind, key) = quizName(id) ?? (null, '');
-    switch (kind) {
-      case null:
-        return null;
-      case QuizKind.monthly:
-        return monthQuiz(await month(key));
-      case QuizKind.daily || QuizKind.weekly:
-        final e = await edition(key);
-        return e == null
-            ? null
-            : kind == QuizKind.daily
-            ? Quiz.daily(e)
-            : Quiz.weekly(e);
-    }
+    final e = kind == QuizKind.daily || kind == QuizKind.weekly ? await edition(key) : null;
+    final quiz = switch (kind) {
+      QuizKind.monthly => monthQuiz(await month(key)),
+      QuizKind.daily when e != null => Quiz.daily(e),
+      QuizKind.weekly when e != null => Quiz.weekly(e),
+      _ => null,
+    };
+    await _settle(quiz);
+    return quiz;
   }
 
   /// The quiz of a month that is over, or null before that. Once begun it
@@ -240,13 +329,8 @@ class Library extends ChangeNotifier {
     }
   }
 
-  /// Today counts now. True if it didn't yet.
-  Future<bool> _countDay() async {
-    final day = isoDay(today);
-    if (!_days.add(day)) return false;
-    await _store.putDay(day);
-    return true;
-  }
+  /// [day] counts now: its name if it didn't yet, to be written down.
+  String? _count(DateTime day) => _days.add(isoDay(day)) ? isoDay(day) : null;
 
   // ---- Saved
 
@@ -256,21 +340,28 @@ class Library extends ChangeNotifier {
 
   /// Keeps it, or lets it go. True when it is kept now. One that is taken
   /// back brings along when it was kept first, [at], and returns to its place.
+  /// When it can't be written down, nothing has changed and it throws.
   Future<bool> toggleSaved({required String kind, required String id, required String edition, required Json body, DateTime? at}) async {
-    final keep = !isSaved(kind, id);
-    if (keep) {
-      final s = Saved(kind: kind, id: id, edition: edition, body: body, at: at ?? now);
-      final place = at == null ? 0 : _saved.indexWhere((o) => !o.at.isAfter(at));
-      _saved = [..._saved]..insert(place < 0 ? _saved.length : place, s);
+    final keep = !isSaved(kind, id), before = _saved;
+    try {
+      if (keep) {
+        final s = Saved(kind: kind, id: id, edition: edition, body: body, at: at ?? now);
+        final place = at == null ? 0 : _saved.indexWhere((o) => !o.at.isAfter(at));
+        _saved = [..._saved]..insert(place < 0 ? _saved.length : place, s);
+        notifyListeners();
+        await _store.putSaved(s);
+      } else {
+        _saved = [
+          for (final s in _saved)
+            if (s.kind != kind || s.id != id) s,
+        ];
+        notifyListeners();
+        await _store.removeSaved(kind, id);
+      }
+    } on Exception {
+      _saved = before;
       notifyListeners();
-      await _store.putSaved(s);
-    } else {
-      _saved = [
-        for (final s in _saved)
-          if (s.kind != kind || s.id != id) s,
-      ];
-      notifyListeners();
-      await _store.removeSaved(kind, id);
+      rethrow;
     }
     return keep;
   }

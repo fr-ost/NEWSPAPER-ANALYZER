@@ -44,7 +44,9 @@ Future<void> openLink(BuildContext context, Uri uri, {bool ownApp = false}) asyn
     }
   }
   await copyText(uri.isScheme('mailto') ? uri.path : uri.toString());
-  messenger?.showSnackBar(const SnackBar(content: Text(S.errLink)));
+  messenger
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(const SnackBar(content: Text(S.errLink)));
 }
 
 Future<void> copyText(String text) => Clipboard.setData(ClipboardData(text: text));
@@ -59,10 +61,25 @@ Uri mailTo(String to, {String subject = '', String body = ''}) {
 @visibleForTesting
 Future<void> Function(ShareParams params) sharer = (params) async => SharePlus.instance.share(params);
 
-Future<void> shareText(String text, {String? subject}) => sharer(ShareParams(text: text, subject: subject));
+Stopwatch? _sharing;
+
+/// The phone takes a moment to show its list, and a second tap would put
+/// another over it. It answers when the list is closed, or never: so nothing
+/// waits for that longer than a few seconds.
+Future<void> _share(ShareParams params) async {
+  if (_sharing != null && _sharing!.elapsed < const Duration(seconds: 5)) return;
+  final own = _sharing = Stopwatch()..start();
+  try {
+    await sharer(params);
+  } finally {
+    if (_sharing == own) _sharing = null;
+  }
+}
+
+Future<void> shareText(String text, {String? subject}) => _share(ShareParams(text: text, subject: subject));
 
 /// Shares the file at [path], such as an edition's PDF.
-Future<void> shareFile(String path, {required String type, String? text}) => sharer(
+Future<void> shareFile(String path, {required String type, String? text}) => _share(
   ShareParams(
     files: [XFile(path, mimeType: type)],
     text: text,

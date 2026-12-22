@@ -59,7 +59,12 @@ class FakeHost {
   final failing = <String, int>{};
   int? status;
   Map<String, String> headers = const {};
+
+  /// It says nothing at all, as when there is no connection to it.
   bool down = false;
+
+  /// How often it was tried, also while it was [down].
+  int tries = 0;
 
   /// Serves [texts], newest first, with a list last changed [at].
   void publish(Iterable<String> texts, String at, {Object? app}) {
@@ -79,6 +84,7 @@ class FakeHost {
   void put(String path, String text) => files[path] = utf8.encode(text);
 
   http.Response answer(http.Request r) {
+    tries++;
     if (down) throw const SocketException('down');
     final path = r.url.path.substring(base.path.length), tag = r.headers['If-None-Match'];
     asked.add(tag == null ? path : '$path?tag');

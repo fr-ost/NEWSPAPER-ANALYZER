@@ -169,7 +169,7 @@ void main() {
   testWidgets('the phone\'s own size of text, changed while the app is open, lays the pages out anew', (tester) async {
     final app = await TestApp.open(tester);
     await app.show(null);
-    final headline = find.text(app.library.latest!.stories.first.headline), before = tester.getSize(headline).height;
+    final headline = feedText(app.library.latest!.stories.first.headline), before = tester.getSize(headline).height;
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     await app.settle();
     expect(tester.getSize(headline).height, greaterThan(before * 1.2));

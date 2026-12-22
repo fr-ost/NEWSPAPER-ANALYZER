@@ -51,7 +51,7 @@ class _SettingsPageState extends State<SettingsPage> with PhoneWatch {
     // A notice comes only if the reader wants it and the phone lets it
     // through. A switch is on only when both are true.
     final morning = phone?.morning ?? true, evening = phone?.evening ?? true;
-    final daily = settings.dailyNotice, nightly = settings.eveningNotice;
+    final daily = settings.dailyNotice, nightly = settings.eveningNotice, abroad = isAbroad(context.read<Library>().now);
     final go = Icon(Icons.arrow_forward, size: 20, color: p.green), pick = Icon(Icons.unfold_more, size: 20, color: p.green);
     final blocked = StatusBand(morning == evening ? S.setBlocked : S.setBlockedOne, action: S.btnTurnOn, onAction: _allow);
     return Scaffold(
@@ -66,7 +66,7 @@ class _SettingsPageState extends State<SettingsPage> with PhoneWatch {
                 ListRow(S.setTheme, note: _themes.firstWhere((t) => t.$1 == settings.themeMode).$2, trailing: pick, onTap: () => unawaited(_chooseTheme())),
                 SwitchRow(
                   S.setDaily,
-                  note: S.setDailyWhen,
+                  note: S.setDailyWhen(abroad: abroad),
                   value: daily && morning,
                   onChanged: (on) {
                     settings.dailyNotice = on;
@@ -87,7 +87,12 @@ class _SettingsPageState extends State<SettingsPage> with PhoneWatch {
                 _Fold(open: nightly && !evening && (morning || !daily), child: blocked),
                 _Fold(
                   open: nightly && evening,
-                  child: ListRow(S.setEveningTime, note: _hours.firstWhere((h) => h.$1 == settings.eveningHour).$2, trailing: pick, onTap: () => unawaited(_chooseHour())),
+                  child: ListRow(
+                    S.setEveningTime,
+                    note: S.dhakaTime(_hours.firstWhere((h) => h.$1 == settings.eveningHour).$2, abroad: abroad),
+                    trailing: pick,
+                    onTap: () => unawaited(_chooseHour()),
+                  ),
                 ),
                 ListRow(S.setNotifHelp, trailing: go, onTap: () => Go.of(context).help()),
                 const PartRule(above: 26),

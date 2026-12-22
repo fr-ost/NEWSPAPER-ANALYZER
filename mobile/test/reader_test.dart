@@ -315,7 +315,7 @@ void main() {
         ..insert(0, other);
       await put(e, atOnce: () => expectAt(ids[1]));
       expectAt(ids[1]);
-      expect(find.text('সংশোধিত শিরোনাম'), findsOneWidget);
+      expect(feedText('সংশোধিত শিরোনাম'), findsOneWidget);
       expect(story().pixels, 400);
       expect(find.bySemanticsLabel('খবর ৩, মোট ৫টি, ০টি পড়া হয়েছে'), findsOneWidget);
       // Both ways lead on from there.
@@ -407,7 +407,7 @@ void main() {
   group('The way through an edition', () {
     /// Its bubbles and words, for TalkBack too.
     Finder row(String text) => find.ancestor(
-      of: find.descendant(of: find.byType(BottomSheet), matching: find.text(text)),
+      of: find.descendant(of: find.byType(BottomSheet), matching: feedText(text)),
       matching: find.byType(BubbleRow),
     );
 
@@ -488,14 +488,14 @@ void main() {
       final all = stories();
       await app.show(const ReaderPage(edition: today));
       await scrollTo(find.text(S.storyNext));
-      expect(find.text(all[1].headline), findsOneWidget);
-      await app.tap(find.text(all[1].headline));
+      expect(feedText(all[1].headline), findsOneWidget);
+      await app.tap(feedText(all[1].headline));
       expectAt(all[1].id);
       expect(story().pixels, 0);
       // Without animations it is there at once.
       await app.show(ReaderPage(edition: today, story: all[1].id), still: true);
       await scrollTo(find.text(S.storyNext));
-      await t.tap(find.text(all[2].headline));
+      await t.tap(feedText(all[2].headline));
       await t.pump();
       expectAt(all[2].id);
     });
@@ -523,7 +523,7 @@ void main() {
       expectAt(all[2].id);
       // Then the page can be pressed again.
       await scrollTo(find.text(S.storyNext));
-      await app.tap(find.text(all[3].headline));
+      await app.tap(feedText(all[3].headline));
       expectAt(all[3].id);
       await app.tap(find.byType(StoryPager));
       await t.tap(row(S.quizToday));
@@ -550,7 +550,7 @@ void main() {
       await app.settle();
       expectAt(stories()[1].id);
       expect(sent, contains(containsPair('type', 'focus')));
-      expect((sent.firstWhere((m) => (m! as Map)['type'] == 'focus')! as Map)['nodeId'], t.getSemantics(find.text(stories()[1].headline)).id);
+      expect((sent.firstWhere((m) => (m! as Map)['type'] == 'focus')! as Map)['nodeId'], t.getSemantics(feedText(stories()[1].headline)).id);
     });
 
     testWidgets('ends with the quiz', (t) async {
@@ -565,7 +565,7 @@ void main() {
       await scrollTo(find.text(S.endSomeLeft(2)));
       expect(find.text(S.endTitle), findsNothing);
       expect(find.text(S.endBody(2)), findsOneWidget);
-      await app.tap(find.text(all[1].headline));
+      await app.tap(feedText(all[1].headline));
       expectAt(all[1].id);
 
       for (final s in all) {
@@ -605,7 +605,7 @@ void main() {
       await scrollTo(find.text(S.quizResume));
       expect(find.text(S.resReview), findsNothing);
       await app.tap(find.text(S.quizResume));
-      expect(find.text(quiz.questions.last.question), findsOneWidget);
+      expect(feedText(quiz.questions.last.question), findsOneWidget);
     });
 
     testWidgets('ends without questions, and tells the truth about the day', (t) async {
@@ -736,7 +736,7 @@ void main() {
       );
       expect(words(), [
         'সাধারণ', 'শিরোনাম', S.secNew, 'নতুন কথা', S.secFactsOnly, S.noteReport, 'তথ্য', //
-        S.secWritten, 'পটভূমি · উদ্ধৃত দাবি', S.secSources, S.storyUndated, 'BSS', 'bssnews.net', ...foot, S.endNoQuiz,
+        S.secWritten, 'পটভূমি · বক্তাদের দাবি', S.secSources, S.storyUndated, 'BSS', 'bssnews.net', ...foot, S.endNoQuiz,
       ]);
     });
 
@@ -827,12 +827,112 @@ void main() {
       expect(find.byTooltip(S.btnSave), findsOneWidget);
       await swipe(back: true);
       expect(find.byTooltip(S.btnUnsave), findsOneWidget);
-      double size() => t.getSize(find.text(stories()[1].headline)).height;
+      double size() => t.getSize(feedText(stories()[1].headline)).height;
       final before = size();
       await app.tap(find.byTooltip(S.storyTextSize));
       await app.tap(find.bySemanticsLabel(S.setTextSizes.last));
       expect(find.byType(TextSizeChooser), findsOneWidget);
       expect(size(), greaterThan(before));
+      expect(t.takeException(), isNull);
+    });
+  });
+
+  group('The stories on both sides', () {
+    /// The pages that are built, seen or not, by their numbers from 1.
+    List<int> built() => [for (final e in find.byType(StoryView, skipOffstage: false).evaluate()) stories().indexWhere((s) => s.id == (e.widget as StoryView).story.id) + 1]..sort();
+
+    testWidgets('are built while nothing moves, and nothing is during a swipe', (t) async {
+      await open(t);
+      await app.show(ReaderPage(edition: today, story: stories()[1].id));
+      await look(2);
+      expect(built(), [1, 2, 3]);
+      final made = <String>[];
+      debugOnRebuildDirtyWidget = (e, _) {
+        if (e.widget case StoryView(:final story)) made.add(story.headline);
+      };
+      addTearDown(() => debugOnRebuildDirtyWidget = null);
+      final finger = await t.startGesture(const Offset(300, 500));
+      for (var i = 0; i < 12; i++) {
+        await finger.moveBy(const Offset(-20, 0));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      await finger.up();
+      await rest();
+      expectAt(stories()[2].id);
+      await look(0.2);
+      expect(made, isEmpty);
+      expect(built(), [2, 3]);
+      // The next one waits until the reader has stopped scrolling, too.
+      await t.fling(find.byType(StoryView), const Offset(0, -300), 1500);
+      await look(0.3);
+      expect(story().isScrollingNotifier.value, isTrue);
+      expect(built(), [2, 3]);
+      await look(5);
+      expect(built(), [2, 3, 4]);
+      expect(made, [stories()[3].headline]);
+      debugOnRebuildDirtyWidget = null;
+    });
+
+    testWidgets('are there at once when the reader is quicker', (t) async {
+      await open(t);
+      await app.show(ReaderPage(edition: today, story: stories()[3].id));
+      for (final i in [2, 1, 0]) {
+        await swipe(back: true);
+        expectAt(stories()[i].id);
+        expect(feedText(stories()[i].headline), findsOneWidget);
+      }
+      await look(2);
+      expect(built(), [1, 2]);
+    });
+
+    testWidgets('are given up under a sheet', (t) async {
+      await open(t);
+      await app.show(ReaderPage(edition: today, story: stories()[1].id));
+      await look(2);
+      await app.tap(find.byTooltip(S.storyTextSize));
+      await look(2);
+      expect(built(), [2], reason: 'the size changes under the finger, and each page would be laid out again');
+      await t.binding.handlePopRoute();
+      await look(3);
+      expect(built(), [1, 2, 3]);
+    });
+
+    testWidgets('are out of reach of TalkBack and the Tab key', (t) async {
+      await open(t);
+      final semantics = t.ensureSemantics();
+      await app.show(ReaderPage(edition: today, story: stories()[1].id));
+      await look(2);
+      expect(built(), [1, 2, 3]);
+      // Every story ends with a row to the next one or to the quiz.
+      final ends = find.semantics.byLabel(RegExp('${S.storyNext}|${S.quizToday}'));
+      expect(ends, findsOne);
+      await swipe();
+      expect(ends, findsOne);
+      await swipe(back: true);
+      await look(2);
+      semantics.dispose();
+      for (var i = 0; i < 40; i++) {
+        await t.sendKeyEvent(LogicalKeyboardKey.tab);
+        await t.pump(const Duration(milliseconds: 20));
+        final at = FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<StoryView>();
+        expect(at?.story.id ?? stories()[1].id, stories()[1].id);
+      }
+      expectAt(stories()[1].id);
+    });
+
+    testWidgets('go with the edition when that is corrected', (t) async {
+      await open(t);
+      await app.show(ReaderPage(edition: today, story: stories()[1].id));
+      await look(2);
+      final e = editionOf(today);
+      storiesOf(e)[2]['headline'] = 'সংশোধিত শিরোনাম';
+      storiesOf(e).removeAt(0);
+      await put(e);
+      expectAt(stories()[1].id);
+      await look(2);
+      expect(find.byType(StoryView, skipOffstage: false), findsNWidgets(2));
+      await swipe();
+      expect(feedText('সংশোধিত শিরোনাম'), findsOneWidget);
       expect(t.takeException(), isNull);
     });
   });
@@ -871,35 +971,49 @@ void main() {
     testWidgets('selects text, and all of a story can be copied', (t) async {
       await openToSelect(t, const ReaderPage(edition: today));
       final s = stories().first;
-      await t.longPressAt(t.getTopLeft(find.text(s.whatHappened)) + const Offset(20, 14));
+      await t.longPressAt(t.getTopLeft(feedText(s.whatHappened)) + const Offset(20, 14));
       await app.settle();
       expect(selecting(), isTrue);
       await copy();
       expect(s.whatHappened, contains(copied.single.trim()));
       expect(copied.single.trim(), isNotEmpty);
 
-      await t.longPress(find.text(s.whatHappened));
+      await t.longPress(feedText(s.whatHappened));
       await app.settle();
       t.state<SelectionAreaState>(find.byType(SelectionArea)).selectableRegion.selectAll(SelectionChangedCause.toolbar);
       await app.settle();
       await copy();
       final lines = copied.last.split('\n');
       expect(lines.take(5), [subjectLine(s, all: true), s.headline, S.secWhat, S.noteReport, s.whatHappened]);
+      expect(copied.last, isNot(contains(stories()[1].whatHappened)), reason: 'the story beside it is built, too');
       expect(lines, isNot(contains(S.secWritten)), reason: 'a button is no text');
       expect(lines, isNot(contains(S.storyNext)));
       expect(t.takeException(), isNull);
     });
 
+    testWidgets('and what it selected outlives a look at the phone\'s notices', (t) async {
+      await openToSelect(t, const ReaderPage(edition: today));
+      await t.runAsync(app.boot.sync.resume);
+      await t.longPress(feedText(stories().first.whatHappened));
+      await app.settle();
+      expect(selecting(), isTrue);
+      await t.runAsync(app.boot.sync.resume);
+      await app.settle();
+      expect(selecting(), isTrue);
+      await copy();
+      expect(stories().first.whatHappened, contains(copied.single.trim()));
+    });
+
     testWidgets('and what it selected is let go with the story', (t) async {
       await openToSelect(t, ReaderPage(edition: today, story: stories()[1].id));
-      await t.longPress(find.text(stories()[1].whatHappened));
+      await t.longPress(feedText(stories()[1].whatHappened));
       await app.settle();
       expect(selecting(), isTrue);
       await swipe();
       await app.settle();
       expectAt(stories()[2].id);
       expect(selecting(), isFalse);
-      await t.longPress(find.text(stories()[2].whatHappened));
+      await t.longPress(feedText(stories()[2].whatHappened));
       await app.settle();
       expect(selecting(), isTrue);
       // The text is taken away under it, and then the whole story.
@@ -915,7 +1029,7 @@ void main() {
       expectAt(stories()[3].id);
       expect(selecting(), isFalse);
       await frames();
-      await t.longPress(find.text(stories()[3].whatHappened));
+      await t.longPress(feedText(stories()[3].whatHappened));
       await app.settle();
       expect(selecting(), isTrue);
       expect(t.takeException(), isNull);
@@ -924,8 +1038,8 @@ void main() {
     testWidgets('presses what is there to be pressed', (t) async {
       await openToSelect(t, const ReaderPage(edition: today));
       final s = stories().first;
-      await scrollTo(find.text(s.sources.first.name));
-      await t.longPress(find.text(s.sources.first.name));
+      await scrollTo(find.text(publisherOf(s.sources.first.uri, s.sources.first.name)));
+      await t.longPress(find.text(publisherOf(s.sources.first.uri, s.sources.first.name)));
       await app.settle();
       expect(app.links.single, s.sources.first.uri);
       await scrollTo(find.text(S.secWritten));
@@ -936,7 +1050,7 @@ void main() {
       await t.longPress(find.text(S.btnShare));
       await app.settle();
       expect(app.shares, hasLength(1));
-      await t.longPress(find.text(stories()[1].headline));
+      await t.longPress(feedText(stories()[1].headline));
       await app.settle();
       expectAt(stories()[1].id);
       expect(selecting(), isFalse);
@@ -963,7 +1077,8 @@ void main() {
       app.go.home();
       await app.settle();
       expect(find.byType(ReaderPage), findsNothing);
-      await t.runAsync(app.library.refresh);
+      // It has to be read from the phone again.
+      await put({...editionOf(key), 'rev': 9});
       expect(app.library.peek(key), isNull);
       await t.restoreFrom(data);
       await app.settle();

@@ -26,8 +26,30 @@ typedef Json = Map<String, Object?>;
 // Half of a character: JSON may carry one, and drawing it throws.
 final _halves = RegExp('[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]');
 
+/// Nothing in [s] needs to be taken out, nor do two spaces in a [line]. Most
+/// texts are like this, and one look at each letter takes a fiftieth of what
+/// the expressions above do.
+bool _isClean(String s, {bool line = false}) {
+  var before = 0x20;
+  for (var i = 0; i < s.length; i++) {
+    final c = s.codeUnitAt(i);
+    final odd =
+        c < 0x20 && (line || c != 0x0A) ||
+        c >= 0x7F && c <= 0xA0 ||
+        c == 0x1680 ||
+        // The joiners, dashes and quotation marks are what remains of these.
+        c >= 0x2000 && c <= 0x206F && c != 0x200C && c != 0x200D && (c < 0x2010 || c > 0x2027) ||
+        c == 0x3000 ||
+        c >= 0xD800;
+    if (odd || (c == 0x20 || c == 0x0A) && (i == 0 || line && before == 0x20)) return false;
+    before = c;
+  }
+  return before != 0x20 && before != 0x0A;
+}
+
 String _text(Object? v) {
   if (v is! String) return '';
+  if (v.length <= _maxText && _isClean(v)) return v;
   final t = v.replaceAll(_unwanted, ' ').trim();
   return (t.length > _maxText ? '${t.substring(0, _maxText)}…' : t).replaceAll(_halves, '\uFFFD');
 }
@@ -35,6 +57,7 @@ String _text(Object? v) {
 /// [v] as one line of plain text of at most [limit] letters; empty when it is
 /// no text.
 String cleanLine(Object? v, int limit) {
+  if (v is String && v.length <= limit && _isClean(v, line: true)) return v;
   final t = _text(v).replaceAll(RegExp(r'\s+'), ' ');
   return t.length <= limit ? t : '${t.substring(0, limit).replaceAll(_halves, '').trimRight()}…';
 }
@@ -357,7 +380,17 @@ List<Mcq> _questions(Object? v) {
 }
 
 class Edition {
-  Edition._({required this.key, required this.date, required this.extra, required this.stories, required this.mcqs, required this.weekly, required this.partial, required this.deliveredAt});
+  Edition._({
+    required this.key,
+    required this.date,
+    required this.extra,
+    required this.stories,
+    required this.mcqs,
+    required this.weekly,
+    required this.partial,
+    required this.rev,
+    required this.deliveredAt,
+  });
 
   final String key;
 
@@ -370,11 +403,17 @@ class Edition {
   final List<Mcq> mcqs;
   final Weekly? weekly;
 
-  /// The engine couldn't make all of it.
+  /// The engine couldn't make all of its stories.
   final bool partial;
+
+  /// Counted up by one with each correction by hand.
+  final int rev;
   final DateTime? deliveredAt;
 
   int get seq => editionSeq(key);
+
+  /// Everything it asks, the week's questions too.
+  Iterable<Mcq> get questions => [...mcqs, ...?weekly?.mcqs];
 
   /// Minutes for the stories and the questions, with or without the parts
   /// for the written exam.
@@ -405,12 +444,19 @@ class Edition {
     if (stories.isEmpty) throw const FormatException('no stories');
     return Edition._(
       key: k,
-      date: parseDay(j['date']) ?? parseDay(k.substring(0, 10))!,
+      // By its name, whatever the file says: two editions with one date and
+      // number would take each other's place in the database.
+      date: parseDay(k.substring(0, 10))!,
       extra: editionSeq(k) > 0 || j['kind'] == 'extra',
       stories: List.unmodifiable(stories),
       mcqs: List.unmodifiable(_questions(j['mcqs'])),
       weekly: Weekly.parse(j['weekly']),
-      partial: _texts(j['partial_reasons']).isNotEmpty,
+      // That there are no questions is said where they would be.
+      partial: _texts(j['partial_reasons']).any((t) => !t.contains('MCQ')),
+      rev: switch (j['rev']) {
+        final num n => n.toInt(),
+        _ => 1,
+      },
       deliveredAt: j['delivered_at'] is String ? DateTime.tryParse(j['delivered_at']! as String)?.toUtc() : null,
     );
   }
@@ -449,11 +495,15 @@ class IndexEntry {
     int count(Object? v) => v is int && v > 0 ? v : 0;
     return IndexEntry(
       key: key! as String,
-      date: parseDay(j['date']) ?? parseDay((key as String).substring(0, 10))!,
+      date: parseDay((key as String).substring(0, 10))!,
       stories: count(j['stories']),
       mcqs: count(j['mcqs']),
       weekly: j['weekly'] == true,
-      headlines: _texts(j['headlines']),
+      headlines: [
+        if (j['headlines'] case final List<Object?> all)
+          for (final h in all.take(3))
+            if (cleanLine(h, 300) case final line when line.isNotEmpty) line,
+      ],
       hash: _hashRx.hasMatch(_text(j['hash'])) ? _text(j['hash']) : null,
     );
   }

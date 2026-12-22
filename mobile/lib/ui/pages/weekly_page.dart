@@ -78,8 +78,9 @@ class _Revision extends StatelessWidget {
                 action: quizButton(library, quiz, start: S.weeklyQuiz),
                 onAction: () => Go.of(context).quiz(quiz.id),
               ),
-            Padding(
+            Said(
               padding: const EdgeInsets.fromLTRB(gutter, 18, gutter, 16),
+              whole: false,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -129,7 +130,7 @@ class _Entry extends StatelessWidget {
     final p = context.palette;
     final large = largeText(context);
     final small = Text([item.subject.name, if (item.days > 1) S.weeklyDays(item.days)].join(' · '), style: Type.meta.copyWith(color: p.ink3));
-    final headline = Text(item.headline, style: Type.headline.copyWith(color: p.ink));
+    final headline = Text(setHeadline(context, item.headline), style: Type.headline.copyWith(color: p.ink));
     final serial = NumeralBox(bnDigits(number), size: large ? 44 : 30);
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -161,49 +162,32 @@ class _Entry extends StatelessWidget {
             ),
           ),
           if (item.facts.isNotEmpty)
-            Padding(
+            Said(
               padding: const EdgeInsets.symmetric(horizontal: gutter),
+              whole: false,
               child: FactList(item.facts),
             ),
           if (item.gk.isNotEmpty)
-            Container(
+            ColoredBox(
               color: p.tint,
-              padding: const EdgeInsets.fromLTRB(gutter, 12, gutter, 6),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SectionHead(S.secGk),
-                  if (noted)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Text(S.noteGk, style: Type.meta.copyWith(color: p.ink3)),
-                    ),
-                  FactList(item.gk, marked: false),
-                ],
-              ),
-            ),
-          if (edition != null)
-            Semantics(
-              container: true,
-              button: true,
-              child: Pressable(
-                onTap: () => Go.of(context).story(edition!, item.storyId),
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  padding: const EdgeInsets.symmetric(horizontal: gutter, vertical: 6),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(S.quizOpenStory, style: Type.button.copyWith(color: p.green)),
+              child: Said(
+                padding: const EdgeInsets.fromLTRB(gutter, 12, gutter, 6),
+                whole: false,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SectionHead(S.secGk),
+                    if (noted)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Text(S.noteGk, style: Type.meta.copyWith(color: p.ink3)),
                       ),
-                      Icon(Icons.arrow_forward, size: 20, color: p.green),
-                    ],
-                  ),
+                    FactList(item.gk, marked: false),
+                  ],
                 ),
               ),
-            )
-          else if (item.source case final source?)
-            LinkRow(source, note: S.secSources, rule: false),
+            ),
+          if (edition != null) ToStory(() => Go.of(context).story(edition!, item.storyId)) else if (item.source case final source?) LinkRow(source, note: S.secSources, rule: false),
         ],
       ),
     );

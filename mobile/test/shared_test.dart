@@ -1,3 +1,4 @@
+import 'package:bcs_daily_news/core/links.dart';
 import 'package:bcs_daily_news/core/strings.dart';
 import 'package:bcs_daily_news/data/feed.dart';
 import 'package:bcs_daily_news/data/store.dart';
@@ -69,9 +70,9 @@ void main() {
       await app.shot('story_$name');
     }
     await app.show(pieces(), size: const Size(360, 1400));
-    await app.tap(find.text(e.stories[1].headline));
+    await app.tap(feedText(e.stories[1].headline));
     expect(opened, e.stories[1].id);
-    await app.tap(find.text(s.sources.first.name).first);
+    await app.tap(find.text(publisherOf(s.sources.first.uri, s.sources.first.name)).first);
     expect(app.links.single, s.sources.first.uri);
     await app.tap(find.byTooltip(S.btnSave));
     expect(app.library.saved.single.kind, Saved.story);
@@ -156,7 +157,7 @@ void main() {
         const StreakBlock(),
         LinkRow(e.stories.first.sources.first),
         const TextSizeChooser(),
-        SwitchRow(S.setDaily, note: S.setDailyWhen, value: true, onChanged: (_) {}),
+        SwitchRow(S.setDaily, note: S.setDailyWhen(abroad: true), value: true, onChanged: (_) {}),
       ]),
       'shape',
     );
@@ -178,12 +179,12 @@ void main() {
     );
     final semantics = tester.ensureSemantics();
     await app.tap(find.text('one'));
-    expect(find.bySemanticsLabel(S.btnClose), findsOneWidget, reason: 'the page behind the sheet');
+    expect(find.bySemanticsLabel(S.btnClose), findsNWidgets(2), reason: 'the handle of the sheet, and the page behind it');
     await app.shot('choice');
     await app.tap(find.text(S.setEveningTimes[4]));
     expect(chosen, '4');
     await app.tap(find.text('size'));
-    expect(find.bySemanticsLabel(S.btnClose), findsOneWidget);
+    expect(find.bySemanticsLabel(S.btnClose), findsNWidgets(2));
     semantics.dispose();
     await app.shot('text_size');
     await app.tap(find.bySemanticsLabel(S.setTextSizes.last));
@@ -231,11 +232,16 @@ void main() {
 
   testWidgets('an edition that isn\'t on the phone comes from the feed, or can be tried again', (tester) async {
     final app = await TestApp.open(tester, without: 1);
+    app.host.down = true;
     await app.show(EditionLoaded('2026-12-22', builder: (_, e) => page([Text(e.stories.first.headline)])));
     expect(find.text(S.errNotOnPhone), findsOneWidget);
+    // Now there is an answer, but none that helps.
+    app.host.down = false;
+    await app.tap(find.text(S.btnRetry));
+    expect(find.text(S.errServer), findsOneWidget);
     app.host.publish(seedTexts, '2026-12-22T02:00:40Z');
     await app.tap(find.text(S.btnRetry));
-    expect(find.text((seedEditions.first['stories']! as List).first['headline'] as String), findsOneWidget);
+    expect(feedText((seedEditions.first['stories']! as List).first['headline'] as String), findsOneWidget);
     expect(app.library.latest!.key, '2026-12-22');
   });
 
@@ -259,13 +265,13 @@ void main() {
     await show('daily:2026-12-22');
     expect(find.text('২২ ডিসেম্বরের অনুশীলনী ${app.library.latest!.mcqs.length}'), findsOneWidget);
     await show('weekly:2026-12-18');
-    expect(find.textContaining(S.todayWeekly), findsOneWidget);
+    expect(find.textContaining(S.weeklyQuiz), findsOneWidget);
     await show('monthly:2026-12');
     expect(find.text(S.monthlyQuizWait), findsOneWidget);
     app.now = DateTime.utc(2027, 1, 1, 2);
     await show('monthly:2026-12-x');
     expect(find.text(S.errNotOnPhone), findsOneWidget);
     await app.show(QuizLoaded('monthly:2026-12', builder: (_, q) => page([Text(q.title)])));
-    await app.until(find.text('মাসিক রিভিশন · ডিসেম্বর ২০২৬'));
+    await app.until(find.text('মাসিক অনুশীলনী · ডিসেম্বর ২০২৬'));
   });
 }

@@ -118,6 +118,9 @@ const dhakaOffset = Duration(hours: 6);
 /// UTC DateTime whose fields read as Dhaka's clock.
 DateTime toDhaka(DateTime instant) => instant.toUtc().add(dhakaOffset);
 
+/// Whether the phone's own clock shows another time than Bangladesh's.
+bool isAbroad(DateTime now) => now.toLocal().timeZoneOffset != dhakaOffset;
+
 /// The reader's day as a UTC date. It runs from one edition to the next, so
 /// from eight to eight on Dhaka's clock: who does the evening's quiz past
 /// midnight, or at seven before the new edition comes, still did that day's.

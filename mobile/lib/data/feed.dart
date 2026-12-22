@@ -2,7 +2,6 @@
 library;
 
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -34,16 +33,11 @@ sealed class FeedAnswer {
   const FeedAnswer();
 }
 
-/// The file. [tag] is the server's mark of this version of it, [hash] the
-/// engine's (fileHash), the same on every host.
+/// The file. [tag] is the server's mark of this version of it.
 class Fresh extends FeedAnswer {
   const Fresh(this.bytes, this.tag);
   final Uint8List bytes;
   final String? tag;
-
-  String get hash => fileHash(bytes);
-  String get text => utf8.decode(bytes);
-  Object? get json => jsonDecode(text);
 }
 
 /// The version the phone has is still this host's.
@@ -58,18 +52,19 @@ class Missing extends FeedAnswer {
 
 /// No usable answer from a host.
 class FeedTrouble implements Exception {
-  const FeedTrouble(this.reason, {this.status, this.retryAfter, this.network = false, this.clock = false});
+  const FeedTrouble(this.reason, {this.status, this.retryAfter, this.clock = false});
   final String reason;
 
   /// Null when the host said nothing.
   final int? status;
   final Duration? retryAfter;
 
-  /// The phone has no connection: not the host's fault.
-  final bool network;
-
   /// The host's certificate didn't pass, as when the phone's date is wrong.
   final bool clock;
+
+  /// Nothing came at all. That is the host's fault only if another one does
+  /// answer; else it is the connection's.
+  bool get silent => status == null;
 
   /// Too many requests from this address, which may be shared by a whole
   /// carrier. GitHub says it with 429 or 403.
@@ -80,8 +75,15 @@ class FeedTrouble implements Exception {
 }
 
 class FeedClient {
-  FeedClient({required this.bases, http.Client? client, this.idle = const Duration(seconds: 15), this.total = const Duration(seconds: 60)})
-    : _client = client ?? IOClient(HttpClient()..connectionTimeout = const Duration(seconds: 10));
+  /// [proxy] is the phone's, as host:port. Dart doesn't look for it by itself.
+  FeedClient({required this.bases, String? proxy, http.Client? client, this.idle = const Duration(seconds: 15), this.total = const Duration(seconds: 60)})
+    : _client =
+          client ??
+          IOClient(
+            HttpClient()
+              ..connectionTimeout = const Duration(seconds: 10)
+              ..findProxy = (_) => proxy == null ? 'DIRECT' : 'PROXY $proxy; DIRECT',
+          );
 
   final http.Client _client;
   final List<Uri> bases;
@@ -96,21 +98,23 @@ class FeedClient {
   static const _maxRedirects = 3;
 
   /// Usable as a feed's address, by the same rules as app/app_config.py: a
-  /// folder of the owner's.
+  /// folder of the owner's. On GitHub and jsDelivr only on the branch main:
+  /// they also give out what strangers have put into a pull request, under
+  /// the owner's name.
   static bool isBase(Uri u) =>
       u.isScheme('https') &&
       !u.hasPort &&
       u.userInfo.isEmpty &&
-      u.path.endsWith('/v1/') &&
-      !u.path.contains('//') &&
       !u.path.contains('..') &&
       !u.hasQuery &&
       !u.hasFragment &&
       switch (u.host) {
-        'raw.githubusercontent.com' => u.path.startsWith('/fr-ost/'),
-        'cdn.jsdelivr.net' => u.path.startsWith('/gh/fr-ost/'),
-        final host => isOwnHost(host),
+        'raw.githubusercontent.com' => _onRaw.hasMatch(u.path),
+        'cdn.jsdelivr.net' => _onJsDelivr.hasMatch(u.path),
+        final host => isOwnHost(host) && _folder.hasMatch(u.path),
       };
+  static const _toV1 = r'/(?:[A-Za-z0-9._~-]+/)*v1/$';
+  static final _folder = RegExp('^$_toV1'), _onRaw = RegExp('^/fr-ost/[A-Za-z0-9._-]+/main$_toV1'), _onJsDelivr = RegExp('^/gh/fr-ost/[A-Za-z0-9._-]+@main$_toV1');
 
   /// The file at [path] on one host. [tag] must be a mark of that host's.
   Future<FeedAnswer> ask(Uri base, String path, {String? tag, required int maxBytes}) async {
@@ -157,10 +161,13 @@ class FeedClient {
       throw FeedTrouble('${base.host} leads in a circle', status: 310);
     } on FeedTrouble {
       rethrow;
-    } on HandshakeException {
-      throw FeedTrouble('${base.host}: certificate', clock: true);
+    } on HandshakeException catch (e) {
+      // Only these two are the clock's doing. The rest is a network that lets
+      // nothing through, such as one that wants to be logged in to first.
+      final clock = RegExp('certificate (has expired|is not yet valid)').hasMatch('$e');
+      throw FeedTrouble('${base.host}: ${clock ? 'certificate' : 'no secure connection'}', clock: clock);
     } on SocketException {
-      throw FeedTrouble('${base.host}: no connection', network: true);
+      throw FeedTrouble('${base.host}: no connection');
     } on Exception catch (e) {
       throw FeedTrouble('${base.host}: ${e.runtimeType}');
     } finally {

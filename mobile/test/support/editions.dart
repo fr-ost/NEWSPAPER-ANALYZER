@@ -37,10 +37,14 @@ extension FeedOf on TestApp {
 
   static int _lists = 0;
 
-  /// Taps [what] where it stands; [tap] would scroll it to the top first.
+  /// Taps [what] where it stands; [tap] would scroll it to the top first. What
+  /// that asks of the feed takes its own time.
   Future<void> press(Finder what) async {
     await tester.tap(what);
     await settle();
+    for (var i = 0; i < 20 && boot.sync.running; i++) {
+      await settle();
+    }
   }
 
   /// The names of all buttons, in the order TalkBack goes through them. What

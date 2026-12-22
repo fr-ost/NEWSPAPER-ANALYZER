@@ -144,7 +144,7 @@ class Tour:
         p.set_zone()
         p.set_clock(self.at(7, 30))
         p.clear_log()
-        p.adb("install", str(self.apks / "emulator-1.apk"), timeout=180)
+        p.install(str(self.apks / "emulator-1.apk"))
 
     def first_start(self) -> None:
         p = self.phone
@@ -243,6 +243,22 @@ class Tour:
         p.wait(story["headline"], 40)
         p.wait(S["secWhat"])
         p.shot("restored-story")
+
+    def answered_tap(self) -> None:
+        """A tap on the morning's notice opened the app, and Android ended it
+        later: the way back leads to the page the reader was on, not once more
+        to what the notice was about."""
+        p, story = self.phone, self.newest["stories"][1]
+        p.stop()
+        p.sh(f"am start -n {PACKAGE}/{ACTIVITY} -a SELECT_NOTIFICATION --ei notificationId 1 --es payload today")
+        p.wait_for_app()
+        p.tap(p.scroll_to(story["headline"]))
+        p.wait(S["secWhat"])
+        self.ended_by_android()
+        p.wait(S["secWhat"], 40)
+        time.sleep(3)
+        check(p.find(S["secWhat"]), "the notice was answered a second time")
+        p.shot("back-after-a-notice")
 
     def ended_by_android(self) -> None:
         """The reader leaves, Android needs the memory, and the reader comes
@@ -455,6 +471,16 @@ class Tour:
             # Where the lines of a story begin, left of the first button.
             strip = {seen.at(x / 100, 1 - y / seen.height) for x in range(6, 18) for y in range(4, 90, 4)}
             check(len(strip) == 1, "the words of a story run on below the phone's buttons")
+            # What else reaches the lower edge: a sheet, and a question's buttons.
+            top = sorted((n for n in p.nodes() if n.clickable and n.middle[1] < p.height * 0.12), key=lambda n: n.middle[0])
+            p.tap(top[-2])
+            p.wait(S["storyTextSize"])
+            p.shot("buttons-sheet")
+            p.back()
+            self.tab("tabPractice")
+            p.tap(p.scroll_to(" ".join(self.newest["date_bn"].split()[:2]), clickable=True))
+            time.sleep(1.5)
+            p.shot("buttons-quiz")
             p.back()
         finally:
             p.sh(bars + "gestural")
@@ -512,10 +538,15 @@ class Tour:
             p.keyboard_away()
             save = p.wait_exactly("SAVE")
         p.tap(save)
-        end = time.monotonic() + 20
+        time.sleep(1)
+        end = time.monotonic() + 30
         while PACKAGE not in p.top():
             check(time.monotonic() < end, "the phone's file page did not close")
-            time.sleep(0.5)
+            # On Android 7 the button still moves while the keyboard goes.
+            again = next((n for n in p.nodes() if n.label.lower() == "save" and n.enabled), None)
+            if again and PACKAGE not in p.top():
+                p.tap(again)
+            time.sleep(2)
         p.wait(S["pdfSaved"])
         p.shot("pdf-saved")
         saved = p.sh("find /sdcard/ -name 'BCS-Daily-News-*.pdf' 2>/dev/null", check=False).split()
@@ -542,13 +573,19 @@ class Tour:
             p.shot("offline-pulled")
             self.top_of("tabArchive")
             p.shot("offline-archive")
+            asked = len(self.feed.asked)
         finally:
             p.network(True)
+        # The open app looks by itself once there is a connection again.
+        end = time.monotonic() + 60
+        while len(self.feed.asked) == asked:
+            check(time.monotonic() < end, "the open app did not notice the connection")
+            time.sleep(1)
 
     def update(self) -> None:
         p = self.phone
         p.home()
-        p.adb("install", "-r", str(self.apks / "emulator-2.apk"), timeout=180)
+        p.install("-r", str(self.apks / "emulator-2.apk"))
         time.sleep(3)
         check(p.alarms(), "the morning alarm is gone after an update")
         p.start(ACTIVITY)
@@ -697,7 +734,7 @@ class Tour:
         out = p.sh(f"bmgr backupnow {PACKAGE}", timeout=180)
         check("Success" in out, f"no backup: {out[-400:]}")
         p.adb("uninstall", PACKAGE)
-        p.adb("install", str(self.apks / "emulator-2.apk"), timeout=180)
+        p.install(str(self.apks / "emulator-2.apk"))
         print("      " + p.sh(f"bmgr restore 1 {PACKAGE}", timeout=180).replace("\n", "\n      ")[-400:])
         p.start(ACTIVITY)
         p.wait(f"{S['tabToday']}, ট্যাব", 40)
@@ -717,7 +754,7 @@ class Tour:
         key = min(keys)
         oldest = json.loads((feed / "editions" / f"{key}.json").read_text(encoding="utf-8"))
         p.adb("uninstall", PACKAGE)
-        p.adb("install", str(apk), timeout=180)
+        p.install(str(apk))
         p.set_clock(datetime.now(DHAKA))
         p.network(True)
         self.straight_in()
@@ -746,7 +783,7 @@ class Tour:
             print(f"      left out: this phone runs only {', '.join(can)}")
         for kind in kinds:
             p.adb("uninstall", PACKAGE, check=False)
-            p.adb("install", "--abi", kind, str(apk), timeout=180)
+            p.install("--abi", kind, str(apk))
             took = p.start(ACTIVITY)
             p.wait(S["onb1"], 90)
             print(f"      {kind}: first picture after {took} ms")
@@ -758,7 +795,7 @@ class Tour:
             self.step("straight-in", self.straight_in, needs=True)
         else:
             self.step("first-start", self.first_start, needs=True)
-        for name in ("today", "reader", "links", "came_back", "quiz", "share_result", "practice", "archive", "me", "developer", "about", "settings", "dark", "large", "buttons", "pdf",
+        for name in ("today", "reader", "links", "came_back", "answered_tap", "quiz", "share_result", "practice", "archive", "me", "developer", "about", "settings", "dark", "large", "buttons", "pdf",
                      "offline", "update", "morning_alarm", "background_check", "tap_notice", "new_edition", "evening", "forced_stop", "restart", "monkey", "new_phone", "real_feed", "as_handed_out"):  # fmt: skip
             self.step(name.replace("_", "-"), getattr(self, name))
         print(f"{len(self.failed)} step(s) failed" + (": " + ", ".join(self.failed) if self.failed else ""))

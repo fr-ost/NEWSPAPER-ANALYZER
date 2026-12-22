@@ -59,7 +59,7 @@ void backgroundMain() {
         await planChecks(settings);
         await trustNewerRoots(rootBundle);
         final own = store = await Store.open(factory: databaseFactory, folder: await getDatabasesPath(), shared: false);
-        final client = FeedClient(bases: feedBases(await FeedSync.savedInfo(own)));
+        final client = FeedClient(bases: feedBases(await FeedSync.savedInfo(own)), proxy: settings.proxy);
         try {
           return await checkEdition(input!['key'] as String, store: own, client: client, notices: Notices(settings));
         } finally {
@@ -80,11 +80,20 @@ void backgroundMain() {
 
 /// True when there is nothing left to do for [key].
 Future<bool> checkEdition(String key, {required Store store, required FeedClient client, required Notices notices, DateTime Function() clock = DateTime.now}) async {
-  final now = toDhaka(clock());
-  if (isoDay(now) != key || now.hour >= _until) return true;
-  // The app was open after it came out.
-  if (await store.hashOf(key) != null) return true;
-  final edition = await FeedSync(store, client, clock: clock).fetch(key);
+  final now = toDhaka(clock()), today = isoDay(now), late = now.hour >= _until;
+  // The app was open after it came out, and has seen to its alarms.
+  if (await store.hashOf(today) != null) return true;
+  if (today != key || late) {
+    // An alarm that had to leave out a day is set for one time only, and may
+    // have rung it: from here it goes on. Not in the hours of today's own
+    // check, when this morning's alarm may still be on its way.
+    if (late || now.hour < 8) {
+      await notices.armMorning();
+      await notices.armEvening(skipToday: false);
+    }
+    return true;
+  }
+  final (edition, _) = await FeedSync(store, client, clock: clock).fetch(key);
   if (edition == null) return false;
   await notices.announce(edition);
   await notices.armEvening(skipToday: edition.mcqs.isEmpty);
