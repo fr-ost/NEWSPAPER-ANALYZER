@@ -56,7 +56,7 @@ hint = "official statistics from BBS/Bangladesh Bank/EPB: GDP, inflation, reserv
 [topic.bd_banking_monetary]
 label = "বাংলাদেশ ব্যাংক, মুদ্রানীতি ও আর্থিক খাত"
 subject = "economy"
-hint = "monetary policy, policy rate, exchange rate, banking sector reform, capital market regulation"
+hint = "monetary policy, policy rate, exchange rate, banking sector reform, the capital market (stock exchange, IPOs)"
 
 [topic.bd_trade_industry]
 label = "বাণিজ্য, শিল্পনীতি, পোশাক খাত ও এলডিসি উত্তরণ"
@@ -148,7 +148,7 @@ hint = "repatriation, funding, Myanmar situation affecting Bangladesh; Rohingya 
 [topic.fp_multilateral_bd]
 label = "আন্তর্জাতিক সংস্থায় বাংলাদেশ"
 subject = "foreign_policy_geopolitics"
-hint = "UN peacekeeping, Bangladesh at UN/SAARC/BIMSTEC/OIC/D-8/WTO, elections to international bodies"
+hint = "UN peacekeeping, Bangladesh at UN/SAARC/BIMSTEC/OIC/D-8/WTO, elections to international bodies; only when Bangladesh itself takes part (a UN report on another country: int_un_system, int_conflicts or int_global_issues)"
 
 # --------------------------------------------------------- International affairs
 [topic.int_un_system]
@@ -189,7 +189,7 @@ hint = "treaties, conventions, summits, declarations and who hosts/chairs them (
 [topic.int_global_issues]
 label = "বৈশ্বিক সমস্যা: শরণার্থী, মানবাধিকার, মাদক ও ক্ষুধা"
 subject = "international_affairs"
-hint = "UN/agency reports and decisions with global figures on refugees, displacement, human rights, drug production and trafficking, hunger (not single incidents or news digests)"
+hint = "UN/agency reports and decisions with global figures on refugees, displacement, human rights, drug production and trafficking, hunger (not single incidents or news digests; AIDS, malaria and other diseases: sci_health; world trade and shipping: int_global_economy)"
 
 [topic.int_security_nuclear]
 label = "পারমাণবিক কর্মসূচি, অস্ত্র নিয়ন্ত্রণ ও নিরাপত্তা"
@@ -205,7 +205,7 @@ hint = "space missions, satellites, space agencies"
 [topic.sci_health]
 label = "জনস্বাস্থ্য, রোগ, টিকা ও চিকিৎসা গবেষণা"
 subject = "science_technology"
-hint = "outbreaks/epidemics (national scale), vaccines, WHO decisions, medical breakthroughs"
+hint = "outbreaks/epidemics (national scale), world reports on a disease, vaccines, WHO decisions, medical breakthroughs"
 
 [topic.sci_tech_ai]
 label = "প্রযুক্তি, কৃত্রিম বুদ্ধিমত্তা ও টেলিযোগাযোগ"
