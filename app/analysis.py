@@ -11,6 +11,7 @@ from .config import SUBJECTS
 from .deduplicator import distinctive_numbers
 from .grounding import clean_model_text, close_to_quote, filter_unsupported_sentences, foreign_words, numbers_supported, verify_fact
 from .llm import InvalidResponseError, LLMClient, LLMRequest
+from .named_time import JULY, MARCH, name_time
 from .prompts import ANALYSIS_SYSTEM, analysis_prompt, foreign_words_note, headline_note, own_words_note
 from .scoring import ScoreError, validate_criteria, weighted_score
 from .util import bengalify, dhaka_time, extract_numbers, jaccard, normalize_digits, one_of, stated_numbers, tokens
@@ -87,14 +88,6 @@ _META = _rx(
 _ARTICLE_LENS = _rx(r"(?<!\s)(?:\s*[—,])?\s*(?:সংবাদটির|প্রতিবেদনটির|খবরটির|লেখাটির)\s*আলোকে(?:\s*[,—])?")
 _OUTLET = _rx(r"বিবিসি|\bbbc\b|প্রথম আলো|ডেইলি স্টার|daily star|রয়টার্স|reuters|এএফপি|\bafp\b|আল জাজিরা|সংবাদটি|প্রতিবেদনটি|খবরটি")
 
-# Names that are not months: the Long March rockets, "মার্চ টু ঢাকা", and the
-# 2024 July uprising's charter, declaration and movement.
-MARCH = r"(?<!লং )(?<!লং-)মার্চ(?!েন্ট)(?!\s*টু(?![\u0980-\u09FF]))"
-# After a day number it is the month again ("১৬ জুলাই শহীদ হন").
-JULY = (
-    r"(?:(?<=[০-৯\d]\s)|(?<=[০-৯\d]ই\s)|(?<=[০-৯\d](?:লা|রা|ঠা)\s))জুলাই"
-    r"|জুলাই(?!\s*(?:জাতীয়\s*)?সনদ|\s*ঘোষণাপত্র|\s*চার্টার|\s*(?:গণ)?-?অভ্যুত্থান|\s*আন্দোলন|\s*বিপ্লব|\s*যোদ্ধা|\s*শহীদ|\s*স্মৃতি)"
-)
 # Gregorian months as written in Bengali, with the English forms an evidence quote may use.
 _MONTHS = [
     (1, r"জানুয়ার[িী]", ("january", "jan")),
@@ -333,6 +326,9 @@ def validate_analysis(
     def years_for(sentence: str) -> frozenset[str]:
         return implied_years(sentence, published_at)
 
+    def dated(text: str) -> str:
+        return name_time(text, published_at, home=(topic or "").startswith("bd_"))
+
     dropped = 0
     earlier_facts = [f for f in (followup or {}).get("facts") or [] if isinstance(f, str)]
 
@@ -380,7 +376,7 @@ def validate_analysis(
             dropped += 1
             continue
         fact = _reader_text(fact)
-        if earlier_facts and _restates(fact, earlier_facts):
+        if earlier_facts and _restates(dated(fact), earlier_facts):
             restated += 1
             continue
         if _same_as(fact, claim_texts) or _same_as(fact, [f["fact"] for f in facts]):
@@ -388,7 +384,7 @@ def validate_analysis(
             continue
         kind = item.get("kind") if one_of(item.get("kind"), FACT_KINDS) else "other"
         # Only the first few durable facts make the "memorise for prelims" list.
-        prelims = item.get("prelims") is True and prelims_ok(fact, kind) and sum(f["prelims"] for f in facts) < MAX_PRELIMS
+        prelims = item.get("prelims") is True and prelims_ok(dated(fact), kind) and sum(f["prelims"] for f in facts) < MAX_PRELIMS
         facts.append({"fact": fact, "evidence": evidence, "kind": kind, "prelims": prelims})
         if len(facts) >= MAX_FACTS:
             break
@@ -446,22 +442,28 @@ def validate_analysis(
             log.info("headline_fact_missing: %s", headline_bn[:80])
         headline_bn = bengalify(headline_bn)
 
+    # Last: up to here the note's own words were compared with each other and with the source.
+    for f in facts:
+        f["fact"] = dated(f["fact"])
+    for c in claims:
+        c["claim"] = dated(c["claim"])
+
     return {
-        "headline_bn": headline_bn or headline,
+        "headline_bn": dated(headline_bn) or headline,
         "unproven_headline": unproven,  # for a second try; not kept (see analyse)
         "categories": categories,
         "syllabus_topic": topic,
-        "likely_question": _likely_question(raw.get("likely_question")),
+        "likely_question": dated(_likely_question(raw.get("likely_question"))),
         "exam_focus": focus,
         "key_facts": facts,
         "attributed_claims": claims,
-        "written_points": points,
+        "written_points": [dated(p) for p in points],
         "institutions": [i for i in institutions if i],
         "criteria": criteria,
         "score": weighted_score(criteria, weights),
         "unsupported_dropped": dropped,
         "restated_dropped": restated,
-        **sections,
+        **{key: dated(text) for key, text in sections.items()},
     }
 
 

@@ -173,7 +173,9 @@ WHAT TO EXTRACT:
   fact with the same figure, and every number in headline_bn appears in some key fact.
 - A key fact is in the reporter's voice: what happened, or what an official decision, law or dataset says. Never put
   "X বলেছেন/জানান/দাবি করেছে/আশঙ্কা প্রকাশ করেছে", an unnamed সূত্র, "did not comment", or a label such as
-  "রাজনৈতিক জয়" in key_facts. Each fact must make sense alone, read on another day: name its subject, and never start
+  "রাজনৈতিক জয়" in key_facts. Each fact must make sense alone, read on another day, without the headline and the other
+  facts: name its subject every time (which agreement, project, bank, law, survey or country: "যুক্তরাষ্ট্র-ভারত বাণিজ্য
+  চুক্তি কার্যকর হবে ...", never "চুক্তিটি কার্যকর হবে ..."; "বাংলাদেশ ও মালদ্বীপ", never "দুই দেশ"), and never start
   with এটি, এই, তিনি, তারা, তাদের or বিষয়টি.
 - kind of each fact: number | name | date | place | institution | rank | law_policy | other.
 - prelims=true for 0-3 facts a BPSC MCQ could still ask a year from now: who was appointed, elected or won; a summit's
