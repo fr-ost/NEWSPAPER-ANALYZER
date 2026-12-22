@@ -314,6 +314,9 @@ class Phone:
     def clear_log(self) -> None:
         self.adb("logcat", "-c", check=False)
 
+    # Flutter's drawing engine tries out what the graphics driver can do.
+    _HARMLESS = re.compile(r"impeller/toolkit/egl/.*EGL Error: Success")
+
     def trouble(self) -> list[str]:
         """Crashes, errors Flutter reports, and 'not responding'."""
         log = self.adb("logcat", "-d", "-v", "brief", check=False, timeout=90)
@@ -324,6 +327,8 @@ class Phone:
                 near = "\n".join(lines[i:i + 14])
                 if self.package in near or "flutter" in near:
                     bad.append(near)
+            elif self._HARMLESS.search(ln):
+                continue
             elif re.match(r"E/flutter\s*\(", ln) or f"ANR in {self.package}" in ln:
                 bad.append("\n".join(lines[i:i + 8]))
         return bad

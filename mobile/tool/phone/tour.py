@@ -571,6 +571,28 @@ class Tour:
         self.come_back()
         self.tab("tabToday")
 
+    def new_phone(self) -> None:
+        """Android's own backup carries what the reader has done to another
+        phone, where the editions come from the app again."""
+        p = self.phone
+        transport = next((t for t in p.sh("bmgr list transports").split() if "LocalTransport" in t), None)
+        if not transport:
+            print("      left out: this phone has no backup of its own")
+            return
+        p.home()
+        p.sh("bmgr enable true")
+        p.sh(f"bmgr transport {transport}")
+        out = p.sh(f"bmgr backupnow {PACKAGE}", timeout=180)
+        check("Success" in out, f"no backup: {out[-400:]}")
+        p.adb("uninstall", PACKAGE)
+        p.adb("install", str(self.apks / "emulator-2.apk"), timeout=180)
+        print("      " + p.sh(f"bmgr restore 1 {PACKAGE}", timeout=180).replace("\n", "\n      ")[-400:])
+        p.start(ACTIVITY)
+        p.wait(f"{S['tabToday']}, ট্যাব", 40)
+        self.tab("tabMe")
+        p.shot("on-a-new-phone")
+        check(norm(S["streakZero"]) not in norm(p.text()), "the days in a row are gone")
+
     def as_handed_out(self) -> None:
         """The very build that goes to readers, where this phone can run it."""
         p, apk = self.phone, self.apks / "phone.apk"
@@ -588,7 +610,7 @@ class Tour:
         self.step("install", self.install, needs=True)
         self.step("first-start", self.first_start, needs=True)
         for name in ("today", "reader", "links", "came_back", "quiz", "share_result", "practice", "archive", "me", "developer", "about", "settings", "dark", "large", "pdf",
-                     "offline", "update", "morning_alarm", "background_check", "tap_notice", "new_edition", "evening", "forced_stop", "restart", "monkey", "as_handed_out"):  # fmt: skip
+                     "offline", "update", "morning_alarm", "background_check", "tap_notice", "new_edition", "evening", "forced_stop", "restart", "monkey", "new_phone", "as_handed_out"):  # fmt: skip
             self.step(name.replace("_", "-"), getattr(self, name))
         print(f"{len(self.failed)} step(s) failed" + (": " + ", ".join(self.failed) if self.failed else ""))
         return 1 if self.failed else 0
