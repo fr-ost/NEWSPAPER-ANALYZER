@@ -145,7 +145,7 @@ void _story(List<Block> out, Story s, int n) {
   if (s.syllabus != null) out.add(small(S.storySyllabus(s.syllabus!)));
   if (s.excerptOnly) out.add(small(S.storyExcerptOnly));
   if (s.whatsNew != null) {
-    label(S.secNew);
+    label(S.secNew, S.noteAi);
     body(s.whatsNew!);
   }
   if (s.whatHappened.isNotEmpty) {

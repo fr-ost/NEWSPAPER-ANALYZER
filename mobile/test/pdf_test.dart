@@ -43,6 +43,7 @@ void main() {
       final blocks = editionBlocks(e);
       String? noteOf(String label) => blocks.where((b) => b['style'] == 'label' && b['text'] == label).firstOrNull?['note'] as String?;
       if (e.stories.any((s) => s.gk.isNotEmpty)) expect(noteOf(S.secGk), S.noteGk);
+      if (e.stories.any((s) => s.whatsNew != null)) expect(noteOf(S.secNew), S.noteAi);
       if (e.stories.any((s) => s.whyItMatters != null)) expect(noteOf(S.secWhy), S.noteAi);
       if (e.stories.any((s) => s.background != null)) expect(noteOf(S.secBackground), S.noteBackground);
       if (e.stories.any((s) => s.claims.isNotEmpty)) expect(noteOf(S.secClaims), S.noteClaims);

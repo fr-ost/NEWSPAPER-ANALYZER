@@ -90,7 +90,23 @@ class StoryView extends StatelessWidget {
           ],
         ),
       ),
-      if (s.whatsNew case final news?) _Part(S.secNew, note: s.followupOf == null ? '' : S.storyFollowup(bnDayMonth(s.followupOf!)), child: _Body(news)),
+      if (s.whatsNew case final news?)
+        _Part(
+          S.secNew,
+          note: S.noteAi,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Beside the other note, its date would break on a narrow phone.
+              if (s.followupOf case final day?)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text(S.storyFollowup(bnDayMonth(day)), style: Type.meta.copyWith(color: p.ink3)),
+                ),
+              _Body(news),
+            ],
+          ),
+        ),
       if (s.whatHappened.isNotEmpty) _Part(S.secWhat, note: S.noteReport, child: _Body(s.whatHappened)),
       if (prelims.isNotEmpty) _Part(S.secPrelims, note: S.noteReport, child: FactList(prelims)),
       if (s.gk.isNotEmpty)
