@@ -19,6 +19,7 @@ import 'pages/privacy_page.dart';
 import 'pages/quiz_page.dart';
 import 'pages/reader_page.dart';
 import 'pages/saved_page.dart';
+import 'pages/saved_story_page.dart';
 import 'pages/settings_page.dart';
 import 'pages/weekly_page.dart';
 
@@ -45,6 +46,10 @@ extension type const Go(NavigatorState _nav) {
   void month(String month) => _nav.restorablePush(_month, arguments: month);
 
   void saved() => _nav.restorablePush(_saved);
+
+  /// The reader's own copy of the story [id], for one that is in no edition
+  /// on the phone.
+  void savedStory(String id) => _nav.restorablePush(_savedStory, arguments: id);
   void settings() => _nav.restorablePush(_settings);
 
   /// What to do when no notification comes.
@@ -85,6 +90,9 @@ extension type const Go(NavigatorState _nav) {
 
   @pragma('vm:entry-point')
   static Route<void> _saved(BuildContext _, Object? _) => _page(const SavedPage());
+
+  @pragma('vm:entry-point')
+  static Route<void> _savedStory(BuildContext _, Object? a) => _page(SavedStoryPage(a! as String));
 
   @pragma('vm:entry-point')
   static Route<void> _settings(BuildContext _, Object? _) => _page(const SettingsPage());

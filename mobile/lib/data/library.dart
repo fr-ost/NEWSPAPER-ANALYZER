@@ -223,12 +223,12 @@ class Library extends ChangeNotifier {
   /// The day the app was first used.
   DateTime get firstDay => _firstDay ?? today;
 
-  Streak get streak => Streak.of(_days, today, without: _withoutEdition);
+  Streak get streak => Streak.of(_days, today, without: withoutEdition);
 
   /// Past days on which no edition came out. The feed's list must have been
   /// read on a later day to say so, and it says nothing of days before its
   /// first edition.
-  Iterable<String> get _withoutEdition sync* {
+  Iterable<String> get withoutEdition sync* {
     final until = parseDay(_listedOn);
     if (until == null || _editions.isEmpty) return;
     final had = {
@@ -254,12 +254,14 @@ class Library extends ChangeNotifier {
 
   bool isSaved(String kind, String id) => _saved.any((s) => s.kind == kind && s.id == id);
 
-  /// Keeps it, or lets it go. True when it is kept now.
-  Future<bool> toggleSaved({required String kind, required String id, required String edition, required Json body}) async {
+  /// Keeps it, or lets it go. True when it is kept now. One that is taken
+  /// back brings along when it was kept first, [at], and returns to its place.
+  Future<bool> toggleSaved({required String kind, required String id, required String edition, required Json body, DateTime? at}) async {
     final keep = !isSaved(kind, id);
     if (keep) {
-      final s = Saved(kind: kind, id: id, edition: edition, body: body, at: now);
-      _saved = [s, ..._saved];
+      final s = Saved(kind: kind, id: id, edition: edition, body: body, at: at ?? now);
+      final place = at == null ? 0 : _saved.indexWhere((o) => !o.at.isAfter(at));
+      _saved = [..._saved]..insert(place < 0 ? _saved.length : place, s);
       notifyListeners();
       await _store.putSaved(s);
     } else {

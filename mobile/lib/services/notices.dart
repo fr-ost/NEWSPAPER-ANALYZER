@@ -15,6 +15,7 @@ import '../core/bn.dart';
 import '../core/strings.dart';
 import '../data/models.dart';
 import '../data/settings.dart';
+import 'device.dart';
 
 /// UTC+6 all year, so that no time zone database is needed.
 final _dhaka = tz.Location('Asia/Dhaka', [tz.minTime], [0], [const tz.TimeZone(dhakaOffset, isDst: false, abbreviation: '+06')]);
@@ -203,16 +204,22 @@ class Notices {
   // ---- What the phone allows
 
   /// The phone lets the morning's notice through.
-  Future<bool> allowed() async {
+  Future<bool> allowed() => _passes(_morning);
+
+  /// The same for the evening's: the phone lets the reader turn off either.
+  Future<bool> eveningAllowed() => _passes(_evening);
+
+  Future<bool> _passes(AndroidNotificationChannel channel) async {
     if (!(await _android?.areNotificationsEnabled() ?? false)) return false;
     final channels = await _android?.getNotificationChannels() ?? const [];
-    return !channels.any((c) => c.id == _morning.id && c.importance == Importance.none);
+    return !channels.any((c) => c.id == channel.id && c.importance == Importance.none);
   }
 
   /// The phone's own question, once; after that its settings page, which works
-  /// on every version and also after a "no".
+  /// on every version and also after a "no". Only Android 13 and newer have
+  /// the question, and only while all of the app's notices are off.
   Future<void> allow() async {
-    if (_settings.noticeAsked) {
+    if (_settings.noticeAsked || (await Device.state()).sdk < 33 || (await _android?.areNotificationsEnabled() ?? false)) {
       await _android?.openAppNotificationSettings();
     } else {
       await _settings.setNoticeAsked();

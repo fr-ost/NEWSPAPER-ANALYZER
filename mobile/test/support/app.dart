@@ -161,6 +161,9 @@ class FakeNotices extends Notices {
   FakeNotices(super.settings);
 
   bool isAllowed = true;
+
+  /// The evening's channel, where the phone treats it unlike the morning's.
+  bool? isEveningAllowed;
   bool isPunctual = true;
 
   /// 'allow', 'openSettings', 'askPunctual'.
@@ -168,6 +171,8 @@ class FakeNotices extends Notices {
 
   @override
   Future<bool> allowed() async => isAllowed;
+  @override
+  Future<bool> eveningAllowed() async => isEveningAllowed ?? isAllowed;
   @override
   Future<bool> punctual() async => isPunctual;
   @override

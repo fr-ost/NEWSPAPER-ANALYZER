@@ -219,6 +219,8 @@ abstract final class S {
   // The reader's own page
   static String meQuizzes(int n) => '${_n(n)}টি অনুশীলনী শেষ';
   static String meRight(int a, int r) => '${_n(a)}টি প্রশ্নের ${_n(r)}টি সঠিক';
+  static const mePrevMonth = 'আগের মাস';
+  static const meNextMonth = 'পরের মাস';
   static const meBySubject = 'বিষয় অনুযায়ী';
   static const meBySubjectEmpty = 'কয়েকটি অনুশীলনী শেষ হলে এখানে বিষয় অনুযায়ী ফল দেখা যাবে।';
   static const meSaved = 'সংরক্ষিত';
@@ -242,8 +244,10 @@ abstract final class S {
   static const setDailySub = 'নতুন সংখ্যা এলে জানাবে';
   static const setEvening = 'রাতের রিমাইন্ডার';
   static const setEveningSub = 'শুধু দিনের অনুশীলনী বাকি থাকলে';
+  static const setEveningTime = 'রিমাইন্ডারের সময়';
   static const setEveningTimes = ['সন্ধ্যা ৭টা', 'রাত ৮টা', 'রাত ৯টা', 'রাত ১০টা', 'রাত ১১টা'];
   static const setBlocked = 'ফোনের সেটিংসে এই অ্যাপের নোটিফিকেশন বন্ধ আছে।';
+  static const setBlockedOne = 'ফোনের সেটিংসে এই নোটিফিকেশনটি বন্ধ আছে।';
   static const setDailyWhen = 'সাধারণত সকাল ৮টা থেকে ৯টার মধ্যে আসে। ফোন ব্যাটারি বাঁচাতে গেলে আরও দেরি হতে পারে।';
   static const setNotifHelp = 'নোটিফিকেশন আসছে না?';
   static const setStorage = 'স্টোরেজ';
@@ -260,8 +264,10 @@ abstract final class S {
   // When no notification comes
   static const help1 = 'এই অ্যাপের নোটিফিকেশন চালু আছে কি না দেখুন।';
   static const help2 = 'ব্যাটারি সেটিংসে অ্যাপটিকে Unrestricted বা No restrictions করে দিন। ব্যাটারি বাঁচাতে গিয়ে ফোন অনেক সময় নোটিফিকেশন আটকে দেয়।';
-  static const help3 = 'Xiaomi, Realme, Tecno বা Infinix ফোনে অ্যাপটির Autostart বা Auto-launch চালু রাখুন।';
-  static const help4 = 'Samsung ফোনে অ্যাপটিকে Never sleeping apps তালিকায় রাখুন।';
+  static const helpXiaomi = 'অ্যাপটির Autostart চালু করুন।';
+  static const helpOppo = 'অ্যাপটির Allow auto-launch ও Allow background activity চালু করুন।';
+  static const helpTecno = 'Phone Master-এর Auto-start management-এ অ্যাপটি চালু করুন।';
+  static const helpSamsung = 'Background usage limits থেকে অ্যাপটি Never sleeping apps-এ রাখুন।';
   static const helpAlarm = 'ঠিক ৮টা ৫ মিনিটে পেতে সময়মতো অ্যালার্মের অনুমতি দিন।';
   static const helpStopped = 'Force stop করলে বা সাম্প্রতিক অ্যাপের তালিকা থেকে মুছে দিলে কিছু ফোনে অ্যাপ আবার না খোলা পর্যন্ত নোটিফিকেশন আসে না।';
   static const helpBtn = 'ফোনের সেটিংস খুলুন';
@@ -305,6 +311,7 @@ abstract final class S {
   static const errSpace = 'ফোনে জায়গা কম। নতুন সংখ্যা রাখা যাচ্ছে না।';
   static const errStart = 'অ্যাপটি খোলা যাচ্ছে না। ফোনে জায়গা আছে কি না দেখে আবার চেষ্টা করুন।';
   static const errPart = 'এই অংশটি দেখানো যাচ্ছে না।';
+  static const errSettings = 'ফোনের সেটিংস খোলা যায়নি।';
   static const errSchema = 'এই সংখ্যাটি দেখতে অ্যাপ আপডেট করতে হবে।';
 
   // A new version of the app
@@ -366,6 +373,7 @@ abstract final class S {
   static const a11yChosen = 'আপনার উত্তর';
   static String a11yDayDone(String date) => '$date, বৃত্ত ভরাট';
   static String a11yDayOpen(String date) => '$date, বৃত্ত ফাঁকা';
+  static String a11yMonth(String month, int days, int done) => done == 0 ? '$month, কোনো দিনের বৃত্ত ভরাট হয়নি' : '$month, ${_n(days)} দিনের মধ্যে ${_n(done)} দিনের বৃত্ত ভরাট';
 
   // Times
   static const timeNow = 'এইমাত্র';

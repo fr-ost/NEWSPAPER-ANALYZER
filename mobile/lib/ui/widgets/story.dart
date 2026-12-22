@@ -168,7 +168,8 @@ class SaveButton extends StatelessWidget {
 /// something was let go, a way to take that back.
 Future<void> toggleSaved(BuildContext context, {required String kind, required String id, required String edition, required Json body}) async {
   final library = context.read<Library>(), messenger = ScaffoldMessenger.of(context);
-  Future<bool> toggle() => library.toggleSaved(kind: kind, id: id, edition: edition, body: body);
+  final at = library.saved.where((s) => s.kind == kind && s.id == id).firstOrNull?.at;
+  Future<bool> toggle() => library.toggleSaved(kind: kind, id: id, edition: edition, body: body, at: at);
   final kept = await toggle();
   messenger
     ..hideCurrentSnackBar()
