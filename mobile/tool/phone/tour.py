@@ -20,11 +20,12 @@ import time
 import traceback
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from feed import NEW_HEADLINE, Feed  # noqa: E402
 from phone import DHAKA, Node, Phone, PhoneError, norm  # noqa: E402
-from words import bn, words  # noqa: E402
+from words import words  # noqa: E402
 
 PACKAGE = "net.shahriarahmed.bcsdailynews.trial"
 ACTIVITY = "net.shahriarahmed.bcsdailynews.MainActivity"
@@ -38,6 +39,11 @@ OWN = {"links", "offline", "morning-alarm", "background-check", "tap-notice", "n
 def check(ok: object, says: str) -> None:
     if not ok:
         raise PhoneError(says)
+
+
+def address(story: dict) -> str:
+    """What the app shows of a story's first source, whose name it shortens."""
+    return urlsplit(story["sources"][0]["url"]).hostname.removeprefix("www.")
 
 
 class Tour:
@@ -194,7 +200,7 @@ class Tour:
         p.tap(story["headline"])
         p.wait(S["secWhat"])
         said = self.through("story", 10)
-        check(norm(S["secSources"]) in said, "no sources under the story")
+        check(address(story) in said, "no source under the story")
         p.scroll_to(S["secWritten"], down=False)
         p.tap(S["secWritten"])
         said = self.through("story-written", 10)
@@ -221,12 +227,12 @@ class Tour:
         p, story = self.phone, self.newest["stories"][0]
         self.top_of("tabToday")
         p.tap(story["headline"])
-        p.scroll_to(S["secSources"])
-        p.tap(p.scroll_to(story["sources"][0]["name"], clickable=True))
+        p.wait(S["secWhat"])
+        p.tap(p.scroll_to(address(story), clickable=True))
         self.left_the_app("a source")
         p.shot("source-in-browser")
         self.come_back()
-        p.wait(S["secSources"])
+        p.wait(address(story), clickable=True)
         p.tap(p.scroll_to(S["btnShare"], clickable=True))
         self.left_the_app("sharing a story")
         p.shot("share-sheet")
@@ -295,16 +301,27 @@ class Tour:
         check(norm(S["resRule"]) in said, "the result doesn't explain the marks")
         p.scroll_to(S["resReview"], down=False)
         p.tap(S["resReview"])
-        p.wait(S["quizExplanation"])
+        # The word "explanation" is on the result too, the way to the question
+        # before only on a solved one.
+        p.wait(S["quizPrev"])
+        nodes = p.nodes()
+        asked = next((q for q in questions if p.find(q["question"], nodes)), None)
+        check(asked, "none of the questions to look back at")
+        p.scroll_to(asked["explanation"][:40])
         p.shot("quiz-looking-back")
         p.back()
+
+    def newest_quiz(self) -> Node:
+        """Its row on the practice page: called today's on that very day, and
+        else by the day."""
+        p, day = self.phone, " ".join(self.newest["date_bn"].split()[:2])
+        return p.find(S["quizToday"], clickable=True) or p.scroll_to(day, clickable=True)
 
     def share_result(self) -> None:
         p = self.phone
         self.tab("tabPractice")
         p.shot("practice")
-        day = " ".join(self.newest["date_bn"].split()[:2])
-        p.tap(p.scroll_to(day, clickable=True))
+        p.tap(self.newest_quiz())
         p.wait(S["resReview"])
         right = max((n for n in p.nodes() if n.clickable and n.middle[1] < p.height * 0.12), key=lambda n: n.middle[0], default=None)
         check(right and right.middle[0] > p.width * 0.7, "no button to share at the top right")
@@ -324,7 +341,7 @@ class Tour:
             p.tap(S[word])
             time.sleep(0.5)
             p.shot(f"practice-{name}")
-        month = p.find("ডিসেম্বর", [n for n in p.nodes() if n.clickable])
+        month = p.find(self.newest["date_bn"].split()[1], [n for n in p.nodes() if n.clickable])
         check(month, "no month to revise")
         p.tap(month)
         p.wait(S["monthlyNote"])
@@ -357,7 +374,7 @@ class Tour:
         check("খবরে পাওয়া" in norm(said) or norm(S["archNone"]) in norm(said), "the search gave no answer")
         # Back leaves the search before it leaves the page.
         p.back()
-        p.wait(f"{S['tabArchive']}, ট্যাব")
+        p.field(S["archHint"])
         p.wait(self.newest["stories"][0]["headline"])
         p.shot("archive-after-search")
         self.top_of("tabArchive")
@@ -389,7 +406,7 @@ class Tour:
         p = self.phone
         self.top_of("tabMe")
         p.tap(p.scroll_to(S["meAbout"], clickable=True))
-        p.wait("Daily News Updates for BCS Preparation")
+        p.wait(S["appName"])
         said = self.through("about", 8)
         check(norm(S["aboutNotGov"]) in said, "the page about the app doesn't say that it isn't the government's")
         p.back()
@@ -474,11 +491,11 @@ class Tour:
             # What else reaches the lower edge: a sheet, and a question's buttons.
             top = sorted((n for n in p.nodes() if n.clickable and n.middle[1] < p.height * 0.12), key=lambda n: n.middle[0])
             p.tap(top[-2])
-            p.wait(S["storyTextSize"])
+            p.wait(S["setTextSample"])
             p.shot("buttons-sheet")
             p.back()
             self.tab("tabPractice")
-            p.tap(p.scroll_to(" ".join(self.newest["date_bn"].split()[:2]), clickable=True))
+            p.tap(self.newest_quiz())
             time.sleep(1.5)
             p.shot("buttons-quiz")
             p.back()
@@ -538,16 +555,14 @@ class Tour:
             p.keyboard_away()
             save = p.wait_exactly("SAVE")
         p.tap(save)
-        time.sleep(1)
-        end = time.monotonic() + 30
-        while PACKAGE not in p.top():
-            check(time.monotonic() < end, "the phone's file page did not close")
+        # The app's word that it is done stays for three seconds only.
+        end = time.monotonic() + 40
+        while not p.find(S["pdfSaved"], nodes := p.nodes()):
+            check(time.monotonic() < end, f"the app doesn't say that the PDF is saved; in front: {p.top()}")
             # On Android 7 the button still moves while the keyboard goes.
-            again = next((n for n in p.nodes() if n.label.lower() == "save" and n.enabled), None)
+            again = next((n for n in nodes if n.label.lower() == "save" and n.enabled), None)
             if again and PACKAGE not in p.top():
                 p.tap(again)
-            time.sleep(2)
-        p.wait(S["pdfSaved"])
         p.shot("pdf-saved")
         saved = p.sh("find /sdcard/ -name 'BCS-Daily-News-*.pdf' 2>/dev/null", check=False).split()
         check(saved, "the PDF is not among the phone's files")
@@ -740,7 +755,9 @@ class Tour:
         p.wait(f"{S['tabToday']}, ট্যাব", 40)
         self.tab("tabMe")
         p.shot("on-a-new-phone")
-        check(norm(S["streakZero"]) not in norm(p.text()), "the days in a row are gone")
+        # Not the days in a row: since its restart the phone has the true date,
+        # and they may have ended by then.
+        check(re.search("[০-৯]টি অনুশীলনী শেষ", norm(p.text())), "the finished quiz is gone")
 
     def real_feed(self) -> None:
         """Over the internet, from GitHub, as on a reader's phone: with this
@@ -759,7 +776,12 @@ class Tour:
         p.network(True)
         self.straight_in()
         self.top_of("tabArchive")
-        p.wait(f"{bn(len(keys))}টি", 60)
+        # One look at the feed brings thirty editions at most.
+        due = min(len(keys), sum(k <= self.newest["key"] for k in self.feed.files) + 30)
+        end = time.monotonic() + 60
+        while not (here := re.search("ফোনে ([০-৯]+)টি", norm(p.text()))) or int(here[1]) < due:
+            check(time.monotonic() < end, f"not {due} editions on the phone; the page says: {here and here[0]}")
+            time.sleep(0.5)
         p.shot("real-archive")
         p.tap(p.scroll_to(oldest["stories"][0]["headline"], most=60))
         # The list has only the first headline of an edition.

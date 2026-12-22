@@ -25,8 +25,9 @@ class PhoneError(Exception):
 
 
 def norm(text: str) -> str:
-    """য় and ড় have two spellings, and texts of several parts have line breaks."""
-    return " ".join(unicodedata.normalize("NFC", text or "").replace("\u200c", "").replace("\u200d", "").split())
+    """য় and ড় have two spellings, texts of several parts have line breaks, and
+    the app marks where a line may not end (a no-break space) or may."""
+    return " ".join(re.sub("[\u200b-\u200d]", "", unicodedata.normalize("NFC", text or "")).split())
 
 
 @dataclass(frozen=True)
