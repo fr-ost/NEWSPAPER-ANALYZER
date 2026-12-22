@@ -118,11 +118,12 @@ class SearchText {
 /// The papers write IMF and আইএমএফ, and whoever looks for one wants both: such
 /// a word is all its spellings, with strokes between them. One in Latin
 /// letters has a space before it, so that AI isn't found in Thai. One that
-/// wasn't typed has a space behind it too: এআই doesn't mean Airport.
+/// wasn't typed has a space behind it too: এআই doesn't mean Airport. So does
+/// জি-২০, which is neither in এলপিজি ২০ nor in ফাইভ-জি ২০২৬.
 List<String> searchWords(String query) {
   var rest = ' ${SearchText(query).text} ';
   final words = <String>[];
-  String whole(String s) => _latin.hasMatch(s) ? ' $s ' : s;
+  String whole(String s) => _latin.hasMatch(s) || _numbered.hasMatch(s) ? ' $s ' : s;
   for (final names in _names) {
     for (final name in names) {
       if (!rest.contains(' $name ')) continue;
@@ -139,6 +140,7 @@ List<String> searchWords(String query) {
 }
 
 final _latin = RegExp('^[a-z]');
+final _numbered = RegExp(r' \d+$');
 
 /// Names that are said as a word, or have another one in Bengali.
 final _names = [
@@ -156,8 +158,9 @@ final _names = [
     ['NASA', 'নাসা'],
     ['ECNEC', 'একনেক'],
     ['RAJUK', 'রাজউক'],
-    ['G20', 'G-20', 'জি২০'],
-    ['G7', 'G-7', 'জি৭'],
+    ['G20', 'G-20', 'জি২০', 'জি-২০'],
+    ['G7', 'G-7', 'জি৭', 'জি-৭'],
+    ['D8', 'D-8', 'ডি৮', 'ডি-৮'],
   ])
     [for (final name in names) SearchText(name).text],
   // The climate summits: 31 was in 2026.

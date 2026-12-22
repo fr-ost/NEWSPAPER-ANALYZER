@@ -86,9 +86,11 @@ void main() {
       expect(searchWords('IMF-এর'), [' imf|আইএমএফ', 'এর']);
       expect(searchWords('আইএমএফ'), ['আইএমএফ| imf ']);
       expect(searchWords('World Bank'), searchWords('বিশ্বব্যাংক'));
-      expect(searchWords('G20'), [' g20 | g 20 |জি20']);
+      for (final group in ['G20', 'g-20', 'জি২০', 'জি-২০']) {
+        expect(searchWords(group), [' g20 | g 20 |জি20| জি 20 ']);
+      }
       for (final summit in ['COP31', 'cop 31', 'কপ৩১', 'কপ-৩১']) {
-        expect(searchWords(summit), [' cop31 | cop 31 |কপ31|কপ 31']);
+        expect(searchWords(summit), [' cop31 | cop 31 |কপ31| কপ 31 ']);
       }
       expect(searchWords('একনেক'), searchWords('ECNEC'));
       expect(searchWords('world b'), hasLength(2));
@@ -96,7 +98,20 @@ void main() {
       expect(searchWords('জেডি'), ['জেডি| jd ']);
       expect(searchWords('এলাকা জেলা বিএ'), ['এলাকা', 'জেলা', 'বিএ| ba ']);
 
-      const heads = {'a': 'IMF-এর শর্ত', 'b': 'আইএমএফের শর্ত', 'c': 'Thai বাজার', 'd': 'AI আইন', 'e': 'বিশ্ব ব্যাংকের তহবিল', 'f': 'UN দিবস', 'g': 'Airport চালু', 'h': 'Unredacted নথি'};
+      const heads = {
+        'a': 'IMF-এর শর্ত',
+        'b': 'আইএমএফের শর্ত',
+        'c': 'Thai বাজার',
+        'd': 'AI আইন',
+        'e': 'বিশ্ব ব্যাংকের তহবিল',
+        'f': 'UN দিবস',
+        'g': 'Airport চালু',
+        'h': 'Unredacted নথি',
+        'i': 'জি-৭-এর বৈঠক',
+        'j': 'জি৭ জোটে কানাডা',
+        'k': 'এলপিজি ৭ টাকা',
+        'l': 'ফাইভ-জি ৭০ জেলায়',
+      };
       final edition = jsonEncode({
         'schema': 1,
         'key': '2026-12-30',
@@ -119,6 +134,9 @@ void main() {
       expect(await found('জাতিসংঘ'), 'f');
       expect(await found('unr'), 'h');
       expect(await found('hai'), '');
+      for (final group in ['G7', 'G-7', 'জি৭', 'জি-৭']) {
+        expect(await found(group), 'ij', reason: group);
+      }
       // The syllabus topic names what the story may have nothing to do with.
       expect(await found('মাদক'), '');
     });
