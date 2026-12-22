@@ -225,6 +225,21 @@ void main() {
       }
     });
 
+    testWidgets('a double tap on a link opens it once', (tester) async {
+      final app = await open(tester);
+      outside.doubleTap = const Duration(seconds: 1);
+      await app.show(const AboutPage(), size: whole);
+      await tester.tap(find.text(S.setChannel));
+      await tester.tap(find.text(S.setChannel));
+      await tester.tap(find.text(S.setBot));
+      await app.settle();
+      expect(opened, [('$channelUrl', _ownApp), ('$botUrl', _ownApp)]);
+      // Later the same link is a new wish.
+      outside.doubleTap = Duration.zero;
+      await app.tap(find.text(S.setBot));
+      expect(opened, hasLength(3));
+    });
+
     testWidgets('a mail on a phone without a mail app: the address is copied', (tester) async {
       final app = await open(tester);
       outside.launcher = (_, _) async => false;

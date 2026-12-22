@@ -18,11 +18,22 @@ import '../core/strings.dart';
 @visibleForTesting
 Future<bool> Function(Uri uri, LaunchMode mode) launcher = (uri, mode) => launchUrl(uri, mode: mode);
 
+/// The second tap of a double one comes before the first has shown anything.
+/// Within this time it opens nothing more; a test sets it.
+@visibleForTesting
+Duration doubleTap = const Duration(seconds: 1);
+
+Uri? _opened;
+final _since = Stopwatch()..start();
+
 /// Opens [uri]. A news report opens in a browser tab over the app, so that
 /// Back returns to the story; with [ownApp] a social page or a mail opens in
 /// the app that belongs to it. If the phone has nothing for it, the address
 /// goes to the clipboard and a line says so.
 Future<void> openLink(BuildContext context, Uri uri, {bool ownApp = false}) async {
+  if (uri == _opened && _since.elapsed < doubleTap) return;
+  _opened = uri;
+  _since.reset();
   final messenger = ScaffoldMessenger.maybeOf(context);
   final modes = ownApp || !(uri.isScheme('https') || uri.isScheme('http')) ? const [LaunchMode.externalApplication] : const [LaunchMode.inAppBrowserView, LaunchMode.externalApplication];
   for (final mode in modes) {

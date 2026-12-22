@@ -135,6 +135,6 @@ opened.
 |---|---|
 | Icon, 512 × 512 | [../design/play-icon-512.png](../design/play-icon-512.png) |
 | Feature graphic, 1024 × 500 | [../design/feature-graphic.png](../design/feature-graphic.png), made from the page beside it |
-| Phone screenshots, 1080 × 1920, eight | made by the app itself: `STORE=1 SHOTS_DIR=<folder> flutter test test/store_pictures_test.dart` in `mobile/` |
+| Phone screenshots, 1080 × 1920, eight | made by the app itself; in `mobile/`: `STORE=1 SHOTS_DIR=/tmp/plain flutter test test/store_pictures_test.dart`, then `node design/store-pictures.js /tmp/plain /tmp/store` for the lines over them |
 
 Rules for screenshots: no story about a death or disaster, no publisher's photo or logo, no price or ranking text.

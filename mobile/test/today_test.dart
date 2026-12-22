@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:bcs_daily_news/core/bn.dart';
 import 'package:bcs_daily_news/core/strings.dart';
 import 'package:bcs_daily_news/domain/quiz.dart';
 import 'package:bcs_daily_news/services/outside.dart' as outside;
@@ -280,7 +281,8 @@ void main() {
       }
 
       await turn(at(4));
-      expect(band(S.todayBefore8), findsOneWidget);
+      // On a phone set to another country's time it says whose eight it is.
+      expect(band(at(4).toLocal().timeZoneOffset == dhakaOffset ? S.todayBefore8 : S.todayBefore8Dhaka), findsOneWidget);
       expect(band('২১\u00A0ডিসেম্বরের সংখ্যা'), findsOneWidget);
       expect(find.text(S.btnRetry), findsNothing);
       await app.shot('today_before_eight');

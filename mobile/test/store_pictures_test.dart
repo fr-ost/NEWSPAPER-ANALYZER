@@ -2,6 +2,8 @@
 //
 //     STORE=1 SHOTS_DIR=/tmp/store flutter test test/store_pictures_test.dart
 //
+// design/store-pictures.js then puts a line of text over each.
+//
 // They show 16 December 2026: no story of that day is about a death or a
 // disaster, which Google asks for. Look at them again when the bundled
 // editions no longer reach back to that day.
@@ -26,7 +28,7 @@ const _day = '2026-12-16', _friday = '2026-12-11';
 void main() {
   testWidgets('pictures for the store', skip: Platform.environment['STORE'] == null, (tester) async {
     final later = seedEditions.indexWhere((e) => e['date'] == _day), date = parseDay(_day)!;
-    final app = await TestApp.open(tester, now: DateTime.utc(2026, 12, 16, 3), without: later);
+    final app = await TestApp.open(tester, now: DateTime.utc(2026, 12, 16, 3), without: later, settings: {'quizKnown': true});
     Future<void> show(Widget? page, {bool dark = false}) => app.show(page, dark: dark, size: const Size(360, 640), ratio: 3);
     final edition = Edition.fromJson(seedEditions[later]), quiz = Quiz.daily(edition)!;
 

@@ -72,6 +72,7 @@ class TestApp {
       boot = Boot(store: store, settings: prefs, library: library, sync: sync, version: '1.0.0', build: 1);
     });
     final app = TestApp._(tester, boot, notices, host, clock);
+    outside.doubleTap = Duration.zero;
     outside.launcher = (uri, _) async {
       app.links.add(uri);
       return true;
