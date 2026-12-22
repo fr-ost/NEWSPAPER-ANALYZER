@@ -13,6 +13,9 @@ class FakePhone {
   final _args = <String, Map<Object?, Object?>>{};
   bool exact = false;
 
+  /// The alarms that are still to ring.
+  final waiting = <int>{};
+
   /// The background work planned.
   FakeWork work = FakeWork();
 
@@ -24,6 +27,7 @@ class FakePhone {
     // The class puts one for this computer in, the first time it is used.
     Workmanager();
     WorkmanagerPlatform.instance = work = FakeWork();
+    waiting.clear();
     AndroidFlutterLocalNotificationsPlugin.registerWith();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(_channel, (c) async {
       switch (c.method) {
@@ -31,6 +35,10 @@ class FakePhone {
           return exact;
         case 'initialize' || 'createNotificationChannel':
           return true;
+        case 'pendingNotificationRequests':
+          return [
+            for (final id in waiting) {'id': id},
+          ];
         case 'getNotificationAppLaunchDetails':
           return {
             'notificationLaunchedApp': launchedBy != null,
@@ -38,6 +46,8 @@ class FakePhone {
           };
       }
       final a = c.arguments is Map ? c.arguments as Map<Object?, Object?> : <Object?, Object?>{};
+      if (c.method == 'zonedSchedule') waiting.add(a['id']! as int);
+      if (c.method == 'cancel') waiting.remove(a['id']);
       calls.add('${c.method}:${a['id']}');
       _args['${c.method}:${a['id']}'] = a;
       return null;

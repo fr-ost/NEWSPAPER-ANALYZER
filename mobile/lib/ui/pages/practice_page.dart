@@ -103,24 +103,24 @@ class _PracticePageState extends State<PracticePage> with RestorationMixin, DayT
   }
 
   Widget _day(Library library, EditionInfo e) {
-    final id = quizId(QuizKind.daily, e.key);
+    final id = quizId(QuizKind.daily, e.key), result = library.result(id);
     return _QuizRow(
       number: e.date.day,
       title: e.key == isoDay(library.date) ? S.quizToday : '${bnWeekday(e.date)}, ${bnDayMonth(e.date)}',
-      small: [if (e.extra) S.todayExtra, S.quizMeta(e.mcqs), if (library.result(id) == null) quizState(library, id, e.mcqs)].join(' · '),
-      result: library.result(id),
+      small: [if (e.extra) S.todayExtra, S.quizMeta(result?.total ?? e.mcqs), if (result == null) quizState(library, id, e.mcqs)].join(' · '),
+      result: result,
       onTap: () => Go.of(context).quiz(id),
     );
   }
 
   /// A Friday's revision takes in the seven days up to its own.
   Widget _week(Library library, EditionInfo e) {
-    final id = quizId(QuizKind.weekly, e.key), weekly = library.peek(e.key)?.weekly;
+    final id = quizId(QuizKind.weekly, e.key), result = library.result(id), weekly = library.peek(e.key)?.weekly;
     return _QuizRow(
       number: e.date.day,
       title: bnRange(weekly?.from ?? e.date.subtract(const Duration(days: 6)), weekly?.to ?? e.date),
-      small: [if (e.weeklyMcqs > 0) S.quizMeta(e.weeklyMcqs), if (!_asks(e)) S.weeklyRead else if (library.result(id) == null) quizState(library, id, e.weeklyMcqs)].join(' · '),
-      result: library.result(id),
+      small: [if (e.weeklyMcqs > 0) S.quizMeta(result?.total ?? e.weeklyMcqs), if (!_asks(e)) S.weeklyRead else if (result == null) quizState(library, id, e.weeklyMcqs)].join(' · '),
+      result: result,
       onTap: () => Go.of(context).weekly(e.key),
     );
   }

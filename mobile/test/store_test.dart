@@ -8,6 +8,7 @@ import 'package:bcs_daily_news/data/models.dart';
 import 'package:bcs_daily_news/data/store.dart';
 import 'package:bcs_daily_news/data/sync.dart';
 import 'package:bcs_daily_news/domain/quiz.dart';
+import 'package:bcs_daily_news/domain/revision.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -261,6 +262,96 @@ void main() {
       expect(library.corrected(quiz).questions.first.answer, right);
       await library.answer(quiz, q, right);
       expect(library.scores.single.right, 1);
+    });
+
+    for (final id in ['daily:2026-12-21', 'weekly:2026-12-18', 'monthly:2026-12']) {
+      test('the same while an older quiz is open: $id', () async {
+        now = DateTime.utc(2027, 1, 1, 4);
+        final quiz = (await library.quiz(id))!, n = quiz.questions.length, q = quiz.questions.last, right = (q.answer + 1) % 4;
+        for (final x in quiz.questions.take(n - 1)) {
+          await library.answer(quiz, x, x.answer);
+        }
+        // As a round of the feed does it: stored, then the library is told.
+        for (final t in seedTexts) {
+          if (!Edition.fromJson(jsonDecode(t)).questions.any((x) => x.id == q.id)) continue;
+          final other = jsonEncode(jsonDecode(t, reviver: (_, v) => v is Map && v['question'] == q.raw['question'] ? {...v, 'answer': right} : v));
+          await store.putEdition(Edition.fromJson(jsonDecode(other)), other);
+        }
+        await library.wake();
+        expect(library.corrected(quiz).questions.last.answer, right);
+        await library.answer(quiz, q, right);
+        for (final l in [library, await reopened()]) {
+          expect((l.result(id)!.right, l.result(id)!.wrong), (n, 0));
+          expect(l.scores.fold(0, (sum, s) => sum + s.wrong), 0);
+        }
+      });
+    }
+
+    test('a quiz done before eight by a slow clock counts for the day of its edition', () async {
+      now = DateTime.utc(2026, 12, 22, 1, 54);
+      final quiz = Quiz.daily(edition)!;
+      for (final q in quiz.questions) {
+        await library.answer(quiz, q, q.answer);
+      }
+      expect(library.days, {'2026-12-22'});
+      for (final hour in [1, 14]) {
+        now = DateTime.utc(2026, 12, 22, hour, 55);
+        expect(library.streak.doneToday, isTrue);
+      }
+      // Without its edition the day begins at eight.
+      now = DateTime.utc(2026, 12, 23, 1, 54);
+      expect(library.today, DateTime.utc(2026, 12, 22));
+    });
+
+    test('another try stays one, though the clock was ahead at the first', () async {
+      final quiz = Quiz.daily(edition)!, n = quiz.questions.length;
+      now = DateTime.utc(2026, 12, 22, 5);
+      for (final q in quiz.questions) {
+        await library.answer(quiz, q, (q.answer + 1) % 4);
+      }
+      now = DateTime.utc(2026, 12, 22, 4, 30);
+      await library.retake(quiz);
+      for (final q in quiz.questions) {
+        await library.answer(quiz, q, q.answer);
+      }
+      final again = await reopened();
+      expect(again.isRetaken(quiz), isTrue);
+      // Else these answers would be taken for the first ones here.
+      await comes(again, corrected((e) => ((e['mcqs']! as List).first as Map)['answer'] = (quiz.questions.first.answer + 2) % 4));
+      expect((again.result(quiz.id)!.right, again.result(quiz.id)!.wrong), (0, n));
+    });
+
+    test('a month\'s quiz grows until the whole month is on the phone, then it keeps its questions', () async {
+      const id = 'monthly:2026-12';
+      Future<List<String>> asked(Library l) async => [for (final q in (await l.quiz(id))!.questions) q.id];
+      final all = MonthRevision.of('2026-12', [for (final e in seedEditions) Edition.fromJson(e)]).questions.length;
+      final phone = await memoryStore();
+      addTearDown(phone.close);
+      await fill(phone, without: 3);
+      now = DateTime.utc(2027, 1, 2, 4);
+      final l = Library(phone, clock: () => now);
+      await l.load();
+      final open = (await l.quiz(id))!;
+      expect(open.questions.length, lessThan(all));
+      await l.answer(open, open.questions[0], 0);
+      // The rest comes while the reader is in it. January has begun.
+      await fill(phone);
+      final newYear = {...seedEditions.last, 'key': '2027-01-01', 'date': '2027-01-01'};
+      await phone.putEdition(Edition.fromJson(newYear), jsonEncode(newYear));
+      await l.wake();
+      await l.answer(open, open.questions[1], 0);
+      expect(await asked(l), hasLength(all));
+      // From the next answer on the month's sheet is what it is.
+      final whole = (await l.quiz(id))!;
+      await l.answer(whole, whole.questions[0], 0);
+      final other = corrected((e) => ((e['mcqs']! as List).last as Map)['question'] = 'একটি সংশোধিত প্রশ্ন?');
+      await phone.putEdition(Edition.fromJson(jsonDecode(other)), other);
+      await l.wake();
+      final gone = Quiz.daily(edition)!.questions.last.id;
+      expect(await asked(l), [
+        for (final q in whole.questions)
+          if (q.id != gone) q.id,
+      ]);
     });
 
     test('a correction reaches what the reader has saved', () async {

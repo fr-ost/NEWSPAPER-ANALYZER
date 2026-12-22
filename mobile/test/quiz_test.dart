@@ -727,6 +727,16 @@ void main() {
       expect(app.library.saved.single.edition, '2026-12-22');
     });
 
+    testWidgets('one that a correction took out: the page says what the result was', (tester) async {
+      final app = await TestApp.open(tester);
+      final quiz = app.today, q = quiz.questions;
+      await app.give(quiz, [q[0].answer, wrong(q[1])]);
+      await app.rewrite((asked) => [asked.first]);
+      await app.open(daily);
+      expect(find.text(S.resCounts(1, 0, 0)), findsOneWidget);
+      expect(find.text(S.resFirstWas(2, 1)), findsOneWidget);
+    });
+
     testWidgets('a question that came later has no mark and counts nowhere', (tester) async {
       final app = await TestApp.open(tester);
       final quiz = app.today, q = quiz.questions;

@@ -96,6 +96,11 @@ class Notices {
     await _arm(id: morningId, minutes: morningMinutes, skipToday: _reached(today), title: S.notifLocalTitle, body: S.notifLocalBody, payload: 'today', details: _morningDetails(replaces: false));
   }
 
+  int get eveningHour => _settings.eveningHour;
+
+  /// The evening alarm is still to ring.
+  Future<bool> eveningWaits() async => (await _plugin.pendingNotificationRequests()).any((n) => n.id == eveningId);
+
   /// Sets the evening alarm. [skipToday] when the day's questions are done,
   /// or the day has none.
   Future<void> armEvening({required bool skipToday}) async {
@@ -121,9 +126,12 @@ class Notices {
     );
   }
 
-  /// The background check found [edition]: its headline takes the place of the
-  /// alarm's text, without a second sound if that is still showing.
+  /// [edition] has come while the app is closed or put away: its headline
+  /// takes the place of the alarm's text, without a second sound if that is
+  /// still showing.
   Future<void> announce(Edition edition) async {
+    // The app and the check in the background each have a copy of the note.
+    await _settings.reload();
     if (_reached(edition.key)) return;
     await _settings.setNotified(edition.key);
     if (!_settings.dailyNotice) return;

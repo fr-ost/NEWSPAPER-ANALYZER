@@ -4,6 +4,7 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:workmanager/workmanager.dart';
 
 import '../core/bn.dart';
@@ -59,10 +60,23 @@ class Reminders {
     if (now == _last && !again) return;
     _last = now;
     if (again) await planChecks(_settings, clock: () => _library.now);
-    here == null ? await notices.armMorning() : await notices.seen(today);
+    if (here == null) {
+      await notices.armMorning();
+    } else if (_isAway) {
+      // The reader has looked in and left before it came. The check in the
+      // background would find it here and say nothing.
+      await notices.announce(here);
+    } else {
+      await notices.seen(today);
+    }
     if (done) await notices.quizDone();
     await notices.armEvening(skipToday: skip);
   }
+
+  static bool get _isAway => switch (WidgetsBinding.instance.lifecycleState) {
+    AppLifecycleState.hidden || AppLifecycleState.paused => true,
+    _ => false,
+  };
 
   void dispose() {
     _settings.removeListener(_changed);

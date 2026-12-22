@@ -36,7 +36,9 @@ class Library extends ChangeNotifier {
   DateTime get now => _clock();
 
   /// The reader's day, which runs from one edition to the next (readingDay).
-  DateTime get today => readingDay(now);
+  /// A date's own edition is never out before eight: if it is here, the day
+  /// has begun, and it is the phone's clock that is slow.
+  DateTime get today => _latest?.key == isoDay(date) ? date : readingDay(now);
 
   /// The date in Bangladesh: before eight in the morning the day after
   /// [today].
@@ -92,6 +94,12 @@ class Library extends ChangeNotifier {
         : await _store.edition(newest.key);
     // Its text was damaged and is gone now: then the one before it.
     if (newest != null && latest == null && turn == _turn) return refresh();
+    // What has been corrected is opened: questions of it may lie before the
+    // reader, and are marked by the key they have now.
+    final corrected = [
+      for (final MapEntry(:key, value: mark) in marks.entries)
+        if (key != latest?.key && _marks[key] != null && _marks[key] != mark) ?await _store.edition(key),
+    ];
     final listedOn = await _store.meta('listedOn');
     final results = await _store.results(), scores = await _store.subjectScores(), saved = {for (final s in await _store.saved()) (s.kind, s.id): s};
     // A later call has read something newer.
@@ -102,7 +110,9 @@ class Library extends ChangeNotifier {
     _editions = editions;
     _latest = latest;
     _open.removeWhere((key, _) => marks[key] != _marks[key]);
-    if (latest != null) _open[latest.key] = latest;
+    for (final e in [...corrected, ?latest]) {
+      _open[e.key] = e;
+    }
     if (!mapEquals(marks, _marks)) _revision++;
     _marks = marks;
     // A corrected edition may have changed what was noted of it. What the
@@ -163,7 +173,9 @@ class Library extends ChangeNotifier {
     if (_marks[key] != mark) return _read(key);
     if (edition == null) return null;
     _open[key] = edition;
-    if (_open.length > _openLimit) _open.remove(_open.keys.first);
+    while (_open.length > _openLimit) {
+      _open.remove(_open.keys.first);
+    }
     return edition;
   }
 
@@ -209,8 +221,7 @@ class Library extends ChangeNotifier {
   bool isRetaken(Quiz quiz) => _retaken.contains(quiz.id);
 
   /// [quiz] with its questions as they are now: the answer key may have been
-  /// corrected while it was open. That is the newest edition's, which is at
-  /// hand.
+  /// corrected while it was open.
   Quiz corrected(Quiz quiz) => quiz.withKeys({
     for (final e in [..._open.values, ?_latest])
       for (final q in e.questions) q.id: q,
@@ -220,18 +231,25 @@ class Library extends ChangeNotifier {
   /// if this quiz has none yet, and counts the day. Throws when it couldn't be
   /// written down: until the app is ended it stands all the same.
   Future<void> answer(Quiz quiz, Mcq question, int choice) async {
-    final sheet = _answers[quiz.id] ??= {}, at = now;
+    final sheet = _answers[quiz.id] ??= {}, done = _results[quiz.id];
     if (sheet.containsKey(question.id)) return;
+    var at = now;
+    // Another try is told from the first by its time (Store._later), and the
+    // clock may have been ahead at the first.
+    if (done != null && isRetaken(quiz)) {
+      final after = done.at.add(const Duration(seconds: 2));
+      if (at.isBefore(after)) at = after;
+    }
     sheet[question.id] = choice;
     final marked = corrected(quiz), score = Score.of(marked.questions, sheet);
     QuizResult? first;
     String? day;
     if (score.finished) {
       if (!isDone(quiz)) _results[quiz.id] = first = QuizResult(quiz: quiz.id, right: score.right, wrong: score.wrong, left: score.left, at: at);
-      day = _count(readingDay(at));
+      day = _count(today);
     }
     List<String>? asked;
-    if (quiz.kind == QuizKind.monthly && !_sheets.containsKey(quiz.id)) _sheets[quiz.id] = asked = [for (final q in quiz.questions) q.id];
+    if (quiz.kind == QuizKind.monthly && !_sheets.containsKey(quiz.id) && _isWhole(quiz)) _sheets[quiz.id] = asked = [for (final q in quiz.questions) q.id];
     notifyListeners();
     if (asked != null) await _store.putSheet(quiz.id, asked);
     final right = marked.questions.firstWhere((q) => q.id == question.id, orElse: () => question).answer;
@@ -290,8 +308,17 @@ class Library extends ChangeNotifier {
   }
 
   /// The quiz of a month that is over, or null before that. Once begun it
-  /// keeps its questions: the month's last editions may still be rewritten.
+  /// keeps its questions, as the month's last editions may still be
+  /// rewritten; but while some of them aren't on the phone it grows with
+  /// those that come.
   Quiz? monthQuiz(MonthRevision m) => m.overOn(today) ? m.quiz(only: _sheets[quizId(QuizKind.monthly, m.month)]) : null;
+
+  /// A month's [quiz] asks what all of the month's editions do: none of them
+  /// is missing, and the feed's list goes on beyond the month.
+  bool _isWhole(Quiz quiz) {
+    final from = quiz.origins.values.toSet();
+    return _editions.any((e) => e.key.compareTo('${quiz.key}-99') > 0) && _editions.every((e) => !e.key.startsWith('${quiz.key}-') || e.stored && (e.mcqs == 0 || from.contains(e.key)));
+  }
 
   /// The story a question or a revision item is about: in [edition] if that
   /// is known and has it, else in the newest edition that does.

@@ -270,6 +270,13 @@ void main() {
     await app.show(null);
     await toEnd(app);
     expect(find.text(S.quizNoneHere), findsOneWidget);
+    // Two days without a connection: the count begins anew, but not with a
+    // story that was read before.
+    app.now = DateTime.utc(2026, 12, 15, 3);
+    await app.show(null);
+    await toEnd(app);
+    expect(find.text(S.streakZeroRead), findsNothing);
+    expect(find.text(S.streakZero), findsOneWidget);
   });
 
   testWidgets('Friday\'s revision and the day\'s extra editions have a row', (tester) async {

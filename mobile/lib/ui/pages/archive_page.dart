@@ -488,7 +488,7 @@ class _EditionRow extends StatelessWidget {
     final spare = scaler.scale(Type.headlineSmall.fontSize!) * 0.21;
     final small = Type.meta.copyWith(color: p.ink3);
     final counts = [
-      if (e.stories > 0) _together(S.counts(e.stories, e.mcqs)),
+      if (e.stories > 0) _together(S.counts(e.stories, result?.total ?? e.mcqs)),
       // In large text these two words are too long for one line.
       if (e.weekly) large ? S.todayWeekly : _together(S.todayWeekly),
     ].join('\u00A0· ');

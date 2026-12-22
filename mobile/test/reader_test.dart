@@ -1096,8 +1096,15 @@ void main() {
       app.go.home();
       await app.settle();
       expect(find.byType(ReaderPage), findsNothing);
-      // It has to be read from the phone again.
-      await put({...editionOf(key), 'rev': 9});
+      // It has to be read from the phone again: others were opened meanwhile.
+      await t.runAsync(() async {
+        final older = [for (final text in archiveOf(40).skip(seedTexts.length)) (Edition.fromJson(jsonDecode(text)), text)];
+        await app.boot.store.putEditions(older);
+        await app.library.refresh();
+        for (final (e, _) in older) {
+          await app.library.edition(e.key);
+        }
+      });
       expect(app.library.peek(key), isNull);
       await t.restoreFrom(data);
       await app.settle();

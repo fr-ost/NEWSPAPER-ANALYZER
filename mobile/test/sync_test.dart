@@ -414,6 +414,38 @@ void main() {
     expect(jsd.asked, isEmpty);
   });
 
+  test('a host that once said nothing is given another chance after some hours, at the end of a round', () async {
+    asOf([raw, jsd], texts, at22);
+    raw.down = true;
+    now = dhaka(8, 5);
+    await round(hosts: [raw, jsd]);
+    // It has a correction at once. The other one keeps its copy for half a day.
+    final corrected = [edited(texts.first, (e) => e['rev'] = 9), ...older];
+    raw
+      ..down = false
+      ..publish(corrected, at22b);
+    now = dhaka(13, 0);
+    expect((await round(hosts: [raw, jsd])).stored, isFalse);
+    now = dhaka(14, 30);
+    // Not when the reader is waiting.
+    expect((await round(hosts: [raw, jsd], pulled: true)).stored, isFalse);
+    expect(raw.asked, isEmpty);
+    expect((await round(hosts: [raw, jsd])).stored, isFalse);
+    expect(raw.asked, ['index.json']);
+    now = dhaka(14, 45);
+    expect((await round(hosts: [raw, jsd])).changed, ['2026-12-22']);
+
+    // One that goes on saying nothing costs a few seconds every six hours.
+    jsd.publish(corrected, at22b);
+    raw
+      ..down = true
+      ..tries = 0;
+    for (now = dhaka(15, 0); now.isBefore(dhaka(23, 0)); now = now.add(const Duration(minutes: 20))) {
+      await round(hosts: [raw, jsd]);
+    }
+    expect(raw.tries, 2);
+  });
+
   test('a bad connection is held against no host: the next round asks all as before', () async {
     asOf([pages, raw, jsd], texts, at22);
     for (final trouble in [TimeoutException('no byte for a while'), const HandshakeException('CERTIFICATE_VERIFY_FAILED: Hostname mismatch')]) {
@@ -833,8 +865,8 @@ void main() {
       final fixed = edited(texts[2], (e) => ((e['stories']! as List).first as Map)['headline'] = 'সংশোধিত');
       await store.putEdition(Edition.fromJson(jsonDecode(fixed)), fixed);
       await library.wake();
-      expect((library.peek('2026-12-20'), identical(library.peek('2026-12-21'), open)), (null, true));
-      expect((await library.edition('2026-12-20'))!.stories.first.headline, isNot(older.stories.first.headline));
+      expect((library.peek('2026-12-20')!.stories.first.headline, identical(library.peek('2026-12-21'), open)), ('সংশোধিত', true));
+      expect(older.stories.first.headline, isNot('সংশোধিত'));
       // Those who ask at the same time get the same one.
       final both = await Future.wait([library.edition('2026-12-19'), library.edition('2026-12-19')]);
       expect(identical(both.first, both.last), isTrue);

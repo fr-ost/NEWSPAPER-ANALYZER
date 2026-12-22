@@ -170,8 +170,20 @@ class FeedSync {
       // one to the pages.
       await Future.wait([worker(), worker()]);
     }
+    if (!pulled) await _forgive(round, now);
     await _settle(round);
     return round.report;
+  }
+
+  /// A host that kept the app waiting comes last from then on, which is never
+  /// as long as another one answers. Now and then it gets a chance at the end
+  /// of a round, where nobody waits for it.
+  Future<void> _forgive(_Round round, DateTime now) async {
+    for (final base in [...round.open]) {
+      final p = _Pause.of(await store.meta('pause $base'));
+      if (!p.silent || now.difference(p.until) < const Duration(hours: 6)) continue;
+      await _ask(round, base, 'index.json', tag: _Mark.of(await store.meta('list $base'))?.tag, maxBytes: FeedClient.indexBytes);
+    }
   }
 
   /// Asks for the list until a host has one that is no older than the
@@ -549,6 +561,12 @@ class Sync extends ChangeNotifier {
     _next?.cancel();
     final wait = _front ? FeedSync.nextLook(_clock(), latest: _library.latest?.key) : null;
     _next = wait == null ? null : Timer(wait, () => unawaited(_look()));
+  }
+
+  /// The clock has turned while the app lies open: past midnight there is the
+  /// next day's edition to look for.
+  void turned() {
+    if (!running) _plan();
   }
 
   /// A round nobody has asked for. The pages say what went wrong (see [full]).

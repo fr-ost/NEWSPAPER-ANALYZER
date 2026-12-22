@@ -22,7 +22,11 @@ class StreakBlock extends StatelessWidget {
 }
 
 /// What the count waits for: a quiz, or a story where there are no questions.
-String streakZero(Library library) => library.latest?.mcqs.isEmpty ?? false ? S.streakZeroRead : S.streakZero;
+/// One that was read before doesn't count again.
+String streakZero(Library library) => switch (library.latest) {
+  final e? when e.mcqs.isEmpty && library.nextUnread(e) != null => S.streakZeroRead,
+  _ => S.streakZero,
+};
 
 Future<void> showStreakRule(BuildContext context) => showDialog<void>(
   context: context,

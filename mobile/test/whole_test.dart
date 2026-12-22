@@ -99,6 +99,22 @@ void main() {
     expect(w.library.latest!.key, '2026-12-22');
   });
 
+  testWidgets('an app left open overnight shows the new edition in the morning', (t) async {
+    final w = await Whole.start(t, without: 1, now: DateTime.utc(2026, 12, 21, 17, 50));
+    w.app.serve(without: 1);
+    await w.away();
+    // Midnight: from now on the next day's edition is awaited.
+    w.app.now = DateTime.utc(2026, 12, 21, 18);
+    await t.pump(const Duration(minutes: 10));
+    w.app.serve();
+    w.app.now = DateTime.utc(2026, 12, 22, 2, 2, 15);
+    await t.pump(const Duration(hours: 8, minutes: 2, seconds: 15));
+    for (var i = 0; i < 20 && w.library.latest!.key != '2026-12-22'; i++) {
+      await w.app.settle();
+    }
+    expect(w.library.latest!.key, '2026-12-22');
+  });
+
   testWidgets('a saved question follows the corrected answer key', (t) async {
     final w = await Whole.start(t);
     final q = w.today.questions.last;

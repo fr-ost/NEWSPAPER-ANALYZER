@@ -166,7 +166,7 @@ void main() {
     });
 
     testWidgets('turns to the next day at eight in the morning, also while it is looked at', (tester) async {
-      final app = await TestApp.open(tester, now: _dhaka('2026-12-19 09:00'));
+      final app = await TestApp.open(tester, now: _dhaka('2026-12-19 09:00'), without: 1);
       app.now = _dhaka('2026-12-22 05:30');
       await _count(app, ['2026-12-19', '2026-12-20']);
       await app.show(_page);

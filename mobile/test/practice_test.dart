@@ -93,6 +93,18 @@ void main() {
     expect(find.text('১৪টি বাকি আছে'), findsOneWidget);
   });
 
+  testWidgets('a question taken out later still counts in the result, and in the number beside it', (tester) async {
+    const day = 'শনিবার, ১৯ ডিসেম্বর';
+    final app = await TestApp.open(tester);
+    await open(app);
+    await app.answer('daily:2026-12-19', wrong: 1);
+    await app.put([
+      {...seedEditions[3], 'mcqs': (seedEditions[3]['mcqs']! as List).skip(1).toList()},
+    ]);
+    expect(within(day, '৩টি প্রশ্ন'), findsOneWidget);
+    expect(within(day, '২/৩'), findsOneWidget);
+  });
+
   testWidgets('when all is done nothing is left to do', (tester) async {
     final app = await TestApp.open(tester, without: 12);
     await open(app);

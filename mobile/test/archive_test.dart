@@ -185,6 +185,19 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('its number of questions is that of the result beside it', (tester) async {
+      final app = await inUse(tester);
+      final fewer = {...seedEditions[1], 'mcqs': (seedEditions[1]['mcqs']! as List).take(1).toList()};
+      await tester.runAsync(() async {
+        await app.boot.store.putEditions([(Edition.fromJson(fewer), jsonEncode(fewer))]);
+        await app.library.refresh();
+      });
+      await app.show(page);
+      final semantics = tester.ensureSemantics();
+      expect(plain(tester.getSemantics(find.text('২১')).label), endsWith('${S.counts(2, 2)}\n${S.pracDone(2, 2)}'));
+      semantics.dispose();
+    });
+
     testWidgets('one that is not on the phone says so', (tester) async {
       final app = await inUse(tester);
       await app.show(page);

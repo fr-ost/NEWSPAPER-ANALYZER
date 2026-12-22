@@ -11,7 +11,7 @@ import 'package:bcs_daily_news/services/background.dart';
 import 'package:bcs_daily_news/services/notices.dart';
 import 'package:bcs_daily_news/services/reminders.dart';
 import 'package:bcs_daily_news/ui/theme.dart';
-import 'package:flutter/painting.dart' show Color;
+import 'package:flutter/widgets.dart' show AppLifecycleState, Color;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -226,6 +226,18 @@ void main() {
       expect(await check('2026-12-21', '2026-12-22T11:00:00'), isTrue);
       expect(phone.calls, isEmpty);
     });
+
+    test('leaves the evening\'s alarm alone in its own hour', () async {
+      // Set for this day only, and not to the minute: it may ring until ten.
+      await noticesAt('2026-12-21T04:00:00').armEvening(skipToday: true);
+      expect(phone.alarm(100), '2026-12-22T21:00, once');
+      expect(await check('2026-12-22', '2026-12-22T15:11:00'), isTrue);
+      expect(phone.alarm(100), '2026-12-22T21:00, once');
+      // It has rung.
+      phone.waiting.remove(100);
+      expect(await check('2026-12-22', '2026-12-22T15:41:00'), isTrue);
+      expect(phone.alarm(100), '2026-12-23T21:00, every day');
+    });
   });
 
   group('the checks planned', () {
@@ -297,6 +309,53 @@ void main() {
       expect(phone.calls, containsAllInOrder(['cancel:0', 'zonedSchedule:0']));
       expect(phone.alarm(0), '2026-12-23T08:05, once');
       expect(settings.notified, '2026-12-22');
+    });
+
+    group('the reader has looked in and left before the edition came:', () {
+      final binding = TestWidgetsFlutterBinding.instance;
+
+      Future<void> leave() async {
+        await open('2026-12-22T02:03:00', without: 1);
+        expect(phone.alarm(0), '2026-12-22T08:05, every day');
+        for (final s in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
+          binding.handleAppLifecycleStateChanged(s);
+        }
+        phone.calls.clear();
+      }
+
+      Future<void> comes() async {
+        await fill(store);
+        await library.wake();
+        await settle();
+        expect(library.latest!.key, '2026-12-22');
+      }
+
+      tearDown(() => binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed));
+
+      test('it is announced', () async {
+        await leave();
+        await comes();
+        expect(phone.calls.where((c) => c.startsWith('show')), ['show:0']);
+        expect(phone.last('show:0')['payload'], 'edition:2026-12-22');
+        expect(phone.alarm(0), '2026-12-23T08:05, once');
+        // The check in the background has nothing left to say.
+        phone.calls.clear();
+        expect(await checkEdition('2026-12-22', store: store, client: clientOf([host]), notices: noticesAt('2026-12-22T02:09:00'), clock: () => utc('2026-12-22T02:09:00')), isTrue);
+        expect(phone.calls, isEmpty);
+        // The reader is back: the notice goes.
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await reminders.resume();
+        expect(phone.calls, contains('cancel:0'));
+        expect(phone.calls, isNot(contains('show:0')));
+      });
+
+      test('not if the check in the background has just said it', () async {
+        await leave();
+        // That one writes into the same file, in an engine of its own.
+        SharedPreferences.setMockInitialValues({'eveningNotice': true, 'notified': '2026-12-22'});
+        await comes();
+        expect(phone.calls, isNot(contains('show:0')));
+      });
     });
 
     test('the questions are answered: no reminder this evening', () async {

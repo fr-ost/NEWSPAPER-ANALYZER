@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/library.dart';
+import '../../data/sync.dart';
 import '../../domain/day_note.dart';
 
 /// Draws a page again when the clock alone has changed what it says: the date
@@ -34,6 +35,7 @@ mixin DayTurn<T extends StatefulWidget> on State<T> {
     _next?.cancel();
     _next = Timer(untilNextNote(context.read<Library>().now), () {
       setState(() {});
+      context.read<Sync>().turned();
       _wait();
     });
   }

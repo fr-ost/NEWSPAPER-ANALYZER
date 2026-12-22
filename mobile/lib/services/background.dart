@@ -89,7 +89,8 @@ Future<bool> checkEdition(String key, {required Store store, required FeedClient
     // check, when this morning's alarm may still be on its way.
     if (late || now.hour < 8) {
       await notices.armMorning();
-      await notices.armEvening(skipToday: false);
+      // The evening's too may be on its way, in its own hour.
+      if (now.hour != notices.eveningHour || !await notices.eveningWaits()) await notices.armEvening(skipToday: false);
     }
     return true;
   }
