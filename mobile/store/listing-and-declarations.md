@@ -129,6 +129,12 @@ opened.
 3. Closed test: at least 12 testers opted in for 14 days in a row (personal accounts made after 13 November 2023), then apply for production access.
 4. The app's package name and key are registered for Android developer verification in the same account.
 
-Still to make: the feature graphic (1024 × 500) and two to eight screenshots.
+## Pictures
 
-Screenshots: no story about a death or disaster, no publisher's photo or logo, no price or ranking text.
+| Picture | Where |
+|---|---|
+| Icon, 512 × 512 | [../design/play-icon-512.png](../design/play-icon-512.png) |
+| Feature graphic, 1024 × 500 | [../design/feature-graphic.png](../design/feature-graphic.png), made from the page beside it |
+| Phone screenshots, 1080 × 1920, eight | made by the app itself: `STORE=1 SHOTS_DIR=<folder> flutter test test/store_pictures_test.dart` in `mobile/` |
+
+Rules for screenshots: no story about a death or disaster, no publisher's photo or logo, no price or ranking text.
