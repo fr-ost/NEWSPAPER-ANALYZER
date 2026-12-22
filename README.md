@@ -430,11 +430,12 @@ The push goes out once per edition: from the run whose feed step first adds toda
 | `mobile/lib/ui/` | Theme, shared pieces, pages |
 | `mobile/android/` | The Android project; `PdfMaker.kt` lays out the PDF |
 | `mobile/legal/` | Privacy policy and contact page. `tool/legal.py` turns them into the app's copy and the web pages. |
+| `mobile/store/` | For Google Play: the listing's text, the declarations, the data safety form |
 | `mobile/tool/` | `seed.dart` (bundled editions), `check_release.sh` (checks a finished APK), `phone/` (uses the app on an emulator) |
 
 **Work on it.** Flutter 3.50.4, then in `mobile/`: `flutter pub get`, `flutter test`, `flutter run`.
 
-**Checks on GitHub.** [`app.yml`](.github/workflows/app.yml) runs on every change to `mobile/`: format, analysis and tests, then a release build, which it uses on emulators with Android 7, 11, 14 and 16 from the first start to the next morning's notification. The run's artifacts hold a picture of every step.
+**Checks on GitHub.** [`app.yml`](.github/workflows/app.yml) runs on every change to `mobile/`: format, analysis and tests, then a release build, which it uses on emulators with Android 7, 11, 14 and 16 from the first start to the next morning's notification. The run's artifacts hold a picture of every step. To try only some steps of `mobile/tool/phone/tour.py`, add a line such as `Phone-steps: straight-in morning-alarm` to the commit message.
 
 **The signing key.** Android takes an update only if it is signed with the same key as the installed app, so there is one key for the app's whole life. It is **not** in this repository. Keep it and its password in two safe places; without them the app can never be updated. The build reads `mobile/android/key.properties` (ignored by git) or four environment variables (`BCS_KEYSTORE_FILE`, `BCS_KEYSTORE_PASSWORD`, `BCS_KEY_ALIAS`, `BCS_KEY_PASSWORD`). Without the key it makes a trial app, which installs beside the real one.
 
