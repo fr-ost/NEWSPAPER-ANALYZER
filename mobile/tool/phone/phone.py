@@ -237,6 +237,9 @@ class Phone:
         return self.sh(f"pidof {self.package}", check=False)
 
     def reboot(self) -> None:
+        # What the reader has allowed is written down when a phone is switched
+        # off, or half an hour later; this restart takes neither way.
+        self.sh("cmd appops write-settings", check=False)
         self.adb("reboot")
         time.sleep(5)
         self.adb("wait-for-device", timeout=240)
@@ -320,6 +323,11 @@ class Phone:
     # ---- the phone's diary
     def clear_log(self) -> None:
         self.adb("logcat", "-c", check=False)
+
+    def report(self, name: str) -> None:
+        """What Android says about its notices, alarms and planned work, to read later."""
+        for part in ("notification --noredact", "alarm", "jobscheduler"):
+            (self.out / f"FAILED-{name}-{part.split()[0]}.txt").write_text(self.sh(f"dumpsys {part}", check=False), encoding="utf-8")
 
     # Flutter's drawing engine tries out what the graphics driver can do.
     _HARMLESS = re.compile(r"impeller/toolkit/egl/.*EGL Error: Success")

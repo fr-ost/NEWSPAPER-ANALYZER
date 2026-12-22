@@ -12,6 +12,7 @@ Ends with an error if a step failed.
 
 from __future__ import annotations
 
+import re
 import sys
 import tempfile
 import time
@@ -63,6 +64,7 @@ class Tour:
             print(f"FAIL  {name} ({time.monotonic() - began:.0f} s)\n      {exc if isinstance(exc, PhoneError) else traceback.format_exc()}", flush=True)
             try:
                 self.phone.shot(f"FAILED-{name}")
+                self.phone.report(name)
                 self.phone.clear_log()
                 self.phone.hide_notices()  # or they lie over the next step's pages
             except Exception:
@@ -134,7 +136,7 @@ class Tour:
     def first_start(self) -> None:
         p = self.phone
         took = p.start(ACTIVITY)
-        p.wait(S["onbTitle"], 40)
+        p.wait(S["onb1"], 40)
         print(f"      first picture after {took} ms")
         said = self.through("welcome", 5)
         for w in ("onbNotGov", "onbAi"):
@@ -224,17 +226,22 @@ class Tour:
         self.top_of("tabToday")
         p.tap(p.scroll_to(story["headline"]))
         p.wait(S["secWhat"])
+        self.ended_by_android()
+        p.wait(story["headline"], 40)
+        p.wait(S["secWhat"])
+        p.shot("restored-story")
+
+    def ended_by_android(self) -> None:
+        """The reader leaves, Android needs the memory, and the reader comes
+        back from the list of recent apps, with the state Android has kept."""
+        p = self.phone
         p.home()
         time.sleep(2)
         before = p.pid()
         p.sh(f"am kill {PACKAGE}")
         time.sleep(1)
         check(before and p.pid() != before, "the app was not ended")
-        # From the list of recent apps, with the state Android has kept.
         p.start(ACTIVITY)
-        p.wait(story["headline"], 40)
-        p.wait(S["secWhat"])
-        p.shot("restored-story")
 
     def quiz(self) -> None:
         p, questions = self.phone, self.newest["mcqs"]
@@ -252,6 +259,13 @@ class Tour:
                 p.tap(p.scroll_to(f"উত্তর {'কখগঘ'[i % 4]}: "))
             button = p.wait(S["quizResult"] if last else S["quizNext"], clickable=True)
             p.shot(f"quiz-{i + 1}-answered")
+            if i == 0:
+                # A call comes in, and Android ends the app: the answer is
+                # kept, and the reader is back at the same question.
+                self.ended_by_android()
+                p.wait(q["question"], 40)
+                button = p.wait(S["quizResult"] if last else S["quizNext"], clickable=True)
+                p.shot("quiz-after-the-call")
             p.tap(button)
         p.wait(S["resReview"])
         said = self.through("result", 4)
@@ -266,7 +280,7 @@ class Tour:
         p = self.phone
         self.tab("tabPractice")
         p.shot("practice")
-        p.tap(p.scroll_to(f"{len(self.newest['mcqs'])}টি প্রশ্ন".translate(str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯"))))
+        p.tap(p.scroll_to(S["quizToday"], clickable=True))
         p.wait(S["resReview"])
         right = max((n for n in p.nodes() if n.clickable and n.middle[1] < p.height * 0.12), key=lambda n: n.middle[0], default=None)
         check(right and right.middle[0] > p.width * 0.7, "no button to share at the top right")
@@ -289,15 +303,16 @@ class Tour:
         month = p.find("ডিসেম্বর", [n for n in p.nodes() if n.clickable])
         check(month, "no month to revise")
         p.tap(month)
-        p.wait(S["monthlyFacts"])
+        p.wait(S["monthlyNote"])
         self.through("month", 4)
         p.back()
         p.tap(S["pracWeekly"])
         week = p.find("প্রশ্ন", [n for n in p.nodes() if n.clickable and n.middle[1] > p.height * 0.2])
         check(week, "no week to revise")
         p.tap(week)
-        p.wait(S["weeklyQuiz"][:6])
-        self.through("week", 6)
+        p.wait(S["todayWeekly"])
+        said = self.through("week", 6)
+        check(norm(S["secGk"]) in said, "the week has nothing but its headlines")
         p.back()
 
     def archive(self) -> None:
@@ -315,12 +330,12 @@ class Tour:
         p.shot("archive-search")
         p.back()
         said = p.text()
-        check("টি খবর" in said or S["archNone"] in said, "the search gave no answer")
-        self.top_of("tabArchive")
+        check("খবরে পাওয়া" in norm(said) or norm(S["archNone"]) in norm(said), "the search gave no answer")
+        # Back leaves the search before it leaves the page.
+        p.back()
+        p.wait(f"{S['tabArchive']}, ট্যাব")
+        p.wait(self.newest["stories"][0]["headline"])
         p.shot("archive-after-search")
-        p.kill()
-        p.start(ACTIVITY)
-        p.wait_for_app()
         self.top_of("tabArchive")
         chips = sorted((n for n in p.nodes() if n.clickable and p.height * 0.1 < n.middle[1] < p.height * 0.4 and n.label), key=lambda n: (n.middle[1], n.middle[0]))
         subject = next((n for n in chips if "বাংলাদেশ" in n.label), None)
@@ -419,7 +434,7 @@ class Tour:
         p = self.phone
         self.top_of("tabToday")
         p.tap(p.scroll_to(S["todayPdf"], clickable=True))
-        p.wait(S["pdfSave"], 60)
+        p.wait(S["pdfSave"], 60, clickable=True)
         p.shot("pdf-ready")
         made = p.sh(f"ls /data/data/{PACKAGE}/cache/pdf").split()
         check(made, "no PDF in the app's folder")
@@ -434,13 +449,14 @@ class Tour:
         while PACKAGE not in p.top():
             check(time.monotonic() < end, "the phone's file page did not close")
             time.sleep(0.5)
-        time.sleep(1)
+        p.wait(S["pdfSaved"])
         p.shot("pdf-saved")
         saved = p.sh("find /sdcard/ -name 'BCS-Daily-News-*.pdf' 2>/dev/null", check=False).split()
         check(saved, "the PDF is not among the phone's files")
         size = int(p.sh(f"stat -c %s '{saved[0]}'"))
         check(size == (self.out / made[0]).stat().st_size, f"the saved PDF has {size} bytes")
-        p.back()
+        # The sheet has gone by itself.
+        p.wait(f"{S['tabToday']}, ট্যাব")
 
     # ---- without the internet, and after an update
     def offline(self) -> None:
@@ -514,7 +530,9 @@ class Tour:
         for j in jobs:
             print(f"      {p.run_job(j)}")
         now = self.wait_for_notice(NEW_HEADLINE[:20], 60)
-        check(now.count("NotificationRecord(") == 1, "there are two notices")
+        # Android may list one notice twice; two have two keys.
+        keys = set(re.findall(r"key=(\S+?):? ", now))
+        check(len(keys) == 1, f"there are {len(keys)} notices: {keys or now[:600]}")
         p.show_notices()
         p.shot("morning-headline")
         p.hide_notices()
@@ -562,14 +580,22 @@ class Tour:
 
     def restart(self) -> None:
         """The phone is switched off and on: the alarms are set again without
-        the app being opened."""
+        the app being opened, where they may ring to the minute and, on
+        Android 14 and newer, also where they may not, as on most phones."""
         p = self.phone
-        p.kill()
-        p.reboot()
-        end = time.monotonic() + 60
-        while not p.alarms():
-            check(time.monotonic() < end, "the morning alarm is gone after a restart")
-            time.sleep(2)
+        for may in ("allow", "default") if p.api >= 34 else ("",):
+            if may:
+                p.sh(f"appops set {PACKAGE} SCHEDULE_EXACT_ALARM {may}")
+            p.start(ACTIVITY)
+            p.wait_for_app()
+            time.sleep(3)
+            check(p.alarms(), f"no alarm is set, {may or 'as it stands'}")
+            p.kill()
+            p.reboot()
+            end = time.monotonic() + 60
+            while not p.alarms():
+                check(time.monotonic() < end, f"the morning alarm is gone after a restart, {may or 'as it stands'}")
+                time.sleep(2)
 
     def forced_stop(self) -> None:
         """After 'Force stop' the next start sets the alarms again."""

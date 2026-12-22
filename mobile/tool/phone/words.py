@@ -11,10 +11,15 @@ _CONST = re.compile(r"static const (\w+) =\s*'((?:[^'\\]|\\.)*)'", re.S)
 
 
 def words() -> dict[str, str]:
-    out = {name: text.replace("\\'", "'") for name, text in _CONST.findall(_FILE.read_text(encoding="utf-8"))}
+    out = {name: _plain(text) for name, text in _CONST.findall(_FILE.read_text(encoding="utf-8"))}
     if len(out) < 100:
         raise SystemExit(f"{_FILE.name} can't be read: only {len(out)} words found")
     return out
+
+
+def _plain(text: str) -> str:
+    """A Dart string as it reads: with its quotes and its characters written as numbers."""
+    return re.sub(r"\\u([0-9A-Fa-f]{4})", lambda m: chr(int(m[1], 16)), text.replace("\\'", "'"))
 
 
 def bn(n: object) -> str:
