@@ -20,6 +20,7 @@ import time
 import traceback
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from feed import NEW_HEADLINE, Feed  # noqa: E402
@@ -222,7 +223,8 @@ class Tour:
         self.top_of("tabToday")
         p.tap(story["headline"])
         p.scroll_to(S["secSources"])
-        p.tap(p.scroll_to(story["sources"][0]["name"], clickable=True))
+        site = urlsplit(story["sources"][0]["url"]).hostname.removeprefix("www.")
+        p.tap(p.scroll_to(site, clickable=True))
         self.left_the_app("a source")
         p.shot("source-in-browser")
         self.come_back()
@@ -304,7 +306,8 @@ class Tour:
         self.tab("tabPractice")
         p.shot("practice")
         day = " ".join(self.newest["date_bn"].split()[:2])
-        p.tap(p.scroll_to(day, clickable=True))
+        # On its own day the edition's row is called today's.
+        p.tap(p.find(S["quizToday"], clickable=True) or p.scroll_to(day, clickable=True))
         p.wait(S["resReview"])
         right = max((n for n in p.nodes() if n.clickable and n.middle[1] < p.height * 0.12), key=lambda n: n.middle[0], default=None)
         check(right and right.middle[0] > p.width * 0.7, "no button to share at the top right")
@@ -538,16 +541,15 @@ class Tour:
             p.keyboard_away()
             save = p.wait_exactly("SAVE")
         p.tap(save)
-        time.sleep(1)
         end = time.monotonic() + 30
         while PACKAGE not in p.top():
             check(time.monotonic() < end, "the phone's file page did not close")
+            time.sleep(1)
             # On Android 7 the button still moves while the keyboard goes.
-            again = next((n for n in p.nodes() if n.label.lower() == "save" and n.enabled), None)
+            again = None if PACKAGE in p.top() else next((n for n in p.nodes() if n.label.lower() == "save" and n.enabled), None)
             if again and PACKAGE not in p.top():
                 p.tap(again)
-            time.sleep(2)
-        p.wait(S["pdfSaved"])
+        p.wait(S["pdfSaved"])  # at once: it goes after four seconds
         p.shot("pdf-saved")
         saved = p.sh("find /sdcard/ -name 'BCS-Daily-News-*.pdf' 2>/dev/null", check=False).split()
         check(saved, "the PDF is not among the phone's files")
