@@ -7,7 +7,7 @@ run its headline and the first sentence of its summary."""
 import pytest
 
 from app.analysis import MAX_HEADLINE_FACT
-from app.grounding import verify_fact
+from app.grounding import numbers_supported, verify_fact
 from app.questions import check_mcqs
 from app.util import extract_numbers, stated_numbers
 
@@ -36,6 +36,12 @@ MEMBERS = {"fact": "প্রস্তাবিত অনুসন্ধান �
     ("প্রথমবারের মতো দ্বিতীয় মেয়াদ, ত্রয়োদশ ও সপ্তদশ সংশোধনী", {"1", "2", "13", "17"}),
     ("নয়টি দল, নয় সদস্য", {"9"}),
     ("তিনি আটক নন, একই বিশেষ কথা সত্য নয়; চারপাশে, সাতক্ষীরা, একাধিক, দুধ", set()),
+    # Halves, as the paper writes them and in digits, with a place value or as a decimal.
+    ("সাড়ে ৭ হাজার সৈন্য", {"7000", "7500", "7.5"}),
+    ("সা\u09dcে সাত হাজার ও সা\u09a1\u09bcে তিন শতাংশ", {"7000", "7500", "7.5", "3", "3.5"}),  # both spellings of ড়
+    ("দেড় লাখ, আড়াই কোটি, সাড়ে ৩০০", {"150000", "1.5", "2.5", "300", "350"}),
+    # A time of day is no half, and Araihazar is a place.
+    ("সকাল সাড়ে ৭টায়, দুপুর দেড়টায়, আড়াইহাজারে", {"7"}),
     ("", set()),
 ])
 def test_the_numbers_a_source_states(text, numbers):
@@ -47,6 +53,26 @@ def test_a_fact_may_give_in_digits_what_its_quote_has_in_words():
     assert not verify_fact(MEMBERS["fact"].replace("৭", "৮"), MEMBERS["evidence"], PANEL)
     # The quote has to state it, not only the text around it.
     assert not verify_fact("প্রস্তাবিত কমিটির সদস্য ৫ জন।", MEMBERS["evidence"], PANEL)
+
+
+HALF = "বাজেটে সড়ক সংস্কারে সাড়ে ১২ লাখ কোটি টাকা রাখা হয়েছে"
+
+
+@pytest.mark.parametrize("figure, right", [
+    ("সাড়ে ১২ লাখ", True), ("১২ লাখ ৫০ হাজার", True), ("১২.৫ লাখ", True), ("১২,৫০,০০০", True),
+    ("১২ লাখ", False), ("১৩ লাখ", False), ("সাড়ে ১৩ লাখ", False),
+])
+def test_a_half_may_change_its_form_but_not_get_lost(figure, right):
+    assert verify_fact(f"সড়ক সংস্কারের বাজেট {figure} কোটি টাকা", HALF, HALF) is right
+
+
+def test_a_half_of_the_notes_own_for_a_source_in_digits():
+    for text, source in (
+        ("প্রায় সাড়ে ৭ হাজার শান্তিরক্ষী", "about 7,500 peacekeepers"), ("সাড়ে ১২ লাখ কোটি টাকা", "Tk 12.5 lakh crore"),
+        ("সাড়ে ৩ শতাংশ", "three and a half percent"), ("সকাল সাড়ে ৭টায়", "at 7:30am"),
+    ):
+        assert numbers_supported(text, stated_numbers(source)), text
+    assert not numbers_supported("সাড়ে ৭ হাজার শান্তিরক্ষী", stated_numbers("8,500 peacekeepers"))
 
 
 def test_headline_and_summary_keep_such_numbers(profile):  # noqa: F811

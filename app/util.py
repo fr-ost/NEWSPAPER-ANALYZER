@@ -201,12 +201,34 @@ def words_to_digits(text: str) -> str:
     return _BN_WORDED.sub(lambda m: f"{_BN_VALUE[m.group(1)]}{m.group(2)}", text)
 
 
+# Halves: "সাড়ে ৭ হাজার" is 7500, "সাড়ে ৩০০" 350, "সাড়ে ২৭ শতাংশ" 27.5, "দেড় লাখ"
+# 150000. A clock's "সাড়ে ৭টা" stays as it is.
+_SARE, _DER, _ARAI = (unicodedata.normalize("NFC", w) for w in ("সাড়ে", "দেড় ", "আড়াই "))
+_BN_HALF = re.compile(rf"{_SARE}\s*(\d+)(?:\s*(হাজার|লাখ)|(?![\d.,]|\s*টা(?!কা)))")
+
+
+def halves_to_digits(text: str, decimal: bool = False) -> str:
+    """The text with its halves in digits: "সাড়ে ৭ হাজার" as "7 হাজার 500", or
+    as "7.5 হাজার" (``decimal``)."""
+    def digits(m: re.Match) -> str:
+        n, unit = m.groups()
+        if unit and not decimal:
+            return f"{n} {unit} {'500' if unit == 'হাজার' else '50 হাজার'}"
+        if unit:
+            return f"{n}.5 {unit}"
+        return str(int(n) + 50) if re.fullmatch(r"\d00", n) else f"{n}.5"
+
+    text = unicodedata.normalize("NFC", normalize_digits(text or ""))
+    return _BN_HALF.sub(digits, text.replace(_DER, f"{_SARE} 1 ").replace(_ARAI, f"{_SARE} 2 "))
+
+
 def stated_numbers(text: str) -> set[str]:
     """The numbers a source states, in digits or in words: what a note made
     from it may state in digits."""
     worded = words_to_digits(text or "")
     many = {str(int(n or 1) * (12 if unit.lower() == "dozen" else 100)) for n, unit in _EN_MANY.findall(worded)}
-    return extract_numbers(text) | extract_numbers(worded) | many
+    halves = extract_numbers(halves_to_digits(worded)) | extract_numbers(halves_to_digits(worded, decimal=True))
+    return extract_numbers(text) | extract_numbers(worded) | halves | many
 
 
 def jaccard(a: set[str], b: set[str]) -> float:
