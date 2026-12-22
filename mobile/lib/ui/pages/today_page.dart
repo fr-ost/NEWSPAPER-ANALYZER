@@ -1,9 +1,269 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../boot.dart';
+import '../../core/bn.dart';
+import '../../core/links.dart';
+import '../../core/strings.dart';
+import '../../data/library.dart';
+import '../../data/settings.dart';
+import '../../data/sync.dart';
+import '../../domain/day_note.dart';
+import '../../services/notices.dart';
+import '../../services/outside.dart';
+import '../theme.dart';
+import '../widgets/edition_body.dart';
+import '../widgets/paper.dart';
+import '../widgets/story.dart';
 
 /// The front page: the newest edition, and what is there to do with it.
-class TodayPage extends StatelessWidget {
+class TodayPage extends StatefulWidget {
   const TodayPage({super.key});
 
   @override
-  Widget build(BuildContext context) => const Scaffold(body: SizedBox.shrink());
+  State<TodayPage> createState() => _TodayPageState();
+}
+
+class _TodayPageState extends State<TodayPage> {
+  late final AppLifecycleListener _life;
+  Timer? _next;
+
+  /// The phone lets the morning's notification through, as far as is known.
+  bool _allowed = true;
+
+  /// The feed's last answer when the reader came back to the app or asked
+  /// again: it says nothing about now. The rounds the app makes by itself
+  /// while it is open don't show, or the day's note would keep changing.
+  SyncReport? _outdated;
+
+  @override
+  void initState() {
+    super.initState();
+    _life = AppLifecycleListener(onResume: _resumed);
+    _wait();
+    unawaited(_askPhone());
+  }
+
+  @override
+  void dispose() {
+    _next?.cancel();
+    _life.dispose();
+    super.dispose();
+  }
+
+  void _resumed() {
+    setState(() => _outdated = context.read<Sync>().report);
+    _wait();
+    unawaited(_askPhone());
+  }
+
+  /// The clock alone can change what the page says.
+  void _wait() {
+    _next?.cancel();
+    _next = Timer(untilNextNote(context.read<Library>().now), () {
+      setState(() {});
+      _wait();
+    });
+  }
+
+  Future<void> _askPhone() async {
+    final allowed = await context.read<Notices>().allowed();
+    if (mounted && allowed != _allowed) setState(() => _allowed = allowed);
+  }
+
+  Future<void> _allow() async {
+    await context.read<Notices>().allow();
+    if (mounted) await _askPhone();
+  }
+
+  /// Asks the feed because the reader wants it, and says why nothing came.
+  Future<void> _pull() async {
+    final library = context.read<Library>(), sync = context.read<Sync>();
+    String? said;
+    try {
+      final report = await sync.run(pulled: true);
+      // Older editions may have come too, but they are not seen here.
+      final day = library.latest == null ? '' : isoDay(library.latest!.date);
+      if (report.needsUpdate || [...report.fresh, ...report.changed].any((key) => key.startsWith(day))) return;
+      said = report.clockWrong
+          ? S.errClock
+          : report.unreachable
+          ? S.errNetwork
+          : report.current
+          ? S.todayNothingNew
+          : S.errServer;
+    } on Exception {
+      // What came couldn't be kept.
+      said = S.errSpace;
+    }
+    if (mounted) say(context, said);
+  }
+
+  void _retry() {
+    setState(() => _outdated = context.read<Sync>().report);
+    unawaited(_pull());
+  }
+
+  /// How things stand, the weightiest first and never more than two.
+  List<Widget> _lines(BuildContext context) {
+    final build = context.read<Boot>().build, library = context.watch<Library>(), sync = context.watch<Sync>(), settings = context.watch<Settings>();
+    final info = sync.info, latest = library.latest, now = library.now;
+    final note = dayNote(
+      now: now,
+      latest: latest?.date,
+      report: sync.report,
+      running: sync.running && identical(sync.report, _outdated),
+      last: sync.last,
+      abroad: now.toLocal().timeZoneOffset != dhakaOffset,
+    );
+    final tooOld = info.minCode > build, notice = info.notice;
+    Widget update(String text) => switch (info.updateUrl) {
+      null => StatusBand(text),
+      final page => StatusBand(text, action: S.btnUpdate, onAction: () => unawaited(openLink(context, page, ownApp: true))),
+    };
+    return [
+      // This one says that no edition comes any more, so the day's note has
+      // nothing to add.
+      if (tooOld)
+        update(S.updMust)
+      else if (note != null && note.update)
+        update(note.text)
+      else if (note != null)
+        // Without an edition the button stands in the middle of the page.
+        StatusBand(_joined(note.text), action: note.retry && latest != null ? S.btnRetry : null, onAction: _retry),
+      if (notice != null && notice.id != settings.closedNotice && !notice.overOn(library.date))
+        _ClosingBand(
+          notice.body,
+          title: notice.title,
+          action: notice.url == null ? null : S.btnMore,
+          onAction: () => unawaited(openLink(context, notice.url!, ownApp: !isOwnHost(notice.url!.host))),
+          onClose: () => settings.closedNotice = notice.id,
+        ),
+      if (info.latestCode > build && !tooOld && !(note?.update ?? false)) update(S.updTitle),
+      if (settings.dailyNotice && !_allowed && !settings.noticeHintClosed)
+        _ClosingBand(S.todayNoticesOff, action: S.btnTurnOn, onAction: () => unawaited(_allow()), onClose: () => settings.noticeHintClosed = true),
+      if (latest != null)
+        if (shortNote(latest) case final text?) StatusBand(text),
+    ].take(2).toList();
+  }
+
+  /// [text] with its numbers on the same line as what they count.
+  static String _joined(String text) => text.replaceAllMapped(RegExp('([০-৯]) '), (m) => '${m[1]}\u00A0');
+
+  @override
+  Widget build(BuildContext context) {
+    final latest = context.select((Library l) => l.latest);
+    final lines = _lines(context);
+    return SafeArea(
+      bottom: false,
+      child: RefreshIndicator(
+        onRefresh: _pull,
+        elevation: 0,
+        backgroundColor: context.palette.tint,
+        child: CustomScrollView(
+          primary: true,
+          restorationId: 'today',
+          slivers: [
+            const SliverToBoxAdapter(child: _Nameplate()),
+            if (latest != null)
+              EditionBody(latest, lines: lines)
+            else
+              SliverList.list(
+                children: [
+                  ...lines,
+                  EmptyNote(title: S.todayEmpty, action: S.btnRetry, onAction: _retry),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Nameplate extends StatelessWidget {
+  const _Nameplate();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: gutter),
+    child: Column(
+      children: [
+        Container(
+          constraints: const BoxConstraints(minHeight: 40),
+          alignment: Alignment.centerLeft,
+          child: Semantics(
+            header: true,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(S.appLine, style: Type.nameplate.copyWith(color: context.palette.green)),
+            ),
+          ),
+        ),
+        const DoubleRule(),
+      ],
+    ),
+  );
+}
+
+/// A [StatusBand] that the reader can close for good.
+class _ClosingBand extends StatelessWidget {
+  const _ClosingBand(this.text, {required this.onClose, this.title = '', this.action, this.onAction});
+
+  final String title;
+  final String text;
+  final String? action;
+  final VoidCallback? onAction;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final button = action == null
+        ? null
+        : TextButton(
+            onPressed: onAction,
+            child: Text(action!, style: Type.metaStrong),
+          );
+    final below = title.isNotEmpty || largeText(context);
+    return Container(
+      decoration: BoxDecoration(
+        color: p.tint,
+        border: Border(bottom: BorderSide(color: p.rule)),
+      ),
+      // The cross itself ends at the margin, not the box around it.
+      padding: const EdgeInsets.only(left: gutter, right: 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: title.isEmpty ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(top: 8, bottom: below && button != null ? 0 : 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (title.isNotEmpty) Text(title, style: Type.metaStrong.copyWith(color: p.ink)),
+                      if (text.isNotEmpty) Text(text, style: Type.meta.copyWith(color: p.ink2)),
+                    ],
+                  ),
+                ),
+              ),
+              if (!below) ?button,
+              IconButton(
+                onPressed: onClose,
+                icon: Icon(Icons.close, size: 20, color: p.ink2),
+                tooltip: S.btnClose,
+              ),
+            ],
+          ),
+          if (below && button != null) Transform.translate(offset: const Offset(-12, 0), child: button),
+        ],
+      ),
+    );
+  }
 }

@@ -31,6 +31,7 @@ abstract final class S {
   static const btnLater = 'পরে';
   static const btnUpdate = 'আপডেট করুন';
   static const btnTurnOn = 'চালু করুন';
+  static const btnMore = 'বিস্তারিত দেখুন';
 
   // Short messages
   static const toastSaved = 'সংরক্ষণ করা হয়েছে';
@@ -40,6 +41,7 @@ abstract final class S {
   // Today
   static String todayMeta(int n, int q, int m) => '${_n(n)}টি খবর · ${_n(q)}টি প্রশ্ন · প্রায় ${_n(m)} মিনিট';
   static String todayMetaNoQuiz(int n, int m) => '${_n(n)}টি খবর · প্রায় ${_n(m)} মিনিট';
+  static String todayMinutes(int m) => 'প্রায় ${_n(m)} মিনিট';
   static String counts(int n, int q) => q == 0 ? '${_n(n)}টি খবর' : '${_n(n)}টি খবর · ${_n(q)}টি প্রশ্ন';
   static const todayBefore8 = 'আজকের সংখ্যা সকাল ৮টায় আসবে।';
   static const todayBefore8Dhaka = 'আজকের সংখ্যা বাংলাদেশ সময় সকাল ৮টায় আসবে।';
@@ -51,7 +53,7 @@ abstract final class S {
   static const todayOfflineNew = 'ইন্টারনেট নেই। সংযোগ পেলে নতুন সংখ্যা আসবে।';
   static const todaySyncing = 'নতুন সংখ্যা খোঁজা হচ্ছে…';
   static const todayNothingNew = 'এখন নতুন কিছু নেই।';
-  static const todaySmall = 'আজকের সংখ্যা ছোট। বিসিএসে কাজে লাগার মতো খবর কম পাওয়া গেছে।';
+  static const todaySmall = 'এই সংখ্যা ছোট। বিসিএসে কাজে লাগার মতো খবর কম পাওয়া গেছে।';
   static const todayPartial = 'এই সংখ্যা আংশিক। কারিগরি কারণে সব খবর তৈরি করা যায়নি।';
   static const todayStart = 'পড়া শুরু করুন';
   static const todayResume = 'বাকি খবর পড়ুন';
@@ -131,6 +133,7 @@ abstract final class S {
   static const quizToday = 'আজকের অনুশীলনী';
   static String quizOfDate(String dayMonthOf) => '$dayMonthOf অনুশীলনী';
   static String quizMeta(int q) => '${_n(q)}টি প্রশ্ন';
+  static const quizNoneHere = 'এই সংখ্যায় প্রশ্ন নেই।';
   static const quizNone = 'এই সংখ্যায় প্রশ্ন নেই। একটি খবর পড়লেই আজকের বৃত্ত ভরাট হবে।';
   static const quizResume = 'বাকিটা শেষ করুন';
   static String quizProgress(int i, int n) => 'প্রশ্ন ${_n(i)}/${_n(n)}';
@@ -326,6 +329,8 @@ abstract final class S {
   static const errNotOnPhone = 'এই সংখ্যাটি ফোনে নেই। ইন্টারনেট চালু করে আবার খুলুন।';
   static const errLink = 'লিংকটি খোলা যায়নি।';
   static const errPdf = 'পিডিএফ তৈরি করা যায়নি। ফোনে জায়গা আছে কি না দেখে আবার চেষ্টা করুন।';
+  static const errPdfOpen = 'পিডিএফ খোলার মতো অ্যাপ এই ফোনে নেই। ফাইলটি ফোনে রাখতে বা শেয়ার করতে পারেন।';
+  static const errPdfSave = 'পিডিএফ ফোনে রাখা যায়নি।';
   static const errShare = 'শেয়ার করা যায়নি।';
   static const errSpace = 'ফোনে জায়গা কম। নতুন সংখ্যা রাখা যাচ্ছে না।';
   static const errStart = 'অ্যাপটি খোলা যাচ্ছে না। ফোনে জায়গা আছে কি না দেখে আবার চেষ্টা করুন।';
@@ -343,6 +348,7 @@ abstract final class S {
   static const pdfSave = 'ফোনে রাখুন';
   static const pdfSaved = 'পিডিএফ ফোনে রাখা হয়েছে';
   static const pdfPage = 'পৃষ্ঠা';
+  static String pdfPages(int n) => '${_n(n)} $pdfPage';
   static const pdfFooter = 'এআই দিয়ে তৈরি নোট · সরকারি প্রকাশনা নয় · গুরুত্বপূর্ণ তথ্য মূল সূত্রে মিলিয়ে নিন';
   static const pdfAnswers = 'উত্তর ও ব্যাখ্যা';
   static const pdfAnswersNote = 'উত্তর শেষে দেওয়া আছে। আগে নিজে চেষ্টা করুন।';
