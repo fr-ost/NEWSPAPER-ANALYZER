@@ -40,6 +40,10 @@ class ShellState extends State<Shell> with RestorationMixin {
   final _opened = <ShellTab>{};
   final _scrolls = {for (final t in ShellTab.values) t: ScrollController()};
 
+  /// What going back does first in a tab, such as leaving a search. It says
+  /// whether there was something to leave.
+  final leaves = <ShellTab, bool Function()>{};
+
   ShellTab get tab => ShellTab.values[_index.value];
 
   @override
@@ -95,7 +99,7 @@ class ShellState extends State<Shell> with RestorationMixin {
     // Back leaves the app from the first tab, and leads there from the others.
     canPop: tab == ShellTab.today,
     onPopInvokedWithResult: (popped, _) {
-      if (!popped) show(ShellTab.today);
+      if (!popped && !(leaves[tab]?.call() ?? false)) show(ShellTab.today);
     },
     child: Scaffold(
       body: IndexedStack(
@@ -145,6 +149,7 @@ class _Bar extends StatelessWidget {
                       selected: t == selected,
                       button: true,
                       label: '${t.label}, ট্যাব',
+                      onTap: () => onTap(t),
                       child: ExcludeSemantics(
                         child: InkResponse(
                           onTap: () => onTap(t),

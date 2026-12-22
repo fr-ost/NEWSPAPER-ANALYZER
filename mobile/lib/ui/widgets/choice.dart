@@ -37,12 +37,15 @@ class ChoiceRow<T extends Object> extends StatelessWidget {
                 inMutuallyExclusiveGroup: true,
                 button: true,
                 label: words,
+                onTap: () => onSelect(value),
                 child: ExcludeSemantics(
                   child: Pressable(
                     onTap: () {
                       onSelect(value);
-                      // One that is half out of sight comes into it.
-                      unawaited(Scrollable.ensureVisible(context, alignment: 0.5, duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200)));
+                      // One that is half out of sight comes into it. Only the
+                      // row moves, not the page it is on.
+                      final row = Scrollable.of(context).position, duration = MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200);
+                      unawaited(row.ensureVisible(context.findRenderObject()!, alignment: 0.5, duration: duration));
                     },
                     child: Container(
                       constraints: const BoxConstraints(minHeight: 48),
@@ -156,6 +159,7 @@ class TextSizeChooser extends StatelessWidget {
                   inMutuallyExclusiveGroup: true,
                   button: true,
                   label: S.setTextSizes[i],
+                  onTap: () => settings.textSize = size,
                   child: ExcludeSemantics(
                     child: InkResponse(
                       onTap: () => settings.textSize = size,

@@ -212,8 +212,17 @@ abstract final class S {
   static const archClear = 'লেখা মুছুন';
   static const archAll = 'সব বিষয়';
   static String archOnPhone(int n) => 'ফোনে ${_n(n)}টি সংখ্যা আছে, ইন্টারনেট ছাড়াই পড়া যাবে';
+  static String archEditions(int n) => '${_n(n)}টি সংখ্যা';
+
+  /// For an edition the feed's list names without a headline.
+  static String archEdition(String dayMonthOf) => '$dayMonthOf সংখ্যা';
+  static const archAway = 'ফোনে নেই, খুললে ইন্টারনেট থেকে আসবে';
   static String archFound(int n) => '${_n(n)}টি খবরে পাওয়া গেছে';
-  static const archNone = 'কিছু পাওয়া যায়নি। অন্য শব্দ বা শুধু একটি শব্দ লিখে দেখুন।';
+  static String archFoundMore(int n) => '${_n(n)}টির বেশি খবরে পাওয়া গেছে';
+  static String archMore(int n) => '${_n(n)}টির বেশি খবর';
+  static const archNone = 'কিছু পাওয়া যায়নি';
+  static const archNoneHelp = 'অন্য শব্দ বা শুধু একটি শব্দ লিখে দেখুন।';
+  static const archInAll = 'সব বিষয়ে খুঁজুন';
   static const archNoneInSubject = 'এই বিষয়ে এখনো কোনো খবর নেই।';
 
   // The reader's own page
@@ -367,6 +376,7 @@ abstract final class S {
   static const devLinks = ['ইমেইল', 'ওয়েবসাইট', 'টেলিগ্রাম', 'হোয়াটসঅ্যাপ', 'ফেসবুক', 'ইনস্টাগ্রাম', 'এক্স', 'লিংকডইন', 'গিটহাব', 'ORCID', 'Google Scholar', 'Unique Labs'];
 
   // For screen readers
+  static const a11yWasRead = 'পড়া হয়েছে';
   static String a11yRead(int n) => 'খবর ${_n(n)}, পড়া হয়েছে';
   static String a11yUnread(int n) => 'খবর ${_n(n)}, পড়া হয়নি';
   static String a11yOption(String opt, String text) => 'উত্তর $opt: $text';

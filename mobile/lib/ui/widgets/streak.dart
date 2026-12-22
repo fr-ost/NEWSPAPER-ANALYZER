@@ -63,6 +63,7 @@ class StreakStrip extends StatelessWidget {
       container: true,
       button: onTap != null,
       label: [S.streakTitle, if (strong.isNotEmpty) strong, if (rest.isNotEmpty) rest].join(', '),
+      onTap: onTap,
       child: ExcludeSemantics(
         child: InkWell(
           onTap: onTap,

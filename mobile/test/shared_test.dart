@@ -4,6 +4,7 @@ import 'package:bcs_daily_news/domain/quiz.dart';
 import 'package:bcs_daily_news/data/models.dart';
 import 'package:bcs_daily_news/data/settings.dart';
 import 'package:bcs_daily_news/domain/streak.dart';
+import 'package:bcs_daily_news/ui/shell.dart';
 import 'package:bcs_daily_news/ui/theme.dart';
 import 'package:bcs_daily_news/ui/widgets/answer_sheet.dart';
 import 'package:bcs_daily_news/ui/widgets/choice.dart';
@@ -101,6 +102,28 @@ void main() {
       await app.shot('choice_row_$name');
       expect(tester.takeException(), isNull);
     }
+  });
+
+  testWidgets('what has one name for a screen reader can be pressed by it too', (tester) async {
+    final app = await TestApp.open(tester), semantics = tester.ensureSemantics();
+    var chosen = '', opened = 0;
+    await app.show(
+      page([
+        ChoiceRow(options: const [('', S.archAll), ('economy', 'অর্থনীতি')], selected: '', onSelect: (v) => chosen = v),
+        const TextSizeChooser(),
+        StreakStrip(streak: const Streak(current: 0, longest: 0, doneToday: false, total: 0), days: const {}, today: app.library.today, date: app.library.date, onTap: () => opened++),
+      ]),
+    );
+    tester.semantics.tap(find.semantics.byLabel('অর্থনীতি'));
+    tester.semantics.tap(find.semantics.byLabel(S.setTextSizes.last));
+    tester.semantics.tap(find.semantics.byLabel(RegExp(S.streakTitle)));
+    expect((chosen, app.settings.textSize, opened), ('economy', Settings.textSizes.last, 1));
+
+    await app.show(null);
+    tester.semantics.tap(find.semantics.byLabel('${S.tabMe}, ট্যাব'));
+    await app.settle();
+    expect(tester.state<ShellState>(find.byType(Shell)).tab, ShellTab.me);
+    semantics.dispose();
   });
 
   testWidgets('everything fits every shape and can be pressed', (tester) async {

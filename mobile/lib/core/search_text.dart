@@ -30,11 +30,13 @@ bool _isWordPart(int c) =>
 /// A text and, for each of its normalised characters, where in the original
 /// that character came from.
 class SearchText {
-  SearchText._(this.text, this._from, this._length);
+  SearchText._(this.text, this._from, this._end);
 
   final String text;
   final List<int> _from;
-  final int _length;
+
+  /// Where the last word ends in the original.
+  final int _end;
 
   factory SearchText(String original) {
     final out = StringBuffer();
@@ -73,11 +75,12 @@ class SearchText {
       }
     }
     var text = out.toString();
+    var end = original.length;
     if (text.endsWith(' ')) {
       text = text.substring(0, text.length - 1);
-      from.removeLast();
+      end = from.removeLast();
     }
-    return SearchText._(text, from, original.length);
+    return SearchText._(text, from, end);
   }
 
   /// 46,019 is found as 46019.
@@ -92,7 +95,7 @@ class SearchText {
       if (w.isEmpty) continue;
       for (var at = text.indexOf(w); at >= 0; at = text.indexOf(w, at + w.length)) {
         final last = at + w.length;
-        hits.add((start: _from[at], end: last < _from.length ? _from[last] : _length));
+        hits.add((start: _from[at], end: last < _from.length ? _from[last] : _end));
       }
     }
     hits.sort((a, b) => a.start.compareTo(b.start));
