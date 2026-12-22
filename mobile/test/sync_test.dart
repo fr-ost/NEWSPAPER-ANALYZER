@@ -125,7 +125,7 @@ void main() {
   test('an edition corrected long after its date comes again', () async {
     asOf([raw], texts, at22);
     await round(hosts: [raw]);
-    final fixed = [...texts]..[10] = edited(texts[10], (e) => e['mcqs'] = <Object>[]);
+    final fixed = [...texts]..[10] = edited(texts[10], (e) => ((e['stories']! as List).first as Map)['headline'] = 'সংশোধিত');
     raw.publish(fixed, at22b);
     forget();
     expect((await round(hosts: [raw])).changed, [seedEditions[10]['key']]);
