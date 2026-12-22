@@ -8,6 +8,7 @@ library;
 
 import 'dart:ui' show Color;
 
+import 'package:clock/clock.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -189,15 +190,19 @@ class Notices {
     final due = now.isBefore(today);
     // To the minute where the phone allows it, else within about an hour.
     final exact = await _android?.canScheduleExactNotifications() ?? false;
-    await _plugin.zonedSchedule(
-      id: id,
-      scheduledDate: due && !skipToday ? today : tz.TZDateTime(_dhaka, now.year, now.month, now.day + 1, 0, minutes),
-      notificationDetails: details,
-      androidScheduleMode: exact ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle,
-      title: title,
-      body: body,
-      payload: payload,
-      matchDateTimeComponents: due && skipToday ? null : DateTimeComponents.time,
+    // The plugin refuses a time that is past by its own clock: it gets this one.
+    await withClock(
+      Clock(_clock),
+      () => _plugin.zonedSchedule(
+        id: id,
+        scheduledDate: due && !skipToday ? today : tz.TZDateTime(_dhaka, now.year, now.month, now.day + 1, 0, minutes),
+        notificationDetails: details,
+        androidScheduleMode: exact ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle,
+        title: title,
+        body: body,
+        payload: payload,
+        matchDateTimeComponents: due && skipToday ? null : DateTimeComponents.time,
+      ),
     );
   }
 
