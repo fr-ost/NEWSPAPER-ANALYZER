@@ -514,6 +514,32 @@ void main() {
       expect(find.text(S.resChanged), findsOneWidget);
     });
 
+    testWidgets('a corrected answer key holds at once, also for what is answered', (tester) async {
+      final app = await TestApp.open(tester);
+      final q = app.today.questions;
+      await app.open(daily);
+      await app.tap(find.text(q[0].options[q[0].answer]));
+      expect(seen(S.quizOptionRight), findsOneWidget);
+      expect(seen(S.quizOptionWrong), findsNothing);
+      await app.rewrite(
+        (asked) => [
+          {...asked.first, 'answer': wrong(q[0])},
+          asked.last,
+        ],
+      );
+      await app.settle();
+      expect(seen(S.quizOptionWrong), findsOneWidget);
+      expect(seen(S.quizOptionRight), findsOneWidget);
+      await app.tap(find.text(S.quizNext));
+      await app.tap(find.text(q[1].options[q[1].answer]));
+      await app.tap(find.text(S.quizResult));
+      expect(find.text(S.resCounts(1, 1, 0)), findsOneWidget);
+      expect(find.text(S.resChanged), findsNothing);
+      await app.show(null);
+      expect(app.library.result(daily)!.wrong, 1);
+      expect(app.library.scores.fold(0, (sum, s) => sum + s.wrong), 1);
+    });
+
     testWidgets('a new edition and midnight change the name, not the quiz', (tester) async {
       final app = await TestApp.open(tester, without: 1);
       const yesterday = 'daily:2026-12-21';

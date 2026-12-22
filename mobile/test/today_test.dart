@@ -291,6 +291,26 @@ void main() {
     expect(tester.widget<EditionPage>(find.byType(EditionPage)).edition, '2026-12-18-m1');
   });
 
+  testWidgets('a day\'s extra edition is the newest until its morning one comes', (tester) async {
+    final app = await TestApp.open(tester, without: 1);
+    app.now = at(9);
+    await app.put(editionLike(19, {'key': '2026-12-22-m1', 'date': '2026-12-22', 'kind': 'extra'}));
+    await app.show(null);
+    expect(app.library.latest!.key, '2026-12-22-m1');
+    expect(find.text(S.todayExtra), findsOneWidget);
+    expect(find.text(S.counts(4, 3).split(' · ').first), findsOneWidget);
+    await app.shot('today_extra_only');
+    await toEnd(app);
+    expect(find.text(S.quizOfExtra('২২ ডিসেম্বরের')), findsOneWidget);
+    expect(find.text(S.quizToday), findsNothing);
+    await app.put(seedTexts.first);
+    expect(app.library.latest!.key, '2026-12-22');
+    await toEnd(app);
+    expect(find.text(S.quizToday), findsOneWidget);
+    await app.tap(find.text(S.todayExtra));
+    expect(tester.widget<EditionPage>(find.byType(EditionPage)).edition, '2026-12-22-m1');
+  });
+
   testWidgets('another day has neither', (tester) async {
     final app = await TestApp.open(tester);
     await app.put(editionLike(19, {'key': '2026-12-21-m1', 'date': '2026-12-21', 'kind': 'extra'}));

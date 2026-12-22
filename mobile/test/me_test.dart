@@ -108,6 +108,9 @@ void main() {
       expect(first('1970-01-01'), _d('2026-12-09'));
       expect(first('2027-03-01'), _d('2026-12-22'));
       expect(first('2027-03-01', days: {'2026-12-20'}), _d('2026-12-20'));
+      // A phone without its battery's memory may start in 2015, too.
+      expect(first('2026-12-15', days: {'2015-01-02', '2026-12-13'}), _d('2026-12-13'));
+      expect(first('2026-12-15', days: {'1970-01-01'}), _d('2026-12-15'));
     });
   });
 

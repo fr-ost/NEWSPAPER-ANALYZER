@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bcs_daily_news/app.dart';
+import 'package:bcs_daily_news/core/bn.dart';
 import 'package:bcs_daily_news/core/strings.dart';
 import 'package:bcs_daily_news/services/notices.dart';
 import 'package:bcs_daily_news/ui/pages/contact_page.dart';
@@ -110,12 +111,14 @@ void main() {
 
   testWidgets('its hour is one of five', (tester) async {
     final app = await TestApp.open(tester);
+    // Wherever this test runs, the hour is Bangladesh's.
+    String row(String hour) => S.dhakaTime(hour, abroad: isAbroad(app.now));
     await app.show(const SettingsPage());
     expect(find.text(S.setEveningTime), findsNothing);
     await app.tap(find.text(S.setEvening));
     expect(app.settings.eveningNotice, isTrue);
     expect(app.notices.asked, isEmpty);
-    expect(find.text('রাত ৯টা'), findsOneWidget);
+    expect(find.text(row('রাত ৯টা')), findsOneWidget);
     await app.tap(find.text(S.setEveningTime));
     for (final hour in S.setEveningTimes) {
       expect(find.descendant(of: find.byType(BottomSheet), matching: find.text(hour)), findsOneWidget);
@@ -124,7 +127,7 @@ void main() {
     await app.tap(find.text('রাত ১১টা'));
     expect(app.settings.eveningHour, 23);
     expect(find.byType(BottomSheet), findsNothing);
-    expect(find.text('রাত ১১টা'), findsOneWidget);
+    expect(find.text(row('রাত ১১টা')), findsOneWidget);
     // Going back changes nothing.
     await app.tap(find.text(S.setEveningTime));
     app.navigator.currentState!.pop();
