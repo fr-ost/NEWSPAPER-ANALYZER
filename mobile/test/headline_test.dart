@@ -58,6 +58,16 @@ void main() {
     expect(both, greaterThan(0));
   });
 
+  test('a line may be short where the sentence rests', () {
+    const text = 'উন্নয়ন ব্যয় কমছে, ৮ লাখ ৩৩ হাজার কোটি টাকার ৯ মাসের বাজেটের প্রাথমিক সিদ্ধান্ত';
+    var rests = 0;
+    for (var width = 236.0; width < 420; width += 4) {
+      final now = lines(set(text, width), Type.headline, width);
+      if (now.first == 'উন্নয়ন ব্যয় কমছে,' && now[1].startsWith('৮\u00A0লাখ\u00A0৩৩\u00A0হাজার\u00A0কোটি\u00A0টাকার')) rests++;
+    }
+    expect(rests, greaterThan(3));
+  });
+
   test('no word is torn for it, nor a line left half empty without need', () {
     // Held together, the amount is wider than the line.
     const long = 'মজুরি বেড়ে হবে ১২ হাজার ৫০০ কোটি টাকা';

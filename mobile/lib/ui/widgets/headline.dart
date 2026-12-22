@@ -71,10 +71,14 @@ String setHeadline(String text, TextStyle style, TextScaler scaler, double width
     painter.dispose();
     if (starts.isEmpty) return 0;
     final last = set.substring(starts.last);
-    return 100 * starts.where((i) => !_mayEnd.hasMatch(set.substring(i - 1, i + 1))).length +
-        6 * lines.take(lines.length - 1).where((l) => l.width < width * 0.45).length +
-        5 * amounts.where((s) => starts.any((i) => i > s.start && i < s.end)).length +
-        (last.length <= 12 && !last.contains(_space) ? 4 : 0);
+    var sum = last.length <= 12 && !last.contains(_space) ? 4 : 0;
+    sum += 5 * amounts.where((s) => starts.any((i) => i > s.start && i < s.end)).length;
+    for (final (i, start) in starts.take(lines.length - 1).indexed) {
+      if (!_mayEnd.hasMatch(set.substring(start - 1, start + 1))) sum += 100;
+      // A short line that ends with a comma looks as if it were meant so.
+      if (lines[i].width < width * 0.45) sum += _pause.hasMatch(set.substring(0, start)) ? 2 : 6;
+    }
+    return sum;
   }
 
   // What may be held together, in every combination: an amount held alone can
@@ -96,6 +100,7 @@ String setHeadline(String text, TextStyle style, TextScaler scaler, double width
 /// Where a line may end: at a space, a hyphen, a dash or a stroke.
 final _mayEnd = RegExp('^[ /\u2013\u2014-]|\u2014\$');
 final _space = RegExp('[ \u00A0]');
+final _pause = RegExp(r'[,;:।?!] *$');
 
 /// A no-break space doesn't take a style's word spacing, but it does take
 /// letter spacing: with that it is as wide as the other spaces.
