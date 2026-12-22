@@ -175,8 +175,8 @@ abstract final class S {
   static String streakNow(int d) => 'টানা ${_n(d)} দিন';
   static const streakFirst = 'প্রথম দিনের বৃত্ত ভরাট হয়েছে।';
   static String streakBest(int d) => 'সর্বোচ্চ টানা ${_n(d)} দিন';
-  static const streakZero = 'একটি অনুশীলনী শেষ করলেই গোনা শুরু হবে।';
-  static const streakZeroRead = 'একটি খবর পড়লেই গোনা শুরু হবে।';
+  static const streakZero = 'একটি অনুশীলনী শেষ করলেই টানা দিন গোনা শুরু হবে।';
+  static const streakZeroRead = 'একটি খবর পড়লেই টানা দিন গোনা শুরু হবে।';
   static const streakPending = 'আজকের বৃত্ত এখনো ফাঁকা';
 
   /// Before eight in the morning, while the day before can still be done.
@@ -228,6 +228,7 @@ abstract final class S {
   static String archMore(int n) => '${_n(n)}টির বেশি খবর';
   static const archNone = 'কিছু পাওয়া যায়নি';
   static const archNoneHelp = 'অন্য শব্দ বা শুধু একটি শব্দ লিখে দেখুন।';
+  static const archNoneLatin = 'বাংলায় লিখে দেখুন।';
   static const archInAll = 'সব বিষয়ে খুঁজুন';
   static const archNoneInSubject = 'এই বিষয়ে এখনো কোনো খবর নেই।';
 

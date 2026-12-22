@@ -109,7 +109,10 @@ class _SavedPageState extends State<SavedPage> with RestorationMixin {
         if (s.kind == Saved.question)
           if (_questions[s] ??= Mcq.parse(s.body) case final question?) (s, question),
     ];
-    final solved = _solved.value.split(' ');
+    final solved = {
+      for (final s in _solved.value.split(' '))
+        if (s.split('=') case [final id, final choice]) id: int.tryParse(choice),
+    };
     // Never there twice: with nothing in either list it is the whole page.
     final empty = SingleChildScrollView(
       // Or it would take the keys that are for the other list.
@@ -176,8 +179,9 @@ class _SavedPageState extends State<SavedPage> with RestorationMixin {
                             question: question,
                             edition: s.edition,
                             date: date,
-                            solved: solved.contains(s.id),
-                            onSolve: () => setState(() => _solved.value = '${_solved.value} ${s.id}'),
+                            solved: solved.containsKey(s.id),
+                            choice: solved[s.id],
+                            onSolve: (choice) => setState(() => _solved.value = '${_solved.value} ${s.id}=${choice ?? ''}'),
                             onLetGo: () => _goOn(Saved.question, i),
                           );
                         }),
@@ -258,14 +262,27 @@ class _StoryRow extends StatelessWidget {
 }
 
 class _QuestionRow extends StatefulWidget {
-  const _QuestionRow({required this.head, required this.question, required this.edition, required this.date, required this.solved, required this.onSolve, required this.onLetGo, super.key});
+  const _QuestionRow({
+    required this.head,
+    required this.question,
+    required this.edition,
+    required this.date,
+    required this.solved,
+    required this.choice,
+    required this.onSolve,
+    required this.onLetGo,
+    super.key,
+  });
 
   final GlobalKey head;
   final Mcq question;
   final String edition;
   final DateTime date;
   final bool solved;
-  final VoidCallback onSolve;
+
+  /// The option that was pressed, if the answer was asked for that way.
+  final int? choice;
+  final ValueChanged<int?> onSolve;
   final VoidCallback onLetGo;
 
   @override
@@ -275,10 +292,15 @@ class _QuestionRow extends StatefulWidget {
 class _QuestionRowState extends State<_QuestionRow> {
   final _right = GlobalKey();
 
-  void _solve() {
-    widget.onSolve();
-    final q = widget.question;
-    unawaited(SemanticsService.sendAnnouncement(View.of(context), S.quizAnswerIs(optionLetters[q.answer], q.options[q.answer]), Directionality.of(context)));
+  void _solve([int? choice]) {
+    widget.onSolve(choice);
+    final q = widget.question, answer = S.quizAnswerIs(optionLetters[q.answer], q.options[q.answer]);
+    final said = choice == null
+        ? answer
+        : choice == q.answer
+        ? S.quizRight
+        : '${S.quizWrong}। $answer';
+    unawaited(SemanticsService.sendAnnouncement(View.of(context), said, Directionality.of(context)));
     takeAlong(_right);
   }
 
@@ -292,7 +314,16 @@ class _QuestionRowState extends State<_QuestionRow> {
       children: [
         Stack(
           children: [
-            QuestionView(question: widget.question, from: _dayOf(widget.edition, widget.date), solved: widget.solved, head: widget.head, rightKey: _right),
+            QuestionView(
+              question: widget.question,
+              from: _dayOf(widget.edition, widget.date),
+              choice: widget.choice,
+              solved: widget.solved,
+              // Pressed, an option is answered here too; it counts nowhere.
+              onPick: widget.solved ? null : _solve,
+              head: widget.head,
+              rightKey: _right,
+            ),
             Positioned(
               top: _beside(context, 20),
               right: gutter - 12,

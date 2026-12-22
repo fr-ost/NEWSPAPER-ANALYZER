@@ -86,6 +86,11 @@ void main() {
       expect(searchWords('IMF-এর'), [' imf|আইএমএফ', 'এর']);
       expect(searchWords('আইএমএফ'), ['আইএমএফ| imf ']);
       expect(searchWords('World Bank'), searchWords('বিশ্বব্যাংক'));
+      expect(searchWords('G20'), [' g20 | g 20 |জি20']);
+      for (final summit in ['COP31', 'cop 31', 'কপ৩১', 'কপ-৩১']) {
+        expect(searchWords(summit), [' cop31 | cop 31 |কপ31|কপ 31']);
+      }
+      expect(searchWords('একনেক'), searchWords('ECNEC'));
       expect(searchWords('world b'), hasLength(2));
       // JD, though জেড is a letter too; and words that only begin like one.
       expect(searchWords('জেডি'), ['জেডি| jd ']);

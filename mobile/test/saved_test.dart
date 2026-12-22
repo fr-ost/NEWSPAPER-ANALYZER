@@ -154,10 +154,6 @@ void main() {
     expect(seen(S.quizOptionRight), findsNothing);
     expect(find.text(S.quizExplanation), findsNothing);
     expect(tester.widgetList<Bubble>(find.descendant(of: find.byType(QuestionView), matching: find.byType(Bubble))).map((b) => b.mark).toSet(), {Mark.empty});
-    // Options can't be chosen here.
-    await tester.tap(find.text(first.options.first));
-    await app.settle();
-    expect(find.text(S.meShowAnswer), findsNWidgets(2));
 
     await app.tap(find.text(S.meShowAnswer).first);
     await app.shot('saved_answer');
@@ -176,6 +172,33 @@ void main() {
     await app.tap(find.text(S.meShowAnswer));
     expect(seen(S.quizOptionRight), findsNWidgets(2));
     expect(feedText(second.explanation!), findsOneWidget);
+  });
+
+  testWidgets('an option that is pressed is answered, and counts nowhere', (tester) async {
+    final app = await TestApp.open(tester);
+    await app.keepFirst([22]);
+    await app.show(const SavedPage());
+    await app.tap(find.text(S.quizMeta(1)));
+    final q = _edition(22).mcqs.first, wrong = (q.answer + 1) % 4;
+    Mark mark(int option) => tester.widgetList<Bubble>(find.descendant(of: find.byType(QuestionView), matching: find.byType(Bubble))).elementAt(option).mark;
+    final semantics = tester.ensureSemantics();
+    expect(tester.getSemantics(find.text(q.options[wrong])), isSemantics(isButton: true, hasTapAction: true));
+    await app.tap(find.text(q.options[wrong]));
+    expect(seen(S.quizOptionRight), findsOneWidget);
+    expect(seen(S.quizOptionWrong), findsOneWidget);
+    expect(mark(wrong), Mark.filled);
+    expect(feedText(q.explanation!), findsOneWidget);
+    expect(find.text(S.meShowAnswer), findsNothing);
+    // It is answered once, and still is after the phone ended the app.
+    await tester.tap(find.text(q.options[q.answer]));
+    await app.settle();
+    expect(mark(wrong), Mark.filled);
+    await tester.restartAndRestore();
+    await app.settle();
+    expect((mark(wrong), mark(q.answer) == Mark.filled), (Mark.filled, false));
+    expect(app.library.results, isEmpty);
+    expect(app.library.answers('daily:2026-12-22'), isEmpty);
+    semantics.dispose();
   });
 
   testWidgets('one that is let go can be taken back to its place', (tester) async {

@@ -91,6 +91,47 @@ void main() {
     expect(seen, greaterThan(100));
   });
 
+  test('what has to end early ends with a whole word', () {
+    TextSpan plain(String s) => TextSpan(text: s, style: Type.excerpt);
+    var cut = 0;
+    for (final e in seedEditions) {
+      final story = (e['stories']! as List).first as Map, text = (story['what_happened']! as String).replaceAll('\n', ' '), headline = story['headline']! as String;
+      for (final (width, scale) in [(280.0, 1.3), (320.0, 1.0), (320.0, 1.3), (371.0, 1.0)]) {
+        final scaler = TextScaler.linear(scale), said = cutToWord(unbroken(text, figureSpans(text)), 3, plain, scaler, width);
+        for (final (whole, part) in [(text, said), (headline, setHeadline(headline, Type.headlineSmall, scaler, width - 60, lines: 2))]) {
+          final now = part.replaceAll('\u00A0', ' ');
+          if (now == whole) continue;
+          cut++;
+          expect(now, endsWith('…'));
+          // The next letter of the whole is a space, or the comma left out.
+          expect(whole, startsWith(now.substring(0, now.length - 1)));
+          expect(whole.substring(now.length - 1), matches(r'^[,;:–—-]?( |$)'), reason: now);
+        }
+        // Three full lines, or nearly.
+        final set = lines(said, Type.excerpt, width, scale: scale);
+        expect(set, hasLength(lessThanOrEqualTo(3)));
+        if (said.endsWith('…')) expect(set, hasLength(3));
+      }
+    }
+    expect(cut, greaterThan(40));
+    // An amount that doesn't fit goes with its number. One endless word is left to the ellipsis.
+    const amount = 'বরাদ্দ ৪২\u00A0হাজার\u00A0কোটি\u00A0টাকা';
+    expect({for (var w = 60.0; w < 220; w += 5) cutToWord(amount, 1, plain, TextScaler.noScaling, w)}, {amount, 'বরাদ্দ…'});
+    expect(cutToWord('ক' * 90, 1, plain, TextScaler.noScaling, 100), 'ক' * 90);
+    expect(cutToWord('', 1, plain, TextScaler.noScaling, 100), '');
+  });
+
+  test('a headline loses no word for the sake of its lines', () {
+    const text = 'উন্নয়ন ব্যয় কমছে, ৮ লাখ ৩৩ হাজার কোটি টাকার ৯ মাসের বাজেটের প্রাথমিক সিদ্ধান্ত';
+    var full = 0;
+    for (var width = 220.0; width < 420; width += 2) {
+      if (lines(text, Type.headline, width).length > 2) continue;
+      expect(setHeadline(text, Type.headline, TextScaler.noScaling, width, lines: 2).replaceAll('\u00A0', ' '), text, reason: '$width');
+      full++;
+    }
+    expect(full, greaterThan(10));
+  });
+
   testWidgets('its spaces are all as wide, and a screen reader hears the plain text', (tester) async {
     final semantics = tester.ensureSemantics();
     const text = 'মূল মজুরি বাড়ছে ৫৬ দশমিক ৬৫ শতাংশ';

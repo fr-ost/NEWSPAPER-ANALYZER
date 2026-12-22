@@ -227,15 +227,7 @@ class _Lead extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Headline(story.headline, style: titleStyle(story.headline).copyWith(color: read ? p.ink2 : p.ink)),
-              if (story.whatHappened.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text(
-                  setText(context, story.whatHappened.replaceAll('\n', ' ')),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: Type.excerpt.copyWith(color: p.ink2),
-                ),
-              ],
+              if (story.whatHappened.isNotEmpty) ...[const SizedBox(height: 4), Teaser(story.whatHappened.replaceAll('\n', ' '), lines: 3, style: Type.excerpt.copyWith(color: p.ink2))],
             ],
           ),
         ),

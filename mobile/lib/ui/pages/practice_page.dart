@@ -128,7 +128,7 @@ class _PracticePageState extends State<PracticePage> with RestorationMixin, DayT
   Widget _month(Library library, String key, _Month m) {
     final id = quizId(QuizKind.monthly, key), editions = S.editions(m.editions);
     Widget row(String small) => _QuizRow(number: m.date.month, title: bnMonth(m.date.month), small: small, result: library.result(id), onTap: () => Go.of(context).month(key));
-    if (!m.over) return row('$editions\n${S.monthlyQuizWait}');
+    if (!m.over) return row('$editions · ${S.weeklyRead}\n${S.monthlyQuizWait}');
     if (!m.asks || library.result(id) != null) return row(editions);
     if (library.answers(id).isEmpty) return row('$editions · ${S.pracNew}');
     // How many questions a month has is only known once it is put together.

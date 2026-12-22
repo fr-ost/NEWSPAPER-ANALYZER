@@ -6,9 +6,9 @@ library;
 /// A stretch of a text from [start] to [end].
 typedef Span = ({int start, int end});
 
-/// [text] with no-break spaces inside each of [spans] that is short enough, so
-/// that an amount and its unit stay on one line. It keeps its length, so the
-/// spans still fit.
+/// [text] with no-break spaces inside each of [spans], so that an amount and
+/// its unit stay on one line; in one too long for that, each number and its
+/// word. It keeps its length, so the spans still fit.
 String unbroken(String text, List<Span> spans) {
   final out = StringBuffer();
   var at = 0;
@@ -16,7 +16,7 @@ String unbroken(String text, List<Span> spans) {
     final figure = text.substring(s.start, s.end);
     out
       ..write(text.substring(at, s.start))
-      ..write(figure.length <= 22 ? figure.replaceAll(' ', '\u00A0') : figure);
+      ..write(figure.length <= 22 ? figure.replaceAll(' ', '\u00A0') : figure.replaceAllMapped(_number, (m) => '${m[1]}\u00A0'));
     at = s.end;
   }
   out.write(text.substring(at));
@@ -30,6 +30,9 @@ const _r = '(?:\u09DC|\u09A1\u09BC)';
 const _digit = '[0-9\u09E6-\u09EF]';
 const _bn = '[\u0980-\u09E5\u200C\u200D]';
 const _sp = '[ \u00A0]';
+
+/// What belongs to the word after it: ১ in "১ লাখ ২৭ হাজার কোটি টাকা".
+final _number = RegExp('($_digit|দশমিক|সা$_rে|সো$_yা|পৌনে) ');
 // 4.7 · 46,019 · 2026–27 · 1/3 · ৯২ দশমিক ২
 const _num = '$_digit+(?:[.,:/\u2013-]$_digit+)*(?:$_sp\u09A6\u09B6\u09AE\u09BF\u0995$_sp$_digit+)?';
 const _scale = '(?:হাজার|লাখ|লক্ষ|কোটি|মিলি$_yন|বিলি$_yন|ট্রিলি$_yন)';
@@ -52,6 +55,9 @@ final _figure = RegExp(
   '$_digit{4}$_spসালের$_sp$_month(?:[-\u2013]$_month)?$_monthEnd'
   '|'
   '$_month$_sp$_digit{4}(?!$_digit)(?!$_bn)'
+  '|'
+  // ৭টা ৩২ মিনিটে · ২ ঘণ্টা ৩০ মিনিট
+  '(?<time>$_digit{1,2}(?:টা|$_spঘণ্টা)$_sp$_digit{1,2}$_spমিনিট$_bn{0,3}(?!$_bn))'
   '|'
   // সাড়ে ১২ লাখ কোটি টাকা · ৪ হাজার ৫৯৭ কোটি ২৯ লাখ ৮৫ হাজার ৬০০ টাকা
   '(?:(?:সা$_rে|সো$_yা|পৌনে)$_sp)?$_num(?:%|$_bn+)?'
@@ -81,7 +87,7 @@ List<Span> figureSpans(String text) {
       digit = span;
       continue;
     }
-    final strong = m.namedGroup('date') != null || m.namedGroup('scale') != null || m.namedGroup('unit') != null || s.endsWith('%');
+    final strong = ['date', 'time', 'scale', 'unit'].any((g) => m.namedGroup(g) != null) || s.endsWith('%');
     if (strong && before != null && _to.hasMatch(text.substring(before.end, m.start))) all.add((before, true));
     all.add((span, strong));
     figures++;

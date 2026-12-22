@@ -199,7 +199,8 @@ void main() {
     final app = await TestApp.open(tester);
     await open(app, kind: S.pracMonthly);
     expect(find.text('২০২৬'), findsOneWidget);
-    expect(within('ডিসেম্বর', '১৪টি সংখ্যা\n${S.monthlyQuizWait}'), findsOneWidget);
+    // Its revision can be read all the time.
+    expect(within('ডিসেম্বর', '১৪টি সংখ্যা · ${S.weeklyRead}\n${S.monthlyQuizWait}'), findsOneWidget);
     expect(find.text('১৫টি বাকি আছে'), findsOneWidget);
     await app.at(DateTime.utc(2027, 1, 1, 1, 59));
     expect(find.textContaining(S.monthlyQuizWait), findsOneWidget);

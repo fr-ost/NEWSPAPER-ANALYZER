@@ -154,8 +154,14 @@ final _names = [
     ['BRICS', 'ব্রিকস'],
     ['OPEC', 'ওপেক'],
     ['NASA', 'নাসা'],
+    ['ECNEC', 'একনেক'],
+    ['RAJUK', 'রাজউক'],
+    ['G20', 'G-20', 'জি২০'],
+    ['G7', 'G-7', 'জি৭'],
   ])
     [for (final name in names) SearchText(name).text],
+  // The climate summits: 31 was in 2026.
+  for (var n = 26; n < 60; n++) ['cop$n', 'cop $n', 'কপ$n', 'কপ $n'],
 ];
 
 /// The names of the letters A to Z, as the papers write them.

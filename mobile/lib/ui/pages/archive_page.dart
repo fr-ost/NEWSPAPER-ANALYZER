@@ -19,6 +19,7 @@ import '../routes.dart';
 import '../shell.dart';
 import '../theme.dart';
 import '../widgets/choice.dart';
+import '../widgets/headline.dart';
 import '../widgets/paper.dart';
 import '../widgets/search_hit.dart';
 import '../widgets/story.dart' show say;
@@ -362,7 +363,17 @@ class _ArchivePageState extends State<ArchivePage> with RestorationMixin {
             liveRegion: true,
             child: found.failed
                 ? EmptyNote(title: S.errPart, action: S.btnRetry, onAction: _changed)
-                : EmptyNote(title: words ? S.archNone : S.archNoneInSubject, body: words ? S.archNoneHelp : '', action: elsewhere ? S.archInAll : null, onAction: elsewhere ? _allSubjects : null),
+                : EmptyNote(
+                    title: words ? S.archNone : S.archNoneInSubject,
+                    // Names such as Trump are only there in Bengali.
+                    body: !words
+                        ? ''
+                        : _text.value.text.contains(RegExp('[A-Za-z]'))
+                        ? S.archNoneLatin
+                        : S.archNoneHelp,
+                    action: elsewhere ? S.archInAll : null,
+                    onAction: elsewhere ? _allSubjects : null,
+                  ),
           ),
         ),
       ];
@@ -541,11 +552,10 @@ class _EditionRow extends StatelessWidget {
                           )
                         else
                           SizedBox(height: 12 - spare),
-                        Text(
+                        Headline(
                           e.headlines.firstOrNull ?? S.archEdition(bnDayMonthOf(e.date)),
-                          maxLines: large ? 3 : 2,
-                          overflow: TextOverflow.ellipsis,
-                          textHeightBehavior: const TextHeightBehavior(applyHeightToFirstAscent: false, applyHeightToLastDescent: false),
+                          lines: large ? 3 : 2,
+                          heights: const TextHeightBehavior(applyHeightToFirstAscent: false, applyHeightToLastDescent: false),
                           style: Type.headlineSmall.copyWith(color: p.ink),
                         ),
                         Row(

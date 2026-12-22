@@ -345,6 +345,9 @@ void main() {
       expect(find.text(S.archNone), findsOneWidget);
       expect(find.text(S.archNoneHelp), findsOneWidget);
       expect(find.text(S.archInAll), findsNothing);
+      await type(app, 'Trump');
+      expect(find.text(S.archNoneLatin), findsOneWidget);
+      expect(find.text(S.archNoneHelp), findsNothing);
 
       // The words are there, but in other subjects.
       await choose(app, awards);
