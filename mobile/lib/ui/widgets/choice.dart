@@ -77,6 +77,7 @@ Future<T?> chooseOne<T extends Object>(BuildContext context, {required String ti
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
+  barrierLabel: S.btnClose,
   builder: (context) {
     final p = context.palette;
     return SafeArea(
@@ -127,6 +128,7 @@ Future<void> showTextSize(BuildContext context) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
+  barrierLabel: S.btnClose,
   // The page behind is what the reader wants to look at.
   barrierColor: Colors.transparent,
   builder: (context) => const SafeArea(child: SingleChildScrollView(child: TextSizeChooser())),

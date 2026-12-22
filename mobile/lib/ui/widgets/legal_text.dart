@@ -99,7 +99,7 @@ class _LegalPageState extends State<LegalPage> with RestorationMixin {
         peek: (_) => LegalText.ready(widget.name),
         load: (_, _) => LegalText.read(widget.name),
         renew: false,
-        missing: S.errPart,
+        missing: (_) => S.errPart,
         frame: (_, body) => body,
         builder: (context, text) {
           final blocks = english ? text.english : text.bengali;
@@ -228,7 +228,7 @@ class _WordsState extends State<_Words> {
         children: [
           for (final (i, s) in widget.spans.indexed)
             TextSpan(
-              text: breakable(s.words),
+              text: breakable(context, s.words),
               recognizer: _presses[i],
               style: s.link != null
                   ? link

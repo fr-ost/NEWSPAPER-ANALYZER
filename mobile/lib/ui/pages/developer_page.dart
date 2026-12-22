@@ -217,7 +217,7 @@ class _Address extends StatelessWidget {
     final scale = MediaQuery.textScalerOf(context).scale(13) / 13;
     final columns = MediaQuery.sizeOf(context).width - 2 * gutter >= (96 + 221) * scale;
     final name = Text(label, style: Type.meta.copyWith(color: p.ink2));
-    final address = Text(columns ? words : breakable(words), style: Type.button.copyWith(color: p.green));
+    final address = Text(breakable(context, words), style: Type.button.copyWith(color: p.green));
     return Semantics(
       container: true,
       link: uri != null,

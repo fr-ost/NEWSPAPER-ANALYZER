@@ -15,6 +15,7 @@ import '../../services/notices.dart';
 import '../../services/outside.dart';
 import '../theme.dart';
 import '../widgets/edition_body.dart';
+import '../widgets/masthead.dart';
 import '../widgets/paper.dart';
 import '../widgets/story.dart';
 
@@ -27,15 +28,17 @@ class TodayPage extends StatefulWidget {
 }
 
 class _TodayPageState extends State<TodayPage> {
+  final _refresh = GlobalKey<RefreshIndicatorState>();
   late final AppLifecycleListener _life;
-  Timer? _next;
+  Timer? _next, _closing;
 
   /// The phone lets the morning's notification through, as far as is known.
   bool _allowed = true;
+  bool _asking = false;
 
-  /// The feed's last answer when the reader came back to the app or asked
-  /// again: it says nothing about now. The rounds the app makes by itself
-  /// while it is open don't show, or the day's note would keep changing.
+  /// The feed's last answer when the reader came back to the app: it says
+  /// nothing about now. The rounds the app makes by itself while it is open
+  /// don't show, or the day's note would keep changing.
   SyncReport? _outdated;
 
   @override
@@ -49,6 +52,7 @@ class _TodayPageState extends State<TodayPage> {
   @override
   void dispose() {
     _next?.cancel();
+    _closing?.cancel();
     _life.dispose();
     super.dispose();
   }
@@ -74,14 +78,30 @@ class _TodayPageState extends State<TodayPage> {
   }
 
   Future<void> _allow() async {
-    await context.read<Notices>().allow();
+    // The phone's question takes a moment to come. A second tap would open its
+    // settings over it.
+    if (_asking) return;
+    _asking = true;
+    try {
+      await context.read<Notices>().allow();
+    } finally {
+      _asking = false;
+    }
     if (mounted) await _askPhone();
+  }
+
+  /// Closes a line for good. The next one moves up under the finger, and the
+  /// second half of a double tap must not close that too.
+  void _close(VoidCallback close) {
+    if (_closing?.isActive ?? false) return;
+    _closing = Timer(const Duration(milliseconds: 500), () {});
+    close();
   }
 
   /// Asks the feed because the reader wants it, and says why nothing came.
   Future<void> _pull() async {
     final library = context.read<Library>(), sync = context.read<Sync>();
-    String? said;
+    String said;
     try {
       final report = await sync.run(pulled: true);
       // Older editions may have come too, but they are not seen here.
@@ -101,10 +121,9 @@ class _TodayPageState extends State<TodayPage> {
     if (mounted) say(context, said);
   }
 
-  void _retry() {
-    setState(() => _outdated = context.read<Sync>().report);
-    unawaited(_pull());
-  }
+  /// The same from a button. Nothing moves meanwhile, so a second tap does
+  /// no harm.
+  void _retry() => unawaited(_refresh.currentState?.show());
 
   /// How things stand, the weightiest first and never more than two.
   List<Widget> _lines(BuildContext context) {
@@ -115,6 +134,7 @@ class _TodayPageState extends State<TodayPage> {
       latest: latest?.date,
       report: sync.report,
       running: sync.running && identical(sync.report, _outdated),
+      full: sync.full,
       last: sync.last,
       abroad: now.toLocal().timeZoneOffset != dhakaOffset,
     );
@@ -139,11 +159,12 @@ class _TodayPageState extends State<TodayPage> {
           title: notice.title,
           action: notice.url == null ? null : S.btnMore,
           onAction: () => unawaited(openLink(context, notice.url!, ownApp: !isOwnHost(notice.url!.host))),
-          onClose: () => settings.closedNotice = notice.id,
+          onClose: () => _close(() => settings.closedNotice = notice.id),
         ),
       if (info.latestCode > build && !tooOld && !(note?.update ?? false)) update(S.updTitle),
-      if (settings.dailyNotice && !_allowed && !settings.noticeHintClosed)
-        _ClosingBand(S.todayNoticesOff, action: S.btnTurnOn, onAction: () => unawaited(_allow()), onClose: () => settings.noticeHintClosed = true),
+      // Who has just said "not now" on the first page isn't asked again at once.
+      if (settings.dailyNotice && !_allowed && !settings.noticeHintClosed && settings.welcomedOn != isoDay(library.date))
+        _ClosingBand(S.todayNoticesOff, action: S.btnTurnOn, onAction: () => unawaited(_allow()), onClose: () => _close(() => settings.noticeHintClosed = true)),
       if (latest != null)
         if (shortNote(latest) case final text?) StatusBand(text),
     ].take(2).toList();
@@ -154,11 +175,12 @@ class _TodayPageState extends State<TodayPage> {
 
   @override
   Widget build(BuildContext context) {
-    final latest = context.select((Library l) => l.latest);
+    final latest = context.watch<Library>().latest;
     final lines = _lines(context);
     return SafeArea(
       bottom: false,
       child: RefreshIndicator(
+        key: _refresh,
         onRefresh: _pull,
         elevation: 0,
         backgroundColor: context.palette.tint,
@@ -166,12 +188,13 @@ class _TodayPageState extends State<TodayPage> {
           primary: true,
           restorationId: 'today',
           slivers: [
-            const SliverToBoxAdapter(child: _Nameplate()),
+            const SliverToBoxAdapter(child: Masthead()),
             if (latest != null)
               EditionBody(latest, lines: lines)
             else
               SliverList.list(
                 children: [
+                  if (lines.isNotEmpty) const Padding(padding: EdgeInsets.only(top: 12), child: Divider()),
                   ...lines,
                   EmptyNote(title: S.todayEmpty, action: S.btnRetry, onAction: _retry),
                 ],
@@ -181,31 +204,6 @@ class _TodayPageState extends State<TodayPage> {
       ),
     );
   }
-}
-
-class _Nameplate extends StatelessWidget {
-  const _Nameplate();
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: gutter),
-    child: Column(
-      children: [
-        Container(
-          constraints: const BoxConstraints(minHeight: 40),
-          alignment: Alignment.centerLeft,
-          child: Semantics(
-            header: true,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(S.appLine, style: Type.nameplate.copyWith(color: context.palette.green)),
-            ),
-          ),
-        ),
-        const DoubleRule(),
-      ],
-    ),
-  );
 }
 
 /// A [StatusBand] that the reader can close for good.
@@ -228,40 +226,50 @@ class _ClosingBand extends StatelessWidget {
             child: Text(action!, style: Type.metaStrong),
           );
     final below = title.isNotEmpty || largeText(context);
+    // A title stands level with the cross.
+    final space = title.isEmpty ? 8.0 : 14.0;
     return Container(
       decoration: BoxDecoration(
         color: p.tint,
         border: Border(bottom: BorderSide(color: p.rule)),
       ),
-      // The cross itself ends at the margin, not the box around it.
-      padding: const EdgeInsets.only(left: gutter, right: 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: title.isEmpty ? CrossAxisAlignment.center : CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(top: 8, bottom: below && button != null ? 0 : 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (title.isNotEmpty) Text(title, style: Type.metaStrong.copyWith(color: p.ink)),
-                      if (text.isNotEmpty) Text(text, style: Type.meta.copyWith(color: p.ink2)),
-                    ],
+          Padding(
+            // The cross itself ends at the margin, not the box around it.
+            padding: const EdgeInsets.only(left: gutter, right: 2),
+            child: Row(
+              crossAxisAlignment: title.isEmpty ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(top: space, bottom: below && button != null ? 0 : space),
+                    child: MergeSemantics(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (title.isNotEmpty) Text(title, style: Type.metaStrong.copyWith(color: p.ink)),
+                          if (text.isNotEmpty) Text(text, style: Type.meta.copyWith(color: p.ink2)),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-              ),
-              if (!below) ?button,
-              IconButton(
-                onPressed: onClose,
-                icon: Icon(Icons.close, size: 20, color: p.ink2),
-                tooltip: S.btnClose,
-              ),
-            ],
+                if (!below) ?button,
+                IconButton(
+                  onPressed: onClose,
+                  icon: Icon(Icons.close, size: 20, color: p.ink2),
+                  tooltip: S.btnClose,
+                ),
+              ],
+            ),
           ),
-          if (below && button != null) Transform.translate(offset: const Offset(-12, 0), child: button),
+          if (below && button != null)
+            Padding(
+              padding: const EdgeInsets.only(left: gutter - 12),
+              child: button,
+            ),
         ],
       ),
     );

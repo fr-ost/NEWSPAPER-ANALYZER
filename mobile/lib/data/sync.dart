@@ -150,7 +150,9 @@ class FeedSync {
         }
       }
 
-      await [worker(), worker()].wait;
+      // Not [...].wait: what it throws is no Exception, and a full phone is
+      // one to the pages.
+      await Future.wait([worker(), worker()]);
     }
     return round.report;
   }
@@ -357,6 +359,7 @@ class Sync extends ChangeNotifier {
   Timer? _next;
   RemoteInfo _info = RemoteInfo.none;
   SyncReport? _report;
+  bool _full = false;
 
   bool get running => _running != null;
 
@@ -366,6 +369,13 @@ class Sync extends ChangeNotifier {
 
   /// What the last round brought; null before the first one has ended.
   SyncReport? get report => _report;
+
+  /// Nothing could be stored lately, as on a phone without room. A round that
+  /// broke off so has no report.
+  bool get full => _full;
+
+  /// Not if it was only that the check in the background was writing.
+  static bool _isFull(Exception e) => !'$e'.contains('locked');
 
   /// What earlier runs of the app knew.
   Future<void> load() async {
@@ -381,7 +391,7 @@ class Sync extends ChangeNotifier {
     await _library.refresh();
     final tried = _tried, wait = _awaitingToday() ? _awaited : _settled;
     if (tried == null || _clock().difference(tried).abs() > wait) {
-      await run();
+      await _look();
     } else {
       _plan();
     }
@@ -397,7 +407,16 @@ class Sync extends ChangeNotifier {
   void _plan() {
     _next?.cancel();
     final wait = _front ? FeedSync.nextLook(_clock(), latest: _library.latest?.key) : null;
-    _next = wait == null ? null : Timer(wait, () => unawaited(run()));
+    _next = wait == null ? null : Timer(wait, () => unawaited(_look()));
+  }
+
+  /// A round nobody has asked for. The pages say what went wrong (see [full]).
+  Future<void> _look() async {
+    try {
+      await run();
+    } on Exception {
+      return;
+    }
   }
 
   /// It is past eight and the phone doesn't have the day's edition.
@@ -443,9 +462,13 @@ class Sync extends ChangeNotifier {
       );
       soon?.cancel();
       _report = report;
+      _full = false;
       if (dirty || report.stored || report.listed) await _library.refresh();
       await load();
       return report;
+    } on Exception catch (e) {
+      _full = _isFull(e);
+      rethrow;
     } finally {
       client.close();
     }
@@ -462,9 +485,13 @@ class Sync extends ChangeNotifier {
     final client = _client(_info);
     try {
       final edition = await FeedSync(_store, client, clock: _clock).fetch(key);
-      if (edition != null) await _library.refresh();
+      if (edition != null) {
+        _full = false;
+        await _library.refresh();
+      }
       return edition;
-    } on Exception {
+    } on Exception catch (e) {
+      _full = _isFull(e);
       return null;
     } finally {
       client.close();

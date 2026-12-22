@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:bcs_daily_news/data/feed.dart';
@@ -10,6 +11,7 @@ import 'package:bcs_daily_news/domain/quiz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'support/data.dart';
 
@@ -208,6 +210,18 @@ void main() {
     expect(await store.meta('syncedAt'), isNull);
     asOf([pages], texts, at22);
     expect((await round(pulled: true)).fresh.length, 14);
+  });
+
+  test('what can\'t be kept is an exception, also halfway', () async {
+    // The phone is full from the second edition on.
+    final client = MockClient((r) async {
+      if (r.url.path.endsWith('2026-12-21.json')) await store.close();
+      return raw.answer(r);
+    });
+    final filling = FeedClient(bases: [raw.base], client: client);
+    raw.publish(texts, at22);
+    await expectLater(FeedSync(store, filling, clock: () => now).run(), throwsException);
+    expect(raw.asked, contains('editions/2026-12-22.json'));
   });
 
   test('a newer schema asks for an update and keeps the rest', () async {
@@ -472,6 +486,49 @@ void main() {
       expect(raw.asked.first, 'editions/2026-12-22.json');
       expect(library.latest!.key, '2026-12-22');
       open.dispose();
+    });
+
+    test('a phone without room is known as such, until there is some', () async {
+      final folder = await Directory.systemTemp.createTemp('full');
+      addTearDown(() => folder.delete(recursive: true));
+      final phone = await Store.open(factory: databaseFactoryFfiNoIsolate, folder: folder.path, shared: false);
+      addTearDown(phone.close);
+      Future<void> file(String sql) async {
+        final db = await databaseFactoryFfiNoIsolate.openDatabase('${folder.path}/${Store.contentFile}', options: OpenDatabaseOptions(singleInstance: false));
+        await db.execute(sql);
+        await db.close();
+      }
+
+      asOf([raw], older, at21);
+      final library = Library(phone, clock: () => now);
+      await library.load();
+      final sync = Sync(phone, library, client: (_) => clientOf([raw]), clock: () => now);
+      addTearDown(sync.dispose);
+      // The list still fits, the editions don't: once when the day's is asked
+      // for by its name, once when they come one after the other.
+      await file("CREATE TRIGGER full BEFORE UPDATE OF body ON editions BEGIN SELECT RAISE(ABORT, 'database or disk is full'); END");
+      for (final time in [dhaka(8, 5, 0, 21), dhaka(7, 0)]) {
+        now = time;
+        await expectLater(sync.run(), throwsA(isA<DatabaseException>()), reason: '$time');
+        expect((sync.full, sync.running, sync.report), (true, false, null), reason: '$time');
+      }
+      // Nor can one that the reader opens be kept.
+      final other = Sync(phone, library, client: (_) => clientOf([raw]), clock: () => now);
+      addTearDown(other.dispose);
+      expect(await other.fetch('2026-12-21'), isNull);
+      expect(other.full, isTrue);
+      // A round nobody asked for leaves it at that.
+      now = dhaka(9, 0);
+      await sync.resume();
+      expect(sync.full, isTrue);
+      // The check in the background is writing: that isn't a full phone.
+      await file('DROP TRIGGER full');
+      await file("CREATE TRIGGER busy BEFORE UPDATE OF body ON editions BEGIN SELECT RAISE(ABORT, 'database is locked'); END");
+      await expectLater(sync.run(), throwsA(isA<DatabaseException>()));
+      expect(sync.full, isFalse);
+      await file('DROP TRIGGER busy');
+      expect((await sync.run()).fresh, isNotEmpty);
+      expect(sync.full, isFalse);
     });
   });
 

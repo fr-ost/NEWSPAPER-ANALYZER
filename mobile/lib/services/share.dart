@@ -13,9 +13,10 @@ import 'outside.dart';
 /// the Telegram channel.
 String shareUrl(RemoteInfo info) => '${info.shareUrl ?? channelUrl}';
 
-/// With the report's own address: the summary doesn't stand for it.
-Future<void> shareStory(Edition edition, Story story, RemoteInfo info) =>
-    shareText(S.shareStory(story.headline, bnDate(edition.date), '${story.sources.firstOrNull?.uri ?? shareUrl(info)}'), subject: story.headline);
+/// With the report's own address: the summary doesn't stand for it. [date] is
+/// the day of the edition the story is from.
+Future<void> shareStory(Story story, DateTime date, RemoteInfo info) =>
+    shareText(S.shareStory(story.headline, bnDate(date), '${story.sources.firstOrNull?.uri ?? shareUrl(info)}'), subject: story.headline);
 
 Future<void> shareEdition(Edition e, RemoteInfo info) => shareText(S.shareEdition(bnDate(e.date), e.stories.length, e.mcqs.length, shareUrl(info)), subject: S.appLine);
 

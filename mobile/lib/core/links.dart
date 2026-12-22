@@ -36,6 +36,7 @@ bool isUpdatePage(Uri u) =>
     _isPlain(u) &&
     switch (u.host) {
       'play.google.com' => u.path == '/store/apps/details' && u.queryParameters['id'] == appId,
+      't.me' => _post.hasMatch(u.path),
       'github.com' => _releases.hasMatch(u.path),
       _ => false,
     };
@@ -44,6 +45,7 @@ bool isUpdatePage(Uri u) =>
 bool isOwnPage(Uri u) => isUpdatePage(u) || (_isPlain(u) && (isOwnHost(u.host) || (u.host == 't.me' && _ownTelegram.contains(u.pathSegments.firstOrNull))));
 
 bool _isPlain(Uri u) => u.isScheme('https') && !u.hasPort && u.userInfo.isEmpty;
+final _post = RegExp(r'^/BCSDailyNews/\d{1,9}$');
 final _releases = RegExp(r'^/fr-ost/[A-Za-z0-9._-]+/releases(/|$)');
 const _ownTelegram = {'BCSDailyNews', 'BCSNWZ_bot', 'igfrostt'};
 

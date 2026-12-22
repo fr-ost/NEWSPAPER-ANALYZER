@@ -17,9 +17,12 @@ class StreakBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final library = context.watch<Library>();
-    return StreakStrip(streak: library.streak, days: library.days, today: library.today, date: library.date, onTap: () => unawaited(showStreakRule(context)));
+    return StreakStrip(streak: library.streak, days: library.days, today: library.today, date: library.date, zero: streakZero(library), onTap: () => unawaited(showStreakRule(context)));
   }
 }
+
+/// What the count waits for: a quiz, or a story where there are no questions.
+String streakZero(Library library) => library.latest?.mcqs.isEmpty ?? false ? S.streakZeroRead : S.streakZero;
 
 Future<void> showStreakRule(BuildContext context) => showDialog<void>(
   context: context,
@@ -33,7 +36,7 @@ Future<void> showStreakRule(BuildContext context) => showDialog<void>(
 
 /// The last seven days as bubbles, today at the right.
 class StreakStrip extends StatelessWidget {
-  const StreakStrip({required this.streak, required this.days, required this.today, required this.date, this.onTap, super.key});
+  const StreakStrip({required this.streak, required this.days, required this.today, required this.date, this.zero = S.streakZero, this.onTap, super.key});
 
   final Streak streak;
 
@@ -44,6 +47,9 @@ class StreakStrip extends StatelessWidget {
   /// morning (Library.today, Library.date).
   final DateTime today;
   final DateTime date;
+
+  /// What it says before the first day.
+  final String zero;
   final VoidCallback? onTap;
 
   @override
@@ -52,7 +58,7 @@ class StreakStrip extends StatelessWidget {
     final week = [for (var i = 6; i >= 0; i--) today.subtract(Duration(days: i))];
     final pending = today == date ? S.streakPending : S.streakPendingLate;
     final (strong, rest) = switch (streak) {
-      Streak(current: 0) => ('', S.streakZero),
+      Streak(current: 0) => ('', zero),
       Streak(current: 1, doneToday: true) => ('', S.streakFirst),
       Streak(current: 1) => ('', pending),
       Streak(:final current, doneToday: true) => (S.streakNow(current), ''),

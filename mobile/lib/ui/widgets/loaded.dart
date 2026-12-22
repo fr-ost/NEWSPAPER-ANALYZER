@@ -18,7 +18,7 @@ import 'paper.dart';
 /// Shows what [load] finds. Meanwhile, and when it finds nothing, there is a
 /// line in the [frame], which keeps the page's way back.
 class Loaded<T extends Object> extends StatefulWidget {
-  const Loaded({required this.load, required this.builder, this.peek, this.renew = true, this.missing = S.errNotOnPhone, this.frame = barePage, super.key});
+  const Loaded({required this.load, required this.builder, this.peek, this.renew = true, this.missing = _notHere, this.frame = barePage, super.key});
 
   /// What is at hand without waiting.
   final T? Function(Library library)? peek;
@@ -30,8 +30,10 @@ class Loaded<T extends Object> extends StatefulWidget {
   final bool renew;
 
   /// What to say when there is nothing.
-  final String missing;
+  final String Function(BuildContext context) missing;
   final Widget Function(BuildContext context, Widget body) frame;
+
+  static String _notHere(BuildContext context) => context.read<Sync>().full ? S.errSpace : S.errNotOnPhone;
 
   @override
   State<Loaded<T>> createState() => _LoadedState<T>();
@@ -82,7 +84,7 @@ class _LoadedState<T extends Object> extends State<Loaded<T>> {
       _failed
           ? SingleChildScrollView(
               child: EmptyNote(
-                title: widget.missing,
+                title: widget.missing(context),
                 action: S.btnRetry,
                 onAction: () {
                   setState(() => _failed = false);
@@ -132,7 +134,11 @@ class QuizLoaded extends StatelessWidget {
         if (name != null && name.$1 != QuizKind.monthly && await library.edition(name.$2) == null) await sync.fetch(name.$2);
         return library.quiz(quiz);
       },
-      missing: name?.$1 == QuizKind.monthly ? S.monthlyQuizWait : S.errNotOnPhone,
+      missing: (context) => name?.$1 == QuizKind.monthly
+          ? S.monthlyQuizWait
+          : name != null && context.read<Library>().peek(name.$2) != null
+          ? S.quizNoneHere
+          : Loaded._notHere(context),
       builder: builder,
       frame: frame,
     );

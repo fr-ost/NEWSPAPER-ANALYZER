@@ -277,11 +277,12 @@ void main() {
     })!;
     await app.keepStory(story, edition: '2026-11-22');
     await app.everyShape(const SavedStoryPage('full'), 'saved_story');
+    app.settings.writtenOpen = true;
     for (final dark in const [false, true]) {
-      await app.show(const SavedStoryPage('full'), size: const Size(360, 2700), dark: dark);
+      await app.show(const SavedStoryPage('full'), size: const Size(360, 3200), dark: dark);
       for (final text in [
         S.noteOld('২২ নভেম্বরের'), S.storyExcerptOnly, S.secNew, S.secWhat, S.secPrelims, S.secGk, S.noteGk, S.secFacts, S.secQuestion, S.secPoints, S.secBackground, //
-        S.secClaims, S.noteClaims, S.secWhy, S.secSources, S.noteDisclaimer, 'জরিপকারী দল: তালিকা তৈরির নিয়ম বদলালে বাদ পড়া পরিবার অর্ধেকে নামবে।', 'নতুন তালিকা আগামী বছর চালু হবে।',
+        S.secClaims, S.noteClaims, S.secWhy, S.secSources, S.noteDisclaimer, 'জরিপকারী দল', 'তালিকা তৈরির নিয়ম বদলালে বাদ পড়া পরিবার অর্ধেকে নামবে।', 'নতুন তালিকা আগামী বছর চালু হবে।',
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }

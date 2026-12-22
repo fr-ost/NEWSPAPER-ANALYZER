@@ -1,5 +1,7 @@
 import 'package:bcs_daily_news/core/strings.dart';
+import 'package:bcs_daily_news/data/feed.dart';
 import 'package:bcs_daily_news/data/store.dart';
+import 'package:bcs_daily_news/data/sync.dart';
 import 'package:bcs_daily_news/domain/quiz.dart';
 import 'package:bcs_daily_news/data/models.dart';
 import 'package:bcs_daily_news/data/settings.dart';
@@ -14,10 +16,27 @@ import 'package:bcs_daily_news/ui/widgets/question.dart';
 import 'package:bcs_daily_news/ui/widgets/story.dart';
 import 'package:bcs_daily_news/ui/widgets/streak.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import 'support/app.dart';
 import 'support/data.dart';
+import 'support/practice.dart';
+
+/// A phone where nothing can be stored any more.
+class _FullPhone extends Sync {
+  _FullPhone(TestApp app)
+    : super(
+        app.boot.store,
+        app.library,
+        client: (_) => FeedClient(bases: [app.host.base], client: MockClient((r) async => app.host.answer(r))),
+        clock: () => app.now,
+      );
+
+  @override
+  bool get full => true;
+}
 
 void main() {
   Widget page(List<Widget> children) => Scaffold(
@@ -157,11 +176,15 @@ void main() {
         ]),
       ),
     );
+    final semantics = tester.ensureSemantics();
     await app.tap(find.text('one'));
+    expect(find.bySemanticsLabel(S.btnClose), findsOneWidget, reason: 'the page behind the sheet');
     await app.shot('choice');
     await app.tap(find.text(S.setEveningTimes[4]));
     expect(chosen, '4');
     await app.tap(find.text('size'));
+    expect(find.bySemanticsLabel(S.btnClose), findsOneWidget);
+    semantics.dispose();
     await app.shot('text_size');
     await app.tap(find.bySemanticsLabel(S.setTextSizes.last));
     expect(app.settings.textSize, Settings.textSizes.last);
@@ -216,6 +239,20 @@ void main() {
     expect(app.library.latest!.key, '2026-12-22');
   });
 
+  testWidgets('an edition that can\'t be kept on a full phone', (tester) async {
+    final app = await TestApp.open(tester, without: 1);
+    final sync = _FullPhone(app);
+    addTearDown(sync.dispose);
+    await app.show(
+      ChangeNotifierProvider<Sync>.value(
+        value: sync,
+        child: EditionLoaded('2026-12-22', builder: (_, e) => page([Text(e.key)])),
+      ),
+    );
+    expect(find.text(S.errSpace), findsOneWidget);
+    expect(find.text(S.errNotOnPhone), findsNothing, reason: 'the internet is not what is missing');
+  });
+
   testWidgets('quizzes by their names', (tester) async {
     final app = await TestApp.open(tester);
     Future<void> show(String id) => app.show(QuizLoaded(id, builder: (_, q) => page([Text('${q.title} ${q.questions.length}')])));
@@ -229,6 +266,6 @@ void main() {
     await show('monthly:2026-12-x');
     expect(find.text(S.errNotOnPhone), findsOneWidget);
     await app.show(QuizLoaded('monthly:2026-12', builder: (_, q) => page([Text(q.title)])));
-    expect(find.text('মাসিক রিভিশন · ডিসেম্বর ২০২৬'), findsOneWidget);
+    await app.until(find.text('মাসিক রিভিশন · ডিসেম্বর ২০২৬'));
   });
 }

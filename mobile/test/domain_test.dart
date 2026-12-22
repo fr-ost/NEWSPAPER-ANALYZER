@@ -114,6 +114,13 @@ void main() {
       expect(dayNote(now: dhaka(22, 9, 0), latest: null, report: current)!.text, S.todayLate);
     });
 
+    test('a phone without room, also while it tries again', () {
+      DayNote? says(int h, {DateTime? latest, bool running = false}) => dayNote(now: dhaka(22, h, 0), latest: latest, report: null, full: true, running: running);
+      expect(says(9), const DayNote(S.errSpace, retry: true));
+      expect(says(9, latest: day21, running: true), DayNote('${S.errSpace} $old', retry: true));
+      expect(says(9, latest: day22), isNull, reason: 'nothing is missing');
+    });
+
     test('what only the reader can mend comes first', () {
       expect(says(9, 0, latest: day22, report: const SyncReport(answered: true, needsUpdate: true)), S.errSchema);
       expect(says(9, 0, report: const SyncReport(clockWrong: true)), S.errClock);

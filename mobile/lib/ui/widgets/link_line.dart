@@ -38,8 +38,14 @@ class LinkLine extends StatelessWidget {
   }
 }
 
-/// [text] in which a long address, or the name of a package, goes on in the
-/// next line after one of its signs. Without this it breaks at any letter.
-String breakable(String text) => text.replaceAllMapped(_long, (word) => word[0]!.replaceAllMapped(_sign, (sign) => '${sign[0]}\u200B'));
-final _long = RegExp('[A-Za-z0-9.@/_-]{16,}');
+/// [text], in which an address or a package's name that is too long for any
+/// line goes on in the next one after one of its signs, not at any letter.
+String breakable(BuildContext context, String text) {
+  // As wide as a letter is in the widest running text.
+  final letter = MediaQuery.textScalerOf(context).scale(9.4);
+  final line = MediaQuery.sizeOf(context).width - 2 * gutter - 30;
+  return text.replaceAllMapped(_address, (word) => word[0]!.length * letter < line ? word[0]! : word[0]!.replaceAllMapped(_sign, (sign) => '${sign[0]}\u200B'));
+}
+
+final _address = RegExp('[A-Za-z0-9.@/_-]+');
 final _sign = RegExp('[.@/_-]');

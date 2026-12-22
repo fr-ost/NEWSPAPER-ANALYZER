@@ -30,9 +30,7 @@ extension Practice on TestApp {
 
   /// Waits for what is put together beside the app, such as a month.
   Future<void> until(Finder what) async {
-    for (var i = 0; i < 40 && what.evaluate().isEmpty; i++) {
-      await settle();
-    }
+    await waitFor(() => what.evaluate().isNotEmpty);
     expect(what, findsWidgets);
   }
 

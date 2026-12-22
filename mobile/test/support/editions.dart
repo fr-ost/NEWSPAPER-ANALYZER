@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:bcs_daily_news/data/models.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -40,6 +41,21 @@ extension FeedOf on TestApp {
   Future<void> press(Finder what) async {
     await tester.tap(what);
     await settle();
+  }
+
+  /// The names of all buttons, in the order TalkBack goes through them. What
+  /// calls itself a button must be one without the screen too. Needs
+  /// [WidgetTester.ensureSemantics].
+  List<String> buttons() {
+    final all = [
+      for (final node in tester.semantics.simulatedAccessibilityTraversal())
+        if (node.getSemanticsData() case final data when data.flagsCollection.isButton) data,
+    ];
+    final names = [for (final data in all) '${data.label}${data.tooltip}'.split('\n').first];
+    for (final (i, data) in all.indexed) {
+      expect(data.hasAction(SemanticsAction.tap), isTrue, reason: names[i]);
+    }
+    return names;
   }
 
   /// Leaves the app and comes back to it, as the phone tells it.

@@ -86,6 +86,7 @@ void main() {
   Finder choice(String name) => find.descendant(of: find.byType(SingleChildScrollView), matching: find.text(name));
   ScrollPosition scroll(WidgetTester tester) => tester.state<ScrollableState>(find.byType(Scrollable).first).position;
   String words(WidgetTester tester) => tester.widget<TextField>(field).controller!.text;
+  String plain(String text) => text.replaceAll('\u00A0', ' ');
 
   /// The heading over the stories, or over the first month.
   String heading(WidgetTester tester) => tester.widgetList<PartHead>(find.byType(PartHead)).first.title;
@@ -148,18 +149,17 @@ void main() {
       final app = await inUse(tester);
       final semantics = tester.ensureSemantics();
       await app.show(page);
-      String row(String key) {
-        final e = app.library.info(key)!;
-        final node = tester.getSemantics(find.text(e.headlines.first).first);
+      String row(String day) {
+        final node = tester.getSemantics(find.text(day));
         expect(node, isSemantics(isButton: true, hasTapAction: true));
-        return node.label;
+        return plain(node.label);
       }
 
-      expect(row('2026-12-21').split('\n'), ['সোমবার, ২১ ডিসেম্বর', app.library.info('2026-12-21')!.headlines.first, S.counts(2, 2), S.pracDone(2, 2)]);
+      expect(row('২১').split('\n'), ['সোমবার, ২১ ডিসেম্বর', app.library.info('2026-12-21')!.headlines.first, S.counts(2, 2), S.pracDone(2, 2)]);
       expect(find.text('২/২'), findsOneWidget);
       expect(find.text('০/২'), findsOneWidget);
-      // The day before an extra edition's day has a quiz that isn't done.
-      expect(row('2026-12-22'), endsWith(S.counts(4, 2)));
+      // Today's quiz isn't done yet: no score.
+      expect(row('২২'), endsWith(S.counts(4, 2)));
 
       // The extra edition stands under its day's, without a day of its own.
       expect(find.text(S.todayExtra), findsOneWidget);
@@ -178,9 +178,10 @@ void main() {
       app.go.home();
       await app.settle();
 
-      // Friday has the week's revision too.
+      // Friday has the week's revision too. No line ends between ১টি and প্রশ্ন.
       await drag(app, 300);
-      expect(find.textContaining(S.todayWeekly), findsOneWidget);
+      expect(row('১৮'), endsWith('${S.counts(4, 1)} · ${S.todayWeekly}\n${S.pracDone(1, 1)}'));
+      expect(find.textContaining('১টি\u00A0প্রশ্ন\u00A0· '), findsOneWidget);
       semantics.dispose();
     });
 
@@ -189,7 +190,7 @@ void main() {
       await app.show(page);
       expect(find.byIcon(Icons.cloud_download_outlined), findsNothing);
       expect(find.text(S.archOnPhone(24)), findsOneWidget);
-      expect(find.text(S.archEditions(23)), findsOneWidget);
+      expect(find.text(S.editions(23)), findsOneWidget);
       // The oldest on the phone is that of the 30th, and below it they are not.
       final first = find.text('২৯');
       await tester.scrollUntilVisible(first, 400, scrollable: find.byType(Scrollable).first);
@@ -199,6 +200,26 @@ void main() {
       await tester.tap(first);
       await app.settle();
       expect(tester.widget<EditionPage>(find.byType(EditionPage)).edition, '2026-11-29');
+    });
+
+    testWidgets('one the list names without a headline has its day for one', (tester) async {
+      final app = await TestApp.open(tester);
+      await tester.runAsync(() async {
+        final index = {
+          'schema': 1,
+          'updated_at': '2026-12-22T02:00:40Z',
+          'latest': '2026-12-22',
+          'editions': [
+            {'key': '2026-12-23', 'date': '2026-12-23', 'stories': 3, 'mcqs': 0, 'weekly': false, 'headlines': <Object>[]},
+          ],
+        };
+        await app.boot.store.putIndex(FeedIndex.fromJson(index), meta: {});
+        await app.library.refresh();
+      });
+      await app.show(page);
+      await tester.tap(find.text('২৩ ডিসেম্বরের সংখ্যা'));
+      await app.settle();
+      expect(tester.widget<EditionPage>(find.byType(EditionPage)).edition, '2026-12-23');
     });
 
     testWidgets('without any there is a way to get them', (tester) async {
@@ -462,7 +483,7 @@ void main() {
       expect(tester.widget<SearchHit>(hits.first).hit.edition, '2026-12-19');
       await tester.tap(find.byTooltip(S.archClear));
       await app.settle();
-      expect(find.text(S.archEditions(14)), findsOneWidget);
+      expect(find.text(S.editions(14)), findsOneWidget);
     });
   });
 
@@ -576,7 +597,7 @@ void main() {
     await back();
     expect((tab(), words(tester)), (ShellTab.archive, ''));
     expect(hits, findsNothing);
-    expect(find.text(S.archEditions(23)), findsOneWidget);
+    expect(find.text(S.editions(23)), findsOneWidget);
     expect(choice(S.archAll).hitTestable(), findsOneWidget);
     // Signs alone find nothing, but they are in the field.
     await type(app, '?');

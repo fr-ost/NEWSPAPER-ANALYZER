@@ -73,6 +73,8 @@ void main() {
     testWidgets('it fits every shape', (tester) async {
       final app = await open(tester);
       await app.everyShape(const AboutPage(), 'about');
+      await app.show(const AboutPage(), size: const Size(360, 1880));
+      await app.shot('about_whole');
       for (final scale in [1.0, 2.0]) {
         await app.show(const AboutPage(), size: whole, textScale: scale);
         expect(tester.takeException(), isNull);
@@ -175,7 +177,8 @@ void main() {
           expect(tester.takeException(), isNull);
           expectLargeEnough(tester);
         }
-        await app.show(legal);
+        await app.show(legal, size: const Size(360, 1400));
+        await app.shot('${name}_whole');
         await app.tap(find.text('English'));
         await app.shot('${name}_english');
       }
@@ -238,6 +241,28 @@ void main() {
       outside.doubleTap = Duration.zero;
       await app.tap(find.text(S.setBot));
       expect(opened, hasLength(3));
+    });
+
+    testWidgets('an address goes on in the next line only when it fits in none, and then after a sign', (tester) async {
+      final app = await open(tester);
+      for (final (size, scale, whole) in const [(Size(360, 14000), 1.0, true), (Size(360, 14000), 1.15, true), (Size(320, 14000), 1.15, true), (Size(320, 28000), 1.6, false)]) {
+        await app.show(const PrivacyPage(), size: size, textScale: scale);
+        final line = tester.renderObject<RenderParagraph>(find.descendant(of: find.textContaining('গোপনীয়তা নিয়ে যোগাযোগ:'), matching: find.byType(RichText)));
+        final words = line.text.toPlainText();
+        // The letters of the address, and how far down each one stands.
+        final letters = [
+          for (var i = words.indexOf('shahriar'); i < words.length; i++)
+            for (final box in line.getBoxesForSelection(TextSelection(baseOffset: i, extentOffset: i + 1)))
+              if (words[i] != '\u200B') (words[i], box.top),
+        ];
+        expect(letters.map((l) => l.$1).join(), 'shahriar.bmb@gmail.com');
+        final ends = [
+          for (var i = 1; i < letters.length; i++)
+            if (letters[i].$2 > letters[i - 1].$2) letters[i - 1].$1,
+        ];
+        expect(ends, whole ? isEmpty : everyElement(isIn(const ['.', '@'])), reason: '$size, $scale');
+        expect(ends.isEmpty, whole);
+      }
     });
 
     testWidgets('a mail on a phone without a mail app: the address is copied', (tester) async {
@@ -358,6 +383,10 @@ void main() {
         'Another licence',
       ]);
       expect(tester.widget<Text>(find.text('THE LICENCE')).textAlign, TextAlign.center);
+      final semantics = tester.ensureSemantics();
+      await tester.pump();
+      expect(tester.getSemantics(find.text('THE LICENCE')).getSemanticsData().locale, const Locale('en'));
+      semantics.dispose();
 
       // The page of one package can be opened again without the list.
       forgetLicences();
@@ -407,10 +436,10 @@ void main() {
         expect(tester.takeException(), isNull);
         expectLargeEnough(tester);
       }
-      await app.show(const DeveloperPage(), size: const Size(360, 1980));
-      await app.shot('developer_whole');
-      await app.show(const DeveloperPage(), size: const Size(360, 1980), dark: true);
-      await app.shot('developer_whole_dark');
+      for (final dark in [false, true]) {
+        await app.show(const DeveloperPage(), size: const Size(360, 2020), dark: dark);
+        await app.shot('developer_whole${dark ? '_dark' : ''}');
+      }
     });
 
     testWidgets('it tells the facts, and no others', (tester) async {
@@ -422,7 +451,7 @@ void main() {
         'সহপ্রতিষ্ঠাতা ও সিওও, Unique Labs',
         'রাজশাহী, বাংলাদেশ',
         'Shahriar Ahmed ২০১৯ সালে সহপ্রতিষ্ঠাতা হিসেবে Unique Labs গড়ে তোলেন; তিনি প্রতিষ্ঠানটির সিওও এবং এর নয়টি ক্রোম এক্সটেনশনের সব কটির ডেভেলপার। এই অ্যাপ ও টেলিগ্রাম বট @BCSNWZ_bot তাঁর তৈরি।',
-        'তিনি রাজশাহী বিশ্ববিদ্যালয়ে বায়োকেমিস্ট্রি ও মলিকুলার বায়োলজির গবেষক। বিএসসি (সম্মান) করেছেন ২০২১ থেকে ২০২৬ সালে; এখন ক্যানসার বায়োলজিতে মাস্টার্স করছেন।',
+        'তিনি রাজশাহী বিশ্ববিদ্যালয়ে বায়োকেমিস্ট্রি ও মলিকুলার বায়োলজির গবেষক। বিএসসি (সম্মান) করেছেন ২০২১–২০২৬ সালে; এখন ক্যানসার বায়োলজিতে মাস্টার্স করছেন।',
         ...['৯', 'ক্রোম এক্সটেনশন', 'Unique Labs-এর সব কটি'],
         ...['UnfollowX Pro', 'GrowX', 'Unique PDF', 'FrameShot', 'Twofold', 'Rowlio', 'ScoreX', 'XAICG', 'UniqueFarm', 'uniquelabs.org'],
         ...['গবেষণাপত্র', 'সহলেখক'],

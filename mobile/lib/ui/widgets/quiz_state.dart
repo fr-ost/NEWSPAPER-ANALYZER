@@ -17,8 +17,9 @@ String quizState(Library library, String id, int questions) {
 }
 
 /// What the button to a quiz says: [start] until it is begun.
-String quizButton(Library library, Quiz quiz, {required String start}) => library.isDone(quiz)
-    ? S.resReview
-    : library.isOpen(quiz)
-    ? S.quizResume
-    : start;
+String quizButton(Library library, Quiz quiz, {required String start}) {
+  final result = library.result(quiz.id), answers = library.answers(quiz.id);
+  if (result == null) return answers.isEmpty ? start : S.quizResume;
+  // Another try that was left half-way opens where it stopped.
+  return answers.length < result.total && quiz.questions.any((q) => !answers.containsKey(q.id)) ? S.quizResume : S.resReview;
+}

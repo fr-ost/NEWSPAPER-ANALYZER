@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:bcs_daily_news/app.dart';
 import 'package:bcs_daily_news/core/bn.dart';
 import 'package:bcs_daily_news/core/strings.dart';
 import 'package:bcs_daily_news/domain/quiz.dart';
@@ -12,9 +13,11 @@ import 'package:bcs_daily_news/ui/pages/weekly_page.dart';
 import 'package:bcs_daily_news/ui/theme.dart';
 import 'package:bcs_daily_news/ui/widgets/paper.dart';
 import 'package:bcs_daily_news/ui/widgets/streak.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'support/app.dart';
 import 'support/data.dart';
@@ -43,6 +46,21 @@ Future<void> pull(TestApp app) async {
   await app.settle();
 }
 
+/// A phone that blocks the notices and waits for the reader's answer.
+class _SlowNotices extends FakeNotices {
+  _SlowNotices(super.settings);
+
+  final answered = Completer<void>();
+
+  @override
+  bool get isAllowed => false;
+  @override
+  Future<void> allow() async {
+    await super.allow();
+    await answered.future;
+  }
+}
+
 void main() {
   testWidgets('the front page in every shape, at its top and at its end', (tester) async {
     final app = await TestApp.open(tester);
@@ -50,16 +68,20 @@ void main() {
     await app.everyShape(null, 'today_end', then: () => toEnd(app));
   });
 
-  testWidgets('the first screen shows the date and three headlines, two under two bands', (tester) async {
+  testWidgets('the first screen shows the date and three headlines, also under two bands', (tester) async {
     final app = await TestApp.open(tester);
     Iterable<Rect> headlines() => [
       for (final s in app.library.latest!.stories)
         if (find.text(s.headline).evaluate().isNotEmpty) tester.getRect(find.text(s.headline)),
     ];
     await app.show(null);
+    // The lead shows how it begins, in three lines.
+    final excerpt = tester.renderObject<RenderParagraph>(find.textContaining(app.library.latest!.stories.first.whatHappened.substring(0, 20)));
+    expect(excerpt.didExceedMaxLines, isTrue);
+    expect(excerpt.size.height, closeTo(3 * 26, 3));
     final bar = tester.getRect(find.byIcon(Icons.newspaper)).top - 12;
     expect(tester.getRect(find.text('২২').first).bottom, lessThan(bar));
-    expect(headlines().where((r) => r.bottom < bar), hasLength(3));
+    expect(headlines().where((r) => r.bottom < bar).length, greaterThanOrEqualTo(3));
     app.notices.isAllowed = false;
     app.serve(
       app: {
@@ -85,6 +107,37 @@ void main() {
     expect(e.minutes(written: true), isNot(e.minutes(written: false)));
     expect(find.bySemanticsLabel(line(e.minutes(written: true))), findsOneWidget);
     expect(find.text(S.todayMinutes(e.minutes(written: true))), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('whatever says it is a button can be pressed without the screen', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final app = await TestApp.open(tester, without: 4, now: DateTime.utc(2026, 12, 18, 3));
+    app.notices.isAllowed = false;
+    app.serve(
+      without: 4,
+      app: {
+        'notice': {'id': 'a', 'title': 'কাল একটু দেরি হবে', 'url': 'https://shahriarahmed.net/news'},
+      },
+    );
+    await app.sync();
+    // All of the page at once.
+    await app.show(null, size: const Size(360, 1700));
+    expect(app.buttons(), [
+      // The cross stands beside the title, the button below.
+      S.btnClose,
+      S.btnMore,
+      S.btnTurnOn,
+      S.btnClose,
+      for (var i = 1; i <= 4; i++) S.a11yUnread(i),
+      'প্রশ্ন ১: ${S.quizOpen}',
+      S.endStart,
+      S.todayWeekly,
+      '${S.streakTitle}, ${S.streakZero}',
+      S.todayPdf,
+      S.btnShare,
+      for (final tab in ['আজ', 'অনুশীলনী', 'আর্কাইভ', 'আমার']) '$tab, ট্যাব',
+    ]);
     semantics.dispose();
   });
 
@@ -159,6 +212,15 @@ void main() {
     await app.settle();
     expect(find.text(S.pracDone(1, 2)), findsOneWidget);
     expect(find.text('+১'), findsNothing);
+    // Left half-way, it opens where it stopped, and the button says so.
+    await tester.runAsync(() => app.library.answer(quiz, quiz.questions[0], blank));
+    await app.settle();
+    expect(find.text(S.pracDone(1, 2)), findsOneWidget);
+    expect(find.text(S.resReview), findsNothing);
+    await opens(find.text(S.quizResume), null);
+    await tester.runAsync(() => app.library.answer(quiz, quiz.questions[1], blank));
+    await app.settle();
+    expect(find.text(S.resReview), findsOneWidget);
   });
 
   testWidgets('a quiz of a past day has its own title, also after midnight', (tester) async {
@@ -193,6 +255,8 @@ void main() {
     await app.show(null);
     await toEnd(app);
     expect(find.text(S.quizNone), findsOneWidget);
+    expect(find.text(S.streakZeroRead), findsOneWidget, reason: 'the days in a row say the same');
+    expect(find.text(S.streakZero), findsNothing);
     expect(find.byType(MainButton), findsNothing);
     await app.shot('today_no_questions');
     await tester.runAsync(() => app.library.markRead(e, e.stories.single));
@@ -335,7 +399,23 @@ void main() {
       await app.sync();
       await app.show(null);
       expect(find.text('ইন্টারনেট নেই · সর্বশেষ হালনাগাদ ১\u00A0ঘণ্টা আগে'), findsOneWidget);
-      await app.press(find.text(S.btnRetry));
+      var rounds = 0, running = false;
+      app.boot.sync.addListener(() {
+        if (app.boot.sync.running && !running) rounds++;
+        running = app.boot.sync.running;
+      });
+      final button = tester.getRect(find.text(S.btnRetry));
+      // It tries once for a double tap, and shows that it does.
+      await tester.tap(find.text(S.btnRetry));
+      await tester.pump();
+      await tester.tap(find.text(S.btnRetry));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.byType(RefreshProgressIndicator), findsOneWidget);
+      expect(tester.getRect(find.text(S.btnRetry)), button, reason: 'a second tap must not fall on a story');
+      await app.settle();
+      await app.settle();
+      expect(rounds, 1);
+      expect(find.byType(RefreshProgressIndicator), findsNothing);
       expect(find.text(S.errNetwork), findsOneWidget);
       app.host.down = false;
       app.serve();
@@ -343,6 +423,21 @@ void main() {
       expect(find.text(app.library.latest!.stories.first.headline), findsOneWidget);
       expect(app.library.latest!.key, '2026-12-22');
       expect(find.byType(StatusBand), findsNothing);
+    });
+
+    testWidgets('a phone without room, where nothing can be kept', (tester) async {
+      final app = await TestApp.open(tester, without: 1);
+      app.serve();
+      await app.show(null);
+      expect(find.text(S.todaySyncing), findsOneWidget);
+      // Every write fails from here on.
+      await tester.runAsync(app.boot.store.close);
+      await tester.runAsync(() => app.boot.sync.run().then<void>((_) {}, onError: (_) {}));
+      await app.settle();
+      expect(app.boot.sync.running, isFalse);
+      expect(find.text(S.todaySyncing), findsNothing, reason: 'nobody is looking any more');
+      expect(band(S.errSpace), findsOneWidget);
+      expect(find.text(S.btnRetry), findsOneWidget);
     });
 
     testWidgets('a feed in trouble, and one that needs a newer app', (tester) async {
@@ -425,6 +520,16 @@ void main() {
       await app.shot('today_owner');
       await app.press(find.text(S.btnMore));
       expect(app.links.single, Uri.parse('https://shahriarahmed.net/news'));
+      // A page of the owner's opens over the app, their channel in Telegram.
+      app.serve(app: info('a', url: 'https://t.me/BCSDailyNews/5'));
+      await app.sync();
+      final ways = <LaunchMode>[];
+      outside.launcher = (_, mode) async {
+        ways.add(mode);
+        return true;
+      };
+      await app.press(find.text(S.btnMore));
+      expect(ways, [LaunchMode.externalApplication]);
       await app.press(find.byTooltip(S.btnClose));
       expect(find.text('কাল একটু দেরি হবে'), findsNothing);
       await app.show(null);
@@ -433,6 +538,14 @@ void main() {
       await app.sync();
       expect(find.text('কাল একটু দেরি হবে'), findsOneWidget, reason: 'another one');
       expect(find.text(S.btnMore), findsNothing);
+      // The longest there can be.
+      app.serve(
+        app: {
+          'notice': {'id': 'c', 'title': 'বাংলাদেশ ' * 12, 'body': 'প্রতিযোগিতামূলক পরীক্ষার ' * 20, 'url': 'https://shahriarahmed.net/news'},
+        },
+      );
+      await app.sync();
+      await app.everyShape(null, 'today_owner_long');
     });
 
     testWidgets('notifications that the phone blocks', (tester) async {
@@ -460,6 +573,44 @@ void main() {
       expect(find.text(S.todayNoticesOff), findsNothing);
       await app.show(null);
       expect(find.text(S.todayNoticesOff), findsNothing, reason: 'closed for good');
+    });
+
+    testWidgets('a double tap doesn\'t lay the phone\'s settings over its question', (tester) async {
+      final app = await TestApp.open(tester), notices = _SlowNotices(app.settings);
+      await app.show(null);
+      await tester.pumpWidget(App(boot: app.boot, notices: notices));
+      await app.settle();
+      await app.press(find.text(S.btnTurnOn));
+      await app.press(find.text(S.btnTurnOn));
+      expect(notices.asked, ['allow']);
+      // The answer is no; it can be asked for again.
+      notices.answered.complete();
+      await app.settle();
+      await app.press(find.text(S.btnTurnOn));
+      expect(notices.asked, ['allow', 'allow']);
+    });
+
+    testWidgets('a double tap on a cross closes one line, not the next one too', (tester) async {
+      final app = await TestApp.open(tester);
+      app.notices.isAllowed = false;
+      app.serve(
+        app: {
+          'notice': {'id': 'a', 'title': 'কাল একটু দেরি হবে'},
+        },
+      );
+      await app.sync();
+      await app.show(null);
+      final cross = tester.getCenter(find.byTooltip(S.btnClose).first);
+      await tester.tapAt(cross);
+      await tester.pump();
+      expect(tester.getRect(find.byTooltip(S.btnClose)).contains(cross), isTrue, reason: 'the next one is under the finger');
+      await tester.tapAt(cross);
+      await app.settle();
+      expect(find.text('কাল একটু দেরি হবে'), findsNothing);
+      expect(find.text(S.todayNoticesOff), findsOneWidget);
+      await tester.tapAt(cross);
+      await app.settle();
+      expect(find.text(S.todayNoticesOff), findsNothing);
     });
 
     testWidgets('a short edition gives one reason', (tester) async {
@@ -529,7 +680,7 @@ void main() {
       app.host.down = false;
       app.host.status = 500;
       await pull(app);
-      // Once in its band and once as the answer.
+      // The band's text goes on, so this is the answer.
       expect(find.text(S.errServer), findsOneWidget);
       app.host.status = null;
       app.now = at(12);
@@ -568,6 +719,12 @@ void main() {
     await app.everyShape(null, 'today_empty');
     await app.show(null);
     expect(find.text(S.todayEmpty), findsOneWidget);
+    // A page this short can be pulled too.
+    await pull(app);
+    expect(find.text(S.errNetwork), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
+    await app.settle();
+    expect(find.text(S.errNetwork), findsNothing);
     await app.tap(find.text(S.btnRetry));
     expect(find.text(S.errNetwork), findsOneWidget);
     app.host.down = false;

@@ -31,7 +31,8 @@ Future<void> shareResult(BuildContext context, Quiz quiz) async {
   try {
     final png = await _draw(context, ResultCard(quiz: quiz, score: score, right: right));
     await sharePicture(png, name: 'bcs-${quiz.id.replaceFirst(':', '-')}.png', text: resultText(quiz, score, info));
-  } on Exception {
+  } on Object catch (e, stack) {
+    FlutterError.reportError(FlutterErrorDetails(exception: e, stack: stack, context: ErrorDescription('while a result was shared')));
     if (context.mounted) say(context, S.errShare);
   }
 }
@@ -162,8 +163,8 @@ class ResultCard extends StatelessWidget {
   DateTime get _day => quiz.kind == QuizKind.monthly ? monthDate(quiz.key) : parseDay(quiz.key.substring(0, 10))!;
 }
 
-/// The sheet without its letters: up to ten questions to a row, or twenty
-/// small ones when it is a month's.
+/// The sheet without its letters, in rows of the same length: up to ten
+/// questions to a row, or twenty small ones when there are many.
 class _Bubbles extends StatelessWidget {
   const _Bubbles(this.right);
 
@@ -173,8 +174,10 @@ class _Bubbles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final many = right.length > 40, row = many ? 20 : math.min(right.length, 10);
-    final size = many ? 12.0 : math.min(48.0, _width / row - 6), gap = many ? (_width - row * size) / (row - 1) : math.min(14.0, (_width - row * size) / math.max(1, row - 1));
+    final many = right.length > 40, rows = (right.length / (many ? 20 : 10)).ceil(), row = (right.length / rows).ceil();
+    // More rows mustn't push the figures out.
+    final size = many ? 12.0 : [48.0, _width / row - 6, 120 / rows - 10].reduce(math.min);
+    final gap = row < 5 ? 20.0 : (_width - row * size) / (row - 1);
     return Wrap(
       spacing: gap,
       runSpacing: many ? gap : 10,

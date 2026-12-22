@@ -27,8 +27,11 @@ extension on TestApp {
   Future<Quiz> quiz(String id) async => (await tester.runAsync(() => library.quiz(id)))!;
 
   /// Opens a quiz from a page, as a reader does.
-  Future<void> open(String id, {String? question}) async {
-    await show(const Scaffold(body: Center(child: Text('under'))));
+  Future<void> open(String id, {String? question, Size size = const Size(360, 800)}) async {
+    await show(
+      const Scaffold(body: Center(child: Text('under'))),
+      size: size,
+    );
     go.quiz(id, question: question);
     await settle();
     await settle();
@@ -42,21 +45,16 @@ extension on TestApp {
     });
   }
 
-  /// The newest edition comes again with another second question.
-  Future<void> replaceSecond() async {
-    final e = seedEditions.first, asked = (e['mcqs']! as List).cast<Map<String, Object?>>();
-    final changed = {
-      ...e,
-      'mcqs': [
-        asked.first,
-        {...asked.last, 'question': 'একটি সংশোধিত প্রশ্ন?'},
-      ],
-    };
+  /// The newest edition comes again with other questions.
+  Future<void> rewrite(List<Map<String, Object?>> Function(List<Map<String, Object?>> asked) questions) async {
+    final e = seedEditions.first, changed = {...e, 'mcqs': questions((e['mcqs']! as List).cast())};
     await tester.runAsync(() async {
       await boot.store.putEditions([(Edition.fromJson(changed), jsonEncode(changed))]);
       await library.refresh();
     });
   }
+
+  Future<void> replaceSecond() => rewrite((q) => [q.first, q.last.asking('একটি সংশোধিত প্রশ্ন?')]);
 
   Future<void> back() async {
     await tester.binding.handlePopRoute();
@@ -68,6 +66,10 @@ extension on TestApp {
     await tester.tapAt(tester.getCenter(what));
     await tester.pump(const Duration(milliseconds: 20));
   }
+}
+
+extension on Map<String, Object?> {
+  Map<String, Object?> asking(String question) => {...this, 'question': question};
 }
 
 /// An option that is wrong.
@@ -90,6 +92,30 @@ List<Object?> ticks(WidgetTester tester) {
   addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
   return felt;
 }
+
+/// The phone's folder for what is about to be sent, for one test; with [full]
+/// nothing can be written.
+void folder(WidgetTester tester, {bool Function()? full}) {
+  const channel = MethodChannel('plugins.flutter.io/path_provider');
+  final dir = Directory.systemTemp.createTempSync('share'), messenger = tester.binding.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(channel, (_) async => full?.call() ?? false ? throw PlatformException(code: 'full') : dir.path);
+  addTearDown(() {
+    messenger.setMockMethodCallHandler(channel, null);
+    dir.deleteSync(recursive: true);
+  });
+}
+
+/// The picture that was sent last, and its pixels.
+Future<(Uint8List, ui.Image, ByteData)> sent(TestApp app, String name) async => (await app.tester.runAsync(() async {
+  final file = File(app.shares.last.files!.single.path), png = await file.readAsBytes();
+  if (shotsDir != null) await file.copy('$shotsDir/$name.png');
+  final image = (await (await ui.instantiateImageCodec(png)).getNextFrame()).image;
+  return (png, image, (await image.toByteData())!);
+}))!;
+
+/// What the picture is painted from, beside the screen.
+final card = find.byType(ResultCard);
+List<Bubble> onCard(WidgetTester tester) => [...tester.widgetList<Bubble>(find.descendant(of: card, matching: find.byType(Bubble)))];
 
 void main() {
   testWidgets('every state in every shape', (tester) async {
@@ -221,20 +247,19 @@ void main() {
     testWidgets('brings the right row into view, also at double size', (tester) async {
       final app = await TestApp.open(tester);
       final quiz = await app.quiz('daily:2026-12-16');
-      for (final (id, scale, still) in [(quiz.questions[1].id, 2.0, false), (quiz.questions[2].id, 2.0, true)]) {
-        final q = quiz.questions.firstWhere((q) => q.id == id);
+      for (final (at, still) in [(1, false), (2, true)]) {
+        final q = quiz.questions[at];
         await app.show(
-          QuizPage(quiz: quiz.id, question: id),
+          QuizPage(quiz: quiz.id, question: q.id),
           size: const Size(320, 640),
-          textScale: scale,
+          textScale: 2,
           bold: true,
           still: still,
         );
         await app.settle();
         await app.tap(find.text(q.options[0]));
-        final right = tester.getRect(find.text(q.options[q.answer]));
-        expect(right.top, greaterThan(80), reason: q.question);
-        expect(right.bottom, lessThan(tester.getRect(find.text(S.quizNext)).top), reason: q.question);
+        final row = find.ancestor(of: find.text(q.options[q.answer]), matching: find.byType(InkWell)), page = find.byType(SingleChildScrollView);
+        expect(tester.getCenter(row).dy, closeTo(tester.getCenter(page).dy, 1), reason: q.question);
         await app.shot('quiz_scrolled${still ? '_still' : ''}');
         // The next one starts at its top.
         await app.tap(find.text(S.quizNext));
@@ -249,7 +274,7 @@ void main() {
       final q = app.today.questions[0];
       await app.show(const Scaffold());
       app.go.quiz(daily);
-      while (find.text(q.question).evaluate().isEmpty) {
+      for (var i = 0; i < 100 && find.text(q.question).evaluate().isEmpty; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
         await tester.pump(const Duration(milliseconds: 20));
       }
@@ -371,18 +396,24 @@ void main() {
     });
 
     testWidgets('the phone may end the app meanwhile', (tester) async {
-      final app = await TestApp.open(tester);
+      final app = await TestApp.open(tester, settings: {'quizKnown': true});
       final quiz = await app.quiz('daily:2026-12-16'), q = quiz.questions;
-      await app.open(quiz.id, question: q[2].id);
+      await app.open(quiz.id, question: q[2].id, size: const Size(320, 568));
       await tester.restartAndRestore();
       await app.settle();
       expect(find.text('৩/৩'), findsOneWidget);
       await app.tap(find.text(q[2].options[0]));
+      final page = find.byType(Scrollable).first;
+      await tester.drag(page, const Offset(0, -300));
+      await app.settle();
+      final place = tester.state<ScrollableState>(page).position.pixels;
+      expect(place, greaterThan(100));
       await tester.restartAndRestore();
       await app.settle();
       await app.settle();
       expect(find.text('৩/৩'), findsOneWidget);
       expect(find.text(S.quizExplanation), findsOneWidget);
+      expect(tester.state<ScrollableState>(page).position.pixels, place);
       await app.tap(find.text(S.quizNext));
       await app.tap(find.text(S.quizBlank));
       await app.tap(find.text(S.quizNext));
@@ -453,6 +484,31 @@ void main() {
         ..publish(seedTexts, '2026-12-22T02:00:40Z');
       await app.tap(find.text(S.btnRetry));
       expect(find.text('১/২'), findsOneWidget);
+    });
+
+    testWidgets('an edition without questions says so', (tester) async {
+      final app = await TestApp.open(tester);
+      await app.open('daily:2026-12-12');
+      expect(find.text(S.quizNoneHere), findsOneWidget);
+      expect(find.text(S.errNotOnPhone), findsNothing);
+    });
+
+    testWidgets('a correction of the edition waits for the next visit', (tester) async {
+      final app = await TestApp.open(tester);
+      final q = app.today.questions;
+      await app.open(daily);
+      await app.tap(find.text(q[0].options[q[0].answer]));
+      await app.tap(find.text(S.quizNext));
+      await app.replaceSecond();
+      await app.settle();
+      await app.tap(find.text(q[1].options[q[1].answer]));
+      expect(find.text(S.quizOptionRight), findsOneWidget);
+      await app.tap(find.text(S.quizResult));
+      expect(find.text(S.resAll), findsOneWidget);
+      expect(find.text(S.resChanged), findsNothing);
+      await app.open(daily);
+      expect(find.text(S.resAll), findsOneWidget);
+      expect(find.text(S.resChanged), findsOneWidget);
     });
 
     testWidgets('a new edition and midnight change the name, not the quiz', (tester) async {
@@ -535,9 +591,29 @@ void main() {
       expect(find.text(S.resAll), findsOneWidget);
       expect(find.text(S.resFirstWas(2, 1)), findsOneWidget);
       expect(app.library.result(daily)!.wrong, 1);
+      await tester.pump(const Duration(seconds: 4));
+      await app.settle();
       await app.shot('result_retaken');
       // The database has the same.
       expect((await tester.runAsync(app.boot.store.answers))![daily], app.library.answers(daily));
+    });
+
+    testWidgets('another try asks what has come into the edition since', (tester) async {
+      final app = await TestApp.open(tester);
+      final q = app.today.questions;
+      await app.give(app.today, [wrong(q[0]), wrong(q[1])]);
+      await app.rewrite((q) => [...q, q.last.asking('একটি নতুন প্রশ্ন?')]);
+      await app.open(daily);
+      expect(find.text(S.resOf(2)), findsOneWidget);
+      await app.tap(find.text(S.resRetake));
+      for (final (i, label) in [S.quizNext, S.quizNext, S.quizResult].indexed) {
+        final asked = app.today.questions[i];
+        await app.tap(find.text(asked.options[asked.answer]));
+        await app.tap(find.text(label));
+      }
+      expect(numeral('৩'), findsOneWidget);
+      expect(find.text(S.resFirstWas(2, 0)), findsOneWidget);
+      expect(find.text(S.resChanged), findsNothing);
     });
 
     testWidgets('a quiz of one question can be tried again', (tester) async {
@@ -654,6 +730,11 @@ void main() {
     expect(find.textContaining('খবর থেকে'), findsOneWidget);
     await app.shot('week_open');
     await app.give(quiz, [for (final q in quiz.questions) q.answer]);
+    await app.open(weekly);
+    folder(tester);
+    await app.tap(find.byTooltip(S.resShare));
+    await app.settle();
+    await sent(app, 'shared_week');
     await app.open(weekly, question: q.id);
     await app.tap(find.text(S.quizOpenStory));
     final page = tester.widget<ReaderPage>(find.byType(ReaderPage));
@@ -727,6 +808,17 @@ void main() {
       await app.shot('month_look');
       await app.back();
       expect(tester.state<ScrollableState>(list).position.pixels, place);
+      // A hundred bubbles find room on the picture.
+      folder(tester);
+      await tester.tap(find.byTooltip(S.resShare));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(onCard(tester).where((b) => b.mark == Mark.filled), hasLength(score.right));
+      final band = tester.getRect(find.descendant(of: card, matching: find.byType(Wrap))), page = tester.getRect(card);
+      expect(band.bottom, lessThan(page.bottom - 40));
+      await app.settle();
+      await app.settle();
+      await sent(app, 'shared_month');
     });
 
     testWidgets('its result in every shape', (tester) async {
@@ -737,35 +829,10 @@ void main() {
   });
 
   group('sharing the result', () {
-    /// The phone's folder for what is about to be sent.
-    void folder(WidgetTester tester, String Function() path) {
-      const channel = MethodChannel('plugins.flutter.io/path_provider');
-      final messenger = tester.binding.defaultBinaryMessenger;
-      messenger.setMockMethodCallHandler(channel, (_) async => path());
-      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-    }
-
-    Directory newFolder() {
-      final dir = Directory.systemTemp.createTempSync('share');
-      addTearDown(() => dir.deleteSync(recursive: true));
-      return dir;
-    }
-
-    /// The picture that was sent, and its pixels.
-    Future<(Uint8List, ui.Image, ByteData)> sent(TestApp app, String name) async => (await app.tester.runAsync(() async {
-      final file = File(app.shares.last.files!.single.path), png = await file.readAsBytes();
-      if (shotsDir != null) await file.copy('$shotsDir/$name.png');
-      final image = (await (await ui.instantiateImageCodec(png)).getNextFrame()).image;
-      return (png, image, (await image.toByteData())!);
-    }))!;
-
-    final card = find.byType(ResultCard);
-    List<Mark> onCard(WidgetTester tester) => [for (final b in tester.widgetList<Bubble>(find.descendant(of: card, matching: find.byType(Bubble)))) b.mark];
-
     testWidgets('sends one picture, the same for every reader, that gives no answer away', (tester) async {
       final app = await TestApp.open(tester);
-      final quiz = app.today, dir = newFolder();
-      folder(tester, () => dir.path);
+      final quiz = app.today;
+      folder(tester);
       await app.give(quiz, [wrong(quiz.questions[0]), quiz.questions[1].answer]);
       final pictures = <Uint8List>[];
       for (final (dark, size, scale) in [(false, const Size(360, 800), 1.0), (true, const Size(320, 640), 2.0)]) {
@@ -784,11 +851,8 @@ void main() {
         expect(tester.getRect(card).right, lessThan(0), reason: 'the reader sees nothing of it');
         final words = [for (final t in tester.widgetList<Text>(find.descendant(of: card, matching: find.byType(Text)))) t.data];
         expect(words, [S.appLine, '২২ ডিসেম্বর ২০২৬', 'দৈনিক অনুশীলনী', '১', '২টির মধ্যে\n১টি সঠিক', S.shareCardFooter]);
-        final labels = [for (final b in tester.widgetList<Bubble>(find.descendant(of: card, matching: find.byType(Bubble)))) b.label];
-        expect(labels, ['১', '২']);
-        expect(onCard(tester), [Mark.empty, Mark.filled]);
-        await app.settle();
-        await app.settle();
+        expect([for (final b in onCard(tester)) (b.label, b.mark)], [('১', Mark.empty), ('২', Mark.filled)]);
+        await app.waitFor(() => app.shares.length == pictures.length + 1);
         expect(card, findsNothing);
         expect(find.text(S.errShare), findsNothing);
         final (png, image, pixels) = await sent(app, 'shared');
@@ -814,15 +878,38 @@ void main() {
       expect(share.files!.single.path, endsWith('/bcs-daily-2026-12-22.png'));
     });
 
+    testWidgets('has room for any number of questions', (tester) async {
+      for (final n in [1, 3, 5, 10, 11, 21, 31, 40, 41, 60, 120]) {
+        final right = [for (var i = 0; i < n; i++) n == 120 || i % 7 != 3];
+        final score = Score(right: right.where((r) => r).length, wrong: right.where((r) => !r).length, left: 0, total: n);
+        await shoot(
+          tester,
+          'card_$n',
+          ResultCard(
+            quiz: const Quiz(kind: QuizKind.monthly, key: '2026-12', title: '', questions: []),
+            score: score,
+            right: right,
+          ),
+          size: ResultCard.size,
+        );
+        expect(tester.takeException(), isNull, reason: '$n');
+        expect(tester.getRect(find.byType(Wrap)).bottom, lessThan(ResultCard.size.height - 40), reason: '$n');
+        expect(tester.getRect(find.byType(NumeralBox)).top, greaterThan(tester.getRect(find.text('ডিসেম্বর ২০২৬')).bottom + 5), reason: '$n');
+        // None hangs alone in a row of its own.
+        final tops = [for (var i = 0; i < n; i++) tester.getTopLeft(find.byType(Bubble).at(i)).dy];
+        expect(tops.where((y) => y == tops.last).length * 2, greaterThan(tops.where((y) => y == tops.first).length), reason: '$n');
+      }
+    });
+
     testWidgets('says so when it fails, and can be tried again', (tester) async {
       final app = await TestApp.open(tester);
-      final dir = newFolder();
       var full = true;
-      folder(tester, () => full ? throw PlatformException(code: 'full') : dir.path);
+      folder(tester, full: () => full);
       await app.give(app.today, [0, 0]);
       await app.open(daily);
       await app.tap(find.byTooltip(S.resShare));
       await app.settle();
+      expect(tester.takeException(), isA<PlatformException>());
       expect(find.text(S.errShare), findsOneWidget);
       expect(app.shares, isEmpty);
       full = false;
@@ -833,8 +920,8 @@ void main() {
 
     testWidgets('of a quiz that has changed since shows the result as it was', (tester) async {
       final app = await TestApp.open(tester);
-      final quiz = app.today, dir = newFolder();
-      folder(tester, () => dir.path);
+      final quiz = app.today;
+      folder(tester);
       await app.give(quiz, [for (final q in quiz.questions) q.answer]);
       await app.replaceSecond();
       await app.open(daily);
@@ -842,7 +929,7 @@ void main() {
       await tester.tap(find.byTooltip(S.resShare));
       await tester.pump();
       expect(find.descendant(of: card, matching: find.text('২টির মধ্যে\n২টি সঠিক')), findsOneWidget);
-      expect(onCard(tester), [Mark.filled, Mark.filled]);
+      expect([for (final b in onCard(tester)) b.mark], [Mark.filled, Mark.filled]);
       await app.settle();
       await app.settle();
       await sent(app, 'shared_changed');

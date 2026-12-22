@@ -185,7 +185,7 @@ class QuietButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => TextButton.icon(onPressed: onPressed, icon: Icon(icon, size: 20), label: Text(label));
+  Widget build(BuildContext context) => TextButton.icon(onPressed: onPressed, icon: Icon(icon, size: 20, applyTextScaling: true), label: Text(label));
 }
 
 /// The bar of a page that opens over the tabs: a way back at the left, what
@@ -401,7 +401,7 @@ class StatusBand extends StatelessWidget {
                 children: [
                   // Two lines don't touch the rules.
                   Expanded(
-                    child: Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: line),
+                    child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: line),
                   ),
                   button,
                 ],

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart' show FocusSemanticEvent;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -51,6 +52,9 @@ class _ReaderState extends State<_Reader> with RestorationMixin {
   late final _pages = PageController(initialPage: _at);
   final _heads = <String, GlobalKey>{}, _ends = <String, GlobalKey>{};
   final _selection = GlobalKey<SelectionAreaState>();
+
+  /// While a page turns by itself.
+  final _turning = ValueNotifier(false);
 
   late final AppLifecycleListener _app;
   bool _away = false, _covered = false;
@@ -121,6 +125,7 @@ class _ReaderState extends State<_Reader> with RestorationMixin {
     _clock?.cancel();
     _dwell?.cancel();
     _pages.dispose();
+    _turning.dispose();
     _story.dispose();
     super.dispose();
   }
@@ -133,7 +138,12 @@ class _ReaderState extends State<_Reader> with RestorationMixin {
   /// stand still and nothing lies over them, so that swiping past leaves no
   /// mark, nor does a phone that was put down.
   void _follow() {
-    if (!_pages.hasClients || !_pages.position.hasContentDimensions) return;
+    // A turning page may stop in the middle of a layout: nothing can be
+    // measured then.
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      return WidgetsBinding.instance.addPostFrameCallback((_) => _follow());
+    }
+    if (!mounted || !_pages.hasClients || !_pages.position.hasContentDimensions) return;
     final page = _pages.page!, still = (page - page.round()).abs() < 0.001;
     final story = _stories[page.round().clamp(0, _stories.length - 1)];
     if (still && story.id != _open) {
@@ -193,11 +203,11 @@ class _ReaderState extends State<_Reader> with RestorationMixin {
   Future<void> _turnTo(String id) async {
     final to = _place(id);
     if (to < 0) return;
-    if ((to - _at).abs() > 1 || MediaQuery.disableAnimationsOf(context)) {
-      _pages.jumpToPage(to);
-    } else {
-      await _pages.animateToPage(to, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic);
-    }
+    if ((to - _at).abs() > 1 || MediaQuery.disableAnimationsOf(context)) return _pages.jumpToPage(to);
+    // Tapped twice, the page would be stopped on its way and fall back.
+    _turning.value = true;
+    await _pages.animateToPage(to, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic);
+    if (mounted) _turning.value = false;
   }
 
   /// From the foot of a story to the head of another. TalkBack has to be taken
@@ -237,25 +247,30 @@ class _ReaderState extends State<_Reader> with RestorationMixin {
     body: SafeArea(
       top: false,
       bottom: false,
-      child: SelectionArea(
-        key: _selection,
-        child: NotificationListener<Notification>(
-          onNotification: _onScroll,
-          child: PageView.builder(
-            controller: _pages,
-            itemCount: _stories.length,
-            findChildIndexCallback: (key) {
-              final at = _stories.indexWhere((s) => PageStorageKey(s.id) == key);
-              return at < 0 ? null : at;
-            },
-            itemBuilder: (context, i) => StoryView(
-              // Keeps the place in each story while the reader is in another.
-              key: PageStorageKey(_stories[i].id),
-              edition: widget.edition,
-              story: _stories[i],
-              head: _heads.putIfAbsent(_stories[i].id, GlobalKey.new),
-              end: _ends.putIfAbsent(_stories[i].id, GlobalKey.new),
-              foot: StoryEnd(edition: widget.edition, story: _stories[i], onStory: (id) => unawaited(_leadTo(id)), onQuiz: _startQuiz),
+      child: ValueListenableBuilder(
+        valueListenable: _turning,
+        builder: (_, turning, pages) => IgnorePointer(ignoring: turning, child: pages),
+        child: SelectionArea(
+          key: _selection,
+          child: NotificationListener<Notification>(
+            onNotification: _onScroll,
+            child: PageView.builder(
+              controller: _pages,
+              itemCount: _stories.length,
+              findChildIndexCallback: (key) {
+                final at = _stories.indexWhere((s) => PageStorageKey(s.id) == key);
+                return at < 0 ? null : at;
+              },
+              itemBuilder: (context, i) => StoryView(
+                // Keeps the place in each story while the reader is in another.
+                key: PageStorageKey(_stories[i].id),
+                edition: widget.edition.key,
+                date: widget.edition.date,
+                story: _stories[i],
+                head: _heads.putIfAbsent(_stories[i].id, GlobalKey.new),
+                end: _ends.putIfAbsent(_stories[i].id, GlobalKey.new),
+                foot: StoryEnd(edition: widget.edition, story: _stories[i], onStory: (id) => unawaited(_leadTo(id)), onQuiz: _startQuiz),
+              ),
             ),
           ),
         ),

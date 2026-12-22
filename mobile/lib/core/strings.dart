@@ -154,7 +154,7 @@ abstract final class S {
   static String resOf(int n) => '${_n(n)} নম্বরের মধ্যে';
   static String resCounts(int r, int w, int b) => 'সঠিক\u00A0${_n(r)} · ভুল\u00A0${_n(w)} · ফাঁকা\u00A0${_n(b)}';
   static String resMark(String mark) => 'প্রিলির নিয়মে নম্বর: $mark';
-  static const resRule = 'সঠিক উত্তরে\u00A0১, ভুল উত্তরে\u00A0−০.৫, ফাঁকা থাকলে\u00A0০';
+  static const resRule = 'সঠিক উত্তরে ১, ভুল উত্তরে −০.৫, ফাঁকা থাকলে ০';
   static const resAll = 'সব কটি উত্তর সঠিক হয়েছে।';
   static const resAllOne = 'উত্তর সঠিক হয়েছে।';
   static const resSome = 'ভুল উত্তরের ব্যাখ্যা একবার দেখে নিন।';
@@ -173,6 +173,7 @@ abstract final class S {
   static const streakFirst = 'প্রথম দিনের বৃত্ত ভরাট হয়েছে।';
   static String streakBest(int d) => 'সর্বোচ্চ টানা ${_n(d)} দিন';
   static const streakZero = 'একটি অনুশীলনী শেষ করলেই গোনা শুরু হবে।';
+  static const streakZeroRead = 'একটি খবর পড়লেই গোনা শুরু হবে।';
   static const streakPending = 'আজকের বৃত্ত এখনো ফাঁকা';
 
   /// Before eight in the morning, while the day before can still be done.
@@ -190,7 +191,6 @@ abstract final class S {
   static String pracDone(int r, int n) => '${_n(r)}/${_n(n)} সঠিক';
   static const pracDailyEmpty = 'আগের দিনের অনুশীলনী এখানে থাকবে।';
   static String pracLeft(int n) => '${_n(n)}টি বাকি আছে';
-  static String pracEditions(int n) => '${_n(n)}টি সংখ্যা';
 
   // The week's revision
   static String weeklyMeta(int i, int q, int m) => '${_n(i)}টি খবর · ${_n(q)}টি প্রশ্ন · প্রায় ${_n(m)} মিনিট';
@@ -214,7 +214,7 @@ abstract final class S {
   static const archClear = 'লেখা মুছুন';
   static const archAll = 'সব বিষয়';
   static String archOnPhone(int n) => 'ফোনে ${_n(n)}টি সংখ্যা আছে, ইন্টারনেট ছাড়াই পড়া যাবে';
-  static String archEditions(int n) => '${_n(n)}টি সংখ্যা';
+  static String editions(int n) => '${_n(n)}টি সংখ্যা';
 
   /// For an edition the feed's list names without a headline.
   static String archEdition(String dayMonthOf) => '$dayMonthOf সংখ্যা';
@@ -380,7 +380,7 @@ abstract final class S {
   static String devPhoto(String name) => '$name-এর ছবি';
   static String devWork(String name, String bot) =>
       '$name ২০১৯ সালে সহপ্রতিষ্ঠাতা হিসেবে Unique Labs গড়ে তোলেন; তিনি প্রতিষ্ঠানটির সিওও এবং এর নয়টি ক্রোম এক্সটেনশনের সব কটির ডেভেলপার। এই অ্যাপ ও টেলিগ্রাম বট $bot তাঁর তৈরি।';
-  static const devScience = 'তিনি রাজশাহী বিশ্ববিদ্যালয়ে বায়োকেমিস্ট্রি ও মলিকুলার বায়োলজির গবেষক। বিএসসি (সম্মান) করেছেন ২০২১ থেকে ২০২৬ সালে; এখন ক্যানসার বায়োলজিতে মাস্টার্স করছেন।';
+  static const devScience = 'তিনি রাজশাহী বিশ্ববিদ্যালয়ে বায়োকেমিস্ট্রি ও মলিকুলার বায়োলজির গবেষক। বিএসসি (সম্মান) করেছেন ২০২১–২০২৬ সালে; এখন ক্যানসার বায়োলজিতে মাস্টার্স করছেন।';
   static const devExtensions = 'ক্রোম এক্সটেনশন';
   static const devExtensionsOf = 'Unique Labs-এর সব কটি';
   static const devPaper = 'গবেষণাপত্র';

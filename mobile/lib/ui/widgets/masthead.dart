@@ -4,7 +4,7 @@ import '../../core/strings.dart';
 import '../theme.dart';
 import 'paper.dart';
 
-/// The paper's name over its double rule, as at the top of the front page.
+/// The paper's name over its double rule.
 class Masthead extends StatelessWidget {
   const Masthead({super.key});
 
@@ -19,7 +19,10 @@ class Masthead extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: Semantics(
             header: true,
-            child: Text(S.appLine, style: Type.nameplate.copyWith(color: context.palette.green)),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(S.appLine, style: Type.nameplate.copyWith(color: context.palette.green)),
+            ),
           ),
         ),
         const DoubleRule(),

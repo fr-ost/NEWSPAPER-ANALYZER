@@ -63,6 +63,7 @@ Future<void> showPdf(BuildContext context, Edition edition) async {
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    barrierLabel: S.btnClose,
     builder: (_) => SafeArea(
       child: SingleChildScrollView(padding: const EdgeInsets.only(bottom: 12), child: _PdfSheet(edition)),
     ),

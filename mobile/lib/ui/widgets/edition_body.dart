@@ -20,6 +20,7 @@ import 'answer_sheet.dart';
 import 'bubble.dart';
 import 'edition_actions.dart';
 import 'paper.dart';
+import 'quiz_state.dart';
 import 'story.dart';
 import 'streak.dart';
 
@@ -152,8 +153,7 @@ class _Dateline extends StatelessWidget {
                   if (!beside)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
-                      // A line ends between two counts, not inside one.
-                      child: Text(counts.map((c) => c.replaceAll(' ', '\u00A0')).join('\u00A0· '), style: Type.meta.copyWith(color: p.ink2)),
+                      child: Text(_width(context, all, Type.meta) <= box.maxWidth ? all : '${counts.take(counts.length - 1).join(' · ')}\n${counts.last}', style: Type.meta.copyWith(color: p.ink2)),
                     ),
                 ],
               );
@@ -264,14 +264,7 @@ class _QuizBlock extends StatelessWidget {
         AnswerSheet(questions: quiz.questions, answers: library.answers(quiz.id), onTap: (i) => open(quiz.questions[i].id)),
         Padding(
           padding: const EdgeInsets.fromLTRB(gutter, 16, gutter, 0),
-          child: MainButton(
-            result != null
-                ? S.resReview
-                : library.isOpen(quiz)
-                ? S.quizResume
-                : S.endStart,
-            onPressed: open,
-          ),
+          child: MainButton(quizButton(library, quiz, start: S.endStart), onPressed: open),
         ),
       ],
     );
@@ -288,10 +281,10 @@ class _NoQuiz extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final library = context.watch<Library>();
-    final counts = !library.days.contains(isoDay(library.today)) && library.nextUnread(edition) != null;
+    final fills = !library.days.contains(isoDay(library.today)) && library.nextUnread(edition) != null;
     return Padding(
       padding: const EdgeInsets.fromLTRB(gutter, 22, gutter, 0),
-      child: Text(counts ? S.quizNone : S.quizNoneHere, style: Type.ui.copyWith(color: context.palette.ink2)),
+      child: Text(fills ? S.quizNone : S.quizNoneHere, style: Type.ui.copyWith(color: context.palette.ink2)),
     );
   }
 }

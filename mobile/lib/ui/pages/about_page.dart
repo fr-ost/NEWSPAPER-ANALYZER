@@ -79,7 +79,7 @@ class AboutPage extends StatelessWidget {
           inside(text(S.aboutTakedown), top: 16, bottom: 4),
           LinkLine(
             mailTo(Developer.email),
-            child: Text(largeText(context) ? breakable(Developer.email) : Developer.email, style: Type.button.copyWith(color: p.green)),
+            child: Text(breakable(context, Developer.email), style: Type.button.copyWith(color: p.green)),
           ),
           inside(Container(height: 3, color: p.ink), top: 24),
           row(S.aboutContact, Icons.arrow_forward, go.contact),

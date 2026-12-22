@@ -71,6 +71,13 @@ class Settings extends ChangeNotifier {
   bool get welcomed => _prefs.getBool('welcomed') ?? false;
   set welcomed(bool v) => _set(() => _prefs.setBool('welcomed', v));
 
+  /// The day on which it was left, as 2026-12-22.
+  String? get welcomedOn => _prefs.getString('welcomedOn');
+  void leaveWelcome(String day) {
+    _prefs.setString('welcomedOn', day);
+    welcomed = true;
+  }
+
   /// The id of the feed's notice the reader has closed.
   String? get closedNotice => _prefs.getString('closedNotice');
   set closedNotice(String? v) => _set(() => v == null ? _prefs.remove('closedNotice') : _prefs.setString('closedNotice', v));

@@ -117,6 +117,11 @@ void main() {
     await app.tap(find.text(S.onbSkip));
     expect(app.notices.asked, isEmpty);
     expect(find.byType(Shell), findsOneWidget);
+    // The front page asks again, but not on the same day.
+    expect(find.text(S.todayNoticesOff), findsNothing);
+    app.now = app.now.add(const Duration(days: 1));
+    await app.show(null);
+    expect(find.text(S.todayNoticesOff), findsOneWidget);
   });
 
   testWidgets('a phone that needs no permission has one button', (tester) async {

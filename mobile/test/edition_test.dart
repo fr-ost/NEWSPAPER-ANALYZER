@@ -75,6 +75,22 @@ void main() {
     expect(find.byType(EditionPage), findsNothing);
   });
 
+  testWidgets('it is still there, at its place, after the phone has ended the app', (tester) async {
+    final app = await TestApp.open(tester);
+    await app.show(null);
+    app.go.edition('2026-12-18');
+    await app.settle();
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+    await app.settle();
+    double place() => tester.state<ScrollableState>(find.byType(Scrollable).first).position.pixels;
+    final before = place();
+    expect(before, greaterThan(300));
+    await tester.restartAndRestore();
+    await app.settle();
+    expect(find.byType(EditionPage), findsOneWidget);
+    expect(place(), before);
+  });
+
   testWidgets('its stories, questions and week open where they were tapped', (tester) async {
     final app = await TestApp.open(tester);
     final e = (await tester.runAsync(() => app.library.edition('2026-12-18')))!;
@@ -98,6 +114,15 @@ void main() {
     await back();
     await app.tap(find.text(S.todayWeekly));
     expect(tester.widget<WeeklyPage>(find.byType(WeeklyPage)).edition, e.key);
+    await back();
+    // A week that asks nothing promises no questions.
+    await app.put(
+      editionLike(18, {
+        'weekly': {...seedEditions[4]['weekly']! as Map, 'mcqs': <Object>[]},
+      }),
+    );
+    await toEnd(app);
+    expect(find.text(S.todayMetaNoQuiz(10, app.library.peek(e.key)!.weekly!.minutes)), findsOneWidget);
   });
 
   testWidgets('a story read a month later has a warning first', (tester) async {
@@ -166,8 +191,12 @@ void main() {
       for (final s in seedEditions[4]['stories']! as List) {...s as Map},
     ];
     stories.first['headline'] = 'সংশোধিত শিরোনাম';
+    stories.first['what_happened'] = '';
     await app.put(editionLike(18, {'stories': stories, 'mcqs': <Object>[]}));
     expect(find.text('সংশোধিত শিরোনাম'), findsOneWidget);
+    // Nothing but the padding is left between the lead and the next story.
+    final next = tester.getRect(find.text(stories[1]['headline'] as String));
+    expect(next.top - tester.getRect(find.text('সংশোধিত শিরোনাম')).bottom, lessThan(56));
     expect(find.text(seedHeadline(18)), findsNothing);
     await toEnd(app);
     expect(find.text(S.quizNone), findsOneWidget);
@@ -212,8 +241,9 @@ void main() {
         final weekday = tester.getRect(find.text(bnWeekday(date)));
         // On the common phone they stand beside each other on every day.
         if (width >= 360 && scale == 1) expect(beside, findsOneWidget, reason: '$where, ${bnDate(date)}');
+        if (scale > 1.3) expect(beside, findsNothing, reason: '$where: large text goes under it');
         if (beside.evaluate().isEmpty) {
-          final below = tester.getRect(find.textContaining(RegExp('^${S.counts(e.stories.length, 0).replaceAll(' ', '.')}.* মিনিট|^${S.counts(e.stories.length, 0).replaceAll(' ', '.')}')).first);
+          final below = tester.getRect(find.textContaining(S.todayMinutes(minutes)));
           expect(below.top, greaterThan(tester.getRect(find.text(banglaDate(date))).bottom), reason: where);
           expect(below.right, lessThanOrEqualTo(width - gutter + 0.1), reason: where);
         } else {
@@ -269,6 +299,18 @@ void main() {
       opening.complete(true);
       await app.settle();
       expect(find.text(S.pdfPages(7)), findsOneWidget);
+    });
+
+    testWidgets('and the page behind it can be used without the screen', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final app = await TestApp.open(tester);
+      FakePdf(tester);
+      await app.show(friday, size: const Size(360, 1700));
+      expect(app.buttons(), containsAll([S.a11yUnread(1), S.endStart, S.todayWeekly, S.todayPdf, S.btnShare]));
+      await app.press(find.text(S.todayPdf));
+      expect(app.buttons(), containsAllInOrder([S.pdfOpen, S.pdfSave, S.btnShare]));
+      expect(find.bySemanticsLabel(S.btnClose), findsOneWidget, reason: 'the page behind, which closes the sheet');
+      semantics.dispose();
     });
 
     testWidgets('on a phone without a PDF app it can still be kept', (tester) async {
@@ -342,9 +384,13 @@ void main() {
       pdf.answers['save'] = () => saving.future;
       await app.press(find.text(S.todayPdf));
       await app.press(find.text(S.pdfSave));
-      await leave();
+      // Kept just as the sheet is going.
+      await tester.tapAt(const Offset(180, 90));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.text(S.pdfOpen), findsOneWidget);
       saving.complete(true);
       await app.settle();
+      expect(find.text(S.pdfOpen), findsNothing);
       expect(tester.takeException(), isNull);
       expect(find.byType(EditionPage), findsOneWidget, reason: 'the page itself isn\'t left');
       expect(find.byType(EditionActions), findsOneWidget);

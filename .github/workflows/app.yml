@@ -145,8 +145,8 @@ jobs:
         if: always()
         run: |
           mkdir -p "$RUNNER_TEMP/phone"
-          adb logcat -d -b all > "$RUNNER_TEMP/phone/logcat.txt" 2>/dev/null || true
-          cp "$RUNNER_TEMP/emulator.log" "$RUNNER_TEMP/phone/" 2>/dev/null || true
+          # Without a phone, adb would wait for one.
+          timeout 60 adb logcat -d -b all > "$RUNNER_TEMP/phone/logcat.txt" 2>/dev/null || true
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -191,7 +191,9 @@ jobs:
           flutter build apk --release --target-platform android-arm,android-arm64 -P compact-libs=true
           cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/release/BCS-Daily-News-$version.apk"
           tool/check_release.sh "$RUNNER_TEMP/release/BCS-Daily-News-$version.apk" "$(cat android/certificate.sha256)"
-          flutter build appbundle --release --target-platform android-arm,android-arm64
+          # Google Play gives each phone only the code for its own processor, so
+          # the bundle also has that for x86-64, as in Chromebooks.
+          flutter build appbundle --release
           cp build/app/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/release/BCS-Daily-News-$version.aab"
       - name: Forget the key
         if: always()

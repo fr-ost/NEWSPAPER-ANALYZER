@@ -77,6 +77,10 @@ class _VisitState extends State<_Visit> with RestorationMixin {
   /// one is given.
   final _again = RestorableBool(false);
 
+  /// Another try has begun in this visit: now the sheet is open until it is
+  /// full.
+  bool _begun = false;
+
   /// Back leads from a solved question to the result, not out of the quiz.
   /// One that was opened at a question has shown no result yet.
   late bool _fromResult = widget.question == null;
@@ -144,7 +148,7 @@ class _VisitState extends State<_Visit> with RestorationMixin {
   /// open the sheet again.
   bool get _over {
     final result = _library.result(quiz.id);
-    return _open() == null || (result != null && !_again.value && _library.answers(quiz.id).length >= result.total);
+    return _open() == null || (result != null && !_again.value && !_begun && _library.answers(quiz.id).length >= result.total);
   }
 
   /// The marked sheet is looked through, one solved question after the other.
@@ -211,6 +215,7 @@ class _VisitState extends State<_Visit> with RestorationMixin {
     _pause();
     if (_again.value) {
       _again.value = false;
+      _begun = true;
       unawaited(_library.retake(quiz));
     }
     final write = choice != blank && !MediaQuery.disableAnimationsOf(context);
@@ -312,6 +317,7 @@ class _VisitState extends State<_Visit> with RestorationMixin {
           ],
         ),
         body: _Appear(
+          // Something new for each question, which so begins at its top.
           key: ValueKey(q?.id),
           child: q == null ? ResultView(quiz: quiz, onQuestion: (i) => _show(all[i]), onRetake: _retake) : _page(context, q, at),
         ),
@@ -325,8 +331,6 @@ class _VisitState extends State<_Visit> with RestorationMixin {
     final day = quiz.kind == QuizKind.daily ? null : parseDay(widget.origins[q.id]?.substring(0, 10));
     return LayoutBuilder(
       builder: (context, box) => SingleChildScrollView(
-        // Each question starts at its top.
-        key: ValueKey(q.id),
         restorationId: 'question',
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: box.maxHeight),

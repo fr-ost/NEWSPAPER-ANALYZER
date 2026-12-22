@@ -431,6 +431,7 @@ The push goes out once per edition: from the run whose feed step first adds toda
 | `mobile/lib/ui/` | Theme, shared pieces, pages |
 | `mobile/android/` | The Android project; `PdfMaker.kt` lays out the PDF |
 | `mobile/legal/` | Privacy policy and contact page. `tool/legal.py` turns them into the app's copy and the web pages. |
+| `mobile/design/` | The icon and, for Google Play, the feature graphic and the captions of the screenshots |
 | `mobile/store/` | For Google Play: the listing's text, the declarations, the data safety form |
 | `mobile/tool/` | `seed.dart` (bundled editions), `check_release.sh` (checks a finished APK), `phone/` (uses the app on an emulator) |
 
@@ -444,8 +445,8 @@ The push goes out once per edition: from the run whose feed step first adds toda
 
 1. Raise `version:` in `mobile/pubspec.yaml`. The number after the `+` must be higher than in every version handed out before.
 2. In `mobile/`, run `dart run tool/seed.dart ../feed/v1` to bundle the newest editions. Commit both.
-3. *Actions → Android app → Run workflow*, with *release* on. It needs two secrets: `BCS_KEYSTORE_BASE64` (the output of `base64 -w0 bcs-app-signing.p12`) and `BCS_KEYSTORE_PASSWORD`. The artifact `signed-app` holds the APK to hand out and the bundle for Google Play. On your own computer: `flutter build apk --release --target-platform android-arm,android-arm64 -P compact-libs=true`, then `tool/check_release.sh APK "$(cat android/certificate.sha256)"`.
-4. Put the APK on a [GitHub release](https://github.com/fr-ost/newspaper-analyzer/releases) and name the version in `config/app.json`. The installed apps then offer the update.
+3. *Actions → Android app → Run workflow*, with *release* on. It needs two secrets: `BCS_KEYSTORE_BASE64` (the output of `base64 -w0 bcs-app-signing.p12`) and `BCS_KEYSTORE_PASSWORD`. The artifact `signed-app` holds the APK to hand out and the bundle for Google Play. On your own computer: `flutter build apk --release --target-platform android-arm,android-arm64 -P compact-libs=true`, then `tool/check_release.sh APK "$(cat android/certificate.sha256)"`; the bundle is `flutter build appbundle --release`.
+4. Post the APK in the Telegram channel, then name the version and the post's address in `config/app.json`. The installed apps offer the update. Once the app is on Google Play, name its page there instead.
 
 **Google Play.** At the first upload choose *use my own app signing key*, not one made by Google: otherwise phones that have the APK can't update from Play.
 

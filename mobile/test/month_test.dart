@@ -208,6 +208,20 @@ void main() {
     expect(tester.widget<QuizPage>(find.byType(QuizPage)).quiz, 'monthly:2026-12');
   });
 
+  testWidgets('of two quick answers to its first question, the first one counts', (tester) async {
+    final app = await TestApp.open(tester, now: newYear);
+    await tester.runAsync(() async {
+      final quiz = (await app.library.quiz('monthly:2026-12'))!, q = quiz.questions.first;
+      final both = [
+        for (final choice in [1, 2]) app.library.answer(quiz, q, choice),
+      ];
+      expect(app.library.answers(quiz.id), {q.id: 1});
+      await Future.wait(both);
+      expect(app.library.answers(quiz.id), {q.id: 1});
+      expect((await app.boot.store.answers())[quiz.id], {q.id: 1});
+    });
+  });
+
   /// The page with a feed that gives an edition only when it is let.
   (Widget, List<Completer<void>>) slow(TestApp app) {
     final gates = <Completer<void>>[];

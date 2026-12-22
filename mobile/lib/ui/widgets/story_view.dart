@@ -23,20 +23,25 @@ import 'story.dart';
 /// bar, what is for the written exam. What doesn't come from the report lies
 /// on a tinted ground.
 class StoryView extends StatelessWidget {
-  const StoryView({required this.edition, required this.story, required this.head, required this.end, required this.foot, super.key});
+  const StoryView({required this.edition, required this.date, required this.story, this.copy = false, this.head, this.end, this.foot, super.key});
 
-  final Edition edition;
+  /// The key of the edition the story is from, and its day.
+  final String edition;
+  final DateTime date;
   final Story story;
 
+  /// The reader's own copy of it: the edition may say something else by now.
+  final bool copy;
+
   /// The headline's.
-  final Key head;
+  final Key? head;
 
   /// Marks where the first layer ends: how far down that is tells how far the
   /// reader has come.
-  final Key end;
+  final Key? end;
 
   /// What follows the story.
-  final Widget foot;
+  final Widget? foot;
 
   // All of it is built at once, so that it can be copied in one go and
   // TalkBack finds every heading.
@@ -58,7 +63,7 @@ class StoryView extends StatelessWidget {
   List<Widget> _first(BuildContext context) {
     final p = context.palette, s = story;
     final prelims = [for (final f in s.prelimsFacts) f.text], others = [for (final f in s.otherFacts) f.text];
-    final old = context.read<Library>().date.difference(edition.date).inDays > 30;
+    final old = copy || context.read<Library>().date.difference(date).inDays > 30;
     return [
       Padding(
         padding: const EdgeInsets.fromLTRB(gutter, 16, gutter, 0),
@@ -73,7 +78,7 @@ class StoryView extends StatelessWidget {
               header: true,
               child: Text(s.headline, style: titleStyle(s.headline).copyWith(color: p.ink)),
             ),
-            for (final note in [if (old) S.noteOld(bnDayMonthOf(edition.date)), if (s.excerptOnly) S.storyExcerptOnly])
+            for (final note in [if (old) S.noteOld(bnDayMonthOf(date)), if (s.excerptOnly) S.storyExcerptOnly])
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(note, style: Type.meta.copyWith(color: p.ink2)),
@@ -126,7 +131,7 @@ class StoryView extends StatelessWidget {
           ),
         ),
       ),
-      SelectionContainer.disabled(child: foot),
+      if (foot case final foot?) SelectionContainer.disabled(child: foot),
       SizedBox(height: pageEnd(context)),
     ];
   }
@@ -134,11 +139,11 @@ class StoryView extends StatelessWidget {
   Widget _link(BuildContext context, SourceLink link) => SlowPress(onPress: () => unawaited(openLink(context, link.uri)), child: LinkRow(link));
 
   void _report(BuildContext context) =>
-      unawaited(openLink(context, mailTo(Developer.email, subject: S.reportSubject(edition.key, story.id), body: S.reportBody(story.headline, context.read<Boot>().version)), ownApp: true));
+      unawaited(openLink(context, mailTo(Developer.email, subject: S.reportSubject(edition, story.id), body: S.reportBody(story.headline, context.read<Boot>().version)), ownApp: true));
 
   Future<void> _share(BuildContext context) async {
     try {
-      await shareStory(edition, story, context.read<Sync>().info);
+      await shareStory(story, date, context.read<Sync>().info);
     } on Exception {
       if (context.mounted) say(context, S.errShare);
     }
@@ -368,12 +373,16 @@ class _Claims extends StatelessWidget {
   final List<Claim> claims;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (final (i, c) in claims.indexed) ...[if (i > 0) const SizedBox(height: 8), if (c.by.isNotEmpty && (i == 0 || claims[i - 1].by != c.by)) _Body(c.by, style: Type.bodyStrong), _Body(c.text)],
-    ],
-  );
+  Widget build(BuildContext context) {
+    // One without a name goes first: under a name it would be that person's.
+    final sorted = [...claims.where((c) => c.by.isEmpty), ...claims.where((c) => c.by.isNotEmpty)];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, c) in sorted.indexed) ...[if (i > 0) const SizedBox(height: 8), if (c.by.isNotEmpty && (i == 0 || sorted[i - 1].by != c.by)) _Body(c.by, style: Type.bodyStrong), _Body(c.text)],
+      ],
+    );
+  }
 }
 
 /// Among text that can be selected, holding a finger down selects. On [child],

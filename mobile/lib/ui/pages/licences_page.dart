@@ -40,7 +40,7 @@ class LicencesPage extends StatelessWidget {
       peek: (_) => _ready,
       load: (_, _) => _read(),
       renew: false,
-      missing: S.errPart,
+      missing: (_) => S.errPart,
       frame: (_, body) => body,
       builder: (context, all) {
         final p = context.palette;
@@ -58,7 +58,7 @@ class LicencesPage extends StatelessWidget {
             }
             final name = names[i - 1], count = all[name]!.length;
             return ListRow(
-              breakable(name),
+              breakable(context, name),
               note: count == 1 ? '' : S.licCount(count),
               trailing: Icon(Icons.arrow_forward, size: 20, color: p.green),
               onTap: () => Go.of(context).licence(name),
@@ -83,7 +83,7 @@ class LicencePage extends StatelessWidget {
       peek: (_) => _ready?[package],
       load: (_, _) async => (await _read())[package],
       renew: false,
-      missing: S.errPart,
+      missing: (_) => S.errPart,
       frame: (_, body) => body,
       builder: (context, licences) {
         final p = context.palette;
@@ -100,11 +100,11 @@ class LicencePage extends StatelessWidget {
             restorationId: 'licence',
             padding: EdgeInsets.fromLTRB(gutter, 18, gutter, pageEnd(context)),
             itemCount: lines.length + 1,
-            itemBuilder: (_, i) {
+            itemBuilder: (context, i) {
               if (i == 0) {
                 return Semantics(
                   header: true,
-                  child: Text(breakable(package), style: Type.title.copyWith(color: p.ink)),
+                  child: Text(breakable(context, package), style: Type.title.copyWith(color: p.ink)),
                 );
               }
               final line = lines[i - 1];

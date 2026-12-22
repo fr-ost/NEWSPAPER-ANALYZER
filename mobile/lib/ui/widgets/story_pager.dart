@@ -2,8 +2,10 @@
 /// and behind it a sheet with all headlines.
 library;
 
+import 'dart:async';
 import 'dart:ui' show lerpDouble;
 
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -128,62 +130,72 @@ class _DotsPainter extends CustomPainter {
 }
 
 /// All headlines of [edition], to go to one of them or to its quiz.
-Future<void> showStories(BuildContext context, {required Edition edition, required String at, required ValueChanged<String> onStory, required ValueChanged<Quiz> onQuiz}) => showModalBottomSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  builder: (context) {
-    final p = context.palette, library = context.watch<Library>();
-    final quiz = Quiz.daily(edition);
-    void go(VoidCallback there) {
-      // Tapped twice at once, the second would close the page behind.
-      if (!ModalRoute.of(context)!.isCurrent) return;
-      Navigator.pop(context);
-      there();
-    }
-
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            BlockHead(bnDate(edition.date), note: S.counts(edition.stories.length, edition.mcqs.length), padding: const EdgeInsets.fromLTRB(gutter, 0, gutter, 8)),
-            for (final (i, s) in edition.stories.indexed)
-              _Entry(
-                bubble: Bubble(
-                  bnDigits(i + 1),
-                  size: 30,
-                  mark: library.isRead(edition.key, s.id) ? Mark.filled : Mark.empty,
-                  semanticLabel: library.isRead(edition.key, s.id) ? S.a11yRead(i + 1) : S.a11yUnread(i + 1),
+Future<void> showStories(BuildContext context, {required Edition edition, required String at, required ValueChanged<String> onStory, required ValueChanged<Quiz> onQuiz}) {
+  // The story that is open may be too far down to be seen when the sheet opens.
+  final here = GlobalKey();
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    final row = here.currentContext, box = row?.findRenderObject();
+    if (row == null || RenderAbstractViewport.of(box).getOffsetToReveal(box!, 1).offset <= 0) return;
+    unawaited(Scrollable.ensureVisible(row, alignment: 0.5));
+  });
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    barrierLabel: S.btnClose,
+    builder: (context) {
+      final p = context.palette, library = context.watch<Library>();
+      final quiz = Quiz.daily(edition);
+      return SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              BlockHead(bnDate(edition.date), note: S.counts(edition.stories.length, edition.mcqs.length), padding: const EdgeInsets.fromLTRB(gutter, 0, gutter, 8)),
+              for (final (i, s) in edition.stories.indexed)
+                _Entry(
+                  key: s.id == at ? here : null,
+                  bubble: Bubble(
+                    bnDigits(i + 1),
+                    size: 30,
+                    mark: library.isRead(edition.key, s.id) ? Mark.filled : Mark.empty,
+                    semanticLabel: library.isRead(edition.key, s.id) ? S.a11yRead(i + 1) : S.a11yUnread(i + 1),
+                  ),
+                  here: s.id == at,
+                  onTap: () {
+                    Navigator.pop(context);
+                    onStory(s.id);
+                  },
+                  child: Text(s.headline, style: Type.headlineSmall.copyWith(color: library.isRead(edition.key, s.id) && s.id != at ? p.ink2 : p.ink)),
                 ),
-                here: s.id == at,
-                onTap: () => go(() => onStory(s.id)),
-                child: Text(s.headline, style: Type.headlineSmall.copyWith(color: library.isRead(edition.key, s.id) && s.id != at ? p.ink2 : p.ink)),
-              ),
-            if (quiz != null)
-              _Entry(
-                bubble: Bubble('?', size: 30, mark: library.isDone(quiz) ? Mark.filled : Mark.empty),
-                onTap: () => go(() => onQuiz(quiz)),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(edition.date == library.date ? S.quizToday : quiz.title, style: Type.headlineSmall.copyWith(color: p.ink)),
-                    Text(S.quizMeta(quiz.questions.length), style: Type.meta.copyWith(color: p.ink3)),
-                  ],
+              if (quiz != null)
+                _Entry(
+                  bubble: Bubble('?', size: 30, mark: library.isDone(quiz) ? Mark.filled : Mark.empty),
+                  onTap: () {
+                    Navigator.pop(context);
+                    onQuiz(quiz);
+                  },
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(edition.date == library.date ? S.quizToday : quiz.title, style: Type.headlineSmall.copyWith(color: p.ink)),
+                      Text(S.quizMeta(quiz.questions.length), style: Type.meta.copyWith(color: p.ink3)),
+                    ],
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
-      ),
-    );
-  },
-);
+      );
+    },
+  );
+}
 
 /// A row of the sheet, on a pale ground when it is where the reader is.
 class _Entry extends StatelessWidget {
-  const _Entry({required this.bubble, required this.child, required this.onTap, this.here = false});
+  const _Entry({required this.bubble, required this.child, required this.onTap, this.here = false, super.key});
 
   final Bubble bubble;
   final Widget child;

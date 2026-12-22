@@ -96,7 +96,7 @@ class _MePageState extends State<MePage> {
         children: [
           const PageTitle(S.tabMe),
           const PartRule(),
-          _Run(streak: library.streak, late: today != library.date),
+          _Run(streak: library.streak, late: today != library.date, zero: streakZero(library)),
           MonthBlock(
             today: today,
             first: firstDayOf(days, firstUse: library.firstDay, today: today, oldest: library.editions.lastOrNull?.date),
@@ -150,12 +150,13 @@ class _MePageState extends State<MePage> {
 
 /// The days in a row; a tap tells how days count.
 class _Run extends StatelessWidget {
-  const _Run({required this.streak, required this.late});
+  const _Run({required this.streak, required this.late, required this.zero});
 
   final Streak streak;
 
   /// It is past midnight, and the day before can still be done.
   final bool late;
+  final String zero;
 
   @override
   Widget build(BuildContext context) {
@@ -164,7 +165,7 @@ class _Run extends StatelessWidget {
     final pending = late ? S.streakPendingLate : S.streakPending;
     // The words are those of StreakStrip.
     final said = switch (current) {
-      0 => S.streakZero,
+      0 => zero,
       1 => doneToday ? S.streakFirst : pending,
       _ => doneToday ? '' : pending,
     };

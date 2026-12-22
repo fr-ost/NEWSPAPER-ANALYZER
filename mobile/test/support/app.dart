@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' show Tristate;
 
 import 'package:bcs_daily_news/app.dart';
 import 'package:bcs_daily_news/boot.dart';
@@ -10,6 +11,7 @@ import 'package:bcs_daily_news/data/sync.dart';
 import 'package:bcs_daily_news/services/notices.dart';
 import 'package:bcs_daily_news/services/outside.dart' as outside;
 import 'package:bcs_daily_news/ui/routes.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
@@ -124,8 +126,9 @@ class TestApp {
   ];
 
   /// Shows [page] in each of the [shapes], does [then] on it, and expects that
-  /// nothing overflows and that everything to press is large enough and has a
-  /// name. Saves the pictures `NAME_light`, `NAME_dark` and so on.
+  /// nothing overflows and that everything to press is large enough, has a
+  /// name and can be pressed by a screen reader too. Saves the pictures
+  /// `NAME_light`, `NAME_dark` and so on.
   Future<void> everyShape(Widget? page, String name, {Future<void> Function()? then}) async {
     final semantics = tester.ensureSemantics();
     for (final s in shapes) {
@@ -135,8 +138,22 @@ class TestApp {
       expect(tester.takeException(), isNull, reason: '$name, ${s.name}');
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline), reason: '$name, ${s.name}');
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline), reason: '$name, ${s.name}');
+      expect(_deadButtons(), isEmpty, reason: '$name, ${s.name}: a screen reader calls these buttons, but can\'t press them');
     }
     semantics.dispose();
+  }
+
+  List<String> _deadButtons() {
+    final found = <String>[];
+    bool visit(SemanticsNode node) {
+      final said = node.getSemanticsData();
+      if (!node.isMergedIntoParent && said.flagsCollection.isButton && said.flagsCollection.isEnabled != Tristate.isFalse && !said.hasAction(SemanticsAction.tap)) found.add(said.label);
+      node.visitChildren(visit);
+      return true;
+    }
+
+    visit(tester.binding.renderViews.single.owner!.semanticsOwner!.rootSemanticsNode!);
+    return found;
   }
 
   /// Lets the page read what it needs and come to rest.
@@ -145,6 +162,16 @@ class TestApp {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
       await tester.pump(const Duration(milliseconds: 100));
     }
+  }
+
+  /// The same until [done]: for work that takes its time, such as a picture
+  /// that is drawn and written to a file.
+  Future<void> waitFor(bool Function() done) async {
+    for (var i = 0; i < 1000 && !done(); i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    await settle();
   }
 
   Future<void> tap(Finder what) async {

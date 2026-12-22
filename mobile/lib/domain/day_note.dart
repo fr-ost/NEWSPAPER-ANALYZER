@@ -34,9 +34,10 @@ const _night = 4 * 60, _eight = 8 * 60, _late = 8 * 60 + 30, _over = 22 * 60;
 ///
 /// [latest] is the date of the newest morning edition on the phone, [report]
 /// what the last round of asking the feed brought (null before the first),
-/// [last] when the feed was last known to be read, and [abroad] when the
-/// phone's own clock isn't Bangladesh's.
-DayNote? dayNote({required DateTime now, required DateTime? latest, required SyncReport? report, bool running = false, DateTime? last, bool abroad = false}) {
+/// [full] when that one couldn't store anything, [last] when the feed was
+/// last known to be read, and [abroad] when the phone's own clock isn't
+/// Bangladesh's.
+DayNote? dayNote({required DateTime now, required DateTime? latest, required SyncReport? report, bool running = false, bool full = false, DateTime? last, bool abroad = false}) {
   if (report != null && report.needsUpdate) return const DayNote(S.errSchema, update: true);
   if (report != null && report.clockWrong) return const DayNote(S.errClock, retry: true);
   final dhaka = toDhaka(now), minutes = dhaka.hour * 60 + dhaka.minute;
@@ -45,6 +46,7 @@ DayNote? dayNote({required DateTime now, required DateTime? latest, required Syn
   if (latest != null && !latest.isBefore(today)) return null;
 
   DayNote line(String text, {bool retry = false}) => DayNote(latest == null ? text : '$text ${S.todayShowingOld(bnDayMonthOf(latest))}', retry: retry);
+  if (full) return line(S.errSpace, retry: true);
   if (latest == null || latest.isBefore(due)) {
     if (running || report == null) return const DayNote(S.todaySyncing);
     if (report.unreachable) return DayNote(last == null ? S.todayOfflineNew : S.todayOffline(S.when(last, now)), retry: true);

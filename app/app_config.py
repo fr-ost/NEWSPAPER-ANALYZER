@@ -3,7 +3,7 @@
     {"schema": 1,
      "bases": ["https://bcs.shahriarahmed.net/v1/"],
      "share_url": "https://play.google.com/store/apps/details?id=net.shahriarahmed.bcsdailynews",
-     "android": {"latest_code": 3, "latest_name": "1.1.0", "min_code": 1, "url": "https://github.com/fr-ost/newspaper-analyzer/releases/latest"},
+     "android": {"latest_code": 3, "latest_name": "1.1.0", "min_code": 1, "url": "https://t.me/BCSDailyNews/57"},
      "notice": {"id": "2027-01-01", "title": "...", "body": "...", "url": null, "until": "2027-01-05"}}
 
 Every part is optional. A part that is not valid is left out on its own and
@@ -30,6 +30,7 @@ APP_ID = "net.shahriarahmed.bcsdailynews"
 OWN_DOMAIN = "shahriarahmed.net"
 OWN_TELEGRAM = ("BCSDailyNews", "BCSNWZ_bot", "igfrostt")
 _RELEASES = re.compile(r"/fr-ost/[A-Za-z0-9._-]+/releases(?:/.*)?")
+_POST = re.compile(r"/BCSDailyNews/\d{1,9}")
 _NAME = re.compile(r"\d{1,4}(?:\.\d{1,4}){1,3}")
 _NOTICE_ID = re.compile(r"[A-Za-z0-9._-]{1,40}")
 
@@ -63,12 +64,14 @@ def feed_base(value: object) -> str | None:
 
 def update_page(value: object) -> str | None:
     """Where a newer version of the app may be offered: its page on Google
-    Play, or the owner's releases on GitHub."""
+    Play, a post in the owner's Telegram channel, the owner's releases on
+    GitHub."""
     parts = _https(value)
     if not parts:
         return None
     play = parts.hostname == "play.google.com" and parts.path == "/store/apps/details" and parse_qs(parts.query).get("id") == [APP_ID]
-    return value if play or (parts.hostname == "github.com" and _RELEASES.fullmatch(parts.path)) else None
+    others = {"t.me": _POST, "github.com": _RELEASES}.get(parts.hostname or "")
+    return value if play or (others and others.fullmatch(parts.path)) else None
 
 
 def own_page(value: object) -> str | None:
@@ -115,7 +118,7 @@ def checked(raw: object, today: date) -> tuple[dict, list[str]]:
         if latest and least and least <= latest and name and _NAME.fullmatch(name) and url:
             out["android"] = {"latest_code": latest, "latest_name": name, "min_code": least, "url": url}
         else:
-            warnings.append("android: needs latest_code >= min_code >= 1, latest_name like 1.2.0 and the url of the app's page on Google Play or of the releases on GitHub")
+            warnings.append("android: needs latest_code >= min_code >= 1, latest_name like 1.2.0 and the url of the app's page on Google Play, of a post in the Telegram channel or of the releases on GitHub")
     if raw.get("notice") is not None:
         n = raw["notice"] if isinstance(raw["notice"], dict) else {}
         try:

@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/bn.dart';
 import '../../core/strings.dart';
+import '../../data/library.dart';
 import '../../data/settings.dart';
 import '../../domain/quiz.dart';
 import '../../services/notices.dart';
@@ -64,19 +66,19 @@ class _WelcomePageState extends State<WelcomePage> {
     if (mounted) setState(() => _asks = !allowed);
   }
 
-  void _start() => context.read<Settings>().welcomed = true;
+  void _start() => context.read<Settings>().leaveWelcome(isoDay(context.read<Library>().date));
 
   Future<void> _allow() async {
     // The phone's question takes a moment to appear.
     if (_asking) return;
     _asking = true;
-    final settings = context.read<Settings>();
+    final settings = context.read<Settings>(), library = context.read<Library>();
     try {
       await context.read<Notices>().allow();
     } on Object {
       // The front page says how things stand.
     }
-    settings.welcomed = true;
+    settings.leaveWelcome(isoDay(library.date));
   }
 
   @override

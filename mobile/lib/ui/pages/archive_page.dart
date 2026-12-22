@@ -340,7 +340,7 @@ class _ArchivePageState extends State<ArchivePage> with RestorationMixin {
       for (final month in months) ...[
         SliverMainAxisGroup(
           slivers: [
-            _stay(PartHead(bnMonthYear(month.first.date), note: S.archEditions(month.length)), !largeText(context)),
+            _stay(PartHead(bnMonthYear(month.first.date), note: S.editions(month.length)), !largeText(context)),
             SliverList.builder(
               itemCount: month.length,
               itemBuilder: (_, i) => _EditionRow(month[i], above: i == 0 ? null : month[i - 1]),
@@ -466,6 +466,9 @@ class _EditionRow extends StatelessWidget {
   /// The row above it in the month.
   final EditionInfo? above;
 
+  /// [text] in which a line ends after a dot only, not between ২টি and প্রশ্ন.
+  static String _together(String text) => text.replaceAll(' ', '\u00A0').replaceAll('·\u00A0', '· ');
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette, e = edition;
@@ -478,6 +481,11 @@ class _EditionRow extends StatelessWidget {
     // is this much more at the top and at the bottom than its lines have.
     final spare = scaler.scale(Type.headlineSmall.fontSize!) * 0.21;
     final small = Type.meta.copyWith(color: p.ink3);
+    final counts = [
+      if (e.stories > 0) _together(S.counts(e.stories, e.mcqs)),
+      // In large text these two words are too long for one line.
+      if (e.weekly) large ? S.todayWeekly : _together(S.todayWeekly),
+    ].join('\u00A0· ');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -537,7 +545,7 @@ class _EditionRow extends StatelessWidget {
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(child: Text([if (e.stories > 0) S.counts(e.stories, e.mcqs), if (e.weekly) S.todayWeekly].join(' · '), style: small)),
+                            Expanded(child: Text(counts, style: small)),
                             if (result != null)
                               Padding(
                                 padding: const EdgeInsets.only(left: 12),

@@ -31,7 +31,8 @@
   "good": [
    "https://play.google.com/store/apps/details?id=net.shahriarahmed.bcsdailynews",
    "https://github.com/fr-ost/newspaper-analyzer/releases/latest",
-   "https://github.com/fr-ost/newspaper-analyzer/releases"
+   "https://github.com/fr-ost/newspaper-analyzer/releases",
+   "https://t.me/BCSDailyNews/57"
   ],
   "bad": [
    "https://play.google.com/store/apps/details?id=com.evil.app",
@@ -41,7 +42,11 @@
    "https://github.com/fr-ost/newspaper-analyzer/releases-of-others",
    "http://github.com/fr-ost/newspaper-analyzer/releases/latest",
    "https://shahriarahmed.net/app.apk",
-   "https://t.me/BCSDailyNews/1",
+   "https://t.me/BCSDailyNews",
+   "https://t.me/BCSDailyNews/57/8",
+   "https://t.me/BCSDailyNewsX/57",
+   "https://t.me/BCSNWZ_bot/57",
+   "https://t.me/s/BCSDailyNews/57",
    "https://evil.example/app.apk"
   ]
  },

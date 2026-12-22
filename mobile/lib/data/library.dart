@@ -150,10 +150,10 @@ class Library extends ChangeNotifier {
   Future<void> answer(Quiz quiz, Mcq question, int choice) async {
     final sheet = _answers[quiz.id] ??= {};
     if (sheet.containsKey(question.id)) return;
+    sheet[question.id] = choice;
     if (quiz.kind == QuizKind.monthly && !_sheets.containsKey(quiz.id)) {
       await _store.putSheet(quiz.id, _sheets[quiz.id] = [for (final q in quiz.questions) q.id]);
     }
-    sheet[question.id] = choice;
     final score = Score.of(quiz.questions, sheet);
     QuizResult? first;
     if (score.finished) {
