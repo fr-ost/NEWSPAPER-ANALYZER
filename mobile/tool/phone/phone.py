@@ -104,16 +104,27 @@ class Phone:
             self.adb("install", *what, timeout=180)
 
     def root(self) -> None:
-        """The emulator's system lets a test set its clock and read the app's files."""
-        self.adb("root", check=False)
-        time.sleep(2)
-        self.adb("wait-for-device", timeout=60)
-        if self.sh("id -u") != "0":
-            raise PhoneError("no root on this phone")
+        """The emulator's system lets a test set its clock and read the app's
+        files. adb connects anew for that, and after a restart of the phone it
+        was once not there again in time (Android 7, 22 December 2026)."""
+        end = time.monotonic() + 60
+        while True:
+            self.adb("root", check=False)
+            time.sleep(2)
+            self.adb("wait-for-device", timeout=60)
+            if self.sh("id -u", check=False) == "0":
+                return
+            if time.monotonic() > end:
+                raise PhoneError("no root on this phone")
 
     # ---- the screen
+    _HANGS = re.compile(r"(isn.t responding|keeps stopping|has stopped)$")
+
     def nodes(self) -> list[Node]:
-        """What the screen says, from top to bottom."""
+        """What the screen says, from top to bottom. On a busy emulator Android
+        may complain about one of its own programs, and that lies over the app:
+        "Pixel Launcher isn't responding" (Android 17, 22 December 2026). It is
+        told to wait. What goes wrong in the app itself is in the log too."""
         for attempt in range(6):
             raw = self.sh("uiautomator dump /data/local/tmp/ui.xml > /dev/null 2>&1; cat /data/local/tmp/ui.xml; rm -f /data/local/tmp/ui.xml", check=False)
             try:
@@ -129,7 +140,12 @@ class Phone:
                 label = "\n".join(t for t in (n.get("text"), n.get("content-desc"), n.get("hint")) if t)
                 out.append(Node(label, (n.get("class") or "").rsplit(".", 1)[-1], box, n.get("clickable") == "true", n.get("enabled") == "true",
                                 n.get("checked") == "true", n.get("selected") == "true", n.get("package") or ""))
-            return out
+            complaint = next((n.label for n in out if n.package == "android" and self._HANGS.search(n.label)), None)
+            button = next((n for word in ("Wait", "Close app", "OK") for n in out if n.label == word), None)
+            if not complaint or not button or attempt == 5:
+                return out
+            print(f"      in the way: {complaint}", flush=True)
+            self.tap(button)
         raise PhoneError("the screen could not be read")
 
     def text(self) -> str:
