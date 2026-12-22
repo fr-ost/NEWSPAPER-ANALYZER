@@ -125,6 +125,7 @@ abstract final class S {
   static const endStart = 'অনুশীলনী শুরু করুন';
   static const endDone = 'এই সংখ্যার অনুশীলনীও শেষ হয়েছে।';
   static const endNoQuiz = 'এই সংখ্যায় প্রশ্ন নেই। আজকের বৃত্ত ভরাট হয়েছে।';
+  static const endNoQuestions = 'এই সংখ্যায় প্রশ্ন নেই।';
 
   // The quiz
   static const quizToday = 'আজকের অনুশীলনী';
@@ -388,6 +389,8 @@ abstract final class S {
   static const a11yWasRead = 'পড়া হয়েছে';
   static String a11yRead(int n) => 'খবর ${_n(n)}, পড়া হয়েছে';
   static String a11yUnread(int n) => 'খবর ${_n(n)}, পড়া হয়নি';
+  static String a11yPager(int i, int n, int read) => 'খবর ${_n(i)}, মোট ${_n(n)}টি, ${_n(read)}টি পড়া হয়েছে';
+  static const a11yPagerHint = 'সব খবর দেখুন';
   static String a11yOption(String opt, String text) => 'উত্তর $opt: $text';
   static const a11yChosen = 'আপনার উত্তর';
   static String a11yDayDone(String date) => '$date, বৃত্ত ভরাট';
