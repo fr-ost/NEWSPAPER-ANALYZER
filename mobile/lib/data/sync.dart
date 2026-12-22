@@ -39,7 +39,8 @@ class SyncReport {
   /// A host gave the list as it is now: what it doesn't name isn't there yet.
   final bool current;
 
-  /// And that was the first address. The others may be half a day behind it.
+  /// And that was the first address, or GitHub's, which is where the feed is
+  /// written. The others may be half a day behind.
   final bool sure;
 
   /// The phone's list of editions is another one than before, or was read on
@@ -214,7 +215,7 @@ class FeedSync {
           }
       }
       if (at.compareTo(known) < 0) continue;
-      if (base == client.bases.first) round.sure = true;
+      if (base == client.bases.first || base.host == defaultBases.first.host) round.sure = true;
       if (!round.current) {
         round.current = true;
         if (await store.meta('listedOn') != today) round.listed = true;

@@ -93,9 +93,14 @@ class MainActivity : FlutterActivity() {
      * started it, Android takes a tap on its icon for a start of another kind,
      * and would put a second copy on top of the report. The reader wants the
      * report back, and what a notice says is for the first one.
+     *
+     * An update of the app ends the one below and leaves the report: then this
+     * is the only one, and would wait for the other by starting itself for ever.
      */
     private fun isSecond(): Boolean = !isTaskRoot && runCatching {
-        getSystemService(ActivityManager::class.java).appTasks.any { it.taskInfo?.persistentId == taskId }
+        getSystemService(ActivityManager::class.java).appTasks.any { task ->
+            task.taskInfo?.let { it.persistentId == taskId && it.baseActivity == componentName } == true
+        }
     }.getOrDefault(false)
 
     override fun onStart() {

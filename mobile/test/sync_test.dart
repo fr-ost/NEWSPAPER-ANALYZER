@@ -324,6 +324,15 @@ void main() {
     expect((raw.asked.last, r.current, r.sure), ('index.json?tag', true, true));
   });
 
+  test('an address the owner added is down: GitHub knows as well what is out', () async {
+    final own = FakeHost('bcs.shahriarahmed.net')..down = true, github = FakeHost(defaultBases.first.host);
+    asOf([github, jsd], texts, at22);
+    await fill(store, without: 1);
+    now = dhaka(9, 0, 0, 23);
+    final r = await round(hosts: [own, github, jsd]);
+    expect((own.tries > 0, r.current, r.sure), (true, true, true));
+  });
+
   test('a clock that ran ahead leaves no host alone for good', () async {
     await fill(store, without: 1);
     now = DateTime.utc(2030, 1, 5, 3);
