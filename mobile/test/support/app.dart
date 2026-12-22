@@ -83,11 +83,12 @@ class TestApp {
   /// Shows [page] as the app's first page, or the app itself without one, on
   /// a phone of [size] (360 x 800 is a common cheap one, 320 the narrowest).
   /// [textScale] is the phone's text size, [bold] its bold-text setting,
-  /// [still] its setting without animations.
-  Future<void> show(Widget? page, {bool dark = false, Size size = const Size(360, 800), double textScale = 1, bool bold = false, bool still = false}) async {
-    tester.view.physicalSize = size * 2;
-    tester.view.devicePixelRatio = 2;
-    tester.view.padding = tester.view.viewPadding = const FakeViewPadding(top: 48);
+  /// [still] its setting without animations, [ratio] how many pixels it has
+  /// to a dp.
+  Future<void> show(Widget? page, {bool dark = false, Size size = const Size(360, 800), double textScale = 1, bool bold = false, bool still = false, double ratio = 2}) async {
+    tester.view.physicalSize = size * ratio;
+    tester.view.devicePixelRatio = ratio;
+    tester.view.padding = tester.view.viewPadding = FakeViewPadding(top: 24 * ratio);
     tester.platformDispatcher
       ..platformBrightnessTestValue = dark ? Brightness.dark : Brightness.light
       ..textScaleFactorTestValue = textScale
@@ -153,7 +154,7 @@ class TestApp {
   }
 
   /// With SHOTS_DIR set, saves a picture of what is shown.
-  Future<void> shot(String name) => savePicture(tester, _picture, name, 2);
+  Future<void> shot(String name) => savePicture(tester, _picture, name, tester.view.devicePixelRatio);
 }
 
 /// The notices without a phone: it notes what was asked for.
