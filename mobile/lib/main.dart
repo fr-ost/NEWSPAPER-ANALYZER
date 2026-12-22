@@ -9,6 +9,7 @@ import 'core/bn.dart';
 import 'core/strings.dart';
 import 'data/models.dart';
 import 'domain/quiz.dart';
+import 'services/device.dart';
 import 'services/licences.dart';
 import 'services/notices.dart';
 import 'services/reminders.dart';
@@ -72,6 +73,8 @@ class _StartState extends State<Start> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         unawaited(boot.sync.resume());
         unawaited(reminders.start(_tapped));
+        // Settings may have come with the backup of another phone.
+        unawaited(Device.launchIn(boot.settings.themeMode.name));
       });
     } on Object catch (e, stack) {
       FlutterError.reportError(FlutterErrorDetails(exception: e, stack: stack, context: ErrorDescription('while the app was starting')));

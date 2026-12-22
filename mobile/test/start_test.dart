@@ -7,9 +7,13 @@ import 'package:bcs_daily_news/main.dart';
 import 'package:bcs_daily_news/ui/pages/archive_page.dart';
 import 'package:bcs_daily_news/ui/pages/edition_page.dart';
 import 'package:bcs_daily_news/ui/pages/quiz_page.dart';
+import 'package:bcs_daily_news/ui/pages/reader_page.dart';
 import 'package:bcs_daily_news/ui/pages/today_page.dart';
 import 'package:bcs_daily_news/ui/pages/welcome_page.dart';
 import 'package:bcs_daily_news/ui/shell.dart';
+import 'package:bcs_daily_news/ui/theme.dart';
+import 'package:bcs_daily_news/ui/widgets/story_view.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -120,6 +124,42 @@ void main() {
       expect(find.byType(WelcomePage), findsOneWidget);
       expect(find.byType(EditionPage), findsNothing);
     });
+  });
+
+  testWidgets('the strip with the phone\'s buttons has the colour of the page over it', (tester) async {
+    // The app's theme may be another than the phone's (Android 12, 22 December
+    // 2026: white buttons on a white strip under the dark app).
+    for (final (theme, colours) in [('dark', Palette.dark), ('light', Palette.light)]) {
+      final app = await TestApp.open(tester, settings: {'theme': theme});
+      final buttons = theme == 'dark' ? Brightness.light : Brightness.dark;
+      await app.show(null, dark: theme == 'light');
+      expect(SystemChrome.latestStyle!.systemNavigationBarColor, colours.sheet, reason: 'under the four tabs, $theme');
+      expect(SystemChrome.latestStyle!.systemNavigationBarIconBrightness, buttons);
+      expect(SystemChrome.latestStyle!.statusBarIconBrightness, buttons);
+      app.go.developer();
+      await app.settle();
+      expect(SystemChrome.latestStyle!.systemNavigationBarColor, colours.paper, reason: 'under a page, $theme');
+      expect(SystemChrome.latestStyle!.systemNavigationBarIconBrightness, buttons);
+    }
+  });
+
+  testWidgets('a page ends above the phone\'s three buttons, but goes on under the line for gestures', (tester) async {
+    // From Android 15 on the app reaches down to the edge of the screen.
+    final app = await TestApp.open(tester);
+    for (final (bar, end) in [(48.0, 752.0), (24.0, 800.0), (0.0, 800.0)]) {
+      await app.show(null);
+      tester.view.padding = tester.view.viewPadding = FakeViewPadding(top: 48, bottom: bar * 2);
+      app.go.story('2026-12-22');
+      await app.settle();
+      expect(tester.getRect(find.byType(ReaderPage)).bottom, end, reason: 'a bar of $bar');
+      final inside = MediaQuery.of(tester.element(find.byType(StoryView).first));
+      expect((inside.size.height, inside.padding.bottom), (end, bar < 40 ? bar : 0));
+      // The bar comes and goes, as with the keyboard: the page stays the same.
+      final before = tester.state(find.byType(PageView));
+      tester.view.padding = FakeViewPadding(top: 48);
+      await app.settle();
+      expect(tester.state(find.byType(PageView)), same(before));
+    }
   });
 
   testWidgets('settings from another phone: what was true of that one is dropped', (tester) async {

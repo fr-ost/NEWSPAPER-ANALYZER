@@ -84,15 +84,16 @@ jobs:
           tool/check_release.sh "$RUNNER_TEMP/apk/phone.apk" trial
       - name: For the emulators
         if: matrix.for == 'emulators'
-        # The same code for x86-64, twice: the second with a higher number, to
-        # try an update over the first. And once more with this branch's own
-        # feed on GitHub, to try the way over the internet.
+        # The same code for x86-64 and, for Android on ARM, 64 bit phones,
+        # twice: the second with a higher number, to try an update over the
+        # first. And once more with this branch's own feed on GitHub, to try
+        # the way over the internet.
         working-directory: mobile
         run: |
           export JAVA_HOME=$JAVA_HOME_21_X64
           mkdir -p "$RUNNER_TEMP/apk"
           build() {
-            flutter build apk --release --target-platform android-x64 -P compact-libs=true --build-number "$2" --dart-define=FEED="$3"
+            flutter build apk --release --target-platform android-x64,android-arm64 -P compact-libs=true --build-number "$2" --dart-define=FEED="$3"
             cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/apk/$1.apk"
           }
           build emulator-1 1 http://10.0.2.2:8787/v1/
@@ -107,7 +108,7 @@ jobs:
   phone:
     name: Android ${{ matrix.android }}
     needs: build
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.machine || 'ubuntu-24.04' }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -124,6 +125,11 @@ jobs:
             image: system-images;android-36;google_apis_ps16k;x86_64
           - android: "17"
             image: system-images;android-37.0;google_apis;x86_64
+          # On an ARM processor, as phones have it: Android in a container.
+          - android: 14-arm
+            image: redroid/redroid:14.0.0_64only-latest@sha256:0a611199ba2e0b5d60af39b3327a517f6407231f4352114ed3bd3cbfe2be69aa
+            machine: ubuntu-24.04-arm
+            start: start-arm.sh
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v6
@@ -134,7 +140,7 @@ jobs:
       - name: Start the phone
         env:
           IMAGE: ${{ matrix.image }}
-        run: mobile/tool/phone/start.sh "$IMAGE"
+        run: mobile/tool/phone/${{ matrix.start || 'start.sh' }} "$IMAGE"
       - name: Use the app
         env:
           MESSAGE: ${{ github.event.head_commit.message }}

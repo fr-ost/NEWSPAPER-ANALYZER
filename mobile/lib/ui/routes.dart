@@ -22,6 +22,7 @@ import 'pages/saved_page.dart';
 import 'pages/saved_story_page.dart';
 import 'pages/settings_page.dart';
 import 'pages/weekly_page.dart';
+import 'widgets/paper.dart';
 
 /// `Go.of(context).story('2026-12-22', 's1')`.
 extension type const Go(NavigatorState _nav) {
@@ -68,7 +69,7 @@ extension type const Go(NavigatorState _nav) {
   /// Back to the four tabs.
   void home() => _nav.popUntil((r) => r.isFirst);
 
-  static Route<void> _page(Widget page) => MaterialPageRoute(builder: (_) => page);
+  static Route<void> _page(Widget page) => MaterialPageRoute(builder: (_) => AboveButtons(page: page));
 
   @pragma('vm:entry-point')
   static Route<void> _edition(BuildContext _, Object? a) => _page(EditionPage(edition: a! as String));

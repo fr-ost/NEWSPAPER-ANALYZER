@@ -29,7 +29,7 @@ Future<void> trustNewerRoots(AssetBundle assets) async {
   SecurityContext.defaultContext.setTrustedCertificatesBytes(Uint8List.sublistView(pem));
 }
 
-/// Pages of the phone's own settings (MainActivity.kt).
+/// What the phone itself does for the app (MainActivity.kt).
 abstract final class Device {
   static const _channel = MethodChannel('bcs/system');
 
@@ -49,6 +49,18 @@ abstract final class Device {
 
   /// The page where background work is allowed for an app.
   static Future<bool> openBatterySettings() => _open('batterySettings');
+
+  /// Has Android draw its launch screen for the app in this theme: "dark",
+  /// "light" or "system", the phone's own (from Android 12 on).
+  static Future<void> launchIn(String theme) async {
+    try {
+      await _channel.invokeMethod<void>('theme', theme);
+    } on PlatformException {
+      // It then keeps the phone's theme.
+    } on MissingPluginException {
+      // Likewise.
+    }
+  }
 
   static Future<bool> _open(String page) async {
     try {

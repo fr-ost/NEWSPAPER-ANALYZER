@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
 
 import '../core/strings.dart';
@@ -131,47 +132,50 @@ class _Bar extends StatelessWidget {
     final p = context.palette;
     // The words stay readable without pushing the page away.
     final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 16 / 13);
-    return Material(
-      color: p.sheet,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: p.rule)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 64,
-            child: Row(
-              children: [
-                for (final t in ShellTab.values)
-                  Expanded(
-                    child: Semantics(
-                      selected: t == selected,
-                      button: true,
-                      label: S.a11yTab(t.label),
-                      onTap: () => onTap(t),
-                      child: ExcludeSemantics(
-                        child: InkResponse(
-                          onTap: () => onTap(t),
-                          radius: 44,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(t == selected ? t.selected : t.icon, size: 24, color: t == selected ? p.green : p.ink3),
-                              const SizedBox(height: 3),
-                              Text(
-                                t.label,
-                                maxLines: 1,
-                                textScaler: scaler,
-                                style: Type.metaStrong.copyWith(height: 1.35, color: t == selected ? p.green : p.ink3),
-                              ),
-                            ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: context.phoneBars(foot: p.sheet),
+      child: Material(
+        color: p.sheet,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: p.rule)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              height: 64,
+              child: Row(
+                children: [
+                  for (final t in ShellTab.values)
+                    Expanded(
+                      child: Semantics(
+                        selected: t == selected,
+                        button: true,
+                        label: S.a11yTab(t.label),
+                        onTap: () => onTap(t),
+                        child: ExcludeSemantics(
+                          child: InkResponse(
+                            onTap: () => onTap(t),
+                            radius: 44,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(t == selected ? t.selected : t.icon, size: 24, color: t == selected ? p.green : p.ink3),
+                                const SizedBox(height: 3),
+                                Text(
+                                  t.label,
+                                  maxLines: 1,
+                                  textScaler: scaler,
+                                  style: Type.metaStrong.copyWith(height: 1.35, color: t == selected ? p.green : p.ink3),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

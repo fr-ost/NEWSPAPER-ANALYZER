@@ -2,6 +2,7 @@ package net.shahriarahmed.bcsdailynews
 
 import android.app.Activity
 import android.app.ActivityManager
+import android.app.UiModeManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -63,6 +64,10 @@ class MainActivity : FlutterActivity() {
             when (call.method) {
                 "appSettings" -> result.success(start(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))))
                 "batterySettings" -> result.success(battery())
+                "theme" -> {
+                    theme(call.arguments)
+                    result.success(null)
+                }
                 "state" -> result.success(
                     mapOf(
                         "maker" to Build.MANUFACTURER.lowercase(),
@@ -74,6 +79,19 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+    }
+
+    // The launch screen is Android's. From version 12 on it can be told to be
+    // as dark or light as the app, not as the phone.
+    private fun theme(name: Any?) {
+        if (Build.VERSION.SDK_INT < 31) return
+        getSystemService(UiModeManager::class.java).setApplicationNightMode(
+            when (name) {
+                "dark" -> UiModeManager.MODE_NIGHT_YES
+                "light" -> UiModeManager.MODE_NIGHT_NO
+                else -> UiModeManager.MODE_NIGHT_AUTO
+            },
+        )
     }
 
     override fun onDestroy() {

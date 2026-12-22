@@ -135,7 +135,13 @@ void main() {
   });
 
   testWidgets('the theme and the size of the text', (tester) async {
-    final app = await TestApp.open(tester);
+    final app = await TestApp.open(tester), phone = <MethodCall>[];
+    const channel = MethodChannel('bcs/system');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+      phone.add(call);
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
     await app.show(const SettingsPage());
     Brightness look() => Theme.of(tester.element(find.byType(SettingsPage))).brightness;
     expect(find.text(S.setThemeSystem), findsOneWidget);
@@ -144,6 +150,14 @@ void main() {
     await app.shot('settings_theme');
     await app.tap(find.text(S.setThemeDark));
     expect(app.settings.themeMode, ThemeMode.dark);
+    // Android's launch screen is to be dark as well.
+    expect(
+      [
+        for (final c in phone)
+          if (c.method == 'theme') c.arguments,
+      ],
+      ['dark'],
+    );
     expect(find.text(S.setThemeDark), findsOneWidget);
     expect(look(), Brightness.dark);
     final before = tester.getSize(find.text(S.setTextSample)).height;

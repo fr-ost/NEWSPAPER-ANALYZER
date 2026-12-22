@@ -8,6 +8,7 @@ finding a button here also proves that a blind reader can find it.
 from __future__ import annotations
 
 import re
+import struct
 import subprocess
 import time
 import unicodedata
@@ -50,6 +51,20 @@ class Node:
         return max(0, c - a) * max(0, d - b)
 
 
+@dataclass
+class Picture:
+    """What the screen shows, to look at single points of it."""
+
+    width: int
+    height: int
+    pixels: bytes
+
+    def at(self, x: float, y: float) -> tuple[int, int, int]:
+        """The colour at [x] and [y], from 0 at the left and top to 1."""
+        i = 4 * (round(y * (self.height - 1)) * self.width + round(x * (self.width - 1)))
+        return self.pixels[i], self.pixels[i + 1], self.pixels[i + 2]
+
+
 class Phone:
     def __init__(self, package: str, out: Path):
         self.package = package
@@ -57,6 +72,8 @@ class Phone:
         self.out.mkdir(parents=True, exist_ok=True)
         self._shots = 0
         self.api = int(self.sh("getprop ro.build.version.sdk"))
+        # In a container (start-arm.sh) the clock is that of the machine.
+        self.container = self.sh("getprop ro.hardware") == "redroid"
         size = re.search(r"(\d+)x(\d+)", self.sh("wm size"))
         self.width, self.height = (int(size[1]), int(size[2])) if size else (720, 1600)
 
@@ -200,6 +217,10 @@ class Phone:
         self.sh("input keyevent KEYCODE_BACK")
         time.sleep(0.8)
 
+    def keyboard_away(self) -> None:
+        if "mInputShown=true" in self.sh("dumpsys input_method"):
+            self.back()
+
     def home(self) -> None:
         self.sh("input keyevent KEYCODE_HOME")
         time.sleep(0.8)
@@ -213,6 +234,11 @@ class Phone:
         path = self.out / f"{self._shots:02d}-{name}.png"
         path.write_bytes(self.adb("exec-out", "screencap", "-p", binary=True))
         return path
+
+    def picture(self) -> Picture:
+        raw = self.adb("exec-out", "screencap", binary=True)
+        width, height = struct.unpack_from("<II", raw)
+        return Picture(width, height, raw[len(raw) - 4 * width * height :])
 
     # ---- the app
     def start(self, activity: str) -> int:
@@ -284,6 +310,8 @@ class Phone:
 
     # ---- the clock
     def set_clock(self, when: datetime) -> None:
+        if self.container:
+            return
         self.sh("settings put global auto_time 0; settings put global auto_time_zone 0")
         utc = when.astimezone(timezone.utc)
         self.sh(f"date -u {utc:%m%d%H%M%Y.%S}")

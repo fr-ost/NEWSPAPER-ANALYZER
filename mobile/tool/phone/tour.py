@@ -30,6 +30,10 @@ PACKAGE = "net.shahriarahmed.bcsdailynews.trial"
 ACTIVITY = "net.shahriarahmed.bcsdailynews.MainActivity"
 S = words()
 
+# What needs a phone with a clock and a network of its own, that can be
+# restarted: not one in a container.
+OWN = {"links", "offline", "morning-alarm", "background-check", "tap-notice", "new-edition", "evening", "restart", "new-phone"}
+
 
 def check(ok: object, says: str) -> None:
     if not ok:
@@ -54,6 +58,8 @@ class Tour:
         """Runs one step; a failed one is noted and photographed, and the tour
         goes on, unless everything after it [needs] it."""
         if self.only and not needs and name not in self.only:
+            return
+        if self.phone.container and name in OWN:
             return
         began, wrong = time.monotonic(), []
         for part in (what, self.no_trouble):
@@ -401,16 +407,61 @@ class Tour:
         for t in ("tabToday", "tabPractice", "tabArchive", "tabMe"):
             self.top_of(t)
             p.shot(f"dark-{t[3:].lower()}")
+        self.dark_edges("a tab")
+        if p.api >= 31:
+            # Android draws its launch screen for the app in the same theme.
+            seen = re.findall(r"CurrentConfiguration=\{([^}]*)\}", p.sh(f"dumpsys activity {PACKAGE}/{ACTIVITY}; dumpsys activity activities | grep -A 40 {PACKAGE}", check=False))
+            print("      told to Android: " + ("the dark theme" if any(" night " in f"{c} " for c in seen) else f"not the dark theme: {seen[:1]}"))
         self.top_of("tabToday")
         p.tap(self.newest["stories"][0]["headline"])
         p.wait(S["secWhat"])
         p.shot("dark-story")
+        self.dark_edges("a story")
         p.back()
         self.tab("tabMe")
         p.tap(p.scroll_to(S["meSettings"], clickable=True))
         p.tap(S["setTheme"])
         p.tap(S["setThemeSystem"])
         p.back()
+
+    def dark_edges(self, page: str) -> None:
+        """The phone's own theme is the light one. Its bars are not to show it."""
+        seen = self.phone.picture()
+        for edge, y in (("top", 0.0), ("lower edge", 1.0)):
+            light = sum(seen.at(0.01, y)) / 765
+            check(light < 0.35, f"the {edge} of {page} is light ({light:.2f}) in the dark theme")
+
+    def buttons(self) -> None:
+        """Three buttons in place of the line for gestures. From Android 15 on
+        they lie over the app, whose words are to end above them."""
+        p = self.phone
+        if p.api < 35:
+            print("      left out: this Android keeps them apart itself")
+            return
+        bars = "cmd overlay enable-exclusive --category com.android.internal.systemui.navbar."
+        try:
+            p.sh(bars + "threebutton")
+            time.sleep(4)
+            p.stop()
+            p.start(ACTIVITY)
+            p.wait_for_app()
+            self.top_of("tabToday")
+            p.shot("buttons-today")
+            p.tap(self.newest["stories"][0]["headline"])
+            p.wait(S["secWhat"])
+            p.scroll()
+            p.shot("buttons-story")
+            seen = p.picture()
+            # Where the lines of a story begin, left of the first button.
+            strip = {seen.at(x / 100, 1 - y / seen.height) for x in range(6, 18) for y in range(4, 90, 4)}
+            check(len(strip) == 1, "the words of a story run on below the phone's buttons")
+            p.back()
+        finally:
+            p.sh(bars + "gestural")
+            time.sleep(4)
+        p.stop()
+        p.start(ACTIVITY)
+        p.wait_for_app()
 
     def large(self) -> None:
         """The phone's own largest text, and the phone held sideways."""
@@ -450,12 +501,15 @@ class Tour:
         self.left_the_app("saving the PDF")
         time.sleep(1.5)
         p.shot("pdf-choose-a-place")
+        p.keyboard_away()
         save = p.wait_exactly("SAVE", 20)
         if not save.enabled:
             # Android 7 shows the last files, among which nothing can be put.
             menu = min((n for n in p.nodes() if n.clickable and n.middle[1] < p.height * 0.12), key=lambda n: n.middle[0])
             p.tap(menu)
             p.tap(p.wait_exactly("Downloads"))
+            time.sleep(1)
+            p.keyboard_away()
             save = p.wait_exactly("SAVE")
         p.tap(save)
         end = time.monotonic() + 20
@@ -679,17 +733,24 @@ class Tour:
             check(norm(s["headline"]) in said, f"not on the page: {s['headline']}")
 
     def as_handed_out(self) -> None:
-        """The very build that goes to readers, where this phone can run it."""
+        """The very build that goes to readers, where this phone can run it:
+        once with the code for 64 bit phones, once with that for 32 bit."""
         p, apk = self.phone, self.apks / "phone.apk"
-        kinds = p.sh("getprop ro.product.cpu.abilist")
-        if "arm" not in kinds or not apk.exists():
-            print(f"      left out: this phone runs only {kinds}")
-            return
-        p.adb("uninstall", PACKAGE)
-        p.adb("install", str(apk), timeout=180)
-        p.start(ACTIVITY)
-        p.wait(S["onb1"], 90)
-        p.shot("as-handed-out")
+        can = p.sh("getprop ro.product.cpu.abilist").split(",")
+        kinds = [k for k in ("arm64-v8a", "armeabi-v7a") if k in can and apk.exists()]
+        if p.api == 30 and "x86_64" in can:
+            # This emulator's translator lacks an instruction that every ARM
+            # processor of 64 bit has ("fcvtzu d0, d0").
+            kinds = [k for k in kinds if k != "arm64-v8a"]
+        if not kinds:
+            print(f"      left out: this phone runs only {', '.join(can)}")
+        for kind in kinds:
+            p.adb("uninstall", PACKAGE, check=False)
+            p.adb("install", "--abi", kind, str(apk), timeout=180)
+            took = p.start(ACTIVITY)
+            p.wait(S["onb1"], 90)
+            print(f"      {kind}: first picture after {took} ms")
+            p.shot(f"as-handed-out-{kind}")
 
     def run(self) -> int:
         self.step("install", self.install, needs=True)
@@ -697,7 +758,7 @@ class Tour:
             self.step("straight-in", self.straight_in, needs=True)
         else:
             self.step("first-start", self.first_start, needs=True)
-        for name in ("today", "reader", "links", "came_back", "quiz", "share_result", "practice", "archive", "me", "developer", "about", "settings", "dark", "large", "pdf",
+        for name in ("today", "reader", "links", "came_back", "quiz", "share_result", "practice", "archive", "me", "developer", "about", "settings", "dark", "large", "buttons", "pdf",
                      "offline", "update", "morning_alarm", "background_check", "tap_notice", "new_edition", "evening", "forced_stop", "restart", "monkey", "new_phone", "real_feed", "as_handed_out"):  # fmt: skip
             self.step(name.replace("_", "-"), getattr(self, name))
         print(f"{len(self.failed)} step(s) failed" + (": " + ", ".join(self.failed) if self.failed else ""))

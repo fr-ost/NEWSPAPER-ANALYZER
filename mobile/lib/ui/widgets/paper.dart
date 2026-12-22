@@ -15,6 +15,32 @@ bool largeText(BuildContext context) => MediaQuery.textScalerOf(context).scale(1
 /// Room at the end of a page that scrolls, clear of the phone's own bar.
 double pageEnd(BuildContext context) => MediaQuery.paddingOf(context).bottom + 28;
 
+/// Ends a [page] above the phone's three buttons. From Android 15 on the app
+/// reaches below them, and its words would run on between them; before that
+/// the phone keeps them apart. Under the thin line for gestures a page goes on
+/// to the edge.
+class AboveButtons extends StatelessWidget {
+  const AboveButtons({required this.page, super.key});
+
+  final Widget page;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final buttons = media.padding.bottom >= 40 ? media.padding.bottom : 0.0;
+    return ColoredBox(
+      color: context.palette.paper,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: buttons),
+        child: MediaQuery(
+          data: buttons == 0 ? media : media.removePadding(removeBottom: true).copyWith(size: Size(media.size.width, media.size.height - buttons)),
+          child: page,
+        ),
+      ),
+    );
+  }
+}
+
 /// The double line under a newspaper's name.
 class DoubleRule extends StatelessWidget {
   const DoubleRule({super.key});

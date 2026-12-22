@@ -8,6 +8,7 @@ import '../../core/bn.dart';
 import '../../core/strings.dart';
 import '../../data/library.dart';
 import '../../data/settings.dart';
+import '../../services/device.dart';
 import '../../services/notices.dart';
 import '../routes.dart';
 import '../theme.dart';
@@ -31,7 +32,9 @@ class _SettingsPageState extends State<SettingsPage> with PhoneWatch {
   Future<void> _chooseTheme() async {
     final settings = context.read<Settings>();
     final theme = await chooseOne(context, title: S.setTheme, options: _themes, selected: settings.themeMode);
-    if (theme != null) settings.themeMode = theme;
+    if (theme == null) return;
+    settings.themeMode = theme;
+    await Device.launchIn(theme.name);
   }
 
   Future<void> _chooseHour() async {

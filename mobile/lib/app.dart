@@ -61,16 +61,9 @@ class App extends StatelessWidget {
         themeMode: look.$1,
         builder: (context, page) {
           final media = MediaQuery.of(context);
-          final dark = Theme.of(context).brightness == Brightness.dark;
           final margin = math.max(0.0, (media.size.width - _widest) / 2);
           return AnnotatedRegion<SystemUiOverlayStyle>(
-            value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
-              statusBarColor: Colors.transparent,
-              systemNavigationBarColor: Colors.transparent,
-              systemNavigationBarDividerColor: Colors.transparent,
-              systemNavigationBarIconBrightness: dark ? Brightness.light : Brightness.dark,
-              systemNavigationBarContrastEnforced: false,
-            ),
+            value: context.phoneBars(),
             child: MediaQuery(
               data: media.copyWith(
                 size: Size(media.size.width - 2 * margin, media.size.height),

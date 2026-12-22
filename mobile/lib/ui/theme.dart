@@ -3,6 +3,7 @@
 /// which is printed in magenta and filled in with a black pen.
 library;
 
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
 
 /// Space at the left and right of a page, and the column of a row that holds
@@ -118,6 +119,21 @@ class Palette extends ThemeExtension<Palette> {
 
 extension PaletteOf on BuildContext {
   Palette get palette => Theme.of(this).extension<Palette>()!;
+
+  /// The phone's own bars over and under a page that ends in the colour
+  /// [foot], the paper's unless given. Up to Android 14 the app stops above
+  /// the phone's buttons; without a colour the window would show behind them,
+  /// and that is as light or dark as the phone, not as the app.
+  SystemUiOverlayStyle phoneBars({Color? foot}) {
+    final dark = Theme.of(this).brightness == Brightness.dark;
+    return (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: foot ?? palette.paper,
+      systemNavigationBarDividerColor: Colors.transparent,
+      systemNavigationBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+      systemNavigationBarContrastEnforced: false,
+    );
+  }
 }
 
 /// Text styles, without colour. Anek Bangla speaks for the paper: headlines,

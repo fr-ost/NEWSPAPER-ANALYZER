@@ -326,7 +326,7 @@ A normal day is about **20–30 model requests**: up to **4** screening calls (1
 | `assets/` | Project logo (SVG and PNG) |
 | `tests/` | Pytest suite. External calls are mocked. |
 | `.github/workflows/daily-briefing.yml` | Schedule, manual modes, state commit, app feed upload and push |
-| `.github/workflows/app.yml` | Tests and builds of the Android app, and its trial on emulators |
+| `.github/workflows/app.yml` | Tests and builds of the Android app, and its trial on real Android systems |
 
 <a id="stack"></a>
 
@@ -432,12 +432,12 @@ The push goes out once per edition: from the run whose feed step first adds toda
 | `mobile/android/` | The Android project; `PdfMaker.kt` lays out the PDF |
 | `mobile/legal/` | Privacy policy and contact page. `tool/legal.py` turns them into the app's copy and the web pages. |
 | `mobile/design/` | The icon and, for Google Play, the feature graphic and the captions of the screenshots |
-| `mobile/store/` | For Google Play: the listing's text, the declarations, the data safety form |
-| `mobile/tool/` | `seed.dart` (bundled editions), `check_release.sh` (checks a finished APK), `phone/` (uses the app on an emulator) |
+| `mobile/store/` | For Google Play: the listing's text, the declarations, the data safety form. For the Telegram channel: the post that brings the app. |
+| `mobile/tool/` | `seed.dart` (bundled editions), `check_release.sh` (checks a finished APK), `phone/` (uses the app on a real Android system) |
 
 **Work on it.** Flutter 3.50.4, then in `mobile/`: `flutter pub get`, `flutter test`, `flutter run`.
 
-**Checks on GitHub.** [`app.yml`](.github/workflows/app.yml) runs on every change to `mobile/`: format, analysis and tests, then a release build, which it uses on emulators with Android 7, 11, 14, 16 and 17 from the first start to the next morning's notification. The run's artifacts hold a picture of every step. To try only some steps of `mobile/tool/phone/tour.py`, add a line such as `Phone-steps: straight-in morning-alarm` to the commit message.
+**Checks on GitHub.** [`app.yml`](.github/workflows/app.yml) runs on every change to `mobile/`: format, analysis and tests, then a release build, which it uses on emulators with Android 7, 11, 14, 16 and 17 from the first start to the next morning's notification, and on Android 14 with an ARM processor, the kind phones have. The run's artifacts hold a picture of every step. To try only some steps of `mobile/tool/phone/tour.py`, add a line such as `Phone-steps: straight-in morning-alarm` to the commit message.
 
 **The signing key.** Android takes an update only if it is signed with the same key as the installed app, so there is one key for the app's whole life. It is **not** in this repository. Keep it and its password in two safe places; without them the app can never be updated. The build reads `mobile/android/key.properties` (ignored by git) or four environment variables (`BCS_KEYSTORE_FILE`, `BCS_KEYSTORE_PASSWORD`, `BCS_KEY_ALIAS`, `BCS_KEY_PASSWORD`). Without the key it makes a trial app, which installs beside the real one.
 
@@ -446,7 +446,7 @@ The push goes out once per edition: from the run whose feed step first adds toda
 1. Raise `version:` in `mobile/pubspec.yaml`. The number after the `+` must be higher than in every version handed out before.
 2. In `mobile/`, run `dart run tool/seed.dart ../feed/v1` to bundle the newest editions. Commit both.
 3. *Actions → Android app → Run workflow*, with *release* on. It needs two secrets: `BCS_KEYSTORE_BASE64` (the output of `base64 -w0 bcs-app-signing.p12`) and `BCS_KEYSTORE_PASSWORD`. The artifact `signed-app` holds the APK to hand out and the bundle for Google Play. On your own computer: `flutter build apk --release --target-platform android-arm,android-arm64 -P compact-libs=true`, then `tool/check_release.sh APK "$(cat android/certificate.sha256)"`; the bundle is `flutter build appbundle --release`.
-4. Post the APK in the Telegram channel, then name the version and the post's address in `config/app.json`. The installed apps offer the update. Once the app is on Google Play, name its page there instead.
+4. Post the APK in the Telegram channel (a ready text is in [`channel-post.md`](mobile/store/channel-post.md)), then name the version and the post's address in `config/app.json`. The installed apps offer the update. Once the app is on Google Play, name its page there instead.
 
 **Google Play.** At the first upload choose *use my own app signing key*, not one made by Google: otherwise phones that have the APK can't update from Play.
 
