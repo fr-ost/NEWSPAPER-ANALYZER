@@ -191,6 +191,8 @@ abstract final class S {
   static String pracPartial(int i, int n) => 'অসমাপ্ত · ${_n(i)}/${_n(n)}';
   static String pracDone(int r, int n) => '${_n(r)}/${_n(n)} সঠিক';
   static const pracDailyEmpty = 'আগের দিনের অনুশীলনী এখানে থাকবে।';
+  static String pracLeft(int n) => '${_n(n)}টি বাকি আছে';
+  static String pracEditions(int n) => '${_n(n)}টি সংখ্যা';
 
   // The week's revision
   static String weeklyMeta(int i, int q, int m) => '${_n(i)}টি খবর · ${_n(q)}টি প্রশ্ন · প্রায় ${_n(m)} মিনিট';
@@ -200,12 +202,15 @@ abstract final class S {
   static const weeklyEmpty = 'প্রতি শুক্রবার সপ্তাহের রিভিশন এখানে আসবে।';
 
   // The month's revision
-  static String monthlyTitle(String monthYear) => 'মাসিক রিভিশন · $monthYear';
+  static const monthlyRevision = 'মাসিক রিভিশন';
+  static String monthlyTitle(String monthYear) => '$monthlyRevision · $monthYear';
   static const monthlyFacts = 'প্রিলির তথ্য, বিষয় অনুযায়ী';
   static String monthlyFactsMeta(int s, int f) => '${_n(s)}টি খবরের ${_n(f)}টি তথ্য';
   static const monthlyQuiz = 'মাসের সব প্রশ্ন';
   static const monthlyQuizWait = 'মাস শেষ হলে সব প্রশ্ন এখানে একসঙ্গে পাবেন।';
   static const monthlyNote = 'তথ্যগুলো খবর প্রকাশের দিনের; পরে বদলে থাকতে পারে।';
+  static String monthlyFetching(int n) => 'এই মাসের ${_n(n)}টি সংখ্যা আনা হচ্ছে…';
+  static String monthlyMissing(int n) => 'এই মাসের ${_n(n)}টি সংখ্যা ফোনে নেই।';
 
   // Archive
   static const archHint = 'খবর, নাম বা তথ্য লিখে খুঁজুন';

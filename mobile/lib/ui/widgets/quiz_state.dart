@@ -1,0 +1,24 @@
+/// How a quiz stands, in words, wherever one is offered.
+library;
+
+import 'dart:math' as math;
+
+import '../../core/strings.dart';
+import '../../data/library.dart';
+import '../../domain/quiz.dart';
+
+/// The quiz [id] of so many [questions]: still to do, begun and how far, or
+/// done and how well.
+String quizState(Library library, String id, int questions) {
+  if (library.result(id) case final r?) return S.pracDone(r.right, r.total);
+  // An answer to a question that was replaced since doesn't finish the quiz.
+  final i = math.min(library.answers(id).length, questions - 1);
+  return i > 0 ? S.pracPartial(i, questions) : S.pracNew;
+}
+
+/// What the button to a quiz says: [start] until it is begun.
+String quizButton(Library library, Quiz quiz, {required String start}) => library.isDone(quiz)
+    ? S.resReview
+    : library.isOpen(quiz)
+    ? S.quizResume
+    : start;

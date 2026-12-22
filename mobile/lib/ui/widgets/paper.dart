@@ -399,7 +399,10 @@ class StatusBand extends StatelessWidget {
               padding: const EdgeInsets.only(left: gutter, right: gutter - 12),
               child: Row(
                 children: [
-                  Expanded(child: line),
+                  // Two lines don't touch the rules.
+                  Expanded(
+                    child: Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: line),
+                  ),
                   button,
                 ],
               ),
