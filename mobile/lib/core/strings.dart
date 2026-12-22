@@ -109,6 +109,9 @@ abstract final class S {
   static const noteClaims = 'বক্তার নিজের কথা, যাচাই করা তথ্য নয়';
   static const noteAi = 'এআই বিশ্লেষণ';
   static const noteGk = 'প্রতিবেদনে নেই, এআইয়ের দেওয়া। পরীক্ষার আগে বইয়ের সঙ্গে মিলিয়ে নিন।';
+
+  /// The same in short, once it has been said in full.
+  static const noteGkShort = 'এআইয়ের দেওয়া';
   static const noteBackground = 'প্রতিবেদনে নেই, এআইয়ের দেওয়া সাধারণ প্রেক্ষাপট';
   static const noteQuestion = 'এআইয়ের অনুমান; পরীক্ষায় আসবে, এমন নিশ্চয়তা নেই';
   static const noteOfficial = 'নিজে মিলিয়ে নেওয়ার জন্য দপ্তরের মূল ওয়েবসাইট, এই খবরের পাতা নয়';

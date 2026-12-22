@@ -8,9 +8,14 @@ import android.graphics.Path
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.text.Layout
+import android.text.SpannableString
+import android.text.Spanned
 import android.text.StaticLayout
 import android.text.TextPaint
+import android.text.style.MetricAffectingSpan
+import android.text.style.ScaleXSpan
 import java.io.File
+import java.util.IdentityHashMap
 
 /**
  * Sets an edition as an A4 PDF. lib/services/pdf.dart decides what goes in
@@ -32,6 +37,13 @@ class PdfMaker(assets: AssetManager, assetPath: (String) -> String) {
         /** Where text starts beside a number's bubble. */
         const val HANG = 27f
 
+        /**
+         * Texts are set so many times as large and drawn smaller again: at
+         * their own size Android rounds the width of every letter to a whole
+         * point, and words run into each other.
+         */
+        const val FINE = 8f
+
         // The light colours of lib/ui/theme.dart.
         val INK = Color.rgb(0x12, 0x20, 0x1A)
         val INK2 = Color.rgb(0x4A, 0x5D, 0x55)
@@ -49,54 +61,92 @@ class PdfMaker(assets: AssetManager, assetPath: (String) -> String) {
     private val serif = Typeface.createFromAsset(assets, assetPath("assets/fonts/NotoSerifBengali-Regular.ttf"))
     private val numeral = Typeface.createFromAsset(assets, assetPath("assets/fonts/NotoSerifBengali-Black.ttf"))
 
-    /** [pitch] is the distance from line to line, times the size, as in lib/ui/theme.dart. */
-    private class Style(val face: Typeface, val size: Float, val color: Int, val pitch: Float)
+    /**
+     * [pitch] is the distance from line to line and [gap] the space between
+     * words, both times the size: Anek's own space is too narrow in print.
+     */
+    private class Style(val face: Typeface, val size: Float, val color: Int, val pitch: Float, val gap: Float? = null)
 
     private val styles = mapOf(
-        "headline" to Style(headline, 17.5f, INK, 1.35f),
-        "section" to Style(headline, 20f, INK, 1.3f),
-        "label" to Style(semiBold, 11f, GREEN, 1.4f),
+        "headline" to Style(headline, 17.5f, INK, 1.35f, 0.21f),
+        "section" to Style(headline, 20f, INK, 1.3f, 0.21f),
+        "label" to Style(semiBold, 11f, GREEN, 1.4f, 0.22f),
         "body" to Style(serif, 10.6f, INK, 1.6f),
-        "question" to Style(semiBold, 11.4f, INK, 1.45f),
-        "meta" to Style(medium, 9.2f, INK2, 1.45f),
-        "note" to Style(medium, 8.6f, INK3, 1.45f),
+        "question" to Style(semiBold, 11.4f, INK, 1.45f, 0.22f),
+        "meta" to Style(medium, 9.2f, INK2, 1.45f, 0.23f),
+        "note" to Style(medium, 8.6f, INK3, 1.45f, 0.24f),
     )
+    private val option = Style(serif, 10.4f, INK, 1.5f)
 
     /**
      * A text broken into lines of an even pitch. Android stretches a line by
      * the font's own height, which is nearly two sizes in these fonts, and
      * leaves the last line out; so the lines are placed from their baselines.
      */
-    private class Lines(val layout: StaticLayout, style: Style) {
+    private class Lines(private val layout: StaticLayout, private val style: Style) {
         private val metrics = layout.paint.fontMetrics
-        private val natural = metrics.descent - metrics.ascent
+        private val natural = (metrics.descent - metrics.ascent) / FINE
         val pitch = style.pitch * style.size
 
         /** From the top of a line's box to its baseline. */
-        private val rise = pitch * -metrics.ascent / natural
+        private val rise = pitch * -metrics.ascent / FINE / natural
 
         /** A box as tall as the letters: a page may end between two lines. */
         val loose = pitch >= natural * 0.98f
+        val size get() = style.size
+        val width get() = layout.width / FINE
         val count get() = layout.lineCount
+        val length get() = layout.text.length
         val height get() = bottom(count - 1) - top(0)
-        fun baseline(line: Int): Float = layout.getLineBaseline(line).toFloat()
+        fun baseline(line: Int): Float = layout.getLineBaseline(line) / FINE
         fun top(line: Int): Float = baseline(line) - rise
         fun bottom(line: Int): Float = top(line) + pitch
+        fun start(line: Int): Int = layout.getLineStart(line)
+        fun end(line: Int): Int = layout.getLineEnd(line)
+
+        /** Where on [line] the character at [offset] begins, or the line ends. */
+        fun x(line: Int, offset: Int): Float = (if (offset >= end(line)) layout.getLineRight(line) else layout.getPrimaryHorizontal(offset)) / FINE
+
+        fun draw(canvas: Canvas) {
+            canvas.save()
+            canvas.scale(1 / FINE, 1 / FINE)
+            layout.draw(canvas)
+            canvas.restore()
+        }
     }
 
-    private fun paint(style: Style) = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
+    private fun paint(style: Style) = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.LINEAR_TEXT_FLAG).apply {
         typeface = style.face
-        textSize = style.size
+        textSize = style.size * FINE
         color = style.color
     }
 
-    private fun lines(text: String, style: Style, width: Float, align: Layout.Alignment = Layout.Alignment.ALIGN_NORMAL): Lines {
+    /** The end of a label that says where its part comes from. */
+    private class Quiet(private val face: Typeface, private val size: Float, private val ink: Int) : MetricAffectingSpan() {
+        override fun updateMeasureState(paint: TextPaint) {
+            paint.typeface = face
+            paint.textSize = size
+        }
+
+        override fun updateDrawState(paint: TextPaint) {
+            updateMeasureState(paint)
+            paint.color = ink
+        }
+    }
+
+    private fun lines(text: String, style: Style, width: Float, align: Layout.Alignment = Layout.Alignment.ALIGN_NORMAL, note: String? = null): Lines {
         val paint = paint(style)
         val natural = paint.fontMetrics.run { descent - ascent }
-        val layout = StaticLayout.Builder.obtain(text, 0, text.length, paint, width.toInt())
+        val whole = SpannableString(if (note == null) text else "$text · $note")
+        if (note != null) whole.setSpan(Quiet(medium, 9.2f * FINE, INK3), text.length, whole.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        if (style.gap != null) {
+            val wider = style.gap * paint.textSize / paint.measureText(" ")
+            for (i in whole.indices) if (whole[i] == ' ') whole.setSpan(ScaleXSpan(wider), i, i + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        val layout = StaticLayout.Builder.obtain(whole, 0, whole.length, paint, (width * FINE).toInt())
             .setAlignment(align)
             .setIncludePad(false)
-            .setLineSpacing(0f, style.pitch * style.size / natural)
+            .setLineSpacing(0f, style.pitch * style.size * FINE / natural)
             .setBreakStrategy(Layout.BREAK_STRATEGY_HIGH_QUALITY)
             .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
             .build()
@@ -105,14 +155,21 @@ class PdfMaker(assets: AssetManager, assetPath: (String) -> String) {
 
     /** One text with the top of its first line's box at [top]. */
     private fun put(text: String, style: Style, left: Float, top: Float, width: Float, align: Layout.Alignment = Layout.Alignment.ALIGN_NORMAL) {
+        val canvas = canvas ?: return
         val l = lines(text, style, width, align)
-        at(left, top - l.top(0)) { l.layout.draw(canvas) }
+        at(canvas, left, top - l.top(0)) { l.draw(canvas) }
     }
 
-    private lateinit var doc: PdfDocument
-    private lateinit var page: PdfDocument.Page
-    private lateinit var canvas: Canvas
+    private var doc: PdfDocument? = null
+    private var page: PdfDocument.Page? = null
+
+    /** The page to draw on; null while the pages are only being counted. */
+    private var canvas: Canvas? = null
     private var pageNumber = 0
+    private var pageCount = 0
+
+    /** The distances between blocks, times this. */
+    private var air = 1f
     private var y = 0f
     private var footer = ""
     private var warning = ""
@@ -128,15 +185,26 @@ class PdfMaker(assets: AssetManager, assetPath: (String) -> String) {
         warning = spec["warning"] as? String ?: ""
         pageWord = spec["pageWord"] as? String ?: ""
         val blocks = (spec["blocks"] as? List<*>).orEmpty().filterIsInstance<Map<*, *>>()
-        doc = PdfDocument()
-        try {
-            pageNumber = 0
-            newPage()
-            blocks.forEachIndexed { i, block ->
-                if (block["keep"] == true) keepWithNext(blocks, i)
-                draw(block)
+        texts.clear()
+        // A last page of a few lines: a little closer together, they mostly
+        // fit on the page before.
+        air = 1f
+        pageCount = lay(blocks)
+        if (pageCount > 1 && y < TOP + (bottom - TOP) * 0.2f) {
+            for (closer in floatArrayOf(0.85f, 0.7f, 0.55f)) {
+                air = closer
+                val pages = lay(blocks)
+                if (pages < pageCount) {
+                    pageCount = pages
+                    break
+                }
+                air = 1f
             }
-            endPage()
+        }
+        val doc = PdfDocument()
+        this.doc = doc
+        try {
+            lay(blocks)
             file.parentFile?.mkdirs()
             val part = File(file.path + ".part")
             part.outputStream().use { doc.writeTo(it) }
@@ -146,27 +214,43 @@ class PdfMaker(assets: AssetManager, assetPath: (String) -> String) {
             }
             return pageNumber
         } finally {
+            this.doc = null
+            canvas = null
+            texts.clear()
             doc.close()
         }
     }
 
+    /** Lays out all [blocks], drawing them if there is a document, and returns the number of pages. */
+    private fun lay(blocks: List<Map<*, *>>): Int {
+        pageNumber = 0
+        newPage()
+        blocks.forEachIndexed { i, block ->
+            if (block["keep"] == true) keepWithNext(blocks, i)
+            draw(block)
+        }
+        endPage()
+        return pageNumber
+    }
+
     private fun newPage() {
         pageNumber++
-        page = doc.startPage(PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, pageNumber).create())
-        canvas = page.canvas
+        page = doc?.startPage(PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, pageNumber).create())
+        canvas = page?.canvas
         y = TOP
     }
 
     private fun endPage() {
+        val canvas = canvas ?: return
         val style = styles.getValue("note")
         line.color = RULE
         line.strokeWidth = 0.7f
         val top = PAGE_H - BOTTOM + 16f
         canvas.drawLine(LEFT, top, PAGE_W - RIGHT, top, line)
-        put(footer, style, LEFT, top + 5f, WIDTH - 70f)
+        put(footer, style, LEFT, top + 5f, WIDTH - 90f)
         put(warning, style, LEFT, top + 18f, WIDTH)
-        put("$pageWord ${bengali(pageNumber)}".trim(), style, PAGE_W - RIGHT - 70f, top + 5f, 70f, Layout.Alignment.ALIGN_OPPOSITE)
-        doc.finishPage(page)
+        put("$pageWord ${bengali(pageNumber)}/${bengali(pageCount)}".trim(), style, PAGE_W - RIGHT - 90f, top + 5f, 90f, Layout.Alignment.ALIGN_OPPOSITE)
+        doc?.finishPage(page)
     }
 
     private fun breakPage() {
@@ -174,7 +258,7 @@ class PdfMaker(assets: AssetManager, assetPath: (String) -> String) {
         newPage()
     }
 
-    private inline fun at(x: Float, top: Float, draw: () -> Unit) {
+    private inline fun at(canvas: Canvas, x: Float, top: Float, draw: () -> Unit) {
         canvas.save()
         canvas.translate(x, top)
         draw()
@@ -187,9 +271,9 @@ class PdfMaker(assets: AssetManager, assetPath: (String) -> String) {
         var i = from
         while (i < blocks.size) {
             val block = blocks[i]
-            need += number(block["before"])
+            need += number(block["before"]) * air
             if (block["keep"] == true) {
-                need += height(block, whole = true) + number(block["after"])
+                need += height(block, whole = true) + number(block["after"]) * air
                 i++
             } else {
                 need += height(block, whole = false)
@@ -205,10 +289,13 @@ class PdfMaker(assets: AssetManager, assetPath: (String) -> String) {
 
     private fun hang(block: Map<*, *>): Float = if (block["bullet"] == true) 11f else HANG
 
-    private fun textLines(block: Map<*, *>): Lines {
+    /** The lines of the blocks: they are the same however often the pages are laid out. */
+    private val texts = IdentityHashMap<Map<*, *>, List<Lines>>()
+
+    private fun textLines(block: Map<*, *>): Lines = texts.getOrPut(block) {
         val style = styles[block["style"] as? String] ?: styles.getValue("body")
-        return lines(block["text"] as? String ?: "", style, WIDTH - indent(block))
-    }
+        listOf(lines(block["text"] as? String ?: "", style, WIDTH - indent(block), note = block["note"] as? String))
+    }.first()
 
     /** The block's height; of a long text, when not [whole], its first two lines. */
     private fun height(block: Map<*, *>, whole: Boolean): Float = when (block["type"]) {
@@ -223,42 +310,45 @@ class PdfMaker(assets: AssetManager, assetPath: (String) -> String) {
     }
 
     private fun draw(block: Map<*, *>) {
-        if (y > TOP + 1f) y += number(block["before"])
+        if (y > TOP + 1f) {
+            y += number(block["before"]) * air
+        } else if (block["type"] == "rule") {
+            // The top of a page parts it from what went before.
+            return
+        }
         when (block["type"]) {
             "masthead" -> masthead(block)
             "rule" -> rule(block["double"] == true)
             "text" -> text(block)
             "options" -> options(block)
-            "page" -> if (y > TOP + 1f) breakPage()
         }
-        y += number(block["after"])
+        y += number(block["after"]) * air
     }
 
     private fun rule(double: Boolean) {
-        if (y + 6f > bottom) breakPage()
         line.color = if (double) INK else RULE
         line.strokeWidth = if (double) 1.6f else 0.8f
-        canvas.drawLine(LEFT, y + 1f, PAGE_W - RIGHT, y + 1f, line)
+        canvas?.drawLine(LEFT, y + 1f, PAGE_W - RIGHT, y + 1f, line)
         if (double) {
             line.strokeWidth = 0.6f
-            canvas.drawLine(LEFT, y + 4f, PAGE_W - RIGHT, y + 4f, line)
+            canvas?.drawLine(LEFT, y + 4f, PAGE_W - RIGHT, y + 4f, line)
         }
         y += if (double) 5f else 2f
     }
 
     private fun masthead(block: Map<*, *>) {
         val day = block["day"] as? String ?: ""
-        val figure = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        val figure = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.LINEAR_TEXT_FLAG).apply {
             typeface = numeral
             textSize = 62f
             color = INK
         }
         val base = y + 52f
-        canvas.drawText(day, LEFT - 2f, base, figure)
+        canvas?.drawText(day, LEFT - 2f, base, figure)
         val x = LEFT + figure.measureText(day) + 14f
-        val name = Style(headline, 19f, INK, 1.3f)
-        val small = Style(medium, 11f, INK2, 1.4f)
-        val brand = Style(semiBold, 11.5f, GREEN, 1.4f)
+        val name = Style(headline, 19f, INK, 1.3f, 0.21f)
+        val small = Style(medium, 11f, INK2, 1.4f, 0.23f)
+        val brand = Style(semiBold, 11.5f, GREEN, 1.4f, 0.22f)
         val half = 200f
         put(block["weekday"] as? String ?: "", name, x, y + 8f, half)
         put(block["month"] as? String ?: "", small, x, y + 34f, half + 30f)
@@ -294,12 +384,13 @@ class PdfMaker(assets: AssetManager, assetPath: (String) -> String) {
             }
             if (first == 0) ornament(block, l)
             val height = l.bottom(last - 1) - top
-            canvas.save()
-            canvas.translate(x, y - top)
-            marks(l, spans, first, last)
-            if (first > 0 || last < l.count) canvas.clipRect(-40f, top, WIDTH + 40f, top + height)
-            l.layout.draw(canvas)
-            canvas.restore()
+            canvas?.let { canvas ->
+                at(canvas, x, y - top) {
+                    marks(canvas, l, spans, first, last)
+                    if (first > 0 || last < l.count) canvas.clipRect(-40f, top, WIDTH + 40f, top + height)
+                    l.draw(canvas)
+                }
+            }
             y += height
             first = last
             if (first < l.count) breakPage()
@@ -308,11 +399,12 @@ class PdfMaker(assets: AssetManager, assetPath: (String) -> String) {
 
     /** The bubble with a number, or the bullet, left of a text's first line. */
     private fun ornament(block: Map<*, *>, l: Lines) {
-        val middle = y + l.baseline(0) - l.top(0) - l.layout.paint.textSize * 0.36f
+        val canvas = canvas ?: return
+        val middle = y + l.baseline(0) - l.top(0) - l.size * 0.36f
         val left = LEFT + number(block["indent"])
         val bubble = block["bubble"] as? String
         if (bubble != null) {
-            bubble(left + 9.5f, middle, 9.5f, bubble)
+            bubble(canvas, left + 9.5f, middle, if (block["small"] == true) 7.5f else 9.5f, bubble)
         } else if (block["bullet"] == true) {
             fill.color = DOT
             canvas.drawCircle(left + 3f, middle, 1.7f, fill)
@@ -320,11 +412,11 @@ class PdfMaker(assets: AssetManager, assetPath: (String) -> String) {
     }
 
     /** A bubble as the answer sheet prints it: a ring with its letter or number. */
-    private fun bubble(cx: Float, cy: Float, r: Float, label: String) {
+    private fun bubble(canvas: Canvas, cx: Float, cy: Float, r: Float, label: String) {
         line.color = PRINT
         line.strokeWidth = 0.9f
         canvas.drawCircle(cx, cy, r, line)
-        val p = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        val p = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.LINEAR_TEXT_FLAG).apply {
             typeface = semiBold
             textSize = r * if (label.length > 1) 0.98f else 1.16f
             color = PRINT
@@ -334,26 +426,23 @@ class PdfMaker(assets: AssetManager, assetPath: (String) -> String) {
     }
 
     /** Highlighter strokes behind the characters of [spans] on the lines drawn now. */
-    private fun marks(lines: Lines, spans: List<Pair<Int, Int>>, first: Int, last: Int) {
-        if (spans.isEmpty()) return
-        val l = lines.layout
+    private fun marks(canvas: Canvas, l: Lines, spans: List<Pair<Int, Int>>, first: Int, last: Int) {
         fill.color = MARKER
-        val size = l.paint.textSize
         for ((a, b) in spans) {
-            if (a < 0 || b <= a || b > l.text.length) continue
+            if (a < 0 || b <= a || b > l.length) continue
             for (i in first until last) {
-                val from = maxOf(a, l.getLineStart(i))
-                val to = minOf(b, l.getLineEnd(i))
+                val from = maxOf(a, l.start(i))
+                val to = minOf(b, l.end(i))
                 if (from >= to) continue
-                val x1 = l.getPrimaryHorizontal(from)
-                val x2 = if (to >= l.getLineEnd(i)) l.getLineRight(i) else l.getPrimaryHorizontal(to)
+                val x1 = l.x(i, from)
+                val x2 = l.x(i, to)
                 if (x2 <= x1) continue
-                val base = l.getLineBaseline(i).toFloat()
+                val base = l.baseline(i)
                 canvas.drawPath(Path().apply {
-                    moveTo(x1 - 1f, base + size * 0.20f)
-                    lineTo(x1 + 1f, base - size * 0.42f)
-                    lineTo(x2 + 2f, base - size * 0.42f)
-                    lineTo(x2, base + size * 0.20f)
+                    moveTo(x1 - 1.6f, base + l.size * 0.24f)
+                    lineTo(x1 - 0.2f, base - l.size * 0.78f)
+                    lineTo(x2 + 1.6f, base - l.size * 0.78f)
+                    lineTo(x2 + 0.2f, base + l.size * 0.24f)
                     close()
                 }, fill)
             }
@@ -364,13 +453,15 @@ class PdfMaker(assets: AssetManager, assetPath: (String) -> String) {
 
     /** Two options to a row as in the exam, or one when they are long. */
     private fun optionRows(block: Map<*, *>): List<OptionRow> {
-        val style = Style(serif, 10.4f, INK, 1.5f)
-        val texts = (block["options"] as? List<*>).orEmpty().map { it as? String ?: "" }
-        val p = paint(style)
         val half = (WIDTH - HANG) / 2f
-        val columns = if (texts.all { p.measureText(it) < half - 30f }) 2 else 1
-        val width = (WIDTH - HANG) / columns - 24f
-        return texts.mapIndexed { i, t -> i to lines(t, style, width) }.chunked(columns)
+        val made = texts.getOrPut(block) {
+            val words = (block["options"] as? List<*>).orEmpty().map { it as? String ?: "" }
+            val p = paint(option)
+            val width = if (words.all { p.measureText(it) / FINE < half - 30f }) half else 2 * half
+            words.map { lines(it, option, width - 24f) }
+        }
+        val columns = if (made.all { it.width < half }) 2 else 1
+        return made.mapIndexed { i, l -> i to l }.chunked(columns)
             .map { row -> OptionRow(row, maxOf(19f, row.maxOf { it.second.height } + 4f)) }
     }
 
@@ -379,12 +470,13 @@ class PdfMaker(assets: AssetManager, assetPath: (String) -> String) {
         val rows = optionRows(block)
         if (y + rows.sumOf { it.height.toDouble() } > bottom && y > TOP + 1f) breakPage()
         for (row in rows) {
-            val columns = if (rows.any { it.cells.size > 1 }) 2 else 1
-            row.cells.forEachIndexed { c, (i, l) ->
-                val x = LEFT + HANG + c * (WIDTH - HANG) / columns
-                val middle = y + l.baseline(0) - l.top(0) - l.layout.paint.textSize * 0.34f
-                bubble(x + 7f, middle, 7f, letters.getOrElse(i) { "" })
-                at(x + 20f, y - l.top(0)) { l.layout.draw(canvas) }
+            canvas?.let { canvas ->
+                row.cells.forEachIndexed { c, (i, l) ->
+                    val x = LEFT + HANG + c * (WIDTH - HANG) / 2f
+                    val middle = y + l.baseline(0) - l.top(0) - l.size * 0.34f
+                    bubble(canvas, x + 7f, middle, 7f, letters.getOrElse(i) { "" })
+                    at(canvas, x + 20f, y - l.top(0)) { l.draw(canvas) }
+                }
             }
             y += row.height
         }

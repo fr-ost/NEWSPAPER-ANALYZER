@@ -63,26 +63,30 @@ List<Block> editionBlocks(Edition e) {
     },
   ];
   for (final (i, s) in e.stories.indexed) {
-    if (i > 0) out.add({'type': 'rule', 'before': 14, 'after': 4});
+    if (i > 0) out.add({'type': 'rule', 'before': 14, 'after': 4, 'keep': true});
     _story(out, s, i + 1);
   }
   if (e.mcqs.isNotEmpty) {
-    out.add({'type': 'rule', 'double': true, 'before': 18, 'after': 6});
-    out.add(_section(S.tabPractice));
+    out
+      ..add(_newPart)
+      ..add(_section(S.tabPractice));
     _questions(out, e.mcqs);
   }
   final weekly = e.weekly;
   if (weekly != null) {
     out
-      ..add({'type': 'page'})
+      ..add(_newPart)
       ..add(_section('${S.todayWeekly} · ${bnRange(weekly.from, weekly.to)}'));
+    var explained = false;
     for (final (i, item) in weekly.items.indexed) {
       out.add({'type': 'text', 'style': 'question', 'text': item.headline, 'bubble': bnDigits(i + 1), 'before': 8, 'after': 2, 'keep': item.facts.isNotEmpty || item.gk.isNotEmpty});
       for (final f in item.facts) {
         out.add(_bullet(f, indent: 27, marks: true));
       }
       if (item.gk.isNotEmpty) {
-        out.add({'type': 'text', 'style': 'note', 'text': '${S.secGk}: ${S.noteGk}', 'indent': 27, 'before': 3, 'after': 1, 'keep': true});
+        // What it is, in full the first time.
+        out.add({'type': 'text', 'style': 'note', 'text': '${S.secGk}: ${explained ? S.noteGkShort : S.noteGk}', 'indent': 27, 'before': 3, 'after': 1, 'keep': true});
+        explained = true;
         for (final g in item.gk) {
           out.add(_bullet(g, indent: 27));
         }
@@ -98,6 +102,8 @@ List<Block> editionBlocks(Edition e) {
   out.add({'type': 'text', 'style': 'note', 'text': S.pdfLegal, 'before': 18});
   return out;
 }
+
+const Block _newPart = {'type': 'rule', 'double': true, 'before': 18, 'after': 6, 'keep': true};
 
 Block _section(String text) => {'type': 'text', 'style': 'section', 'text': text, 'after': 6, 'keep': true};
 
@@ -117,7 +123,7 @@ Block _bullet(String text, {double indent = 0, bool marks = false}) => {
 /// A story as the reader page has it, with the part for the written exam
 /// open.
 void _story(List<Block> out, Story s, int n) {
-  void label(String text, [String note = '']) => out.add({'type': 'text', 'style': 'label', 'text': note.isEmpty ? text : '$text · $note', 'before': 8, 'after': 2, 'keep': true});
+  void label(String text, [String? note]) => out.add({'type': 'text', 'style': 'label', 'text': text, 'note': ?note, 'before': 8, 'after': 2, 'keep': true});
   void body(String text) => out.add({'type': 'text', 'style': 'body', 'text': text});
   void list(Iterable<String> texts, {bool marks = false}) {
     for (final t in texts) {
@@ -197,6 +203,6 @@ void _answers(List<Block> out, String title, List<Mcq> questions) {
   out.add({'type': 'text', 'style': 'label', 'text': title, 'before': 18, 'after': 3, 'keep': true});
   for (final (i, q) in questions.indexed) {
     final why = [?q.explanation, if (q.generalKnowledge) '(${S.quizFromGk})'].join(' ');
-    out.add({'type': 'text', 'style': 'body', 'text': '(${optionLetters[q.answer]}) ${q.options[q.answer]}${why.isEmpty ? '' : ' — $why'}', 'bubble': bnDigits(i + 1), 'after': 4});
+    out.add({'type': 'text', 'style': 'body', 'text': '(${optionLetters[q.answer]}) ${q.options[q.answer]}${why.isEmpty ? '' : ' — $why'}', 'bubble': bnDigits(i + 1), 'small': true, 'after': 5});
   }
 }

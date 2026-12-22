@@ -38,6 +38,29 @@ void main() {
     }
   });
 
+  test('what the AI added says so, and nothing stands alone at the foot of a page', () {
+    for (final e in editions) {
+      final blocks = editionBlocks(e);
+      String? noteOf(String label) => blocks.where((b) => b['style'] == 'label' && b['text'] == label).firstOrNull?['note'] as String?;
+      if (e.stories.any((s) => s.gk.isNotEmpty)) expect(noteOf(S.secGk), S.noteGk);
+      if (e.stories.any((s) => s.whyItMatters != null)) expect(noteOf(S.secWhy), S.noteAi);
+      if (e.stories.any((s) => s.background != null)) expect(noteOf(S.secBackground), S.noteBackground);
+      if (e.stories.any((s) => s.claims.isNotEmpty)) expect(noteOf(S.secClaims), S.noteClaims);
+      for (final (i, b) in blocks.indexed) {
+        // Headings, rules and questions go with what follows them.
+        if (b['type'] == 'rule' || const {'headline', 'section', 'label'}.contains(b['style'])) expect(b['keep'], isTrue, reason: '${e.key} $i $b');
+      }
+      // The general knowledge of the weekly revision: explained once, marked always.
+      final weekly = [
+        for (final b in blocks)
+          if (b['style'] == 'note' && '${b['text']}'.startsWith(S.secGk)) '${b['text']}',
+      ];
+      expect(weekly, hasLength(e.weekly?.items.where((x) => x.gk.isNotEmpty).length ?? 0));
+      expect(weekly.where((t) => t.endsWith(S.noteGk)).length, weekly.isEmpty ? 0 : 1);
+      expect(weekly.skip(1).every((t) => t.endsWith(S.noteGkShort)), isTrue);
+    }
+  });
+
   test('answers come after the questions', () {
     final e = editions.firstWhere((e) => e.mcqs.length > 1);
     final blocks = editionBlocks(e);
