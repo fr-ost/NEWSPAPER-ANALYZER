@@ -186,7 +186,13 @@ class Story {
   late final String? background = _textOrNull(raw['background']);
   late final String? likelyQuestion = _textOrNull(raw['likely_question']);
   late final List<SourceLink> sources = _links(raw['sources']);
-  late final List<SourceLink> official = _links(raw['official']);
+
+  /// Websites of bodies the story is about, but not the one it is from: that
+  /// stands among the [sources].
+  late final List<SourceLink> official = [
+    for (final site in _links(raw['official']))
+      if (!sources.any((s) => s.uri.host == site.uri.host)) site,
+  ];
 
   Subject get subject => subjects.first;
   List<Fact> get prelimsFacts => [

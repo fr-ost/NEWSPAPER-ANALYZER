@@ -7,6 +7,7 @@ import '../../data/library.dart';
 import '../../data/models.dart';
 import '../../domain/quiz.dart';
 import '../theme.dart';
+import 'headline.dart';
 import 'paper.dart';
 import 'quiz_state.dart';
 import 'story_view.dart' show SlowPress;
@@ -119,7 +120,7 @@ class _Way extends StatelessWidget {
                     children: [
                       Text(why, style: Type.meta.copyWith(color: p.ink3)),
                       const SizedBox(height: 2),
-                      Text(setHeadline(context, to.headline), style: Type.headline.copyWith(color: p.ink)),
+                      Headline(to.headline, style: Type.headline.copyWith(color: p.ink)),
                     ],
                   ),
                 ),

@@ -87,6 +87,8 @@ void main() {
                 StreakStrip(
                   streak: const Streak(current: 4, longest: 9, doneToday: false, total: 20),
                   days: const {'2026-12-21', '2026-12-20', '2026-12-19', '2026-12-18'},
+                  first: DateTime.utc(2026, 12, 9),
+                  without: const {},
                   today: DateTime.utc(2026, 12, 22),
                   date: DateTime.utc(2026, 12, 22),
                 ),

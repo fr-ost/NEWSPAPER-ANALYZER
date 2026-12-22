@@ -1,0 +1,112 @@
+/// Headlines and questions, whose lines are chosen with more care than those
+/// of running text.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/figures.dart';
+
+/// A headline, or the question of a quiz.
+class Headline extends StatefulWidget {
+  const Headline(this.text, {required this.style, super.key});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  State<Headline> createState() => _HeadlineState();
+}
+
+class _HeadlineState extends State<Headline> {
+  /// What it was measured for last, and how it is set then.
+  (String, TextStyle, TextScaler, double)? _case;
+  String _set = '';
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final Headline(:text, :style) = widget;
+      final scaler = MediaQuery.textScalerOf(context);
+      final look = DefaultTextStyle.of(context).style.merge(style).copyWith(fontWeight: MediaQuery.boldTextOf(context) ? FontWeight.bold : null);
+      final now = (text, look, scaler, box.maxWidth);
+      if (now != _case) {
+        _case = now;
+        _set = setHeadline(text, look, scaler, box.maxWidth);
+      }
+      return Text.rich(_spans(_set, look), style: style, semanticsLabel: text);
+    },
+  );
+}
+
+/// [text] with no-break spaces where its lines are better for them: an amount
+/// stays with its unit, and no short word stands alone on the last line. Not
+/// at any price: held together blindly, a long piece was torn inside a word
+/// or left the line before it half empty.
+String setHeadline(String text, TextStyle style, TextScaler scaler, double width) {
+  if (!width.isFinite) return text;
+  final amounts = [
+    for (final s in figureSpans(text))
+      if (text.substring(s.start, s.end).contains(' ')) s,
+  ];
+
+  int flaws(String set) {
+    final painter = TextPainter(
+      text: TextSpan(style: style, children: [_spans(set, style)]),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+    )..layout(maxWidth: width);
+    // Where each line after the first one begins.
+    final starts = <int>[];
+    for (var at = 0; ;) {
+      final end = painter.getLineBoundary(TextPosition(offset: at)).end;
+      if (end <= at) break;
+      at = end;
+      while (at < set.length && set[at] == ' ') {
+        at++;
+      }
+      if (at >= set.length) break;
+      starts.add(at);
+    }
+    final lines = painter.computeLineMetrics();
+    painter.dispose();
+    if (starts.isEmpty) return 0;
+    final last = set.substring(starts.last);
+    return 100 * starts.where((i) => !_mayEnd.hasMatch(set.substring(i - 1, i + 1))).length +
+        3 * lines.take(lines.length - 1).where((l) => l.width < width * 0.45).length +
+        2 * amounts.where((s) => starts.any((i) => i > s.start && i < s.end)).length +
+        (last.length <= 12 && !last.contains(_space) ? 2 : 0);
+  }
+
+  var best = text, fewest = flaws(text);
+  void hold(int start, int end) {
+    if (fewest == 0) return;
+    final set = best.replaceRange(start, end, best.substring(start, end).replaceAll(' ', '\u00A0')), now = flaws(set);
+    if (now < fewest) (best, fewest) = (set, now);
+  }
+
+  for (final s in amounts) {
+    hold(s.start, s.end);
+  }
+  final at = text.lastIndexOf(' ');
+  if (at > 0) hold(at, at + 1);
+  return best;
+}
+
+/// Where a line may end: at a space, a hyphen, a dash or a stroke.
+final _mayEnd = RegExp('^[ /\u2013\u2014-]|\u2014\$');
+final _space = RegExp('[ \u00A0]');
+
+/// A no-break space doesn't take a style's word spacing, but it does take
+/// letter spacing: with that it is as wide as the other spaces.
+TextSpan _spans(String set, TextStyle style) => TextSpan(
+  children: [
+    for (final (i, part) in set.split('\u00A0').indexed) ...[
+      if (i > 0)
+        TextSpan(
+          text: '\u00A0',
+          style: TextStyle(letterSpacing: style.wordSpacing),
+        ),
+      TextSpan(text: part),
+    ],
+  ],
+);

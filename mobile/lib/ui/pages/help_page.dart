@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/bn.dart';
 import '../../core/strings.dart';
+import '../../data/library.dart';
 import '../../data/settings.dart';
 import '../../services/device.dart';
 import '../../services/notices.dart';
@@ -50,11 +51,11 @@ class _HelpPageState extends State<HelpPage> with PhoneWatch {
 
   @override
   Widget build(BuildContext context) {
-    final settings = context.watch<Settings>(), maker = _makerOf(phone?.device.maker ?? '');
+    final settings = context.watch<Settings>(), maker = _makerOf(phone?.device.maker ?? ''), abroad = isAbroad(context.read<Library>().now);
     if (phone?.punctual == false) _alarm = true;
     final steps = <_Step>[
       (text: S.help1, fine: (settings.dailyNotice || settings.eveningNotice) && _passes(settings), button: S.btnTurnOn, onPressed: _turnOn),
-      if (_alarm) (text: S.helpAlarm, fine: phone?.punctual ?? false, button: S.helpBtn, onPressed: () => unawaited(ask(context.read<Notices>().askPunctual))),
+      if (_alarm) (text: S.helpAlarm(abroad: abroad), fine: phone?.punctual ?? false, button: S.helpBtn, onPressed: () => unawaited(ask(context.read<Notices>().askPunctual))),
       (text: (phone?.device.sdk ?? 31) < 31 ? S.help2Old : S.help2, fine: phone?.device.free ?? false, button: S.helpBtn, onPressed: () => _open(Device.openBatterySettings)),
       if (maker != null) (text: maker.line, fine: null, button: S.helpBtn, onPressed: maker.ownPage ? () => _open(Device.openAppSettings) : null),
       (text: S.helpStopped, fine: null, button: '', onPressed: null),

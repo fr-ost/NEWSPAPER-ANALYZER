@@ -90,6 +90,22 @@ void main() {
     }
   });
 
+  test("a story's own source isn't named again as an official website", () {
+    final story = Story.parse({
+      'id': 'ev_1',
+      'headline': 'শিরোনাম',
+      'what_happened': 'ঘটনা',
+      'sources': [
+        {'name': 'UN News', 'url': 'https://news.un.org/feed/view/en/story/2026/12/1'},
+      ],
+      'official': [
+        {'name': 'UN News', 'url': 'https://news.un.org/en/'},
+        {'name': 'WHO', 'url': 'https://www.who.int/news'},
+      ],
+    })!;
+    expect([for (final site in story.official) site.uri.host], ['www.who.int']);
+  });
+
   test('invisible control characters are taken out, Bengali joiners stay', () {
     final e = Edition.fromJson({
       ...raw.first,

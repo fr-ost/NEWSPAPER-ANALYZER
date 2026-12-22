@@ -8,6 +8,7 @@ import '../../core/strings.dart';
 import '../../data/library.dart';
 import '../../domain/streak.dart';
 import '../theme.dart';
+import 'bare_number.dart';
 import 'bubble.dart';
 
 /// The reader's days in a row, as they stand; a tap tells how days count.
@@ -17,7 +18,16 @@ class StreakBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final library = context.watch<Library>();
-    return StreakStrip(streak: library.streak, days: library.days, today: library.today, date: library.date, zero: streakZero(library), onTap: () => unawaited(showStreakRule(context)));
+    return StreakStrip(
+      streak: library.streak,
+      days: library.days,
+      first: library.firstDay,
+      without: library.withoutEdition.toSet(),
+      today: library.today,
+      date: library.date,
+      zero: streakZero(library),
+      onTap: () => unawaited(showStreakRule(context)),
+    );
   }
 }
 
@@ -42,12 +52,17 @@ Future<void> showStreakRule(BuildContext context) => showDialog<void>(
 
 /// The last seven days as bubbles, today at the right.
 class StreakStrip extends StatelessWidget {
-  const StreakStrip({required this.streak, required this.days, required this.today, required this.date, this.zero = S.streakZero, this.onTap, super.key});
+  const StreakStrip({required this.streak, required this.days, required this.first, required this.without, required this.today, required this.date, this.zero = S.streakZero, this.onTap, super.key});
 
   final Streak streak;
 
   /// The days that count, as yyyy-MM-dd.
   final Set<String> days;
+
+  /// The first day that could be done, and the days on which no edition came
+  /// out.
+  final DateTime first;
+  final Set<String> without;
 
   /// The reader's day, and the date it is: they differ before eight in the
   /// morning (Library.today, Library.date).
@@ -105,7 +120,12 @@ class StreakStrip extends StatelessWidget {
                     for (final d in week)
                       Column(
                         children: [
-                          Bubble(bnDigits(d.day), mark: days.contains(isoDay(d)) ? Mark.filled : Mark.empty),
+                          if (days.contains(isoDay(d)))
+                            Bubble(bnDigits(d.day), mark: Mark.filled)
+                          else if (d == today || wasMissed(d, first: first, without: without))
+                            Bubble(bnDigits(d.day))
+                          else
+                            BareNumber(bnDigits(d.day), size: Bubble.scaled(context, 28), color: p.ink3),
                           const SizedBox(height: 4),
                           Text(
                             d == date ? S.tabToday : bnWeekdayShort(d),

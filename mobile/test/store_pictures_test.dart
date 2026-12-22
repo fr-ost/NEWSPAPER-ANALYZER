@@ -54,6 +54,9 @@ void main() {
     await show(QuizPage(quiz: quiz.id));
     await app.tap(find.text(quiz.questions[2].options[quiz.questions[2].answer]));
     await app.settle();
+    // Back up from the explanation, so that the whole question is seen.
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, 500));
+    await app.settle();
     await app.shot('3-question');
 
     await show(QuizPage(quiz: quiz.id));

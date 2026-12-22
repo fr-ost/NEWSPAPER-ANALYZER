@@ -16,6 +16,7 @@ import '../../data/sync.dart';
 import '../../services/outside.dart';
 import '../../services/share.dart';
 import '../theme.dart';
+import 'headline.dart';
 import 'paper.dart';
 import 'story.dart';
 
@@ -80,7 +81,7 @@ class StoryView extends StatelessWidget {
               container: true,
               header: true,
               namesRoute: true,
-              child: Text(setHeadline(context, s.headline), style: titleStyle(s.headline).copyWith(color: p.ink)),
+              child: Headline(s.headline, style: titleStyle(s.headline).copyWith(color: p.ink)),
             ),
             for (final note in [if (old) S.noteOld(bnDayMonthOf(date)), if (s.excerptOnly) S.storyExcerptOnly])
               Padding(

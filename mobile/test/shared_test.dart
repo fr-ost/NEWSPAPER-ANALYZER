@@ -10,6 +10,8 @@ import 'package:bcs_daily_news/domain/streak.dart';
 import 'package:bcs_daily_news/ui/shell.dart';
 import 'package:bcs_daily_news/ui/theme.dart';
 import 'package:bcs_daily_news/ui/widgets/answer_sheet.dart';
+import 'package:bcs_daily_news/ui/widgets/bare_number.dart';
+import 'package:bcs_daily_news/ui/widgets/bubble.dart';
 import 'package:bcs_daily_news/ui/widgets/choice.dart';
 import 'package:bcs_daily_news/ui/widgets/loaded.dart';
 import 'package:bcs_daily_news/ui/widgets/paper.dart';
@@ -89,6 +91,8 @@ void main() {
     Widget strip(int current, {bool done = false, DateTime? date}) => StreakStrip(
       streak: Streak(current: current, longest: 9, doneToday: done, total: current),
       days: const {},
+      first: day,
+      without: const {},
       today: day,
       date: date ?? day,
     );
@@ -97,6 +101,22 @@ void main() {
       expect(find.text(text, findRichText: true), findsOneWidget, reason: text);
     }
     expect(find.text(S.tabToday), findsNWidgets(5));
+
+    // Before the first use, and without an edition, there was nothing to miss.
+    String shown() => [
+      for (final w in tester.widgetList(find.byWidgetPredicate((w) => w is Bubble || w is BareNumber)))
+        switch (w) {
+          Bubble(:final label, mark: Mark.filled) => '$label+',
+          Bubble(:final label) => '$label?',
+          _ => (w as BareNumber).number,
+        },
+    ].join(' ');
+    await app.show(
+      page([
+        StreakStrip(streak: Streak.none, days: const {'2026-12-17', '2026-12-18', '2026-12-21'}, first: DateTime.utc(2026, 12, 17), without: const {'2026-12-20'}, today: day, date: day),
+      ]),
+    );
+    expect(shown(), '১৬ ১৭+ ১৮+ ১৯? ২০ ২১+ ২২?');
     await app.show(page([const StreakBlock()]));
     await app.tap(find.byType(StreakBlock));
     expect(find.text(S.streakHow), findsOneWidget);
@@ -124,6 +144,26 @@ void main() {
     }
   });
 
+  testWidgets('a row that goes on beyond the edge of the screen shows it', (tester) async {
+    final app = await TestApp.open(tester);
+    final row = page([
+      ChoiceRow(options: [('', S.archAll), for (final s in subjects) (s.id, s.name)], selected: '', onSelect: (_) {}),
+      ChoiceRow(options: const [(QuizKind.daily, S.pracDaily), (QuizKind.weekly, S.pracWeekly), (QuizKind.monthly, S.pracMonthly)], selected: QuizKind.daily, onSelect: (_) {}),
+    ]);
+    for (final scale in [1.0, 1.15, 1.3, 2.0]) {
+      for (final width in [320.0, 360.0, 384.0, 392.7, 411.4, 414.0, 428.0, 480.0]) {
+        await app.show(row, textScale: scale, size: Size(width, 640), ratio: 2);
+        Iterable<Rect> options(int n) => [
+          for (final e in find.descendant(of: find.byWidgetPredicate((w) => w is ChoiceRow).at(n), matching: find.byType(Pressable)).evaluate())
+            (e.renderObject! as RenderBox).localToGlobal(Offset.zero) & (e.renderObject! as RenderBox).size,
+        ];
+        // A part of a bubble or of its words on this side, some more beyond.
+        expect(options(0).where((r) => r.left + 11 < width && r.right - 11 > width), hasLength(1), reason: '$width x $scale');
+        if (scale == 1) expect(options(1).last.right, lessThanOrEqualTo(width), reason: 'three fit into $width');
+      }
+    }
+  });
+
   testWidgets('what has one name for a screen reader can be pressed by it too', (tester) async {
     final app = await TestApp.open(tester), semantics = tester.ensureSemantics();
     var chosen = '', opened = 0;
@@ -131,7 +171,7 @@ void main() {
       page([
         ChoiceRow(options: const [('', S.archAll), ('economy', 'অর্থনীতি')], selected: '', onSelect: (v) => chosen = v),
         const TextSizeChooser(),
-        StreakStrip(streak: const Streak(current: 0, longest: 0, doneToday: false, total: 0), days: const {}, today: app.library.today, date: app.library.date, onTap: () => opened++),
+        StreakStrip(streak: Streak.none, days: const {}, first: app.library.firstDay, without: const {}, today: app.library.today, date: app.library.date, onTap: () => opened++),
       ]),
     );
     tester.semantics.tap(find.semantics.byLabel('অর্থনীতি'));

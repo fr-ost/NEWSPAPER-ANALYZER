@@ -19,6 +19,7 @@ import '../theme.dart';
 import 'answer_sheet.dart';
 import 'bubble.dart';
 import 'edition_actions.dart';
+import 'headline.dart';
 import 'paper.dart';
 import 'quiz_state.dart';
 import 'story.dart';
@@ -225,7 +226,7 @@ class _Lead extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              Text(setHeadline(context, story.headline), style: titleStyle(story.headline).copyWith(color: read ? p.ink2 : p.ink)),
+              Headline(story.headline, style: titleStyle(story.headline).copyWith(color: read ? p.ink2 : p.ink)),
               if (story.whatHappened.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Text(

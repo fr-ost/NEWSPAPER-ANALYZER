@@ -6,6 +6,7 @@ import '../../data/models.dart';
 import '../../domain/quiz.dart';
 import '../theme.dart';
 import 'bubble.dart';
+import 'headline.dart';
 import 'paper.dart';
 import 'story.dart';
 
@@ -96,7 +97,7 @@ class QuestionView extends StatelessWidget {
                         padding: const EdgeInsets.only(bottom: 2),
                         child: Text(from, style: Type.meta.copyWith(color: p.ink3)),
                       ),
-                    Text(setHeadline(context, q.question), style: Type.question.copyWith(color: p.ink)),
+                    Headline(q.question, style: Type.question.copyWith(color: p.ink)),
                   ],
                 ),
               ),

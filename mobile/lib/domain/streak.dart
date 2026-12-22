@@ -3,6 +3,23 @@ library;
 
 import '../core/bn.dart';
 
+/// The first day the reader could have done: that of the first use, or a day
+/// before it that counts all the same. A phone that lost its time starts in
+/// 1970 or 2015 or runs ahead, so nothing before the [oldest] edition or after
+/// [today] is taken for the first use, and no day from before there was an app.
+DateTime firstDayOf(Set<String> days, {required DateTime firstUse, required DateTime today, DateTime? oldest}) {
+  var first = oldest != null && firstUse.isBefore(oldest) ? oldest : firstUse;
+  for (final day in days) {
+    final d = parseDay(day);
+    if (d != null && d.year >= 2026 && d.isBefore(first)) first = d;
+  }
+  return first.isAfter(today) ? today : first;
+}
+
+/// Whether a past [day] that doesn't count was left out: nobody can do one
+/// before the [first] or one [without] an edition.
+bool wasMissed(DateTime day, {required DateTime first, required Set<String> without}) => !day.isBefore(first) && !without.contains(isoDay(day));
+
 class Streak {
   const Streak({required this.current, required this.longest, required this.doneToday, required this.total});
 

@@ -9,6 +9,7 @@ import '../../data/sync.dart';
 import '../../domain/quiz.dart';
 import '../routes.dart';
 import '../theme.dart';
+import '../widgets/headline.dart';
 import '../widgets/loaded.dart';
 import '../widgets/paper.dart';
 import '../widgets/quiz_state.dart';
@@ -130,7 +131,7 @@ class _Entry extends StatelessWidget {
     final p = context.palette;
     final large = largeText(context);
     final small = Text([item.subject.name, if (item.days > 1) S.weeklyDays(item.days)].join(' · '), style: Type.meta.copyWith(color: p.ink3));
-    final headline = Text(setHeadline(context, item.headline), style: Type.headline.copyWith(color: p.ink));
+    final headline = Headline(item.headline, style: Type.headline.copyWith(color: p.ink));
     final serial = NumeralBox(bnDigits(number), size: large ? 44 : 30);
     return DecoratedBox(
       decoration: BoxDecoration(

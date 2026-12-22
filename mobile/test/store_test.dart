@@ -82,6 +82,38 @@ void main() {
       expect(two.map((h) => h.story), one.map((h) => h.story));
     });
 
+    test('finds a name in both scripts, and no letters inside another word', () async {
+      expect(searchWords('IMF-এর'), [' imf|আইএমএফ', 'এর']);
+      expect(searchWords('আইএমএফ'), ['আইএমএফ| imf']);
+      expect(searchWords('World Bank'), searchWords('বিশ্বব্যাংক'));
+      expect(searchWords('world b'), hasLength(2));
+      // JD, though জেড is a letter too; and words that only begin like one.
+      expect(searchWords('জেডি'), ['জেডি| jd']);
+      expect(searchWords('এলাকা জেলা বিএ'), ['এলাকা', 'জেলা', 'বিএ| ba']);
+
+      const heads = {'a': 'IMF-এর শর্ত', 'b': 'আইএমএফের শর্ত', 'c': 'Thai বাজার', 'd': 'AI আইন', 'e': 'বিশ্ব ব্যাংকের তহবিল', 'f': 'UN দিবস'};
+      final edition = jsonEncode({
+        'schema': 1,
+        'key': '2026-12-30',
+        'date': '2026-12-30',
+        'stories': [
+          for (final MapEntry(:key, :value) in heads.entries) {'id': key, 'headline': value, 'what_happened': 'কিছু ঘটেছে।'},
+        ],
+      });
+      await store.putEdition(Edition.fromJson(jsonDecode(edition)), edition);
+      Future<String> found(String query) async => [
+        for (final h in await store.search(searchWords(query), limit: 200))
+          if (h.edition == '2026-12-30') h.story,
+      ].join();
+      expect(await found('imf'), 'ab');
+      expect(await found('আইএমএফ শর্ত'), 'ab');
+      expect(await found('ai'), 'd');
+      expect(await found('এআই'), 'd');
+      expect(await found('World bank'), 'e');
+      expect(await found('জাতিসংঘ'), 'f');
+      expect(await found('hai'), '');
+    });
+
     test('all words must be there, newest first, by subject', () async {
       final all = await store.search([], limit: 200);
       expect(all.length, seedEditions.fold<int>(0, (n, e) => n + (e['stories']! as List).length));
@@ -97,6 +129,8 @@ void main() {
       const text = 'নিট ৪৬,০১৯ কোটি টাকা, ৪.৭ বিলি\u09DFন';
       final spans = SearchText(text).find(searchWords('46019 বিলি\u09AF\u09BCন'));
       expect([for (final s in spans) text.substring(s.start, s.end)], ['৪৬,০১৯', 'বিলি\u09DFন']);
+      const both = 'IMF ও আইএমএফের, thimf';
+      expect([for (final s in SearchText(both).find(searchWords('Imf'))) both.substring(s.start, s.end)], ['IMF', 'আইএমএফ']);
     });
   });
 

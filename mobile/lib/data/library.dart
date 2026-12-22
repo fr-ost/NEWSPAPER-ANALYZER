@@ -336,8 +336,8 @@ class Library extends ChangeNotifier {
   /// The days that count, as yyyy-MM-dd (see readingDay).
   Set<String> get days => _days;
 
-  /// The day the app was first used.
-  DateTime get firstDay => _firstDay ?? today;
+  /// The first day the reader could have done.
+  DateTime get firstDay => firstDayOf(_days, firstUse: _firstDay ?? today, today: today, oldest: _editions.lastOrNull?.date);
 
   Streak get streak => Streak.of(_days, today, without: withoutEdition);
 

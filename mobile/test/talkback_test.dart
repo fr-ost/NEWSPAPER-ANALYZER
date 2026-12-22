@@ -70,7 +70,15 @@ void main() {
             children: [
               ChoiceRow(options: const [('খবর', 'খবর'), ('প্রশ্ন', 'প্রশ্ন')], selected: chosen, onSelect: (v) => set(() => chosen = v)),
               const TextSizeChooser(),
-              StreakStrip(streak: Streak.none, days: const {}, today: DateTime.utc(2026, 12, 22), date: DateTime.utc(2026, 12, 22), onTap: () => rule++),
+              StreakStrip(
+                streak: Streak.none,
+                days: const {},
+                first: DateTime.utc(2026, 12, 9),
+                without: const {},
+                today: DateTime.utc(2026, 12, 22),
+                date: DateTime.utc(2026, 12, 22),
+                onTap: () => rule++,
+              ),
             ],
           ),
         ),

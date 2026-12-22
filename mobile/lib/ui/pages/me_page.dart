@@ -47,12 +47,7 @@ class _MePageState extends State<MePage> with DayTurn {
           const PageTitle(S.tabMe),
           const PartRule(),
           _Run(streak: library.streak, late: today != library.date, zero: streakZero(library)),
-          MonthBlock(
-            today: today,
-            first: firstDayOf(days, firstUse: library.firstDay, today: today, oldest: library.editions.lastOrNull?.date),
-            days: days,
-            without: library.withoutEdition.toSet(),
-          ),
+          MonthBlock(today: today, first: library.firstDay, days: days, without: library.withoutEdition.toSet()),
           if (results.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(gutter, 18, gutter, 0),

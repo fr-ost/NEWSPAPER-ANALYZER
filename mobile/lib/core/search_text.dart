@@ -88,14 +88,15 @@ class SearchText {
 
   static bool _isDigit(int c) => (c >= 0x30 && c <= 0x39) || (c >= 0x09E6 && c <= 0x09EF);
 
-  /// Where [words] stand in the original text, merged and in order.
+  /// Where [words] (see [searchWords]) stand in the original text, merged and
+  /// in order.
   List<Span> find(Iterable<String> words) {
-    final hits = <Span>[];
-    for (final w in words) {
+    final hits = <Span>[], line = ' $text';
+    for (final w in words.expand((w) => w.split('|'))) {
       if (w.isEmpty) continue;
-      for (var at = text.indexOf(w); at >= 0; at = text.indexOf(w, at + w.length)) {
-        final last = at + w.length;
-        hits.add((start: _from[at], end: last < _from.length ? _from[last] : _end));
+      for (var at = line.indexOf(w); at >= 0; at = line.indexOf(w, at + w.length)) {
+        final first = w.startsWith(' ') ? at : at - 1, last = at - 1 + w.length;
+        hits.add((start: _from[first], end: last < _from.length ? _from[last] : _end));
       }
     }
     hits.sort((a, b) => a.start.compareTo(b.start));
@@ -112,7 +113,62 @@ class SearchText {
 }
 
 /// The words of a search, normalised; at most eight.
-List<String> searchWords(String query) => [
-  for (final w in SearchText(query).text.split(' '))
-    if (w.isNotEmpty) w,
-].take(8).toList();
+///
+/// The papers write IMF and আইএমএফ, and whoever looks for one wants both: such
+/// a word is all its spellings, with strokes between them. One in Latin
+/// letters has a space before it, so that AI isn't found in Thai.
+List<String> searchWords(String query) {
+  var rest = ' ${SearchText(query).text} ';
+  final words = <String>[];
+  void add(Iterable<String> spellings) => words.add([for (final s in spellings) _latin.hasMatch(s) ? ' $s' : s].join('|'));
+  for (final names in _names) {
+    for (final name in names) {
+      if (!rest.contains(' $name ')) continue;
+      add(names);
+      rest = rest.replaceAll(' $name ', ' ');
+    }
+  }
+  for (final w in rest.split(' ')) {
+    if (w.isNotEmpty) add([w, ?_respelt(w)]);
+  }
+  return words.take(8).toList();
+}
+
+final _latin = RegExp('^[a-z]');
+
+/// Names that are said as a word, or have another one in Bengali.
+final _names = [
+  for (final names in const [
+    ['World Bank', 'বিশ্বব্যাংক', 'বিশ্ব ব্যাংক'],
+    ['United Nations', 'UN', 'জাতিসংঘ'],
+    ['UNICEF', 'ইউনিসেফ'],
+    ['UNESCO', 'ইউনেস্কো', 'ইউনেসকো'],
+    ['NATO', 'ন্যাটো'],
+    ['SAARC', 'সার্ক'],
+    ['ASEAN', 'আসিয়ান'],
+    ['BIMSTEC', 'বিমসটেক'],
+    ['BRICS', 'ব্রিকস'],
+    ['OPEC', 'ওপেক'],
+    ['NASA', 'নাসা'],
+  ])
+    [for (final name in names) SearchText(name).text],
+];
+
+/// The names of the letters A to Z, as the papers write them.
+final _letters = SearchText('এ বি সি ডি ই এফ জি এইচ আই জে কে এল এম এন ও পি কিউ আর এস টি ইউ ভি ডব্লিউ এক্স ওয়াই জেড').text.split(' ');
+
+/// One of them, and not the beginning of something longer.
+final _letter = RegExp('(?:${([..._letters]..sort((a, b) => b.length - a.length)).join('|')})(?![\u0981-\u0983\u09BC\u09BE-\u09CD\u09D7])');
+
+/// [word] in the other script if it is said letter by letter, as IMF is.
+String? _respelt(String word) {
+  if (RegExp(r'^[a-z]{2,6}$').hasMatch(word)) return word.codeUnits.map((c) => _letters[c - 0x61]).join();
+  final latin = StringBuffer();
+  for (var at = 0; at < word.length;) {
+    final letter = _letter.matchAsPrefix(word, at)?[0];
+    if (letter == null) return null;
+    latin.writeCharCode(0x61 + _letters.indexOf(letter));
+    at += letter.length;
+  }
+  return latin.length < 2 ? null : latin.toString();
+}

@@ -25,13 +25,51 @@ class ChoiceRow<T extends Object> extends StatelessWidget {
   /// Keeps the row's place when the phone ends the app.
   final String? restorationId;
 
+  static const _bubble = 16.0, _gap = 7.0, _margin = 8.0;
+
+  /// The margin on either side of an option in a row that is [width] wide:
+  /// the usual one, unless the edge of the screen falls between two options
+  /// then, and nothing would tell that there are more.
+  double _marginIn(BuildContext context, double width) {
+    final style = DefaultTextStyle.of(context).style.merge(Type.meta).copyWith(fontWeight: MediaQuery.boldTextOf(context) ? FontWeight.bold : null);
+    final head = Bubble.scaled(context, _bubble) + _gap;
+    final widths = [
+      for (final (_, words) in options)
+        head +
+            TextPainter.computeWidth(
+              text: TextSpan(text: words, style: style),
+              textDirection: TextDirection.ltr,
+              textScaler: MediaQuery.textScalerOf(context),
+            ),
+    ];
+    final all = widths.fold(0.0, (sum, w) => sum + w);
+    if (2 * gutter + all + 2 * _margin * (widths.length - 1) <= width) return _margin;
+    bool cuts(double margin) {
+      var left = gutter + 0.0;
+      for (final w in widths) {
+        if (left + 6 <= width && left + w - 6 >= width) return true;
+        left += w + 2 * margin;
+      }
+      return false;
+    }
+
+    return _margins.firstWhere(cuts, orElse: () => _margin);
+  }
+
+  /// The usual one and those that may take its place, the nearest first.
+  static final _margins = [
+    for (var by = 0.0; by <= 10; by += 0.5) ...[_margin + by, if (by <= 2) _margin - by],
+  ];
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) => _row(context, _marginIn(context, box.maxWidth)));
+
+  Widget _row(BuildContext context, double margin) {
     final p = context.palette;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       restorationId: restorationId,
-      padding: const EdgeInsets.symmetric(horizontal: gutter - 8),
+      padding: EdgeInsets.symmetric(horizontal: gutter - margin),
       child: Row(
         children: [
           for (final (value, words) in options)
@@ -53,11 +91,11 @@ class ChoiceRow<T extends Object> extends StatelessWidget {
                     },
                     child: Container(
                       constraints: const BoxConstraints(minHeight: 48),
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      padding: EdgeInsets.symmetric(horizontal: margin),
                       child: Row(
                         children: [
-                          Bubble('', size: 16, mark: value == selected ? Mark.filled : Mark.empty),
-                          const SizedBox(width: 7),
+                          Bubble('', size: _bubble, mark: value == selected ? Mark.filled : Mark.empty),
+                          const SizedBox(width: _gap),
                           Text(
                             words,
                             style: value == selected ? Type.metaStrong.copyWith(color: p.ink) : Type.meta.copyWith(color: p.ink2),

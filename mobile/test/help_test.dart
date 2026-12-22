@@ -58,7 +58,7 @@ void main() {
       expect(find.text(text), findsOneWidget);
     }
     expect(find.text(S.btnOk), findsNWidgets(2));
-    expect(find.text(S.helpAlarm), findsNothing);
+    expect(find.text(S.helpAlarm(abroad: isAbroad(app.now))), findsNothing);
     expect(find.byType(OutlinedButton), findsNothing);
   });
 
@@ -109,7 +109,7 @@ void main() {
     app.notices.isPunctual = false;
     await app.show(const HelpPage());
     expect(steps(tester), of('xoo.'));
-    final top = tester.getTopLeft(find.text(S.helpAlarm)).dy;
+    final top = tester.getTopLeft(find.text(S.helpAlarm(abroad: isAbroad(app.now)))).dy;
     expect(top, lessThan(tester.getTopLeft(find.text(S.help2)).dy));
     await app.tap(find.text(S.helpBtn).first);
     expect(app.notices.asked, ['askPunctual']);
@@ -117,7 +117,7 @@ void main() {
     await away(app, () => app.notices.isPunctual = true);
     expect(steps(tester), of('xxo.'));
     await app.show(const HelpPage());
-    expect(find.text(S.helpAlarm), findsNothing);
+    expect(find.text(S.helpAlarm(abroad: isAbroad(app.now))), findsNothing);
   });
 
   testWidgets('the battery\'s page opens, or the page says that it can\'t', (tester) async {

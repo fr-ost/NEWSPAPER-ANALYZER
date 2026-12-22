@@ -131,8 +131,11 @@ close()
 print(" ".join(sorted(set(out))))' <<<"$manifest")
 if [ "$open" = "$code.MainActivity" ]; then ok "exported components"; else fail "open to every app: $open"; fi
 
-# 5. No secret inside.
-hits=$(grep -rlaE 'BEGIN (RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----[^-]{40}|"private_key_id"|[0-9]{8,10}:AA[A-Za-z0-9_-]{33}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{50}|sk-ant-[A-Za-z0-9_-]{20}|t\.me/[A-Za-z0-9_]+\?start=[A-Za-z0-9]' "$dir/in")
+# 5. No secret inside, and no file that holds the key.
+secrets='BEGIN (RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----[^-]{40}|"private_key_id"|[0-9]{8,10}:AA[A-Za-z0-9_-]{33}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{50}|sk-(ant|proj|svcacct|admin)-[A-Za-z0-9_-]{20}|t\.me/[A-Za-z0-9_]+\?start=[A-Za-z0-9]'
+# Gemini's keys look like Firebase's, which is public and has to be inside.
+[ "$variant" = b ] || secrets+='|AIza[A-Za-z0-9_-]{35}'
+hits=$(grep -rlaE "$secrets" "$dir/in"; find "$dir/in" -name '*.p12' -o -name '*.jks' -o -name '*.keystore' -o -name 'key.properties')
 if [ -z "$hits" ]; then ok "no secret found"; else fail "looks like a secret or an invite link in: $(sed "s|$dir/in/||" <<<"$hits" | tr '\n' ' ')"; fi
 
 # 6. Firebase only in the build that declares it, and asleep until switched on.
@@ -191,7 +194,13 @@ fi
 if grep -q 'WebViewActivity' <<<"$manifest"; then fail "url_launcher's WebViewActivity is inside"; else ok "no WebViewActivity"; fi
 
 # 9. It reads the real feed, not a test's, and only over HTTPS.
-if grep -q 'usesCleartextTraffic([^)]*)=false' <<<"$manifest"; then ok "no plain HTTP"; else fail "plain HTTP is allowed"; fi
+if grep -q 'networkSecurityConfig' <<<"$manifest"; then
+  fail "network rules of its own, which may allow plain HTTP or more certificates"
+elif grep -q 'usesCleartextTraffic([^)]*)=false' <<<"$manifest"; then
+  ok "no plain HTTP"
+else
+  fail "plain HTTP is allowed"
+fi
 for abi in $have; do
   if ! grep -qa 'https://raw.githubusercontent.com/fr-ost/newspaper-analyzer/main/feed/v1/' "$top/lib/$abi/libapp.so"; then
     fail "$abi: the feed's address is missing"

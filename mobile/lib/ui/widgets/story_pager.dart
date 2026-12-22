@@ -16,6 +16,7 @@ import '../../data/models.dart';
 import '../../domain/quiz.dart';
 import '../theme.dart';
 import 'bubble.dart';
+import 'headline.dart';
 import 'paper.dart';
 import 'quiz_state.dart';
 
@@ -169,7 +170,7 @@ Future<void> showStories(BuildContext context, {required Edition edition, requir
                     Navigator.pop(context);
                     onStory(s.id);
                   },
-                  child: Text(setHeadline(context, s.headline), style: Type.headlineSmall.copyWith(color: library.isRead(edition.key, s.id) && s.id != at ? p.ink2 : p.ink)),
+                  child: Headline(s.headline, style: Type.headlineSmall.copyWith(color: library.isRead(edition.key, s.id) && s.id != at ? p.ink2 : p.ink)),
                 ),
               if (quiz != null)
                 _Entry(

@@ -27,8 +27,8 @@ String? pieceOf(Iterable<String> texts, {required List<String> missing, required
   search:
   for (final t in texts) {
     for (final hit in SearchText(t).find(missing)) {
-      final near = SearchText(t.substring(math.max(0, hit.start - lead), math.min(t.length, math.max(hit.end, hit.start + 30)))).text;
-      final n = words.where(near.contains).length;
+      final near = SearchText(t.substring(math.max(0, hit.start - lead), math.min(t.length, math.max(hit.end, hit.start + 30))));
+      final n = words.where((w) => near.find([w]).isNotEmpty).length;
       if (n > most) (text, from, most) = (t, hit.start, n);
       if (most == words.length) break search;
     }
@@ -93,7 +93,7 @@ class _SearchHitState extends State<SearchHit> {
     final headline = SearchText(hit.headline);
     final missing = [
       for (final w in words)
-        if (!headline.text.contains(w)) w,
+        if (headline.find([w]).isEmpty) w,
     ];
     // With large text a line holds little more than the word itself.
     final lead = largeText(context) ? 0 : 14;

@@ -288,7 +288,7 @@ abstract final class S {
   static const helpOppo = 'অ্যাপটির Allow auto-launch ও Allow background activity চালু করুন।';
   static const helpTecno = 'Phone Master-এর Auto-start management-এ অ্যাপটি চালু করুন।';
   static const helpSamsung = 'Background usage limits থেকে অ্যাপটি Never sleeping apps-এ রাখুন।';
-  static const helpAlarm = 'নোটিফিকেশন ঠিক ৮টা ৫ মিনিটে পেতে ‘অ্যালার্ম ও রিমাইন্ডার’-এর অনুমতি দিন।';
+  static String helpAlarm({required bool abroad}) => 'নোটিফিকেশন ঠিক ${dhakaTime('৮টা ৫ মিনিটে', abroad: abroad)} পেতে ‘অ্যালার্ম ও রিমাইন্ডার’-এর অনুমতি দিন।';
   static const helpStopped = 'Force stop করলে বা সাম্প্রতিক অ্যাপের তালিকা থেকে মুছে দিলে কিছু ফোনে অ্যাপ আবার না খোলা পর্যন্ত নোটিফিকেশন আসে না।';
   static const helpBtn = 'ফোনের সেটিংস খুলুন';
   static const helpNote = 'নোটিফিকেশন না এলেও অ্যাপ খুললেই নতুন সংখ্যা পাবেন।';

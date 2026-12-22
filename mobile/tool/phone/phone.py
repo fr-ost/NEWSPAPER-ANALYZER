@@ -424,6 +424,10 @@ class Phone:
 
     # Flutter's drawing engine tries out what the graphics driver can do.
     _HARMLESS = re.compile(r"impeller/toolkit/egl/.*EGL Error: Success")
+    # An error in building a page: Flutter draws a grey box there, goes on, and
+    # in a release build writes only an ordinary message with the stack. The app
+    # itself writes none.
+    _CAUGHT = re.compile(r"I/flutter\s*\(.*(\*\*\* \*\*\* \*\*\*|#0 {2,}|Another exception was thrown)")
 
     def trouble(self) -> list[str]:
         """Crashes, errors Flutter reports, and 'not responding'."""
@@ -433,9 +437,16 @@ class Phone:
         for i, ln in enumerate(lines):
             near = "\n".join(lines[i:i + 14])
             # Android's own programs crash too, on an emulator. Each crash
-            # names its process: Java's right after, a native one like this.
-            if f">>> {self.package} <<<" in ln or ("FATAL EXCEPTION" in ln and f"Process: {self.package}," in near):
+            # names its process: Java's right after, a native one like this
+            # (the end of the name, if Android wrote no report).
+            if (
+                f">>> {self.package} <<<" in ln
+                or ("FATAL EXCEPTION" in ln and f"Process: {self.package}," in near)
+                or ("Fatal signal" in ln and f"({self.package[-15:]})" in ln)
+            ):
                 bad.append(near)
+            elif self._CAUGHT.search(ln):
+                bad.append("\n".join(lines[max(0, i - 3) : i + 8]))
             elif self._HARMLESS.search(ln):
                 continue
             elif re.match(r"E/flutter\s*\(", ln) or f"ANR in {self.package}" in ln:

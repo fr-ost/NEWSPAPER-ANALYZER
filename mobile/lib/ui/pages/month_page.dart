@@ -11,6 +11,7 @@ import '../../domain/revision.dart';
 import '../routes.dart';
 import '../theme.dart';
 import '../widgets/choice.dart';
+import '../widgets/headline.dart';
 import '../widgets/loaded.dart';
 import '../widgets/paper.dart';
 import '../widgets/quiz_state.dart';
@@ -242,7 +243,7 @@ class _Story extends StatelessWidget {
                         children: [
                           Text(bnDayMonth(story.date), style: Type.meta.copyWith(color: p.ink3)),
                           const SizedBox(height: 2),
-                          Text(setHeadline(context, story.headline), style: Type.headlineSmall.copyWith(color: p.ink)),
+                          Headline(story.headline, style: Type.headlineSmall.copyWith(color: p.ink)),
                         ],
                       ),
                     ),

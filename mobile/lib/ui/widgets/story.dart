@@ -17,6 +17,7 @@ import '../../data/store.dart';
 import '../../services/outside.dart';
 import '../theme.dart';
 import 'bubble.dart';
+import 'headline.dart';
 import 'marker_text.dart';
 import 'paper.dart';
 
@@ -54,7 +55,7 @@ class StoryRow extends StatelessWidget {
           children: [
             Text(subjectLine(story), style: Type.meta.copyWith(color: p.ink3)),
             const SizedBox(height: 2),
-            Text(setHeadline(context, story.headline), style: Type.headline.copyWith(color: read ? p.ink2 : p.ink)),
+            Headline(story.headline, style: Type.headline.copyWith(color: read ? p.ink2 : p.ink)),
           ],
         ),
       ),

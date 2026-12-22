@@ -6,22 +6,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/bn.dart';
 import '../../core/strings.dart';
+import '../../domain/streak.dart';
 import '../theme.dart';
 import 'bare_number.dart';
 import 'bubble.dart';
-
-/// The first day the reader could have done: that of the first use, or a day
-/// before it that counts all the same. A phone that lost its time starts in
-/// 1970 or 2015 or runs ahead, so nothing before the [oldest] edition or after
-/// [today] is taken for the first use, and no day from before there was an app.
-DateTime firstDayOf(Set<String> days, {required DateTime firstUse, required DateTime today, DateTime? oldest}) {
-  var first = oldest != null && firstUse.isBefore(oldest) ? oldest : firstUse;
-  for (final day in days) {
-    final d = parseDay(day);
-    if (d != null && d.year >= 2026 && d.isBefore(first)) first = d;
-  }
-  return first.isAfter(today) ? today : first;
-}
 
 /// The months from the reader's first one to this one, one at a time.
 class MonthBlock extends StatefulWidget {
@@ -137,7 +125,7 @@ class MonthSheet extends StatelessWidget {
     if (day.isAfter(today)) return _Day.none;
     if (days.contains(isoDay(day))) return _Day.done;
     if (day == today) return _Day.now;
-    return day.isBefore(first) || without.contains(isoDay(day)) ? _Day.none : _Day.open;
+    return wasMissed(day, first: first, without: without) ? _Day.open : _Day.none;
   }
 
   @override

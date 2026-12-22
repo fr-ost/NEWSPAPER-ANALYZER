@@ -134,6 +134,10 @@ class Store {
         options: OpenDatabaseOptions(
           version: _version,
           singleInstance: shared && folder != null,
+          // Android may end the app in the middle of a write and keep its
+          // process. The database would stay in that transaction there, and
+          // the next start wait for it without an end.
+          rollbackActiveTransactionOnOpen: true,
           onCreate: (db, _) async {
             final batch = db.batch();
             schema.forEach(batch.execute);
@@ -427,13 +431,14 @@ class Store {
 
   // ---- Search
 
-  /// The stories that contain every one of [words] (see searchWords) and are
-  /// about [subject], newest first.
+  /// The stories that contain every one of [words] (see searchWords), in one
+  /// of its spellings, and are about [subject], newest first.
   Future<List<Hit>> search(List<String> words, {String? subject, int limit = 60, int offset = 0}) async {
     final where = <String>[], args = <Object?>[];
     for (final w in words) {
-      where.add('instr(search, ?) > 0');
-      args.add(w);
+      final ways = w.split('|');
+      where.add('(${ways.map((_) => "instr(' ' || search, ?) > 0").join(' OR ')})');
+      args.addAll(ways);
     }
     if (subject != null) {
       where.add('instr(subjects, ?) > 0');

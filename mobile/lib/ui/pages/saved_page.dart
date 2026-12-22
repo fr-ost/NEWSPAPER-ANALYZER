@@ -14,6 +14,7 @@ import '../../domain/quiz.dart';
 import '../routes.dart';
 import '../theme.dart';
 import '../widgets/choice.dart';
+import '../widgets/headline.dart';
 import '../widgets/paper.dart';
 import '../widgets/question.dart';
 import '../widgets/story.dart';
@@ -239,7 +240,7 @@ class _StoryRow extends StatelessWidget {
                     children: [
                       Text('${_dayOf(edition, date)} · ${subjectLine(story)}', style: Type.meta.copyWith(color: p.ink3)),
                       const SizedBox(height: 2),
-                      Text(setHeadline(context, story.headline), style: Type.headline.copyWith(color: p.ink)),
+                      Headline(story.headline, style: Type.headline.copyWith(color: p.ink)),
                     ],
                   ),
                 ),

@@ -63,20 +63,31 @@ final _figure = RegExp(
 
 final _latin = RegExp('[A-Za-z]');
 
-/// A lone one-digit number with nothing written onto it is not a figure. A
-/// fact with more than five figures (a list of law sections, a run of years)
-/// keeps only those with a unit or a day.
+/// What may stand between the two ends of a range.
+final _to = RegExp('^(?:$_sp(?:থেকে|হতে|বা|ও)$_sp|[-\u2013])\$');
+
+/// A lone one-digit number with nothing written onto it is not a figure, but
+/// for the 1 in "1 to 3.3 per cent". A fact with more than five figures (a
+/// list of law sections, a run of years) keeps only those with a unit or a day.
 List<Span> figureSpans(String text) {
   final all = <(Span, bool)>[];
+  var figures = 0;
+  Span? digit;
   for (final m in _figure.allMatches(text)) {
-    final s = m.group(0)!;
-    if (s.length == 1) continue;
+    final s = m.group(0)!, span = (start: m.start, end: m.end), before = digit;
+    digit = null;
     if (m.end < text.length && _latin.hasMatch(text[m.end])) continue; // 5G, 3D
+    if (s.length == 1) {
+      digit = span;
+      continue;
+    }
     final strong = m.namedGroup('date') != null || m.namedGroup('scale') != null || m.namedGroup('unit') != null || s.endsWith('%');
-    all.add(((start: m.start, end: m.end), strong));
+    if (strong && before != null && _to.hasMatch(text.substring(before.end, m.start))) all.add((before, true));
+    all.add((span, strong));
+    figures++;
   }
   return [
     for (final (span, strong) in all)
-      if (all.length <= 5 || strong) span,
+      if (figures <= 5 || strong) span,
   ];
 }

@@ -19,13 +19,6 @@ bool largeText(BuildContext context) => MediaQuery.textScalerOf(context).scale(1
 /// would take up a line of its own.
 String setText(BuildContext context, String text) => largeText(context) ? text : unbroken(text, figureSpans(text));
 
-/// The same for a headline, which also doesn't leave a short word alone on its
-/// last line.
-String setHeadline(BuildContext context, String text) {
-  final set = setText(context, text), at = set.lastIndexOf(' ');
-  return at < 0 || set.length - at > 13 || largeText(context) ? set : set.replaceRange(at, at + 1, '\u00A0');
-}
-
 /// Room at the end of a page that scrolls, clear of the phone's own bar.
 double pageEnd(BuildContext context) => MediaQuery.paddingOf(context).bottom + 28;
 
