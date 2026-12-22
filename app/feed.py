@@ -144,7 +144,7 @@ def feed_story(n: int, story: dict, sources: list[Source]) -> dict:
     gk = [group_figures(_text(g.get("statement"))) for g in note.get("static_gk") or []
           if isinstance(g, dict) and _text(g.get("statement")) and not retracted(g["statement"])]
     links = [lk for lk in (_link(name, url) for name, url in story.get("links") or []) if lk]
-    official = [lk for lk in (_link(name, url) for name, url in official_references(note, sources)) if lk]
+    official = [lk for lk in (_link(name, url) for name, url in official_references(story, sources)) if lk]
     focus = note.get("exam_focus") if note.get("exam_focus") in FOCUS_LABELS else "prelims"
     return {
         "id": story["event_id"],

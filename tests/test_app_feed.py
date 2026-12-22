@@ -3,6 +3,7 @@ how the archive keeps editions whose stories have left the state."""
 
 import copy
 import json
+from dataclasses import replace
 
 import pytest
 
@@ -182,6 +183,26 @@ def test_only_http_links_reach_the_feed_and_text_stays_plain(sources):
     assert out["published"] == "2026-10-23" and out["gk"] == [group_figures("জনসংখ্যা 12345678 জন")]  # as the quiz shows it
     undated = feed_story(1, {**story, "date_status": "missing"}, sources)
     assert undated["published"] is None
+
+
+def test_a_bodys_website_is_named_once_and_never_beside_its_own_article(sources):
+    def body(name, homepage, kind="official"):
+        return replace(sources[0], name=name, homepage=homepage, type=kind, aliases=())
+
+    bodies = [
+        body("UN News — Asia", "https://news.un.org/en/", "international_org"),
+        body("UN News — All", "https://news.un.org/en/", "international_org"),
+        body("Bangladesh Bank", "https://www.bb.org.bd/"),
+        body("Some Paper", "https://paper.example/", "newspaper"),
+    ]
+    note = {"headline_bn": "শিরোনাম", "institutions": ["UN News", "Bangladesh Bank", "Some Paper"]}
+
+    def websites(url):
+        story = {"event_id": "ev_1", "analysis": note, "links": [("Paper", url)]}
+        return [link["url"] for link in feed_story(1, story, bodies)["official"]]
+
+    assert websites("https://paper.example/a") == ["https://news.un.org/en/", "https://www.bb.org.bd/"]
+    assert websites("https://news.un.org/feed/view/en/story/2026/12/1") == ["https://www.bb.org.bd/"]
 
 
 def test_cli_feed_reads_only_the_public_state(make_pipeline, settings, monkeypatch, tmp_path, capsys):

@@ -11,6 +11,7 @@ from __future__ import annotations
 import html
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from .config import SUBJECTS
 from .sources import Source
@@ -130,16 +131,19 @@ def _story_section(n: int, story: dict, official_refs: list[tuple[str, str]]) ->
     return lines
 
 
-def official_references(note: dict, sources: list[Source]) -> list[tuple[str, str]]:
-    """Official-source homepages for institutions the article itself mentions."""
-    mentioned = " ".join(note.get("institutions", [])).lower()
+def official_references(story: dict, sources: list[Source]) -> list[tuple[str, str]]:
+    """Official-source homepages for institutions the article itself mentions,
+    each once. Not the site the article is from: its link stands right beside."""
+    mentioned = " ".join(story["analysis"].get("institutions", [])).lower()
+    shown = " ".join(str(url) for _, url in story.get("links") or [])
     refs = []
     for src in sources:
-        if src.type not in ("official", "news_agency", "international_org"):
+        if src.type not in ("official", "news_agency", "international_org") or f"//{urlsplit(src.homepage).hostname}/" in shown:
             continue
         names = [src.name.split(" (")[0].split(" —")[0], *src.aliases]
         if any(n and n.lower() in mentioned for n in names):
             refs.append((src.name, src.homepage))
+            shown += f" {src.homepage}"
     return refs
 
 
@@ -173,7 +177,7 @@ def render_edition(
     edition already went out today).
     """
     story_sections = [
-        "\n".join(_story_section(i, s, official_references(s["analysis"], sources))) for i, s in enumerate(stories, start=1)
+        "\n".join(_story_section(i, s, official_references(s, sources))) for i, s in enumerate(stories, start=1)
     ]
     mcq_sections: list[str] = []
     if mcqs:
@@ -357,7 +361,7 @@ def _pdf_story(n: int, story: dict, sources: list[Source]) -> str:
     if note.get("likely_question"):
         parts.append(f"<h3>📝 সম্ভাব্য লিখিত প্রশ্ন</h3><p>{esc(note['likely_question'])}</p>")
     links = " | ".join(link(u, name) for name, u in story["links"])
-    refs = official_references(note, sources)
+    refs = official_references(story, sources)
     official = (" &nbsp;🏛 দপ্তরের ওয়েবসাইট: " + " | ".join(link(u, name) for name, u in refs)) if refs else ""
     parts.append(f'<div class="sources">🔗 {links}{official}</div></section>')
     return "\n".join(parts)
