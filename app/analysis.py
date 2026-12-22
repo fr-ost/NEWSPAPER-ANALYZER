@@ -5,13 +5,13 @@ from __future__ import annotations
 import logging
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from .config import SUBJECTS
 from .deduplicator import distinctive_numbers
-from .grounding import clean_model_text, filter_unsupported_sentences, numbers_supported, verify_fact
+from .grounding import clean_model_text, filter_unsupported_sentences, mixed_words, numbers_supported, verify_fact
 from .llm import InvalidResponseError, LLMClient, LLMRequest
-from .prompts import ANALYSIS_SYSTEM, analysis_prompt
+from .prompts import ANALYSIS_SYSTEM, MIXED_WORDS_NOTE, analysis_prompt
 from .scoring import ScoreError, validate_criteria, weighted_score
 from .util import bengalify, dhaka_time, extract_numbers, jaccard, normalize_digits, one_of, tokens
 
@@ -24,6 +24,9 @@ MAX_WRITTEN_POINTS = 3
 FACT_KINDS = {"number", "name", "date", "place", "institution", "rank", "law_policy", "other"}
 SAME_FACT_JACCARD = 0.6  # token overlap at which two facts (or a fact and a claim) say the same thing
 MIN_FOLLOWUP_FACTS = 2
+# A note with a half-Bengali, half-English word is asked for once more, unless
+# that would eat into the calls the run still needs (other stories, the quiz).
+KEEP_CALLS = 14
 
 
 def _nfc(text: str) -> str:
@@ -461,6 +464,13 @@ def _likely_question(value: object) -> str:
     return bengalify(question)
 
 
+def _mixed_words(note: dict) -> int:
+    """Half-Bengali, half-English words in what readers see of a note."""
+    texts = [note[k] for k in ("headline_bn", "what_happened", "why_it_matters", "whats_new", "background_context", "likely_question")]
+    texts += [f["fact"] for f in note["key_facts"]] + [t for c in note["attributed_claims"] for t in (c["claim"], c["attributed_to"])]
+    return sum(mixed_words(t) for t in [*texts, *note["written_points"]])
+
+
 def analyse(
     client: LLMClient,
     inp: AnalysisInput,
@@ -480,8 +490,23 @@ def analyse(
         prompt=analysis_prompt(headline, source_name, _shown_time(published_at), inp.mode, inp.text, profile, followup),
         payload={"headline": headline, "source": source_name, "mode": inp.mode, "text": inp.text, "published": published_at},
     )
-    raw = client.generate_json(request)
-    note = validate_analysis(raw, inp.text, headline, published_at, weights, profile, min_syllabus_relevance, followup)
+
+    def ask(req: LLMRequest) -> dict:
+        return validate_analysis(
+            client.generate_json(req), inp.text, headline, published_at, weights, profile, min_syllabus_relevance, followup)
+
+    note = ask(request)
+    mixed = _mixed_words(note)
+    if mixed and getattr(client, "remaining_calls", 0) > KEEP_CALLS:
+        log.info("%d half-English word(s) in the note on %s: asking once more", mixed, headline[:80])
+        try:
+            again = ask(replace(request, prompt=request.prompt + MIXED_WORDS_NOTE))
+            if _mixed_words(again) < mixed:
+                note, mixed = again, _mixed_words(again)
+        except Exception as exc:  # whatever happened, the first note is still good
+            log.info("The second try gave no note (%s); keeping the first", type(exc).__name__)
+    if mixed:
+        log.warning("half_english_words: %d in the note on %s", mixed, headline[:80])
     note["mode"] = inp.mode
     note["analysed_article_id"] = inp.article_id
     if followup:

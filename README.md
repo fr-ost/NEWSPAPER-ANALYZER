@@ -102,7 +102,7 @@ Expected model cost: roughly **US$2–8 per month (≈ ৳250–1,000)** of prep
 📚 প্রাসঙ্গিক সাধারণ জ্ঞান (প্রতিবেদনের বাইরের তথ্য; AI দুইবার আলাদাভাবে মিলিয়ে দেখেছে …): • …
 📝 সম্ভাব্য লিখিত প্রশ্ন: …
 🔗 The Daily Star | প্রথম আলো
-🏛 দাপ্তরিক সূত্রে যাচাই: Bangladesh Bank
+🏛 সংশ্লিষ্ট দপ্তরের ওয়েবসাইট: Bangladesh Bank
 
 … more stories …
 
@@ -216,7 +216,7 @@ Tested and not added: Daily Star `/rss.xml` and TBS (stale); BSS, Kaler Kantho, 
 
 **Run `verify-sources` (Step 6) and disable anything that fails.** A failing source never stops the others. Health is tracked in state. After 3 failed reads in a row that span about a day, the edition footer tells readers that the source has been unreachable for more than a day; the owner's weekly report lists failing sources sooner.
 
-**Official sources.** Government sites without feeds are reference entries with `aliases`. When an article names an institution (for example "Bangladesh Bank" / "বাংলাদেশ ব্যাংক"), the story links that institution's homepage under "দাপ্তরিক সূত্রে যাচাই". The app does not scrape government sites.
+**Official sources.** Government sites without feeds are reference entries with `aliases`. When an article names an institution (for example "Bangladesh Bank" / "বাংলাদেশ ব্যাংক"), the story links that institution's homepage under "সংশ্লিষ্ট দপ্তরের ওয়েবসাইট" (the office's website, for the reader to check: nothing has been checked there). The app does not scrape government sites.
 
 **Adding a source.** Find the feed link on the publisher's site (often in the page footer, or an HTML `link` tag with `rel="alternate"` and `type="application/rss+xml"`). Add a `[[source]]` block with `enabled = false`, run `verify-sources`, then enable it if it reports `OK`. Never guess feed URLs.
 

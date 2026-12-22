@@ -35,6 +35,11 @@ for REWRITE_DAYS after its date; after that it stays as written, as the
 state's pruning of old articles could only take parts away (a source link,
 the publication date). Writing is idempotent: a file whose content would not
 change is not touched.
+
+To correct a published edition by hand, change its file and set ``"rev": 2``
+in it (3 the next time), then run ``python -m app feed`` and commit
+``feed/``: a file whose ``rev`` is above 1 is never written over, and the new
+hash in the index makes every phone fetch it again.
 """
 
 from __future__ import annotations
@@ -64,6 +69,7 @@ KEY_RX = re.compile(r"\d{4}-\d{2}-\d{2}(?:-m(\d{1,3}))?")
 INDEX_HEADLINES = 3
 RELEASED = ("delivering", "delivered")  # edition statuses the feed carries
 REWRITE_DAYS = 2
+REVISION = "rev"  # in an edition's file: above 1, a person corrected it
 # Wording the app shows with each part (the same as the Telegram edition).
 NOTES = {
     "facts": "প্রতিবেদন থেকে",
@@ -87,7 +93,7 @@ LABELS = {
     "gk": "প্রাসঙ্গিক সাধারণ জ্ঞান",
     "background": "পটভূমি",
     "likely_question": "সম্ভাব্য লিখিত প্রশ্ন",
-    "official": "দাপ্তরিক সূত্রে যাচাই",
+    "official": "সংশ্লিষ্ট দপ্তরের ওয়েবসাইট",  # the body's own site, not the source of the news: nothing was checked there
     "syllabus": "সিলেবাস",
     "weekly": "সাপ্তাহিক রিভিশন",
     "mcqs": "আজকের অনুশীলনী",
@@ -272,6 +278,16 @@ def _write_if_changed(path: Path, text: str) -> bool:
     return True
 
 
+def _hand_corrected(path: Path) -> bool:
+    """A person has corrected this edition's file (see the module's note)."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        rev = data.get(REVISION) if isinstance(data, dict) and data.get("key") == path.stem else None
+    except (OSError, UnicodeDecodeError, ValueError):
+        return False
+    return isinstance(rev, int) and not isinstance(rev, bool) and rev > 1
+
+
 def edition_order(key: str) -> tuple[str, int]:
     """Oldest first: by date, then the day's extra editions in turn."""
     m = KEY_RX.fullmatch(key)
@@ -368,6 +384,9 @@ def write_feed(
         path = base / "editions" / f"{key}.json"
         if today is not None and path.exists() and (today - date.fromisoformat(key[:10])).days > REWRITE_DAYS:
             continue  # kept as written
+        if _hand_corrected(path):
+            log.info("Feed: edition %s was corrected by hand; kept as it is", key)
+            continue
         try:
             data = edition_feed(state, key, sources, story_for_event, articles_of)
         except Exception as exc:  # one damaged edition never stops the others

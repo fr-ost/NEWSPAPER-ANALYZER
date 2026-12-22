@@ -201,7 +201,8 @@ GROUNDING RULES:
 - Use ONLY facts stated in the provided source text. Never invent statistics, dates, quotations, treaty details or institutional positions.
 - Copy every number exactly as written in the source (same figure and unit; do not convert currencies or units, do not round).
   Write the unit words in Bengali (percent → শতাংশ, tonnes → টন, days → দিন, crore → কোটি, billion → বিলিয়ন,
-  Tk → টাকা, $ → ডলার), e.g. "$20.7 billion" → "২০.৭ বিলিয়ন ডলার"; the value itself never changes.
+  Tk → টাকা, $ → ডলার, £ → পাউন্ড, € → ইউরো, °C → ডিগ্রি সেলসিয়াস), e.g. "$20.7 billion" → "২০.৭ বিলিয়ন ডলার"; the
+  value itself never changes.
 - Every key fact MUST include "evidence": a short verbatim quote copied character-for-character from the source text that supports it.
   The quote must contain every number and month the fact states, apart from a year you added under the next rule.
 - Dates: copy a date as the source gives it. When the source leaves out the year of the month of Published or of the
@@ -220,6 +221,9 @@ STYLE: Simple Bengali (বাংলা), with English technical terms in bracket
 Write every fact, summary and point fully in Bengali even when the source is English: translate phrases such as
 "food security monitor" (খাদ্যনিরাপত্তা পর্যবেক্ষক); keep in English only proper names, report titles and
 abbreviations, in brackets after the Bengali where useful, e.g. "সমন্বিত খাদ্যনিরাপত্তা স্তর শ্রেণিবিন্যাস (IPC)".
+Never mix Bengali and English letters inside one word (never বাজেটary or probeটি): write the whole word in Bengali, and
+join a case ending to an abbreviation with a hyphen (IMF-এর).
+A case of a disease is a patient or an infection (রোগী, আক্রান্ত, সংক্রমণ), never মামলা, which is a court case.
 Use standard Bengali forms: বুধ গ্রহ, লোকসভা, হরমুজ প্রণালি, লোহিত সাগর, ফৌজদারি কার্যবিধি, ধারা ১৯০(১)(গ),
 সীমানা পুনর্নির্ধারণ (delimitation), সদস্যসংখ্যা (never শক্তি for strength), ঋণ পুনর্গঠন. Write names in Bengali
 script in every field, attributed_to included, spelled the same way each time (তারেক রহমান, আন্তোনিও গুতেরেস).
@@ -288,6 +292,12 @@ Published: {published or "unknown"}
 Input type: {mode_note}
 
 {wrap_untrusted({"headline": headline, "text": text})}
+"""
+
+
+MIXED_WORDS_NOTE = """
+Your previous answer to this request had words that mix Bengali and English letters inside one word. Answer again in
+full, in the same JSON shape, and write every such word completely in Bengali.
 """
 
 

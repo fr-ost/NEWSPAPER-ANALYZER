@@ -122,7 +122,7 @@ def _story_section(n: int, story: dict, official_refs: list[tuple[str, str]]) ->
     lines.append(f"🔗 {links}")
     if official_refs:
         refs = " | ".join(link(u, name) for name, u in official_refs)
-        lines.append(f"🏛 দাপ্তরিক সূত্রে যাচাই: {refs}")
+        lines.append(f"🏛 সংশ্লিষ্ট দপ্তরের ওয়েবসাইট: {refs}")  # its homepage: nobody has checked the news there
     return lines
 
 
@@ -349,7 +349,7 @@ def _pdf_story(n: int, story: dict, sources: list[Source]) -> str:
         parts.append(f"<h3>📝 সম্ভাব্য লিখিত প্রশ্ন</h3><p>{esc(note['likely_question'])}</p>")
     links = " | ".join(link(u, name) for name, u in story["links"])
     refs = official_references(note, sources)
-    official = (" &nbsp;🏛 দাপ্তরিক সূত্র: " + " | ".join(link(u, name) for name, u in refs)) if refs else ""
+    official = (" &nbsp;🏛 দপ্তরের ওয়েবসাইট: " + " | ".join(link(u, name) for name, u in refs)) if refs else ""
     parts.append(f'<div class="sources">🔗 {links}{official}</div></section>')
     return "\n".join(parts)
 

@@ -241,13 +241,18 @@ _TK = r"(?:Tk|Taka|BDT)\.?"
 _USD = r"(?:\bUS\s?\$|(?<![A-Za-z])\$|\bUSD)"  # not 'R$' or 'A$' (other dollars and the real)
 _TAKA = re.compile(rf"\b{_TK}\s*(?P<n>{_NUM}){_MONEY_TAIL}", re.I)
 _DOLLAR = re.compile(rf"{_USD}\s*(?P<n>{_NUM}){_MONEY_TAIL}", re.I)
+_POUND = re.compile(rf"£\s*(?P<n>{_NUM}){_MONEY_TAIL}", re.I)
+_EURO = re.compile(rf"€\s*(?P<n>{_NUM}){_MONEY_TAIL}", re.I)
 # 'Tk 140-Tk 150' is the range 'Tk 140-150'.
 _REPEATED_CURRENCY = [
     re.compile(rf"(\b{_TK}\s*{_ONE}\s?[-–]\s?){_TK}\s*(?=[0-9০-৯])", re.I),
     re.compile(rf"({_USD}\s*{_ONE}\s?[-–]\s?)(?:US\s?\$|\$|USD)\s*(?=[0-9০-৯])", re.I),
 ]
 # The currency word may already follow the amount ('Tk 500 কোটি টাকা').
-_SAYS = {"টাকা": re.compile(r"\s*টাকা"), "ডলার": re.compile(r"\s*(?:মার্কিন\s*)?ডলার")}
+_SAYS = {
+    "টাকা": re.compile(r"\s*টাকা"), "ডলার": re.compile(r"\s*(?:মার্কিন\s*)?ডলার"),
+    "পাউন্ড": re.compile(r"\s*(?:ব্রিটিশ\s*)?পাউন্ড"), "ইউরো": re.compile(r"\s*ইউরো"),
+}
 # A figure never starts inside another (no retrying along a long digit run).
 _INSIDE_NUMBER = r"(?<![0-9০-৯])(?<![0-9০-৯][.,])"
 _BARE_UNIT = re.compile(rf"{_INSIDE_NUMBER}(?P<n>{_NUM})\s*(?P<en>{_EN_UNITS})(?![A-Za-z])", re.I)
@@ -264,6 +269,13 @@ _MEASURES = [
     (re.compile(rf"{_AMOUNT}\s*(?:tonnes?|tons?)(?![A-Za-z]){_MEASURE_TAIL}", re.I), "টন"),
     (re.compile(rf"{_AMOUNT}\s*(?:MW|megawatts?)(?![A-Za-z]){_MEASURE_TAIL}"), "মেগাওয়াট"),
 ]
+# '১.৫°C', '-180 °C', '২°সে'; without the sign ('২C-এর বেশি', as three November
+# and December notes had it) only where the text is about heat, as '৫C' may
+# also name a section or a class.
+_DEGREES = rf"(?:(?<![0-9০-৯A-Za-z\u0980-\u09FF)])(?P<minus>[-−–])\s?)?{_INSIDE_NUMBER}(?P<n>{_NUM})"
+_CELSIUS = re.compile(rf"{_DEGREES}\s*[°º]\s*(?:C(?![A-Za-z])|সে(?![\u0980-\u09FF])\.?){_MEASURE_TAIL}")
+_BARE_CELSIUS = re.compile(rf"{_DEGREES}C(?![A-Za-z0-9]){_MEASURE_TAIL}")
+_HEAT = re.compile(r"তাপমাত্রা|উষ্ণ|শিল্প[ -]?(?:যুগ|বিপ্লব|পূর্ব)")
 # Bangladesh's fiscal year runs July-June: FY26 is 2025-26.
 _FY = re.compile(
     r"\bFY\s?'?(\d{4}|\d{2})(?!\d)(?:\s?[-–/]\s?(\d{4}|\d{2})(?!\d))?"
@@ -291,10 +303,12 @@ def _unit_bn(unit: str) -> str:
     return _UNIT_BN.get(key, unit)
 
 
-# The unit's case ending on the currency word: টাকা ends in a vowel, ডলার doesn't.
+# The unit's case ending on the currency word: টাকা and ইউরো end in a vowel, ডলার and পাউন্ড don't.
 _CASE = {
     "টাকা": {"ের": "র", "েরও": "রও", "ে": "য়", "তে": "য়", "র": "র", "রও": "রও"},
     "ডলার": {"ের": "ের", "েরও": "েরও", "ে": "ে", "তে": "ে", "র": "ের", "রও": "েরও"},
+    "পাউন্ড": {"ের": "ের", "েরও": "েরও", "ে": "ে", "তে": "ে", "র": "ের", "রও": "েরও"},
+    "ইউরো": {"ের": "র", "েরও": "রও", "ে": "তে", "তে": "তে", "র": "র", "রও": "রও"},
 }
 
 
@@ -305,6 +319,11 @@ def _money(m: re.Match, currency: str) -> str:
     if not case and _SAYS[currency].match(m.string, m.end()):
         return amount
     return f"{amount} {currency}{_CASE[currency].get(case, '')}"
+
+
+def _celsius(m: re.Match) -> str:
+    below = "মাইনাস " if m.group("minus") else ""
+    return f"{below}{m.group('n')} ডিগ্রি সেলসিয়াস{_MEASURE_CASE.get(m.group('hgen') or '', '')}"
 
 
 def _latin(c: str) -> bool:
@@ -389,7 +408,12 @@ def bengalify(text: str) -> str:
         text = rx.sub(r"\1", text)
     text = _TAKA.sub(lambda m: _money(m, "টাকা"), text)
     text = _DOLLAR.sub(lambda m: _money(m, "ডলার"), text)
+    text = _POUND.sub(lambda m: _money(m, "পাউন্ড"), text)
+    text = _EURO.sub(lambda m: _money(m, "ইউরো"), text)
     text = _BARE_UNIT.sub(lambda m: f"{m.group('n')} {_unit_bn(m.group('en'))}", text)
     for rx, word in _MEASURES:
         text = rx.sub(lambda m, w=word: f"{m.group('n')} {w}{_MEASURE_CASE.get(m.group('hgen') or '', '')}", text)
+    text = _CELSIUS.sub(_celsius, text)
+    if _HEAT.search(text):
+        text = _BARE_CELSIUS.sub(_celsius, text)
     return group_figures(_bn_digits(text))

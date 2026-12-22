@@ -342,13 +342,15 @@ jobs:
         # The public JSON the app reads (app/feed.py): each edition once its
         # sending has started, and the archive index, committed with the state
         # below. It only reads the state (never its private part) and never
-        # blocks saving it.
+        # blocks saving it. A collecting run writes it too: normally nothing
+        # is new then, but it makes up for a morning on which this step failed.
         id: feed
-        if: always() && (env.MODE == 'scheduled' || env.MODE == 'deliver' || env.MODE == 'live')
+        if: always() && (env.MODE == 'scheduled' || env.MODE == 'deliver' || env.MODE == 'live' || env.MODE == 'collect')
         continue-on-error: true
         run: python -m app feed
 
       - name: Commit and push state
+        id: state
         if: always() && (env.MODE == 'scheduled' || env.MODE == 'deliver' || env.MODE == 'live' || env.MODE == 'collect' || env.MODE == 'subscribers' || env.MODE == 'test-telegram')
         run: |
           if [ ! -f state/state.json ]; then
@@ -371,6 +373,7 @@ jobs:
           for attempt in 1 2 3; do
             if git push origin "HEAD:${GITHUB_REF_NAME}"; then
               echo "State saved."
+              echo "pushed=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             echo "Push rejected (attempt $attempt); rebasing onto the latest remote commit."
@@ -414,12 +417,15 @@ jobs:
 
       - name: Notify the app (Firebase Cloud Messaging)
         # One notification per edition: today's edition that this run's feed
-        # step added, once the feed with it is online (app/push.py); nothing
-        # without the FIREBASE_SERVICE_ACCOUNT secret. test-push: FCM checks
-        # the message and the credentials, and nothing reaches any phone.
+        # step added, once the feed with it is online (app/push.py): on
+        # Cloudflare Pages, or in this repository, which the app reads as
+        # well; nothing without the FIREBASE_SERVICE_ACCOUNT secret.
+        # test-push: FCM checks the message and the credentials, and nothing
+        # reaches any phone.
         if: >-
           always() && (env.MODE == 'test-push' ||
-          (steps.publish.outputs.published == 'true' && (env.MODE == 'scheduled' || env.MODE == 'deliver' || env.MODE == 'live')))
+          ((steps.publish.outputs.published == 'true' || steps.state.outputs.pushed == 'true') &&
+          (env.MODE == 'scheduled' || env.MODE == 'deliver' || env.MODE == 'live')))
         continue-on-error: ${{ env.MODE != 'test-push' }}
         timeout-minutes: 5
         env:

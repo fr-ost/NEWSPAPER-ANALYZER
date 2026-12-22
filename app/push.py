@@ -22,11 +22,12 @@ import json
 import logging
 import re
 import time
+from datetime import date
 
 import requests
 from urllib3.exceptions import MaxRetryError
 
-from .render import bn_num
+from .render import BN_MONTHS, bn_num
 
 log = logging.getLogger(__name__)
 
@@ -167,21 +168,34 @@ def _short(text: str, limit: int) -> str:
     return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
 
 
+def _day_month(edition: dict) -> str:
+    """The edition's day and month in Bengali ("২২ ডিসেম্বর"), as the app writes them."""
+    try:
+        d = date.fromisoformat(str(edition.get("date")))
+    except ValueError:
+        return str(edition.get("date_bn") or edition.get("date") or "")
+    return f"{bn_num(d.day)} {BN_MONTHS[d.month - 1]}"
+
+
 def build_message(edition: dict, topic: str) -> dict:
-    """The notification for an edition from the feed (app/feed.py)."""
+    """The notification for an edition from the feed (app/feed.py), in the
+    words the app itself uses for an edition it finds (mobile/lib/core/
+    strings.dart: notifTitle, notifBody, notifExtraTitle): the first headline,
+    then how much there is to read. A long headline is cut, never the counts."""
     if not TOPIC_RX.fullmatch(topic or ""):
         raise PushError("FCM_TOPIC is not a valid topic name (letters, digits and -_.~% only)")
     stories = [st for st in edition.get("stories") or [] if isinstance(st, dict)] if isinstance(edition.get("stories"), list) else []
     if not stories:
         raise PushError(f"Edition {edition.get('key')} has no stories; nothing to announce")
     extra = edition.get("kind") == "extra"
-    title = f"{'🔄 অতিরিক্ত আপডেট' if extra else '📰 বিসিএস দৈনিক ব্রিফিং'} — {edition.get('date_bn') or edition.get('date')}"
-    counts = [f"{bn_num(len(stories))}টি খবর"]
+    title = f"{'অতিরিক্ত আপডেট' if extra else 'বিসিএস দৈনিক ব্রিফিং'} · {_day_month(edition)}"
+    counts = f"{bn_num(len(stories))}টি খবর"
     if isinstance(edition.get("mcqs"), list) and edition["mcqs"]:
-        counts.append(f"{bn_num(len(edition['mcqs']))}টি MCQ")
+        counts += f" · {bn_num(len(edition['mcqs']))}টি প্রশ্ন"
     if edition.get("weekly"):
-        counts.append("সাপ্তাহিক রিভিশন")
-    body = f"{' · '.join(counts)} — {stories[0].get('headline') or ''}"
+        counts += ", সঙ্গে সাপ্তাহিক রিভিশন"
+    headline = _short(stories[0].get("headline") or "", BODY_CHARS - len(counts) - 3)
+    body = f"{headline} · {counts}" if headline else counts
     return {
         "topic": topic,
         "notification": {"title": _short(title, TITLE_CHARS), "body": _short(body, BODY_CHARS)},

@@ -41,6 +41,28 @@ def test_the_index_names_each_files_hash_and_moves_its_time_only_with_a_change(m
     assert again["editions"][0]["hash"] == hashlib.sha256(path.read_bytes()).hexdigest()[:16] != entry["hash"]
 
 
+def test_an_edition_corrected_by_hand_is_never_written_over(make_pipeline, settings, sources, tmp_path):
+    pipe, state = delivered(make_pipeline, settings)
+    root = tmp_path / "feed"
+    write(pipe, state, sources, root, now=T0)
+    path = root / "v1" / "editions" / "2026-10-23.json"
+    edition = read(path)
+    whole = edition["stories"][0]["what_happened"]
+
+    def correct(rev, text="সংশোধিত"):
+        edition["stories"][0]["what_happened"] = text
+        path.write_text(json.dumps({**edition, "rev": rev}, ensure_ascii=False), encoding="utf-8")
+        return write(pipe, state, sources, root, now=T0 + timedelta(hours=1), today=date(2026, 10, 23))
+
+    report = correct(2)  # on the edition's own day, when the state would still rewrite it
+    assert report["written"] == [] and report["created"] == [] and read(path)["stories"][0]["what_happened"] == "সংশোধিত"
+    assert report["changed"] == ["latest", "index"] and read(root / "v1" / "latest.json")["rev"] == 2
+    entry = read(root / "v1" / "index.json")["editions"][0]
+    assert entry["hash"] == hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+    for rev in (1, None, "2", True):  # not the mark of a correction: written from the state again
+        assert correct(rev)["written"] == ["2026-10-23"] and read(path)["stories"][0]["what_happened"] == whole
+
+
 def test_a_question_names_its_story_only_if_there_is_one():
     q = {"question": "২০২৬ সালে কত?", "options": ["ক", "খ", "গ", "ঘ"], "answer_index": 1, "source_event_id": "ev_1"}
     assert feed_mcq(1, q)["story_id"] == "ev_1"

@@ -38,7 +38,7 @@ from datetime import date
 
 from .analysis import months_named
 from .deduplicator import distinctive_numbers
-from .grounding import clean_model_text
+from .grounding import clean_model_text, mixed_words
 from .llm import CallsKeptError, InvalidResponseError, LLMClient, LLMError, LLMRequest, calls_fit
 from .prompts import GK_AUDIT_SYSTEM, GK_SYSTEM, GK_VERIFY_SYSTEM, gk_audit_prompt, gk_prompt, gk_verify_prompt
 from .util import extract_numbers, jaccard, normalize_digits, normalize_text, one_of, tokens
@@ -260,6 +260,9 @@ def validate_gk(
         kind = item.get("kind") if one_of(item.get("kind"), KINDS) else "other"
         if not (statement and question and answer and answer_en):
             reasons.append("incomplete item")
+            continue
+        if any(mixed_words(t) for t in (statement, question, answer)):
+            reasons.append("a word mixes Bengali and English letters")
             continue
         problem = "retracted after an audit" if retracted(statement) else static_problem(statement, question, answer_en, today, recent)
         if problem:

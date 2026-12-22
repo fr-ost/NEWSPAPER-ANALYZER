@@ -24,7 +24,7 @@ from datetime import date, timedelta
 from .analysis import JULY, MARCH, QUARTER, implied_years, months_named, standalone
 from .config import SUBJECTS
 from .enrichment import answer_key, same_subject
-from .grounding import clean_model_text
+from .grounding import clean_model_text, mixed_words
 from .llm import InvalidResponseError, LLMClient, LLMError, LLMRequest, calls_fit
 from .prompts import MCQ_SYSTEM, MCQ_VERIFY_SYSTEM, mcq_prompt, mcq_verify_prompt
 from .util import (
@@ -430,7 +430,8 @@ def _explanation(item: dict, fact: dict) -> str:
     """The model's one-line explanation if it is grounded in the fact, else the
     fact itself. A GK item always shows the verified statement."""
     text = unify_digits(clean_model_text(item.get("explanation"), 300))
-    if fact.get("basis") == "gk" or not text or not extract_numbers(text) <= _support(fact, text) or _RELATIVE.search(_nfc(text)):
+    if (fact.get("basis") == "gk" or not text or not extract_numbers(text) <= _support(fact, text) or _RELATIVE.search(_nfc(text))
+            or mixed_words(text)):
         return group_figures(fact["fact"])
     return group_figures(text)
 
@@ -493,6 +494,8 @@ def _check_candidate(item: object, by_id: dict[str, dict]) -> tuple[dict | None,
         return None, "answer_index out of range"
     if fact is None:
         return None, "unknown fact_id"
+    if any(mixed_words(t) for t in [question, *options]):
+        return None, "a word mixes Bengali and English letters"
     basis = fact.get("basis", "article")
     answer = options[idx]
     if _BANNED_QUESTION.search(question):

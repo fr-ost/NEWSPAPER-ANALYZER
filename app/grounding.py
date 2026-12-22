@@ -35,6 +35,19 @@ def clean_model_text(value: object, limit: int = 800) -> str:
     return text
 
 
+# A word that came out half Bengali, half English, as models now and then write
+# one: "বাজেটary ব্যয়" (edition of 12-08), "ভুulnerable" (12-22), "probeটি"
+# (11-23). Not a name or an abbreviation with its ending ("IMF-এর",
+# "iPhoneএর", "COP31এ") and not a figure with its unit.
+_BN_LETTER = "\u0981-\u09E3"
+_MIXED_WORD = re.compile(rf"[{_BN_LETTER}][a-z]|(?<![A-Za-z])[a-z]{{2,}}[{_BN_LETTER}]")
+
+
+def mixed_words(text: str) -> int:
+    """How many words of ``text`` mix Bengali and English letters."""
+    return len(_MIXED_WORD.findall(text or ""))
+
+
 def _norm_for_match(text: str) -> str:
     return normalize_text(text.translate(_QUOTES))
 
