@@ -236,8 +236,7 @@ void main() {
       await tester.tap(find.text(S.btnRetry));
       await tester.pump();
       expect(find.text(S.todaySyncing), findsOneWidget);
-      await app.settle();
-      await app.settle();
+      await app.waitFor(() => !app.boot.sync.running);
       expect(feedText(seedEditions.first.headline), findsOneWidget);
       expect(field, findsOneWidget);
     });

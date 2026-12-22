@@ -247,38 +247,36 @@ void main() {
     app.host.publish(seedTexts, '2026-12-22T02:00:40Z');
     final (page, gates) = slow(app);
     await open(app, page);
-    for (final left in [3, 2, 1]) {
-      expect(band(S.monthlyFetching(left)), findsOneWidget);
+    for (final (i, left) in [3, 2, 1].indexed) {
+      await app.until(band(S.monthlyFetching(left)));
       expect(find.text(S.btnRetry), findsNothing);
       expect(tester.widget<MainButton>(find.byType(MainButton)).onPressed, isNull);
-      if (left == 3) await app.shot('month_fetching');
-      expect(gates.length, 4 - left);
-      gates.last.complete();
-      await app.settle();
-      await app.settle();
+      if (i == 0) await app.shot('month_fetching');
+      expect(gates, hasLength(i == 0 ? 2 : 3), reason: 'two at a time');
+      gates[i].complete();
     }
-    expect(find.byType(StatusBand), findsNothing);
     await app.until(find.text(S.monthlyFactsMeta(month.storyCount, month.factCount)));
+    expect(find.byType(StatusBand), findsNothing);
     expect(find.text(S.quizMeta(26)), findsOneWidget);
     await app.tap(find.text(S.endStart));
     expect(find.byType(QuizPage), findsOneWidget);
   });
 
   testWidgets('a quiz that is begun goes on while editions come', (tester) async {
-    final app = await TestApp.open(tester, without: 3, now: newYear);
+    final app = await TestApp.open(tester, without: 5, now: newYear);
     await app.answer('monthly:2026-12', n: 2);
     await list14(app);
     final (page, gates) = slow(app);
     await open(app, page);
-    expect(band(S.monthlyFetching(3)), findsOneWidget);
+    expect(band(S.monthlyFetching(5)), findsOneWidget);
     await app.tap(find.text(S.quizResume));
     expect(find.byType(QuizPage), findsOneWidget);
-    // The feed has nothing: two are asked for, then it is left at that.
-    gates.last.complete();
-    await app.settle();
-    gates.last.complete();
-    await app.settle();
-    expect(gates, hasLength(2));
+    // The feed has nothing: when two don't come it is left at that.
+    for (var i = 0; i < gates.length; i++) {
+      gates[i].complete();
+      await app.settle();
+    }
+    expect(gates, hasLength(3));
   });
 
   testWidgets('without a connection it says what is missing, and tries again', (tester) async {
@@ -330,12 +328,12 @@ void main() {
     final reading = tester.widgetList<FactList>(find.byType(FactList).hitTestable()).last.facts;
     final story = month.stories.values.expand((s) => s).firstWhere((s) => listEquals(s.facts, reading));
     final place = tester.getTopLeft(factsOf(story));
-    for (var i = 0; i < 2; i++) {
-      gates.last.complete();
+    expect(gates, hasLength(2));
+    for (final g in gates) {
+      g.complete();
       await app.settle();
       await app.settle();
     }
-    expect(gates, hasLength(2));
     expect(tester.getTopLeft(factsOf(story)), place);
     list(tester).jumpTo(0);
     await app.settle();
@@ -350,11 +348,13 @@ void main() {
     final (page, gates) = slow(app);
     await open(app, page);
     await app.show(null);
-    gates.last.complete();
-    await app.settle();
+    for (var i = 0; i < gates.length; i++) {
+      gates[i].complete();
+      await app.settle();
+    }
     expect(find.byType(MonthPage), findsNothing);
-    // No more is asked for once nobody waits.
-    expect(gates, hasLength(1));
+    // The third isn't asked for: nobody waits for it.
+    expect(gates, hasLength(2));
   });
 
   testWidgets('what is being read stays where it is when an edition comes', (tester) async {
