@@ -532,7 +532,7 @@ class Tour:
             print(f"      {p.run_job(j)}")
         now = self.wait_for_notice(NEW_HEADLINE[:20], 60)
         # Android may list one notice twice; two have two keys.
-        keys = set(re.findall(r"key=(\S+?):? ", now))
+        keys = {k for k in re.findall(r"key=(\S+?):? ", now) if f"|{PACKAGE}|" in k}
         check(len(keys) == 1, f"there are {len(keys)} notices: {keys or now[:600]}")
         p.show_notices()
         p.shot("morning-headline")
