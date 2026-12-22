@@ -437,7 +437,7 @@ class Store {
     final where = <String>[], args = <Object?>[];
     for (final w in words) {
       final ways = w.split('|');
-      where.add('(${ways.map((_) => "instr(' ' || search, ?) > 0").join(' OR ')})');
+      where.add('(${ways.map((_) => "instr(' ' || search || ' ', ?) > 0").join(' OR ')})');
       args.addAll(ways);
     }
     if (subject != null) {

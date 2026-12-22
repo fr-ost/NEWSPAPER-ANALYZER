@@ -84,14 +84,14 @@ void main() {
 
     test('finds a name in both scripts, and no letters inside another word', () async {
       expect(searchWords('IMF-এর'), [' imf|আইএমএফ', 'এর']);
-      expect(searchWords('আইএমএফ'), ['আইএমএফ| imf']);
+      expect(searchWords('আইএমএফ'), ['আইএমএফ| imf ']);
       expect(searchWords('World Bank'), searchWords('বিশ্বব্যাংক'));
       expect(searchWords('world b'), hasLength(2));
       // JD, though জেড is a letter too; and words that only begin like one.
-      expect(searchWords('জেডি'), ['জেডি| jd']);
-      expect(searchWords('এলাকা জেলা বিএ'), ['এলাকা', 'জেলা', 'বিএ| ba']);
+      expect(searchWords('জেডি'), ['জেডি| jd ']);
+      expect(searchWords('এলাকা জেলা বিএ'), ['এলাকা', 'জেলা', 'বিএ| ba ']);
 
-      const heads = {'a': 'IMF-এর শর্ত', 'b': 'আইএমএফের শর্ত', 'c': 'Thai বাজার', 'd': 'AI আইন', 'e': 'বিশ্ব ব্যাংকের তহবিল', 'f': 'UN দিবস'};
+      const heads = {'a': 'IMF-এর শর্ত', 'b': 'আইএমএফের শর্ত', 'c': 'Thai বাজার', 'd': 'AI আইন', 'e': 'বিশ্ব ব্যাংকের তহবিল', 'f': 'UN দিবস', 'g': 'Airport চালু', 'h': 'Unredacted নথি'};
       final edition = jsonEncode({
         'schema': 1,
         'key': '2026-12-30',
@@ -107,10 +107,12 @@ void main() {
       ].join();
       expect(await found('imf'), 'ab');
       expect(await found('আইএমএফ শর্ত'), 'ab');
-      expect(await found('ai'), 'd');
+      // What is typed may be the beginning of a word, what is added is whole.
+      expect(await found('ai'), 'dg');
       expect(await found('এআই'), 'd');
       expect(await found('World bank'), 'e');
       expect(await found('জাতিসংঘ'), 'f');
+      expect(await found('unr'), 'h');
       expect(await found('hai'), '');
     });
 
@@ -131,6 +133,8 @@ void main() {
       expect([for (final s in spans) text.substring(s.start, s.end)], ['৪৬,০১৯', 'বিলি\u09DFন']);
       const both = 'IMF ও আইএমএফের, thimf';
       expect([for (final s in SearchText(both).find(searchWords('Imf'))) both.substring(s.start, s.end)], ['IMF', 'আইএমএফ']);
+      const ai = 'AI, AI ও Airport, এআই; AI';
+      expect([for (final s in SearchText(ai).find(searchWords('এআই'))) (s.start, ai.substring(s.start, s.end))], [(0, 'AI'), (4, 'AI'), (18, 'এআই'), (23, 'AI')]);
     });
   });
 

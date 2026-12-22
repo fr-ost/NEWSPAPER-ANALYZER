@@ -72,23 +72,24 @@ String setHeadline(String text, TextStyle style, TextScaler scaler, double width
     if (starts.isEmpty) return 0;
     final last = set.substring(starts.last);
     return 100 * starts.where((i) => !_mayEnd.hasMatch(set.substring(i - 1, i + 1))).length +
-        3 * lines.take(lines.length - 1).where((l) => l.width < width * 0.45).length +
-        2 * amounts.where((s) => starts.any((i) => i > s.start && i < s.end)).length +
-        (last.length <= 12 && !last.contains(_space) ? 2 : 0);
+        6 * lines.take(lines.length - 1).where((l) => l.width < width * 0.45).length +
+        5 * amounts.where((s) => starts.any((i) => i > s.start && i < s.end)).length +
+        (last.length <= 12 && !last.contains(_space) ? 4 : 0);
   }
 
+  // What may be held together, in every combination: an amount held alone can
+  // push a short word onto a line of its own, and only both make it right.
+  final at = text.lastIndexOf(' ');
+  final pieces = [for (final s in amounts.take(4)) (s.start, s.end), if (at > 0) (at, at + 1)];
   var best = text, fewest = flaws(text);
-  void hold(int start, int end) {
-    if (fewest == 0) return;
-    final set = best.replaceRange(start, end, best.substring(start, end).replaceAll(' ', '\u00A0')), now = flaws(set);
+  for (var chosen = 1; fewest > 0 && chosen < 1 << pieces.length; chosen++) {
+    var set = text;
+    for (final (i, (start, end)) in pieces.indexed) {
+      if (chosen >> i & 1 == 1) set = set.replaceRange(start, end, set.substring(start, end).replaceAll(' ', '\u00A0'));
+    }
+    final now = flaws(set);
     if (now < fewest) (best, fewest) = (set, now);
   }
-
-  for (final s in amounts) {
-    hold(s.start, s.end);
-  }
-  final at = text.lastIndexOf(' ');
-  if (at > 0) hold(at, at + 1);
   return best;
 }
 

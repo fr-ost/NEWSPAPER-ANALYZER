@@ -91,11 +91,12 @@ class SearchText {
   /// Where [words] (see [searchWords]) stand in the original text, merged and
   /// in order.
   List<Span> find(Iterable<String> words) {
-    final hits = <Span>[], line = ' $text';
+    final hits = <Span>[], line = ' $text ';
     for (final w in words.expand((w) => w.split('|'))) {
-      if (w.isEmpty) continue;
-      for (var at = line.indexOf(w); at >= 0; at = line.indexOf(w, at + w.length)) {
-        final first = w.startsWith(' ') ? at : at - 1, last = at - 1 + w.length;
+      final length = w.trim().length, before = w.startsWith(' ') ? 1 : 0;
+      if (length == 0) continue;
+      for (var at = line.indexOf(w); at >= 0; at = line.indexOf(w, at + before + length)) {
+        final first = at + before - 1, last = first + length;
         hits.add((start: _from[first], end: last < _from.length ? _from[last] : _end));
       }
     }
@@ -116,20 +117,23 @@ class SearchText {
 ///
 /// The papers write IMF and আইএমএফ, and whoever looks for one wants both: such
 /// a word is all its spellings, with strokes between them. One in Latin
-/// letters has a space before it, so that AI isn't found in Thai.
+/// letters has a space before it, so that AI isn't found in Thai. One that
+/// wasn't typed has a space behind it too: এআই doesn't mean Airport.
 List<String> searchWords(String query) {
   var rest = ' ${SearchText(query).text} ';
   final words = <String>[];
-  void add(Iterable<String> spellings) => words.add([for (final s in spellings) _latin.hasMatch(s) ? ' $s' : s].join('|'));
+  String whole(String s) => _latin.hasMatch(s) ? ' $s ' : s;
   for (final names in _names) {
     for (final name in names) {
       if (!rest.contains(' $name ')) continue;
-      add(names);
+      words.add(names.map(whole).join('|'));
       rest = rest.replaceAll(' $name ', ' ');
     }
   }
   for (final w in rest.split(' ')) {
-    if (w.isNotEmpty) add([w, ?_respelt(w)]);
+    if (w.isEmpty) continue;
+    final other = _respelt(w);
+    words.add([_latin.hasMatch(w) ? ' $w' : w, if (other != null) whole(other)].join('|'));
   }
   return words.take(8).toList();
 }

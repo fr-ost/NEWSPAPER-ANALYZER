@@ -45,6 +45,19 @@ void main() {
     expect(set(text, double.infinity), text);
   });
 
+  test('where only the two together make it right, they are held together', () {
+    const text = 'চলতি ২০২৬–২৭ অর্থবছরের প্রথম তিন মাসে সরকার কোন উৎস থেকে নিট ৪৬ হাজার ১৯ কোটি টাকা ঋণ নিয়েছে?';
+    var both = 0;
+    for (var width = 236.0; width < 420; width += 4) {
+      final plain = lines(text, Type.question, width), now = lines(set(text, width, style: Type.question), Type.question, width);
+      bool parted(List<String> lines) => !lines.any((l) => l.replaceAll('\u00A0', ' ').contains('৪৬ হাজার ১৯ কোটি টাকা'));
+      bool alone(List<String> lines) => lines.last == 'নিয়েছে?';
+      expect(alone(now) && parted(now), isFalse, reason: '$width');
+      if (parted(plain) && !parted(now) && !alone(now) && set(text, width, style: Type.question).endsWith('ঋণ\u00A0নিয়েছে?')) both++;
+    }
+    expect(both, greaterThan(0));
+  });
+
   test('no word is torn for it, nor a line left half empty without need', () {
     // Held together, the amount is wider than the line.
     const long = 'মজুরি বেড়ে হবে ১২ হাজার ৫০০ কোটি টাকা';
