@@ -9,105 +9,19 @@ import 'package:bcs_daily_news/domain/quiz.dart';
 import 'package:bcs_daily_news/services/background.dart';
 import 'package:bcs_daily_news/services/notices.dart';
 import 'package:bcs_daily_news/services/reminders.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:workmanager/workmanager.dart';
 
 import 'support/data.dart';
-
-/// What the phone was asked for, in order: 'zonedSchedule:0', 'show:0',
-/// 'cancel:100' and so on.
-class Phone {
-  static const _channel = MethodChannel('dexterous.com/flutter/local_notifications');
-
-  final calls = <String>[];
-  final _args = <String, Map<Object?, Object?>>{};
-  bool exact = false;
-
-  /// The notice that started the app, if one did.
-  String? launchedBy;
-
-  void plugIn() {
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    AndroidFlutterLocalNotificationsPlugin.registerWith();
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(_channel, (c) async {
-      switch (c.method) {
-        case 'canScheduleExactNotifications':
-          return exact;
-        case 'initialize' || 'createNotificationChannel':
-          return true;
-        case 'getNotificationAppLaunchDetails':
-          return {
-            'notificationLaunchedApp': launchedBy != null,
-            if (launchedBy != null) 'notificationResponse': {'notificationId': 0, 'notificationResponseType': 0, 'payload': launchedBy},
-          };
-      }
-      final a = c.arguments is Map ? c.arguments as Map<Object?, Object?> : <Object?, Object?>{};
-      calls.add('${c.method}:${a['id']}');
-      _args['${c.method}:${a['id']}'] = a;
-      return null;
-    });
-  }
-
-  void unplug() {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(_channel, null);
-    debugDefaultTargetPlatformOverride = null;
-  }
-
-  Map<Object?, Object?> last(String call) => _args[call]!;
-
-  /// '2026-12-23T08:05, every day' or '…, once'.
-  String alarm(int id) {
-    final a = last('zonedSchedule:$id');
-    return '${(a['scheduledDateTime']! as String).substring(0, 16)}, ${a['matchDateTimeComponents'] == null ? 'once' : 'every day'}';
-  }
-
-  Map<Object?, Object?> how(String call) => last(call)['platformSpecifics']! as Map<Object?, Object?>;
-}
-
-/// Android's list of background work.
-class Work extends WorkmanagerPlatform {
-  final planned = <String, Duration>{};
-
-  @override
-  Future<void> initialize(Function callbackDispatcher, {bool isInDebugMode = false}) async => expect(callbackDispatcher, same(backgroundMain));
-
-  @override
-  Future<void> registerOneOffTask(
-    String uniqueName,
-    String taskName, {
-    Map<String, dynamic>? inputData,
-    Duration? initialDelay,
-    Constraints? constraints,
-    ExistingWorkPolicy? existingWorkPolicy,
-    BackoffPolicy? backoffPolicy,
-    Duration? backoffPolicyDelay,
-    String? tag,
-    OutOfQuotaPolicy? outOfQuotaPolicy,
-    ForegroundServiceConfig? foregroundServiceConfig,
-    bool expedited = false,
-  }) async {
-    // Android refuses work that is both delayed and expedited.
-    expect(expedited, isFalse);
-    expect(existingWorkPolicy, ExistingWorkPolicy.keep);
-    expect(uniqueName, 'edition-${inputData!['key']}');
-    planned.putIfAbsent(uniqueName, () => initialDelay!);
-  }
-}
+import 'support/phone.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final phone = Phone();
-  // The class picks one for this computer first.
-  Workmanager();
+  final phone = FakePhone();
 
   late Settings settings;
   late Store store;
   late FakeHost host;
-  late Work work;
 
   Future<void> prefer(Map<String, Object> values) async {
     SharedPreferences.setMockInitialValues(values);
@@ -120,7 +34,6 @@ void main() {
       ..exact = false
       ..launchedBy = null
       ..plugIn();
-    WorkmanagerPlatform.instance = work = Work();
     store = await memoryStore();
     host = FakeHost('raw.example');
     await prefer({'eveningNotice': true});
@@ -301,10 +214,10 @@ void main() {
 
     test('are handed to the phone once each', () async {
       await planChecks(settings, clock: () => utc('2026-12-22T01:00:00'));
-      final before = {...work.planned};
+      final before = {...phone.work.planned};
       await planChecks(settings, clock: () => utc('2026-12-22T01:30:00'));
-      expect(work.planned.keys, ['edition-2026-12-22', 'edition-2026-12-23', 'edition-2026-12-24']);
-      expect(work.planned, before);
+      expect(phone.work.planned.keys, ['edition-2026-12-22', 'edition-2026-12-23', 'edition-2026-12-24']);
+      expect(phone.work.planned, before);
     });
   });
 
@@ -336,7 +249,7 @@ void main() {
       await open('2026-12-22T01:00:00', without: 1);
       expect(phone.alarm(0), '2026-12-22T08:05, every day');
       expect(phone.alarm(100), '2026-12-22T21:00, every day');
-      expect(work.planned, hasLength(3));
+      expect(phone.work.planned, hasLength(3));
       expect(taps, isEmpty);
     });
 

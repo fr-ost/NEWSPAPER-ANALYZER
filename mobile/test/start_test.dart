@@ -1,0 +1,131 @@
+import 'package:bcs_daily_news/boot.dart';
+import 'package:bcs_daily_news/core/strings.dart';
+import 'package:bcs_daily_news/data/models.dart';
+import 'package:bcs_daily_news/data/settings.dart';
+import 'package:bcs_daily_news/domain/quiz.dart';
+import 'package:bcs_daily_news/main.dart';
+import 'package:bcs_daily_news/ui/pages/archive_page.dart';
+import 'package:bcs_daily_news/ui/pages/edition_page.dart';
+import 'package:bcs_daily_news/ui/pages/quiz_page.dart';
+import 'package:bcs_daily_news/ui/pages/today_page.dart';
+import 'package:bcs_daily_news/ui/pages/welcome_page.dart';
+import 'package:bcs_daily_news/ui/shell.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support/app.dart';
+import 'support/phone.dart';
+
+void main() {
+  final phone = FakePhone();
+  setUp(
+    () => phone
+      ..calls.clear()
+      ..launchedBy = null
+      ..plugIn(),
+  );
+  tearDown(phone.unplug);
+
+  /// The whole app as main() starts it, with the bundled editions.
+  Future<TestApp> start(WidgetTester tester, {Map<String, Object> settings = const {}, Future<Boot> Function(Boot)? open}) async {
+    final app = await TestApp.open(tester, settings: settings);
+    tester.view.physicalSize = const Size(720, 1600);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    WidgetsBinding.instance.deferFirstFrame();
+    await tester.pumpWidget(Start(open: () => open == null ? Future.value(app.boot) : open(app.boot)));
+    await app.settle();
+    return app;
+  }
+
+  Finder tab(ShellTab t) => find.bySemanticsLabel('${t.label}, ট্যাব');
+
+  testWidgets('the first start shows the welcome, later ones the paper', (tester) async {
+    final app = await start(tester, settings: {'welcomed': false});
+    expect(find.byType(WelcomePage), findsOneWidget);
+    app.settings.welcomed = true;
+    await app.settle();
+    expect(find.byType(TodayPage), findsOneWidget);
+    expect(find.byType(WelcomePage), findsNothing);
+  });
+
+  testWidgets('a start that fails says so and can be tried again', (tester) async {
+    var full = true;
+    final app = await start(tester, open: (boot) => full ? Future.error(StateError('no space')) : Future.value(boot));
+    expect(tester.takeException(), isStateError);
+    expect(find.text(S.errStart), findsOneWidget);
+    full = false;
+    await app.tap(find.text(S.btnRetry));
+    expect(find.byType(TodayPage), findsOneWidget);
+  });
+
+  testWidgets('back leads from the other tabs to the first one', (tester) async {
+    final app = await start(tester);
+    await app.tap(tab(ShellTab.archive));
+    expect(find.byType(ArchivePage), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await app.settle();
+    expect(tester.state<ShellState>(find.byType(Shell)).tab, ShellTab.today);
+  });
+
+  testWidgets('Android ends the app in the background: it comes back at the same tab', (tester) async {
+    final app = await start(tester);
+    await app.tap(tab(ShellTab.practice));
+    WidgetsBinding.instance.deferFirstFrame();
+    await tester.restartAndRestore();
+    await app.settle();
+    expect(tester.state<ShellState>(find.byType(Shell)).tab, ShellTab.practice);
+  });
+
+  group('a tap on a notice', () {
+    testWidgets('that started the app opens an older edition over the tabs', (tester) async {
+      phone.launchedBy = 'edition:2026-12-20';
+      await start(tester);
+      expect(tester.widget<EditionPage>(find.byType(EditionPage)).edition, '2026-12-20');
+    });
+
+    testWidgets('of the newest edition leads to the first page, from anywhere', (tester) async {
+      final app = await start(tester);
+      await app.tap(tab(ShellTab.archive));
+      await phone.tap('edition:2026-12-20');
+      await app.settle();
+      expect(find.byType(EditionPage), findsOneWidget);
+      await phone.tap('edition:2026-12-22');
+      await app.settle();
+      expect(find.byType(EditionPage), findsNothing);
+      expect(tester.state<ShellState>(find.byType(Shell)).tab, ShellTab.today);
+    });
+
+    testWidgets('of the evening opens the questions, unless they are done', (tester) async {
+      final app = await start(tester);
+      await phone.tap('quiz');
+      await app.settle();
+      expect(tester.widget<QuizPage>(find.byType(QuizPage)).quiz, 'daily:2026-12-22');
+
+      final quiz = Quiz.daily(app.library.latest!)!;
+      await tester.runAsync(() async {
+        for (final Mcq q in quiz.questions) {
+          await app.library.answer(quiz, q, blank);
+        }
+      });
+      await phone.tap('quiz');
+      await app.settle();
+      expect(find.byType(QuizPage), findsNothing);
+      expect(find.byType(TodayPage), findsOneWidget);
+    });
+
+    testWidgets('waits for nothing while the welcome is open', (tester) async {
+      phone.launchedBy = 'edition:2026-12-20';
+      await start(tester, settings: {'welcomed': false});
+      expect(find.byType(WelcomePage), findsOneWidget);
+      expect(find.byType(EditionPage), findsNothing);
+    });
+  });
+
+  testWidgets('settings from another phone: what was true of that one is dropped', (tester) async {
+    final app = await TestApp.open(tester, settings: {'noticeAsked': true, 'notified': '2026-12-22', 'theme': 'dark', 'eveningNotice': true});
+    await tester.runAsync(() => app.settings.forgetPhone());
+    final again = await tester.runAsync(Settings.load);
+    expect((again!.noticeAsked, again.notified, again.themeMode, again.eveningNotice), (false, null, ThemeMode.dark, true));
+  });
+}
