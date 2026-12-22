@@ -4,6 +4,9 @@ name: Android app
 # and that build on real Android systems (emulators), used the way a reader
 # would (mobile/tool/phone). It never publishes anything.
 #
+# A line "Phone-steps: today reader pdf" in the last commit's message runs only
+# those steps on the emulators, for work on one of them.
+#
 # Started by hand with "release" on, it also builds the app signed with its own
 # key, for the owner to download and hand out (README: Android app). That needs
 # the secrets BCS_KEYSTORE_BASE64 and BCS_KEYSTORE_PASSWORD.
@@ -48,18 +51,28 @@ jobs:
         run: flutter test
 
   build:
-    name: Release build
+    name: Build for ${{ matrix.for }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    strategy:
+      matrix:
+        for: [phones, emulators]
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/flutter
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('mobile/android/**/*.gradle.kts', 'mobile/android/gradle.properties', 'mobile/android/gradle/wrapper/gradle-wrapper.properties', 'mobile/pubspec.lock') }}
       - name: Android SDK parts
         run: |
           (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
             "platforms;android-37.0" "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.22.1" > /dev/null
           df -h / | tail -1
       - name: As it is handed out (32 and 64 bit phones)
+        if: matrix.for == 'phones'
         # Without the app's own key: signed with a debug key made on this
         # runner, under the name ....trial, so it can't pass for the real app.
         working-directory: mobile
@@ -70,20 +83,21 @@ jobs:
           cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/apk/phone.apk"
           tool/check_release.sh "$RUNNER_TEMP/apk/phone.apk" trial
       - name: For the emulators, reading a feed on this machine
+        if: matrix.for == 'emulators'
         # The same code for x86-64, twice: the second with a higher number, to
         # try an update over the first.
         working-directory: mobile
         run: |
           export JAVA_HOME=$JAVA_HOME_21_X64
+          mkdir -p "$RUNNER_TEMP/apk"
           for n in 1 2; do
             flutter build apk --release --target-platform android-x64 -P compact-libs=true \
               --build-number "$n" --dart-define=FEED=http://10.0.2.2:8787/v1/
             cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/apk/emulator-$n.apk"
           done
-          ls -l "$RUNNER_TEMP/apk"
       - uses: actions/upload-artifact@v6
         with:
-          name: apk
+          name: apk-${{ matrix.for }}
           path: ${{ runner.temp }}/apk
           retention-days: 7
 
@@ -108,14 +122,19 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v6
         with:
-          name: apk
+          pattern: apk-*
+          merge-multiple: true
           path: apk
       - name: Start the phone
         env:
           IMAGE: ${{ matrix.image }}
         run: mobile/tool/phone/start.sh "$IMAGE"
       - name: Use the app
-        run: python3 mobile/tool/phone/tour.py apk "$RUNNER_TEMP/phone"
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          read -ra steps <<< "$(sed -n 's/^Phone-steps: *//p' <<< "$MESSAGE" | head -1)" || true
+          python3 mobile/tool/phone/tour.py apk "$RUNNER_TEMP/phone" "${steps[@]}"
       - name: What the phone wrote down
         if: always()
         run: |

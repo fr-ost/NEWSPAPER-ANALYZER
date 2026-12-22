@@ -6,14 +6,14 @@ start to the next morning's notification, and looks for crashes on the way.
 APK_FOLDER has emulator-1.apk and emulator-2.apk (the same app, the second
 with a higher number), both reading the feed this script serves, and phone.apk
 as it is handed out. OUT_FOLDER gets a picture of every step. With STEPs, only
-those run after the first start. Ends with an error if a step failed.
+those run after the first start; straight-in among them leaves the welcome out.
+Ends with an error if a step failed.
 """
 
 from __future__ import annotations
 
-import re
-import subprocess
 import sys
+import tempfile
 import time
 import traceback
 from datetime import date, datetime, timedelta
@@ -145,6 +145,24 @@ class Tour:
             p.tap(S["onbStart"])
         p.wait(f"{S['tabToday']}, ট্যাব", 20)
         p.wait(self.newest["stories"][0]["headline"])
+
+    def straight_in(self) -> None:
+        """Past the welcome, as if it had been answered."""
+        p, home = self.phone, f"/data/data/{PACKAGE}"
+        if p.api >= 33:
+            p.sh(f"pm grant {PACKAGE} android.permission.POST_NOTIFICATIONS")
+        p.start(ACTIVITY)
+        time.sleep(5)
+        p.stop()
+        with tempfile.NamedTemporaryFile("w", suffix=".xml") as f:
+            f.write("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map><boolean name=\"flutter.welcomed\" value=\"true\" /></map>\n")
+            f.flush()
+            p.adb("push", f.name, "/data/local/tmp/settings.xml")
+        file = f"{home}/shared_prefs/FlutterSharedPreferences.xml"
+        p.sh(f"mkdir -p {home}/shared_prefs; cat /data/local/tmp/settings.xml > {file}; chown -R $(stat -c %u:%g {home}) {home}/shared_prefs; chmod 660 {file}; restorecon -R {home}/shared_prefs")
+        p.start(ACTIVITY)
+        p.wait(f"{S['tabToday']}, ট্যাব", 40)
+        p.shot("straight-in")
 
     # ---- reading
     def today(self) -> None:
@@ -608,7 +626,10 @@ class Tour:
 
     def run(self) -> int:
         self.step("install", self.install, needs=True)
-        self.step("first-start", self.first_start, needs=True)
+        if "straight-in" in self.only:
+            self.step("straight-in", self.straight_in, needs=True)
+        else:
+            self.step("first-start", self.first_start, needs=True)
         for name in ("today", "reader", "links", "came_back", "quiz", "share_result", "practice", "archive", "me", "developer", "about", "settings", "dark", "large", "pdf",
                      "offline", "update", "morning_alarm", "background_check", "tap_notice", "new_edition", "evening", "forced_stop", "restart", "monkey", "new_phone", "as_handed_out"):  # fmt: skip
             self.step(name.replace("_", "-"), getattr(self, name))
