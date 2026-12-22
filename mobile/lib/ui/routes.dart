@@ -62,6 +62,9 @@ extension type const Go(NavigatorState _nav) {
   void contact() => _nav.restorablePush(_contact);
   void licences() => _nav.restorablePush(_licences);
 
+  /// The licences of one package, by its name.
+  void licence(String package) => _nav.restorablePush(_licence, arguments: package);
+
   /// Back to the four tabs.
   void home() => _nav.popUntil((r) => r.isFirst);
 
@@ -114,4 +117,7 @@ extension type const Go(NavigatorState _nav) {
 
   @pragma('vm:entry-point')
   static Route<void> _licences(BuildContext _, Object? _) => _page(const LicencesPage());
+
+  @pragma('vm:entry-point')
+  static Route<void> _licence(BuildContext _, Object? a) => _page(LicencePage(package: a! as String));
 }

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'boot.dart';
+import 'core/strings.dart';
 import 'data/settings.dart';
 import 'services/notices.dart';
 import 'ui/pages/welcome_page.dart';
@@ -47,7 +48,7 @@ class App extends StatelessWidget {
     child: Selector<Settings, (ThemeMode, double)>(
       selector: (_, s) => (s.themeMode, s.textSize),
       builder: (context, look, _) => MaterialApp(
-        title: 'Daily News Updates for BCS Preparation',
+        title: S.appName,
         navigatorKey: navigator,
         // The phone may end the app behind a news report (see routes.dart).
         restorationScopeId: 'app',

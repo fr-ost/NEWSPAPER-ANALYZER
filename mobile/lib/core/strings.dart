@@ -10,6 +10,7 @@ String _n(Object v) => bnDigits(v);
 abstract final class S {
   // The app
   static const appLine = 'বিসিএস দৈনিক ব্রিফিং';
+  static const appName = 'Daily News Updates for BCS Preparation';
 
   // The four pages
   static const tabToday = 'আজ';
@@ -296,7 +297,6 @@ abstract final class S {
   static const helpNote = 'নোটিফিকেশন না এলেও অ্যাপ খুললেই নতুন সংখ্যা পাবেন।';
 
   // The first start
-  static const onbTitle = 'বিসিএস দৈনিক ব্রিফিং';
   static const onb1 = 'প্রতিদিন সকাল ৮টায় বিসিএসের জন্য বাছাই করা খবর, প্রিলি ও লিখিত দুই পরীক্ষার জন্য গোছানো।';
   static const onb2 = 'পড়া শেষে কয়েকটি প্রশ্ন; নম্বর প্রিলির নিয়মে।';
   static const onb3 = 'ইন্টারনেট ছাড়াও পড়া যায়। বিনা মূল্যে, বিজ্ঞাপন নেই, অ্যাকাউন্ট লাগে না।';
@@ -306,7 +306,6 @@ abstract final class S {
   static const onbAllow = 'নোটিফিকেশন চালু করুন';
   static const onbSkip = 'এখন নয়';
   static const onbStart = 'পড়া শুরু করুন';
-  static const onbDenied = 'পরে সেটিংস থেকে চালু করা যাবে।';
 
   // Notifications
   static const notifChDaily = 'দৈনিক ব্রিফিং';
@@ -374,7 +373,16 @@ abstract final class S {
   static const aboutSources = 'প্রতিটি খবরের নিচে প্রকাশকের নাম, প্রকাশের তারিখ ও মূল প্রতিবেদনের লিংক আছে। মূল প্রতিবেদনের স্বত্ব প্রকাশকের। নিচের প্রকাশকেরা এই অ্যাপ তৈরি, যাচাই বা অনুমোদন করেনি।';
   static const aboutTakedown = 'আপনি প্রকাশক বা স্বত্বাধিকারী হলে এবং কোনো লেখা নিয়ে আপত্তি থাকলে শিরোনাম ও তারিখসহ নিচের ঠিকানায় লিখুন। লেখাটি দেখে সংশোধন করা বা সরিয়ে নেওয়া হবে।';
   static const aboutOfficialTitle = 'সরকারি তথ্যের মূল ঠিকানা';
+  static const aboutOfficial = 'বাংলাদেশ সরকারী কর্ম কমিশন';
   static const aboutContact = 'যোগাযোগ ও খবরের সূত্র';
+
+  // The privacy policy and the licences
+  static const legalBengali = 'বাংলা';
+  static const legalEnglish = 'English';
+  static String legalVersion(String v, DateTime day) => '${setVersion(_n(v))} · ${bnDate(day)}';
+  static String legalVersionEnglish(String v, String day) => 'Version $v · $day';
+  static const licNote = 'অ্যাপটি এসব ওপেন সোর্স কোড ও ফন্ট দিয়ে তৈরি। যেকোনো নামে চাপলে তার লাইসেন্স দেখা যাবে।';
+  static String licCount(int n) => '${_n(n)}টি লাইসেন্স';
 
   // Telling the developer about a mistake, by e-mail
   static String reportSubject(String key, String id) => 'ভুল জানাচ্ছি: $key · $id';
@@ -383,11 +391,18 @@ abstract final class S {
   // The developer
   static const devTitle = 'ডেভেলপার';
   static const devRole = 'সহপ্রতিষ্ঠাতা ও সিওও, Unique Labs';
-  static const devExt = 'Unique Labs-এর সব কটি (৯টি) ক্রোম এক্সটেনশনের ডেভেলপার';
-  static const devStudy = 'গবেষক, বায়োকেমিস্ট্রি ও মলিকুলার বায়োলজি, রাজশাহী বিশ্ববিদ্যালয়';
-  static const devDegree = 'বিএসসি (সম্মান), ২০২১–২০২৬ · মাস্টার্স চলছে';
-  static const devResearch = 'গবেষণার বিষয়: ক্যানসার বায়োলজি';
   static const devPlace = 'রাজশাহী, বাংলাদেশ';
+  static String devPhoto(String name) => '$name-এর ছবি';
+  static String devWork(String name, String bot) =>
+      '$name ২০১৯ সালে সহপ্রতিষ্ঠাতা হিসেবে Unique Labs গড়ে তোলেন; তিনি প্রতিষ্ঠানটির সিওও এবং এর নয়টি ক্রোম এক্সটেনশনের সব কটির ডেভেলপার। এই অ্যাপ ও টেলিগ্রাম বট $bot তাঁর তৈরি।';
+  static const devScience = 'তিনি রাজশাহী বিশ্ববিদ্যালয়ে বায়োকেমিস্ট্রি ও মলিকুলার বায়োলজির গবেষক। বিএসসি (সম্মান) করেছেন ২০২১ থেকে ২০২৬ সালে; এখন ক্যানসার বায়োলজিতে মাস্টার্স করছেন।';
+  static const devExtensions = 'ক্রোম এক্সটেনশন';
+  static const devExtensionsOf = 'Unique Labs-এর সব কটি';
+  static const devPaper = 'গবেষণাপত্র';
+  static const devCoAuthor = 'সহলেখক';
+  static const devLanguages = 'ভাষা: বাংলা ও ইংরেজি';
+  static const devCopy = 'কপি করুন';
+  static const devCopyHint = 'ঠিকানা কপি করতে চেপে ধরে রাখুন।';
   static const devContact = 'যোগাযোগ';
   static const devLinks = ['ইমেইল', 'ওয়েবসাইট', 'টেলিগ্রাম', 'হোয়াটসঅ্যাপ', 'ফেসবুক', 'ইনস্টাগ্রাম', 'এক্স', 'লিংকডইন', 'গিটহাব', 'ORCID', 'Google Scholar', 'Unique Labs'];
 

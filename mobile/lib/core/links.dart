@@ -6,6 +6,20 @@ library;
 final channelUrl = Uri.parse('https://t.me/BCSDailyNews');
 final botUrl = Uri.parse('https://t.me/BCSNWZ_bot');
 
+/// The commission that holds the exam: notices, dates, syllabus, results.
+final commissionUrl = Uri.parse('https://bpsc.gov.bd');
+
+/// Whose reports the editions are made from, as on the contact page
+/// (assets/legal.json).
+final publishers = [
+  ('প্রথম আলো', Uri.parse('https://www.prothomalo.com/')),
+  ('The Daily Star', Uri.parse('https://www.thedailystar.net/')),
+  ('BBC News বাংলা', Uri.parse('https://www.bbc.com/bengali')),
+  ('BBC News', Uri.parse('https://www.bbc.com/news')),
+  ('UN News', Uri.parse('https://news.un.org/en/')),
+  ('ScienceDaily', Uri.parse('https://www.sciencedaily.com/')),
+];
+
 const channelHandle = '@BCSDailyNews';
 const botHandle = '@BCSNWZ_bot';
 
@@ -51,4 +65,12 @@ abstract final class Developer {
   static final orcid = Uri.parse('https://orcid.org/0009-0005-3432-7559');
   static final scholar = Uri.parse('https://scholar.google.com/citations?user=Z7z7L_kAAAAJ');
   static final uniqueLabs = Uri.parse('https://www.uniquelabs.org');
+
+  /// All of Unique Labs' Chrome extensions.
+  static const extensions = ['UnfollowX Pro', 'GrowX', 'Unique PDF', 'FrameShot', 'Twofold', 'Rowlio', 'ScoreX', 'XAICG', 'UniqueFarm'];
+
+  /// The research paper, written with others.
+  static const paper = 'Solvent-dependent nonlinear optical response and potential Mcl-1 antagonist activity of an azo–hydrazone derivative: Experimental and theoretical studies';
+  static const journal = 'Journal of Molecular Structure';
+  static final paperDate = DateTime.utc(2026, 4, 17);
 }
