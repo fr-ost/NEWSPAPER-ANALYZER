@@ -55,25 +55,31 @@ class Tour:
         goes on, unless everything after it [needs] it."""
         if self.only and not needs and name not in self.only:
             return
-        began = time.monotonic()
-        try:
-            what()
-            for bad in self.phone.trouble():
-                raise PhoneError(f"in the phone's log:\n{bad}")
-        except Exception as exc:
-            self.failed.append(name)
-            print(f"FAIL  {name} ({time.monotonic() - began:.0f} s)\n      {exc if isinstance(exc, PhoneError) else traceback.format_exc()}", flush=True)
+        began, wrong = time.monotonic(), []
+        for part in (what, self.no_trouble):
             try:
-                self.phone.shot(f"FAILED-{name}")
-                self.phone.report(name)
-                self.phone.clear_log()
-                self.phone.hide_notices()  # or they lie over the next step's pages
-            except Exception:
-                pass
-            if needs:
-                raise SystemExit(1) from None
-        else:
-            print(f"ok    {name} ({time.monotonic() - began:.0f} s)", flush=True)
+                part()
+            except Exception as exc:
+                wrong.append(str(exc) if isinstance(exc, PhoneError) else traceback.format_exc())
+        took = f"{name} ({time.monotonic() - began:.0f} s)"
+        if not wrong:
+            print(f"ok    {took}", flush=True)
+            return
+        self.failed.append(name)
+        print(f"FAIL  {took}", *wrong, sep="\n      ", flush=True)
+        try:
+            self.phone.shot(f"FAILED-{name}")
+            self.phone.report(name)
+            self.phone.clear_log()
+            self.phone.hide_notices()  # or they lie over the next step's pages
+        except Exception:
+            pass
+        if needs:
+            raise SystemExit(1)
+
+    def no_trouble(self) -> None:
+        bad = self.phone.trouble()
+        check(not bad, "in the phone's log:\n" + "\n".join(bad))
 
     # ---- getting about
     def tab(self, name: str) -> None:
@@ -464,7 +470,7 @@ class Tour:
     # ---- without the internet, and after an update
     def offline(self) -> None:
         p = self.phone
-        p.sh("svc wifi disable; svc data disable")
+        p.network(False)
         try:
             time.sleep(2)
             p.stop()
@@ -479,8 +485,7 @@ class Tour:
             self.top_of("tabArchive")
             p.shot("offline-archive")
         finally:
-            p.sh("svc wifi enable; svc data enable")
-            p.online()
+            p.network(True)
 
     def update(self) -> None:
         p = self.phone
@@ -656,7 +661,7 @@ class Tour:
         p.adb("uninstall", PACKAGE)
         p.adb("install", str(apk), timeout=180)
         p.set_clock(datetime.now(DHAKA))
-        p.online()
+        p.network(True)
         self.straight_in()
         self.top_of("tabArchive")
         p.wait(f"{bn(len(keys))}টি", 60)

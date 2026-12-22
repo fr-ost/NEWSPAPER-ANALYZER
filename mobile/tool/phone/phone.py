@@ -259,7 +259,17 @@ class Phone:
         self.sh("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard", check=False)
         time.sleep(3)
 
-    def online(self, seconds: float = 60) -> None:
+    def network(self, on: bool, seconds: float = 60) -> None:
+        """Wi-Fi and mobile data. Switched on, the phone also leaves flight
+        mode, which a random tap may have chosen."""
+        if not on:
+            self.sh("svc wifi disable; svc data disable")
+            return
+        if self.api >= 30:
+            self.sh("cmd connectivity airplane-mode disable")
+        else:
+            self.sh("settings put global airplane_mode_on 0; am broadcast -a android.intent.action.AIRPLANE_MODE --ez state false > /dev/null")
+        self.sh("svc wifi enable; svc data enable")
         end = time.monotonic() + seconds
         while "10.0.2.2" not in self.sh("ping -c 1 -W 2 10.0.2.2 | tail -3", check=False):
             if time.monotonic() > end:
@@ -340,9 +350,15 @@ class Phone:
         self.adb("logcat", "-c", check=False)
 
     def report(self, name: str) -> None:
-        """What Android says about its notices, alarms and planned work, to read later."""
-        for part in ("notification --noredact", "alarm", "jobscheduler"):
-            (self.out / f"FAILED-{name}-{part.split()[0]}.txt").write_text(self.sh(f"dumpsys {part}", check=False), encoding="utf-8")
+        """What Android says about its notices, alarms and planned work, its
+        diary since the last failed step and how the last crash went, to read
+        later."""
+        texts = {part.split()[0]: self.sh(f"dumpsys {part}", check=False) for part in ("notification --noredact", "alarm", "jobscheduler")}
+        texts["log"] = self.adb("logcat", "-d", "-v", "threadtime", check=False, timeout=90)
+        if "Fatal signal" in texts["log"]:
+            texts["crash"] = self.sh("cat $(ls -t /data/tombstones/tombstone_* | grep -v pb | head -1)", check=False)
+        for part, text in texts.items():
+            (self.out / f"FAILED-{name}-{part}.txt").write_text(text, encoding="utf-8")
 
     # Flutter's drawing engine tries out what the graphics driver can do.
     _HARMLESS = re.compile(r"impeller/toolkit/egl/.*EGL Error: Success")
