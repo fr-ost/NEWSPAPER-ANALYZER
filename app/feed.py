@@ -39,9 +39,10 @@ change is not touched.
 To correct a published edition by hand, change its file and set ``"rev": 2``
 in it (3 the next time), then run ``python -m app feed`` and commit
 ``feed/``: a file whose ``rev`` is above 1 is never written over, and the new
-hash in the index makes every phone fetch it again. A file that can't go into
-the index (broken JSON; a ``key`` or a ``date`` that isn't its name's) is left
-out, and the command then ends with an error code.
+hash in the index makes every phone fetch it again. Friday's revision and the
+month's PDF take its texts too (revision.entries_between). A file that can't
+go into the index (broken JSON; a ``key`` or a ``date`` that isn't its name's)
+is left out, and the command then ends with an error code.
 """
 
 from __future__ import annotations
@@ -280,14 +281,19 @@ def _write_if_changed(path: Path, text: str) -> bool:
     return True
 
 
-def _hand_corrected(path: Path) -> bool:
-    """A person has corrected this edition's file (see the module's note)."""
+def _edition_file(root: Path, key: str) -> Path:
+    return root / FEED_DIR / "editions" / f"{key}.json"
+
+
+def corrected_file(root: Path, key: str) -> dict | None:
+    """The edition's file under ``root`` (feed/), if a person has corrected it
+    (see the module's note)."""
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-        rev = data.get(REVISION) if isinstance(data, dict) and data.get("key") == path.stem else None
+        data = json.loads(_edition_file(root, key).read_text(encoding="utf-8")) if KEY_RX.fullmatch(key) else None
     except (OSError, UnicodeDecodeError, ValueError):
-        return False
-    return isinstance(rev, int) and not isinstance(rev, bool) and rev > 1
+        return None
+    rev = data.get(REVISION) if isinstance(data, dict) and data.get("key") == key else None
+    return data if isinstance(rev, int) and not isinstance(rev, bool) and rev > 1 else None
 
 
 def edition_order(key: str) -> tuple[str, int]:
@@ -384,10 +390,10 @@ def write_feed(
             continue
         if not ed.get("story_event_ids"):
             continue  # a day without relevant news: nothing to read
-        path = base / "editions" / f"{key}.json"
+        path = _edition_file(root, key)
         if today is not None and path.exists() and (today - date.fromisoformat(key[:10])).days > REWRITE_DAYS:
             continue  # kept as written
-        if _hand_corrected(path):
+        if corrected_file(root, key):
             log.info("Feed: edition %s was corrected by hand; kept as it is", key)
             continue
         try:

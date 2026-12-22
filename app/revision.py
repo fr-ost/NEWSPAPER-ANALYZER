@@ -5,9 +5,11 @@ delivered edition also leaves a compact *digest*: per story its headline,
 syllabus topic, must-remember facts and verified static GK. The weekly
 revision (added to that weekday's edition) and the monthly PDF (on the 1st)
 are built only from these digests, so they never depend on pruned records
-and never contain anything that was not already checked and sent. Stored
-static GK is checked again whenever it goes out (:func:`checked_gk`), so a
-rule or retraction added later also cleans what was sent before it.
+and never contain anything that was not already checked and sent. What a
+person has corrected since in the app feed's file of an edition goes out as
+corrected (:func:`entries_between`). Stored static GK is checked again
+whenever it goes out (:func:`checked_gk`), so a rule or retraction added
+later also cleans what was sent before it.
 
 The weekly revision shows one entry per *thread*, a storyline reported on
 one or more days (:func:`weekly_threads`), picked with subject quotas
@@ -23,6 +25,7 @@ import hashlib
 import re
 import unicodedata
 from collections import Counter
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
@@ -181,17 +184,21 @@ def _published_day(s: dict, day: str) -> str:
     return p if isinstance(p, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", p) else day
 
 
+def _to_remember(facts: Iterable[tuple[str, object]]) -> list[str]:
+    """What a digest keeps of a story's (fact, asked in the prelims) pairs."""
+    alone = [(fact, prelims) for fact, prelims in facts if standalone(fact)]
+    return ([fact for fact, prelims in alone if prelims] or [fact for fact, _ in alone][:2])[:FACTS_PER_STORY]
+
+
 def digest_story(story: dict) -> dict:
     note = story["analysis"]
-    key_facts = [f for f in note.get("key_facts", []) if standalone(f["fact"])]
-    facts = [f["fact"] for f in key_facts if f.get("prelims")] or [f["fact"] for f in key_facts][:2]
     gk = (note.get("static_gk") or [])[:GK_PER_STORY]
     return {
         "h": note["headline_bn"],
         "topic": note.get("syllabus_label") or note.get("syllabus_topic") or "",
         "subject": (note.get("categories") or [""])[0],
         "score": note.get("score", 0),
-        "f": facts[:FACTS_PER_STORY],
+        "f": _to_remember((f["fact"], f.get("prelims")) for f in note.get("key_facts", [])),
         "g": [g["statement"] for g in gk],
         # The verified question and answers, parallel to "g": the weekly quiz
         # asks exactly what was checked, and the repeat rule can see them.
@@ -313,18 +320,48 @@ def _iso_day(value: object) -> bool:
     return True
 
 
-def entries_between(state: dict, first: date, last: date) -> list[tuple[str, dict]]:
+def entries_between(
+    state: dict, first: date, last: date, corrected: Callable[[str], dict | None] = lambda key: None
+) -> list[tuple[str, dict]]:
     """(date, story digest) for editions dated first..last, oldest first. A
     damaged record is skipped: it is read before the guarded weekly code (GK
-    memory, the monthly PDF), so it would otherwise stop every edition."""
+    memory, the monthly PDF), so it would otherwise stop every edition.
+    ``corrected`` gives an edition's file if a person has corrected it
+    (feed.corrected_file): what was wrong in it must not go out again."""
     digests = state.get("digest") if isinstance(state.get("digest"), dict) else {}
     records = [(key, d) for key, d in digests.items() if isinstance(d, dict) and _iso_day(d.get("date"))]
     out = []
-    for _key, d in sorted(records, key=lambda kv: (kv[1]["date"], str(kv[0]))):
+    for key, d in sorted(records, key=lambda kv: (kv[1]["date"], str(kv[0]))):
         day = d["date"]
         if first.isoformat() <= day <= last.isoformat():
-            stories = d.get("stories")
-            out.extend((day, s) for s in (stories if isinstance(stories, list) else []) if isinstance(s, dict))
+            stories = [s for s in d["stories"] if isinstance(s, dict)] if isinstance(d.get("stories"), list) else []
+            edition = corrected(str(key))
+            out.extend((day, s) for s in (_as_corrected(stories, edition) if edition else stories))
+    return out
+
+
+def _as_corrected(stories: list[dict], edition: dict) -> list[dict]:
+    """The digests with the texts of the edition's corrected file. A story
+    taken out there is out here too, and so is the question on a GK line that
+    now reads differently. As sent, if the file isn't made as it should be."""
+    out = []
+    try:
+        for s in stories:
+            for now in edition["stories"]:
+                # Digests saved before they kept the event's id have the primary report's link.
+                same = now["id"] == s["eid"] if s.get("eid") else s.get("u") in [link["url"] for link in now["sources"]]
+                if same:
+                    asked = {normalize_text(group_figures(g)): qa for g, *qa in gk_items(s)}
+                    out.append({
+                        **s,
+                        "h": now["headline"],
+                        "f": _to_remember((f["text"], f["prelims"]) for f in now["facts"]),
+                        "g": list(now["gk"]),
+                        "gq": [asked.get(normalize_text(g), ["", "", ""]) for g in now["gk"]],
+                    })
+                    break
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return stories
     return out
 
 

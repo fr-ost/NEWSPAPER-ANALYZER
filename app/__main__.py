@@ -261,6 +261,7 @@ def cmd_run(settings: Settings, args) -> int:
             dry_run=dry_run,
             offline_feed_dir=feed_dir,
             pdf_builder=pdf_builder,
+            app_feed=None if offline else PROJECT_ROOT / "feed",
         )
 
     pipeline = make_pipeline(llm)

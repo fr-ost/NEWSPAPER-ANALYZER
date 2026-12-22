@@ -37,6 +37,7 @@ from .deduplicator import assign_events, distinctive_numbers, merge_groups, same
 from .enrichment import MEMORY_DAYS as GK_MEMORY_DAYS
 from .enrichment import enrich_static_gk, gk_problem
 from .extractor import FULL, Extraction, choose_analysis_input
+from .feed import corrected_file
 from .llm import (
     FallbackClient,
     InvalidResponseError,
@@ -184,6 +185,7 @@ class Pipeline:
         offline_feed_dir: Path | None = None,
         pdf_builder: PdfBuilder | None = None,
         profile: SyllabusProfile | None = None,
+        app_feed: Path | None = None,
     ):
         self.s = settings
         self.sources = sources
@@ -196,6 +198,7 @@ class Pipeline:
         self.dry_run = dry_run
         self.offline_feed_dir = offline_feed_dir
         self.pdf_builder = pdf_builder
+        self.app_feed = app_feed  # feed/, where a person may have corrected an edition since it was sent
         self.profile = profile or load_syllabus(settings.config_dir)
         self._title_filters = [re.compile(p, re.I) for p in settings.filters.exclude_title_patterns]
         unknown = sorted(set(settings.screening.max_candidates_per_source) - set(self.sources_by_id))
@@ -1345,6 +1348,10 @@ class Pipeline:
         return f"BCS-Briefing-{ed_date.isoformat()}{suffix}.pdf"
 
     # ------------------------------------------------------------------ revision
+    def _sent(self, first: date, last: date) -> list[tuple[str, dict]]:
+        """The stories sent from ``first`` to ``last``, as corrected since."""
+        return entries_between(self.state, first, last, lambda key: corrected_file(self.app_feed, key) if self.app_feed else None)
+
     def _weekly(self, ed_date: date, stories: list[dict], manual: bool, daily: list[dict] | tuple = ()) -> dict | None:
         """The weekly revision for this edition (on revision.weekly_day);
         ``daily`` is this edition's own quiz, which it never repeats. Optional:
@@ -1354,7 +1361,7 @@ class Pipeline:
             return None
         try:
             first = ed_date - timedelta(days=6)
-            entries = entries_between(self.state, first, ed_date - timedelta(days=1))
+            entries = self._sent(first, ed_date - timedelta(days=1))
             entries += [(ed_date.isoformat(), digest_story(st)) for st in stories]
             if not entries:
                 return None
@@ -1389,7 +1396,7 @@ class Pipeline:
         if manual or ed_date.day != 1 or not self.s.revision.monthly_pdf or self.pdf_builder is None:
             return
         month, first, last = previous_month(ed_date)
-        entries = entries_between(self.state, first, last)
+        entries = self._sent(first, last)
         if entries:
             edition["monthly_pdf"] = {"month": month, "stories": len(entries)}
 
@@ -1409,7 +1416,7 @@ class Pipeline:
                 year, mon = (int(x) for x in info["month"].split("-"))
                 first = date(year, mon, 1)
                 last = (first.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
-                pdf = self.pdf_builder(render_monthly_pdf_html(info["month"], entries_between(self.state, first, last), PDF_CSS))
+                pdf = self.pdf_builder(render_monthly_pdf_html(info["month"], self._sent(first, last), PDF_CSS))
                 if not pdf.startswith(b"%PDF"):
                     raise ValueError("builder did not return a PDF")
                 path.parent.mkdir(parents=True, exist_ok=True)
