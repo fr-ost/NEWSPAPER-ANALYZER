@@ -176,7 +176,8 @@ class Tour:
             p.tap(S["onbAllow"])
             p.tap(p.wait_exactly("Allow", 15))
         else:
-            p.tap(S["onbStart"])
+            # Asked for too where the phone was slow to say that nothing is needed; it leads to the same place.
+            p.tap(p.find(S["onbStart"], clickable=True) or p.wait(S["onbAllow"], clickable=True))
         p.wait(f"{S['tabToday']}, ট্যাব", 20)
         p.wait(self.newest["stories"][0]["headline"])
 

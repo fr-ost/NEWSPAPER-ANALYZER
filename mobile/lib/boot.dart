@@ -68,9 +68,9 @@ class Boot {
 }
 
 /// Puts the bundled editions on the phone, so that there is something to read
-/// at once and without a connection. An edition the phone already has stays
-/// as it is. Once for each [build] of the app, since only a new one brings
-/// other editions.
+/// at once and without a connection. One the phone already has stays as it is,
+/// unless it has been corrected since. Once for each [build] of the app, since
+/// only a new one brings other editions.
 Future<void> plant(Store store, AssetBundle assets, {required int build}) async {
   const mark = 'planted';
   if (await store.meta(mark) == '$build') return;
@@ -80,7 +80,7 @@ Future<void> plant(Store store, AssetBundle assets, {required int build}) async 
     // Each is the text of the feed's own file, so that its hash is the feed's
     // and it isn't fetched again.
     for (final text in (seed['editions'] as List).cast<String>())
-      if (Edition.fromJson(jsonDecode(text)) case final e when !have.contains(e.key)) (e, text),
+      if (Edition.fromJson(jsonDecode(text)) case final e when !have.contains(e.key) || ((await store.edition(e.key))?.rev ?? 0) < e.rev) (e, text),
   ]);
   await store.setMeta(mark, '$build');
 }

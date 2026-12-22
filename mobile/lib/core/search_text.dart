@@ -1,5 +1,8 @@
 /// Text made comparable for the search: Bengali is typed and encoded in more
 /// than one way, and a reader searches for "53" as well as "৫৩".
+///
+/// The phone keeps each story's text as this made it when the edition came
+/// (Store.put): after a change of the rules, those have to be made anew.
 library;
 
 import 'figures.dart' show Span;

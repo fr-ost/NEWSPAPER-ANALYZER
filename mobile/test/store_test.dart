@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
+import 'package:bcs_daily_news/boot.dart';
 import 'package:bcs_daily_news/core/search_text.dart';
 import 'package:bcs_daily_news/data/library.dart';
 import 'package:bcs_daily_news/data/models.dart';
@@ -9,10 +9,20 @@ import 'package:bcs_daily_news/data/store.dart';
 import 'package:bcs_daily_news/data/sync.dart';
 import 'package:bcs_daily_news/domain/quiz.dart';
 import 'package:bcs_daily_news/domain/revision.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'support/data.dart';
+
+/// An app with these [editions] in it.
+class _Packed extends CachingAssetBundle {
+  _Packed(this.editions);
+  final List<Map<String, Object?>> editions;
+
+  @override
+  Future<ByteData> load(String key) async => ByteData.sublistView(utf8.encode(jsonEncode({'editions': editions.map(jsonEncode).toList()})));
+}
 
 void main() {
   late Store store;
@@ -46,6 +56,32 @@ void main() {
     expect((await store.edition(j['key']! as String))!.stories.length, 1);
     expect((await store.search(word)).single.headline, 'অভূতপূর্ব সংবাদ');
     expect(await store.hashOf(j['key']! as String), fileHash(utf8.encode(jsonEncode(changed))));
+  });
+
+  test('a new version of the app brings its editions and corrections, and undoes none', () async {
+    Map<String, Object?> file(int place, int rev, String headline) => {
+      ...seedEditions[place],
+      'rev': rev,
+      'stories': [
+        {...((seedEditions[place]['stories']! as List).first as Map).cast<String, Object?>(), 'headline': headline},
+      ],
+    };
+    Future<void> onPhone(Map<String, Object?> j) => store.putEdition(Edition.fromJson(j), jsonEncode(j));
+    Future<List<String?>> headlines() async => [for (final j in seedEditions.take(4)) (await store.edition(j['key']! as String))?.stories.first.headline];
+
+    await onPhone(file(0, 1, 'ভুল'));
+    await onPhone(file(1, 3, 'পরে ঠিক করা'));
+    await onPhone(file(2, 1, 'যেমন এসেছে'));
+    final app = _Packed([file(0, 2, 'ঠিক'), file(1, 2, 'আগের'), file(2, 1, 'অন্য লেখা'), file(3, 1, 'নতুন')]);
+    await plant(store, app, build: 2);
+    expect(await headlines(), ['ঠিক', 'পরে ঠিক করা', 'যেমন এসেছে', 'নতুন']);
+
+    // Once for each version of the app.
+    await onPhone(file(0, 1, 'ভুল'));
+    await plant(store, app, build: 2);
+    expect((await headlines()).first, 'ভুল');
+    await plant(store, app, build: 3);
+    expect((await headlines()).first, 'ঠিক');
   });
 
   test('begun afresh, the editions are gone and what the reader did is there', () async {
