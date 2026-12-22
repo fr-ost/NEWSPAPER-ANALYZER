@@ -376,8 +376,9 @@ Model ids and the prices in [Cost](#cost) came from third-party trackers and cou
 For the [Android app](#android) ("Daily News Updates for BCS Preparation"). Each run that sends an edition then:
 
 1. writes the **feed** (`python -m app feed`): `feed/v1/editions/<date>.json` for each edition (extra editions: `<date>-m1.json` …), `feed/v1/latest.json` (the newest daily edition, which the app opens on) and `feed/v1/index.json` (the archive, newest first, with a few headlines each). They are committed with the state. An edition goes in once its sending has started, so one subscriber whose Telegram send keeps failing doesn't hold it back; an edition built early and held for 08:00 never goes in before then.
-2. uploads `feed/` to **Cloudflare Pages**, once set up: `https://<project>.pages.dev/v1/latest.json`.
-3. sends one **push notification** (`python -m app push`) to the FCM topic every app install subscribes to, once the feed with the edition is online: uploaded in step 2, or committed to this repository.
+2. asks **jsDelivr**, the app's second address, to forget its old copies of the changed files; it would keep them for up to 12 hours.
+3. uploads `feed/` to **Cloudflare Pages**, once set up: `https://<project>.pages.dev/v1/latest.json`.
+4. sends one **push notification** (`python -m app push`) to the FCM topic every app install subscribes to, once the feed with the edition is online: uploaded in step 3, or committed to this repository.
 
 Until each part is set up, it is skipped and the Telegram edition is unaffected: without the Cloudflare settings the feed is only committed; without the Firebase secret there is no push. A failed upload or push never fails the run.
 
@@ -435,7 +436,7 @@ The push goes out once per edition: from the run whose feed step first adds toda
 
 **Work on it.** Flutter 3.50.4, then in `mobile/`: `flutter pub get`, `flutter test`, `flutter run`.
 
-**Checks on GitHub.** [`app.yml`](.github/workflows/app.yml) runs on every change to `mobile/`: format, analysis and tests, then a release build, which it uses on emulators with Android 7, 11, 14 and 16 from the first start to the next morning's notification. The run's artifacts hold a picture of every step. To try only some steps of `mobile/tool/phone/tour.py`, add a line such as `Phone-steps: straight-in morning-alarm` to the commit message.
+**Checks on GitHub.** [`app.yml`](.github/workflows/app.yml) runs on every change to `mobile/`: format, analysis and tests, then a release build, which it uses on emulators with Android 7, 11, 14, 16 and 17 from the first start to the next morning's notification. The run's artifacts hold a picture of every step. To try only some steps of `mobile/tool/phone/tour.py`, add a line such as `Phone-steps: straight-in morning-alarm` to the commit message.
 
 **The signing key.** Android takes an update only if it is signed with the same key as the installed app, so there is one key for the app's whole life. It is **not** in this repository. Keep it and its password in two safe places; without them the app can never be updated. The build reads `mobile/android/key.properties` (ignored by git) or four environment variables (`BCS_KEYSTORE_FILE`, `BCS_KEYSTORE_PASSWORD`, `BCS_KEY_ALIAS`, `BCS_KEY_PASSWORD`). Without the key it makes a trial app, which installs beside the real one.
 

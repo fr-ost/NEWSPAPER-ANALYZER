@@ -388,6 +388,20 @@ jobs:
           echo "::error::Could not push state after 3 attempts. The state from this run is in the workflow artifact."
           exit 1
 
+      - name: Refresh the feed's copy on jsDelivr
+        # The app's second address (mobile/lib/data/feed.dart) keeps a file for
+        # up to 12 hours. Asked like this, it forgets the ones this run has
+        # changed. Only their public paths are sent. Never fails the run.
+        if: always() && steps.state.outputs.pushed == 'true'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          git show --name-only --format= HEAD -- feed | while read -r file; do
+            if curl -fsS --max-time 15 --retry 1 -o /dev/null "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@${GITHUB_REF_NAME}/${file}"; then
+              echo "refreshed: ${file}"
+            fi
+          done
+
       - name: Set up Node for the feed upload
         if: always() && steps.feed.outcome == 'success' && env.PUBLISH_FEED == 'true'
         continue-on-error: true
