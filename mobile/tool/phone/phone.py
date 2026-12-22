@@ -428,8 +428,10 @@ class Phone:
         for part, text in texts.items():
             (self.out / f"FAILED-{name}-{part}.txt").write_text(text, encoding="utf-8")
 
-    # Flutter's drawing engine tries out what the graphics driver can do.
-    _HARMLESS = re.compile(r"impeller/toolkit/egl/.*EGL Error: Success")
+    # Flutter's drawing engine tries out what the graphics driver can do. And
+    # it puts right a frame that the phone dates some microseconds, here less
+    # than 10,000, before the last one (BeginFrame in platform_configuration.cc).
+    _HARMLESS = re.compile(r"impeller/toolkit/egl/.*EGL Error: Success|Reported frame time is older than the last one; clamping\. \d+ < \d+ ~= \d{1,4}\s*$")
     # An error in building a page: Flutter draws a grey box there, goes on, and
     # in a release build writes only an ordinary message with the stack. The app
     # itself writes none.
