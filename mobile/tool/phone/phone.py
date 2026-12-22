@@ -298,6 +298,12 @@ class Phone:
         self.sh("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard", check=False)
         time.sleep(3)
 
+    def browser_in_use(self) -> None:
+        """Chrome's pages for its own first start would open in place of a link,
+        and not above the app but apart from it."""
+        flags = "/data/local/tmp/chrome-command-line"
+        self.sh(f"echo 'chrome --disable-fre' > {flags}; chmod 644 {flags}; am force-stop com.android.chrome", check=False)
+
     def network(self, on: bool, seconds: float = 60) -> None:
         """Wi-Fi and mobile data. Switched on, the phone also leaves flight
         mode, which a random tap may have chosen."""
@@ -320,6 +326,14 @@ class Phone:
         out = self.sh("dumpsys activity activities", check=False)
         m = re.search(r"(?:topResumedActivity|mResumedActivity|ResumedActivity)[=:].*? (\S+/\S+)", out)
         return m[1] if m else ""
+
+    def task(self) -> list[str]:
+        """The app's own activities and the others in the same task, from the
+        top one down, without any that is just closing."""
+        out = self.sh("dumpsys activity activities", check=False)
+        found = [(name, task) for name, task, closing in re.findall(r"Hist +#\d+: ActivityRecord\{\S+ u\d+ (\S+/\S+) t(\d+)( f)?", out) if not closing]
+        mine = {task for name, task in found if name.startswith(f"{self.package}/")}
+        return [name for name, task in found if task in mine]
 
     # ---- the clock
     def set_clock(self, when: datetime) -> None:

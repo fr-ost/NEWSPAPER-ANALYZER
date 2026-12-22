@@ -31,9 +31,9 @@ PACKAGE = "net.shahriarahmed.bcsdailynews.trial"
 ACTIVITY = "net.shahriarahmed.bcsdailynews.MainActivity"
 S = words()
 
-# What needs a phone with a clock and a network of its own, that can be
-# restarted: not one in a container.
-OWN = {"links", "offline", "morning-alarm", "background-check", "tap-notice", "new-edition", "evening", "restart", "new-phone"}
+# What needs a phone with a real browser, a clock and a network of its own, that
+# can be restarted: not one in a container.
+OWN = {"links", "back-by-icon", "offline", "morning-alarm", "background-check", "tap-notice", "new-edition", "evening", "restart", "new-phone"}
 
 
 def check(ok: object, says: str) -> None:
@@ -114,12 +114,19 @@ class Tour:
         self.phone.tap(f"{S[name]}, ট্যাব")
         time.sleep(0.6)
 
-    def left_the_app(self, what: str) -> None:
+    def in_front(self, right, says: str) -> str:
+        """Waits until the app in front is the right one."""
         end = time.monotonic() + 15
-        while PACKAGE in (top := self.phone.top()):
-            check(time.monotonic() < end, f"{what} opened nothing; in front: {top}")
+        while not (top := self.phone.top()) or not right(top.split("/")[0]):
+            check(time.monotonic() < end, f"{says}; in front: {top}")
             time.sleep(0.5)
+        return top
+
+    def left_the_app(self, what: str) -> str:
+        """For another one, whose name it returns."""
+        top = self.in_front(lambda app: app != PACKAGE, f"{what} opened nothing")
         print(f"      {what}: {top}")
+        return top.split("/")[0]
 
     def come_back(self) -> None:
         for _ in range(6):
@@ -149,6 +156,7 @@ class Tour:
         p.root()
         p.set_zone()
         p.set_clock(self.at(7, 30))
+        p.browser_in_use()
         p.clear_log()
         p.install(str(self.apks / "emulator-1.apk"))
 
@@ -226,10 +234,7 @@ class Tour:
         the way back leads to the same story."""
         p, story = self.phone, self.newest["stories"][0]
         self.top_of("tabToday")
-        p.tap(story["headline"])
-        p.wait(S["secWhat"])
-        p.tap(p.scroll_to(address(story), clickable=True))
-        self.left_the_app("a source")
+        self.to_a_source(story)
         p.shot("source-in-browser")
         self.come_back()
         p.wait(address(story), clickable=True)
@@ -238,6 +243,18 @@ class Tour:
         p.shot("share-sheet")
         self.come_back()
         p.scroll_to(S["btnShare"], clickable=True)
+
+    def to_a_source(self, story: dict) -> str:
+        """From the front page to its first story and on to the source, in
+        another app, whose name it returns."""
+        p = self.phone
+        p.tap(story["headline"])
+        p.wait(S["secWhat"])
+        p.tap(p.scroll_to(address(story), clickable=True))
+        browser = self.left_the_app("a source")
+        # Chrome begins without a window: the Back button would be the app's.
+        time.sleep(3)
+        return browser
 
     def came_back(self) -> None:
         """Android ended the app while the reader was in the browser."""
@@ -255,9 +272,7 @@ class Tour:
         later: the way back leads to the page the reader was on, not once more
         to what the notice was about."""
         p, story = self.phone, self.newest["stories"][1]
-        p.stop()
-        p.sh(f"am start -n {PACKAGE}/{ACTIVITY} -a SELECT_NOTIFICATION --ei notificationId 1 --es payload today")
-        p.wait_for_app()
+        self.by_a_notice()
         p.tap(p.scroll_to(story["headline"]))
         p.wait(S["secWhat"])
         self.ended_by_android()
@@ -265,6 +280,35 @@ class Tour:
         time.sleep(3)
         check(p.find(S["secWhat"]), "the notice was answered a second time")
         p.shot("back-after-a-notice")
+
+    def by_a_notice(self) -> None:
+        """Opens the closed app as a tap on the morning's notice does."""
+        p = self.phone
+        p.stop()
+        p.sh(f"am start -n {PACKAGE}/{ACTIVITY} -a SELECT_NOTIFICATION --ei notificationId 1 --es payload today")
+        p.wait_for_app()
+
+    def back_by_icon(self) -> None:
+        """A tap on a notice opened the app, and the reader left it at a story's
+        source. The app's icon leads back to the source, and Back from there to
+        the story. To Android the icon is another start than the notice, and by
+        itself it would lay the app over the source a second time."""
+        p, story = self.phone, self.newest["stories"][0]
+        self.by_a_notice()
+        browser = self.to_a_source(story)
+        check(p.task()[0].startswith(f"{browser}/"), "the browser opened apart from the app, not on top of it: with its pages for a first start?")
+        p.home()
+        self.in_front(lambda app: app != browser, "the Home button did nothing")
+        # As the phone's home screen does it.
+        p.sh(f"am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000 -n {PACKAGE}/{ACTIVITY}")
+        self.in_front(lambda app: app == browser, "the icon doesn't lead back to the source")
+        time.sleep(3)
+        p.shot("back-by-the-icon")
+        task = p.task()
+        # First, or the browser would stay in front of the next steps.
+        self.come_back()
+        check(task[0].startswith(f"{browser}/") and task.count(f"{PACKAGE}/{ACTIVITY}") == 1, f"the app's task wasn't the source on top of one copy of the app: {task}")
+        p.wait(address(story), clickable=True)
 
     def ended_by_android(self) -> None:
         """The reader leaves, Android needs the memory, and the reader comes
@@ -817,7 +861,7 @@ class Tour:
             self.step("straight-in", self.straight_in, needs=True)
         else:
             self.step("first-start", self.first_start, needs=True)
-        for name in ("today", "reader", "links", "came_back", "answered_tap", "quiz", "share_result", "practice", "archive", "me", "developer", "about", "settings", "dark", "large", "buttons", "pdf",
+        for name in ("today", "reader", "links", "came_back", "answered_tap", "back_by_icon", "quiz", "share_result", "practice", "archive", "me", "developer", "about", "settings", "dark", "large", "buttons", "pdf",
                      "offline", "update", "morning_alarm", "background_check", "tap_notice", "new_edition", "evening", "forced_stop", "restart", "monkey", "new_phone", "real_feed", "as_handed_out"):  # fmt: skip
             self.step(name.replace("_", "-"), getattr(self, name))
         print(f"{len(self.failed)} step(s) failed" + (": " + ", ".join(self.failed) if self.failed else ""))
