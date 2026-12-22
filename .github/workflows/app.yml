@@ -7,9 +7,11 @@ name: Android app
 # A line "Phone-steps: today reader pdf" in the last commit's message runs only
 # those steps on the emulators, for work on one of them.
 #
-# Started by hand with "release" on, it also builds the app signed with its own
-# key, for the owner to download and hand out (README: Android app). That needs
-# the secrets BCS_KEYSTORE_BASE64 and BCS_KEYSTORE_PASSWORD.
+# Started by hand on main with "release" on, it also builds the app signed with
+# its own key, for the owner to download and hand out. The key's two secrets are
+# in the environment "release" (README: The key on GitHub), which only main can
+# use, and only after the owner's approval. Among the repository's own secrets
+# any branch could read them, with its own version of this file.
 
 on:
   push:
@@ -21,7 +23,7 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: "Also build the signed app (needs the two BCS_KEYSTORE secrets)"
+        description: "Also build the signed app (only from main, needs the environment release)"
         type: boolean
         default: false
 
@@ -29,7 +31,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: app-${{ github.ref }}
+  # A release waits for the owner, and no push may end it meanwhile.
+  group: app-${{ github.ref }}${{ inputs.release && ' release' || '' }}
   cancel-in-progress: true
 
 jobs:
@@ -38,6 +41,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
+      - name: A release only from main
+        # The environment would refuse it too, but an hour later.
+        if: inputs.release && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::The signed app is built from the branch main only, not from $GITHUB_REF_NAME. Run the workflow again and choose main, or leave release off."
+          exit 1
       - uses: actions/checkout@v5
       - uses: ./.github/actions/flutter
       - name: Format
@@ -164,6 +173,7 @@ jobs:
     name: Signed release
     if: github.event_name == 'workflow_dispatch' && inputs.release
     needs: [check, phone]
+    environment: release
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -175,7 +185,7 @@ jobs:
           PASSWORD: ${{ secrets.BCS_KEYSTORE_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE" ] || [ -z "$PASSWORD" ]; then
-            echo "::error::The secrets BCS_KEYSTORE_BASE64 and BCS_KEYSTORE_PASSWORD are not set (README: Android app)."
+            echo "::error::The environment release has no secrets BCS_KEYSTORE_BASE64 and BCS_KEYSTORE_PASSWORD (README: The key on GitHub)."
             exit 1
           fi
           base64 -d <<< "$KEYSTORE" > "$RUNNER_TEMP/app.p12"
