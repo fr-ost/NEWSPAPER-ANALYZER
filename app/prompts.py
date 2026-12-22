@@ -322,7 +322,8 @@ RULES:
   co-owner of the subject (ESA for the James Webb telescope); never another true figure from the same story.
 - extra_distractors: for a figure answer, one smaller and one larger plausible value in the same form (the answer must
   not always sit in the middle); otherwise [].
-- At most one question per story unless there are fewer stories than questions.
+- Candidates: up to two per story, each on a different fact, so a spare is ready when one fails review (the quiz
+  itself takes one per story unless there are fewer stories than questions).
 - explanation: one short Bengali sentence giving the fact with its source and year, e.g. "UNDP-এর মানব উন্নয়ন
   প্রতিবেদন ২০২৬ অনুযায়ী বাংলাদেশ ১৩৪তম।"; nothing beyond the fact.
 - Order questions from best to weakest. Return fewer rather than weak questions; never invent facts.

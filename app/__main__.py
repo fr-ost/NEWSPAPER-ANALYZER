@@ -11,6 +11,10 @@ Commands:
   run --dry-run    Build with real feeds and the real model, but never send.
                    Uses a scratch state file, so production state is untouched.
   run --offline    Fully offline dry run: bundled sample feeds + mock model.
+  run --dry-run --from-saved-state
+                   A dry run that starts from a copy of the saved state (no
+                   subscribers), so it previews the next edition as the 08:00
+                   run would pick it: nothing sent before, weekly caps kept.
   subscribers      Read new /start and /stop messages now and list subscribers.
   test-telegram    Register new subscribers, then send each one a test message.
   verify-sources   Check every configured feed live (robots.txt, HTTP, parse).
@@ -20,6 +24,9 @@ Commands:
   status           Print a summary of the persisted state.
   notify-failure   Send a failure notice unless the run already reported one
                    (used by the workflow when a run crashes).
+  feed             Write the public app feed (feed/v1) from the saved state.
+  push             Notify the app's users of the edition this run delivered
+                   (--validate-only: FCM checks the message; nothing is sent).
 """
 
 from __future__ import annotations
@@ -36,11 +43,13 @@ from urllib.parse import urlsplit
 from .collector import parse_feed
 from .config import PROJECT_ROOT, ConfigError, Settings, load_settings
 from .extractor import Extraction, clean_article_html, extract_article
+from .feed import FEED_DIR, KEY_RX, edition_order, load_public_state, write_feed
 from .http import FetchError, Fetcher, RobotsDisallowed
 from .llm import LLMError, build_llm, build_provider
 from .pdf import make_pdf_builder
 from .pipeline import Pipeline
 from .privacy import masked
+from .push import PushError, build_message, load_service_account, send
 from .sources import load_sources
 from .state import StateError, StateStore, StateVersionError
 from .subscribers import active_subscribers, deactivate, sync_subscribers
@@ -49,6 +58,7 @@ from .util import get_tz, utcnow
 
 SAMPLE_DIR = PROJECT_ROOT / "sample_data"
 RESULT_FILE = "run-result.json"
+FEED_RESULT_FILE = "feed-result.json"  # what the last `feed` wrote; `push` announces its new edition
 EXIT_OK, EXIT_FAILED, EXIT_REPORTED_FAILURE, EXIT_CONFIG = 0, 1, 2, 3
 
 log = logging.getLogger("app")
@@ -155,18 +165,48 @@ def write_result(settings: Settings, payload: dict) -> None:
         log.warning("Could not write run result file")
 
 
+def seed_dry_run_state(settings: Settings, scratch: Path) -> dict | None:
+    """Start a dry run from a copy of the saved state's public part (never the
+    encrypted subscriber file), so it previews the next edition as the 08:00
+    run would build it. The copy is the dry run's own; the saved state is
+    only read."""
+    try:
+        state = load_public_state(settings.state_path)
+    except StateVersionError:
+        raise
+    except StateError as exc:
+        log.warning("Dry run starts from an empty state: %s", exc)
+        return None
+    scratch.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+    log.info("Dry run starts from a copy of the saved state (%d events, %d editions)", len(state["events"]), len(state["editions"]))
+    return state
+
+
+def next_edition_date(settings: Settings, state: dict, now) -> date | None:
+    """Tomorrow, once today's edition is out (a preview shows the next one)."""
+    from datetime import timedelta
+
+    today = now.astimezone(get_tz(settings.edition.timezone)).date()
+    edition = (state.get("editions") or {}).get(today.isoformat())
+    return today + timedelta(days=1) if isinstance(edition, dict) and edition.get("status") == "delivered" else None
+
+
 def cmd_run(settings: Settings, args) -> int:
     sources = load_sources(settings.config_dir)
     (settings.output_dir / RESULT_FILE).unlink(missing_ok=True)  # never act on a stale result
     offline = args.offline
     dry_run = args.dry_run or offline  # offline output is mock text: never send it
     provider_name = "mock" if offline else args.provider  # None -> configured chain with fallback
+    if args.from_saved_state and not dry_run:
+        log.error("--from-saved-state is for dry runs only (add --dry-run)")
+        return EXIT_CONFIG
 
     if dry_run:
         state_path = settings.output_dir / "dry-run-state.json"
         settings.output_dir.mkdir(parents=True, exist_ok=True)
         for p in (state_path, state_path.with_name(state_path.name + ".bak")):
             p.unlink(missing_ok=True)  # every dry run starts from a clean scratch state
+        seeded = seed_dry_run_state(settings, state_path) if args.from_saved_state else None
     else:
         state_path = settings.state_path
     # Dry runs use a throwaway state: nothing personal to protect there.
@@ -229,6 +269,10 @@ def cmd_run(settings: Settings, args) -> int:
         from datetime import datetime, timezone
 
         now = datetime(2026, 10, 23, 2, 0, tzinfo=timezone.utc)
+    if dry_run and args.from_saved_state and seeded is not None and edition_date is None:
+        edition_date = next_edition_date(settings, seeded, now)
+        if edition_date:
+            log.info("Today's edition is already out: previewing %s", edition_date.isoformat())
     hold_until = release_time(settings, now) if args.hold else None
     result = pipeline.run(now=now, edition_date=edition_date, manual=args.manual, hold_until=hold_until)
     if result.outcome == "prepared" and hold_until is not None:
@@ -374,6 +418,81 @@ def cmd_collect(settings: Settings, args) -> int:
     return EXIT_OK
 
 
+def cmd_feed(settings: Settings, args) -> int:
+    """Write the public app feed (feed/v1, app/feed.py) from the saved state,
+    and its report to output/feed-result.json for ``push``. Read only: the
+    state is never saved, and its private part is never read."""
+    report_path = settings.output_dir / FEED_RESULT_FILE
+    report_path.unlink(missing_ok=True)  # push never acts on a stale report
+    sources = load_sources(settings.config_dir)
+    try:
+        state = load_public_state(settings.state_path)
+    except StateVersionError:
+        raise
+    except StateError as exc:
+        log.error("App feed not written: %s", exc)
+        return EXIT_FAILED
+    pipeline = Pipeline(settings, sources, None, None, None)  # no store, model or Telegram: reads only
+    pipeline.state = state
+    root = Path(args.dir) if args.dir else PROJECT_ROOT / "feed"
+    today = utcnow().astimezone(get_tz(settings.edition.timezone)).date()
+    report = write_feed(state, root, sources, pipeline._story_for_event, pipeline._articles_of, today=today)
+    settings.output_dir.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False, indent=1))
+    return EXIT_OK
+
+
+def cmd_push(settings: Settings, args) -> int:
+    """Notify the app's users of a new edition (Firebase Cloud Messaging,
+    app/push.py): the newest of today's editions whose feed file the last
+    ``feed`` created (output/feed-result.json). A file is created once, when
+    the edition's sending starts, so each edition is announced once, also
+    when one Telegram send is still pending. ``--validate-only``: FCM checks
+    the latest edition's message and the credentials; nothing reaches any
+    phone."""
+    import os
+
+    raw = os.environ.get("FIREBASE_SERVICE_ACCOUNT", "")
+    topic = os.environ.get("FCM_TOPIC", "").strip() or "daily"
+    folder = (Path(args.dir) if args.dir else PROJECT_ROOT / "feed") / FEED_DIR
+    if not raw.strip():
+        print("App push skipped: the FIREBASE_SERVICE_ACCOUNT secret is not set (README: The app edition).")
+        return EXIT_CONFIG if args.validate_only else EXIT_OK
+    if args.validate_only:
+        path = folder / "latest.json"
+    else:
+        try:
+            report = json.loads((settings.output_dir / FEED_RESULT_FILE).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            report = {}
+        created = report.get("created") if isinstance(report, dict) else None
+        today = utcnow().astimezone(get_tz(settings.edition.timezone)).date().isoformat()
+        # Today's only: a first run also writes the archive's older editions.
+        new = [k for k in created if isinstance(k, str) and KEY_RX.fullmatch(k) and k[:10] == today] if isinstance(created, list) else []
+        if not new:
+            print("No app push: the feed got no new edition of today in this run.")
+            return EXIT_OK
+        path = folder / "editions" / f"{max(new, key=edition_order)}.json"
+    try:
+        edition = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(edition, dict) or not isinstance(edition.get("key"), str):
+            raise ValueError("not an edition")
+    except (OSError, ValueError) as exc:
+        print(f"::error title=App push::{path.name} could not be read ({type(exc).__name__}); nothing sent. Run 'python -m app feed' first.")
+        return EXIT_FAILED
+    try:
+        message = build_message(edition, topic)
+        name = send(message, load_service_account(raw), validate_only=args.validate_only)
+    except PushError as exc:
+        print(f"::error title=App push::{settings.secrets.redact(str(exc))}")
+        return EXIT_FAILED
+    what = "checked by FCM (validate only: nothing was sent)" if args.validate_only else "sent"
+    print(f"App push {what}: edition {edition.get('key')} to topic '{topic}' ({name.rsplit('/', 1)[-1]}).")
+    print(f"  {message['notification']['title']}\n  {message['notification']['body']}")
+    return EXIT_OK
+
+
 def cmd_check_model(settings: Settings, args) -> int:
     names = [args.provider] if args.provider else list(dict.fromkeys([settings.llm.provider, *settings.llm.fallback_providers]))
     failed = 0
@@ -481,6 +600,8 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--hold", action="store_true", help="prepare now but don't send before edition.delivery_time (early scheduled run)")
     run.add_argument("--manual", action="store_true", help="extra edition even if today's was already sent (only new stories)")
     run.add_argument("--no-pdf", action="store_true", help="don't create/send the PDF")
+    run.add_argument("--from-saved-state", action="store_true",
+                     help="dry run from a copy of the saved state (no subscribers): previews the next edition as production would pick it")
     sub.add_parser("test-telegram", help="register new subscribers and send each a test message")
     sub.add_parser("subscribers", help="read /start and /stop now and list subscribers")
     sub.add_parser("verify-sources", help="check configured feeds live")
@@ -488,6 +609,11 @@ def main(argv: list[str] | None = None) -> int:
     cm = sub.add_parser("check-model", help="check the configured model is available")
     cm.add_argument("--provider", choices=["openai", "gemini", "ollama"])
     sub.add_parser("status", help="summarise persisted state")
+    feed = sub.add_parser("feed", help="write the public app feed (feed/v1) from the saved state")
+    feed.add_argument("--dir", help="feed folder (default: feed/ in the project)")
+    push = sub.add_parser("push", help="notify the app's users of the edition this run delivered (FCM)")
+    push.add_argument("--validate-only", action="store_true", help="FCM checks the message and credentials; nothing is sent")
+    push.add_argument("--dir", help="feed folder (default: feed/ in the project)")
     sub.add_parser("notify-failure", help="send a crash notice if none was sent")
     args = parser.parse_args(argv)
 
@@ -507,6 +633,8 @@ def main(argv: list[str] | None = None) -> int:
         "collect": cmd_collect,
         "check-model": cmd_check_model,
         "status": cmd_status,
+        "feed": cmd_feed,
+        "push": cmd_push,
         "notify-failure": cmd_notify_failure,
     }
     try:

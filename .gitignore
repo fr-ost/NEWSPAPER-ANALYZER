@@ -4,6 +4,10 @@
 !.env.example
 *.pem
 *.key
+# Firebase / Google service-account key files (paste into a secret instead)
+*firebase-adminsdk*.json
+*service-account*.json
+*service_account*.json
 
 # Generated output (uploaded as workflow artifacts instead)
 output/
@@ -13,6 +17,9 @@ state/*.bak
 state/*.tmp
 state/.state-*
 state/*.corrupt-*
+
+# App feed side files (feed/ itself IS committed by the workflow)
+feed/**/*.tmp
 
 # Python
 __pycache__/

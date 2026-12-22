@@ -119,6 +119,12 @@ class SelectionConfig:
     # slot kept for each reserved subject when a good story exists.
     max_stories_per_subject: int = 3
     reserve_subjects: tuple[str, ...] = ("science_technology", "bangladesh_affairs")
+    # Thin day (fewer than edition.min_target_stories pass): screened stories
+    # of at least this priority that the rules above skip are analysed too, and
+    # the edition is filled up to min_target_stories from them and from
+    # stories the diversity caps held out (one more per topic, a looser weekly
+    # cap). min_story_score and min_syllabus_relevance still apply.
+    topup_min_priority: float = 6
 
 
 @dataclass(frozen=True)
@@ -154,6 +160,9 @@ class ScreeningConfig:
 class AnalysisConfig:
     max_analyses_per_run: int = 9
     max_attempts_per_story: int = 3
+    # Extra analysis calls a thin day may spend on selection.topup_min_priority
+    # stories (within max_analyses_per_run).
+    topup_max_analyses: int = 10
 
 
 @dataclass(frozen=True)
@@ -426,10 +435,17 @@ def load_settings(config_dir: Path | None = None, env: dict[str, str] | None = N
         raise ConfigError("selection.min_priority_normal must be a screening priority from 0 to 10")
     if not _whole(selection.max_stories_per_topic_week) or selection.max_stories_per_topic_week < 0:
         raise ConfigError("selection.max_stories_per_topic_week must be a whole number >= 0 (0 = no weekly cap)")
+    if not _number(selection.topup_min_priority) or not 0 <= selection.topup_min_priority <= selection.min_priority_normal:
+        raise ConfigError("selection.topup_min_priority must be a screening priority from 0 to selection.min_priority_normal")
+    if not _whole(edition.min_target_stories) or not 0 <= edition.min_target_stories <= edition.max_stories:
+        raise ConfigError("edition.min_target_stories must be a whole number from 0 to edition.max_stories")
     screening = _section(ScreeningConfig, data, "screening")
     caps = screening.max_candidates_per_source
     if not isinstance(caps, dict) or not all(_whole(v) and v >= 1 for v in caps.values()):
         raise ConfigError("screening.max_candidates_per_source must map source ids to whole numbers >= 1")
+    analysis = _section(AnalysisConfig, data, "analysis")
+    if not _whole(analysis.topup_max_analyses) or analysis.topup_max_analyses < 0:
+        raise ConfigError("analysis.topup_max_analyses must be a whole number >= 0 (0 = no extra analyses on a thin day)")
     revision = _section(RevisionConfig, data, "revision")
     if revision.weekly_day not in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", ""):
         raise ConfigError("revision.weekly_day must be a weekday name in English, or empty to turn it off")
@@ -449,7 +465,7 @@ def load_settings(config_dir: Path | None = None, env: dict[str, str] | None = N
         revision=revision,
         filters=_filters(data),
         screening=screening,
-        analysis=_section(AnalysisConfig, data, "analysis"),
+        analysis=analysis,
         weights=validate_weights(data.get("scoring", {}).get("weights", {})),
         llm=_section(LLMConfig, data, "llm"),
         telegram=telegram,

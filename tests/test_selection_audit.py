@@ -41,6 +41,12 @@ def ids(stories):
     return [s["event_id"] for s in stories]
 
 
+def strict(pipe):
+    """No thin-day top-up (edition.min_target_stories 0): for tests of the normal caps."""
+    pipe.s = replace(pipe.s, edition=replace(pipe.s.edition, min_target_stories=0))
+    return pipe
+
+
 def screen_item(cid, **kw):
     item = {"id": cid, "decision": "select", "story_type": "policy_decision", "topic": "bd_banking_monetary", "priority": 8,
             "categories": ["economy"], "exam_hook": "h", "rationale": "r"}
@@ -253,6 +259,7 @@ def test_weekly_topic_cap_with_an_exemption_for_priority_9():
 
 
 def test_select_counts_the_week_from_sent_stories(pipe):
+    strict(pipe)
     for day in range(4):
         add_event(pipe.state, f"s{day}", f"Banking story {day}", status="included", topic="bd_banking_monetary",
                   published=NOW - timedelta(days=day + 1))
@@ -277,6 +284,7 @@ def send(pipe, eid, days_ago, topic="bd_banking_monetary"):
 
 
 def test_weekly_cap_counts_seven_days_this_edition_included(pipe):
+    strict(pipe)
     for i, days in enumerate((7, 5, 3, 1)):
         send(pipe, f"b{i}", days)
     add_event(pipe.state, "bank", "Bank merger deadline extended", topic="bd_banking_monetary", score=90)
@@ -289,6 +297,7 @@ def test_weekly_cap_counts_seven_days_this_edition_included(pipe):
 
 def test_weekly_cap_counts_every_story_of_the_week(pipe):
     # More than MAX_RECENT stories in the week: the oldest edition's still count.
+    strict(pipe)
     for i in range(4):
         send(pipe, f"b{i}", 6)
     for i in range(MAX_RECENT):
@@ -371,6 +380,8 @@ def test_screening_applies_the_per_source_cap(make_pipeline, settings):
 
 def test_shipped_configuration_values(settings, sources):
     assert settings.edition.min_story_score == 70 and settings.selection.min_priority_normal == 7
+    assert settings.edition.min_target_stories == 5 and settings.selection.topup_min_priority == 6
+    assert settings.analysis.topup_max_analyses == 10
     assert settings.selection.max_stories_per_topic_week == 4 and settings.analysis.max_analyses_per_run == 18
     assert settings.selection.reserve_subjects == ("science_technology", "bangladesh_affairs", "environment_climate")
     assert settings.screening.max_candidates_per_source == {"sciencedaily": 8, "bbc_science": 8}
@@ -401,6 +412,11 @@ def test_new_title_filters(make_pipeline, title, dropped):
     ("max_stories_per_topic_week", "2.5", "max_stories_per_topic_week"),
     ("max_candidates_per_source", "{ sciencedaily = 0 }", "max_candidates_per_source"),
     ("max_candidates_per_source", '["sciencedaily"]', "max_candidates_per_source"),
+    ("topup_min_priority", "8", "topup_min_priority"),
+    ("topup_min_priority", "-1", "topup_min_priority"),
+    ("topup_max_analyses", "-2", "topup_max_analyses"),
+    ("topup_max_analyses", "2.5", "topup_max_analyses"),
+    ("min_target_stories", "9", "min_target_stories"),
 ])
 def test_new_settings_are_validated(env_vars, tmp_path, key, value, message):
     cfg = tmp_path / "config"
@@ -555,3 +571,172 @@ def test_a_thin_healthy_day_is_delivered_normally(make_pipeline, settings):
     assert 0 < result.stories < settings.edition.min_target_stories
     assert result.outcome == "delivered" and not result.partial
     assert tg.sent and not any("আংশিক সংস্করণ" in m for m in tg.sent)
+
+
+# ------------------------------------------------------------------ thin-day top-up
+def test_topup_fills_a_thin_edition_from_priority_6_above_the_score_floor():
+    strong, p6 = story("strong", 85, "bd_trade"), story("p6", 78, "bd_banking_monetary", priority=6)
+    weak6, p5 = story("weak6", 69, "bd_budget_fiscal", priority=6), story("p5", 90, "bd_energy_power", priority=5)
+    picked = rank_stories([strong, p6, weak6, p5], 70, 8, 1, 3, min_priority_normal=7, min_count=5, topup_min_priority=6)
+    assert ids(picked) == ["strong", "p6"]  # never under min_score, never under topup_min_priority
+    assert picked[1]["topup"] and "topup" not in picked[0]
+    # No top-up without topup_min_priority, or once min_count stories pass.
+    for s in (strong, p6):
+        s.pop("topup", None)
+    assert ids(rank_stories([strong, p6], 70, 8, 1, 3, min_priority_normal=7, min_count=5)) == ["strong"]
+    assert ids(rank_stories([strong, p6], 70, 8, 1, 3, min_priority_normal=7, min_count=1, topup_min_priority=6)) == ["strong"]
+
+
+def test_topup_takes_one_more_story_per_topic_and_two_more_in_the_week():
+    rail = [story(f"rail{i}", 90 - i, "bd_infrastructure") for i in range(3)]
+    assert ids(rank_stories(rail, 70, 8, 1, 3, min_count=5, topup_min_priority=6)) == ["rail0", "rail1"]  # two per topic, not three
+    fund = story("fund", 78, "int_treaties_summits", subject="international_affairs", priority=7)
+    week = {"int_treaties_summits": 4}
+    assert ids(rank_stories([fund], 70, 8, 1, 3, week_counts=week, max_per_topic_week=4)) == []
+    assert ids(rank_stories([fund], 70, 8, 1, 3, week_counts=week, max_per_topic_week=4, min_count=5, topup_min_priority=6)) == ["fund"]
+    six = {"int_treaties_summits": 6}
+    assert ids(rank_stories([fund], 70, 8, 1, 3, week_counts=six, max_per_topic_week=4, min_count=5, topup_min_priority=6)) == []
+    # The subject cap and the same-event test still hold.
+    eco = [story(f"e{i}", 90 - i, f"topic{i}") for i in range(5)]
+    assert len(rank_stories(eco, 70, 8, 1, 3, min_count=5, topup_min_priority=6)) == 3
+    twins = [story("ta", 90, "t1"), story("tb", 85, "t2", priority=6)]
+    same = lambda a, b: {a["event_id"], b["event_id"]} == {"ta", "tb"}
+    assert ids(rank_stories(twins, 70, 8, 1, 3, same_event=same, min_count=5, topup_min_priority=6)) == ["ta"]
+
+
+def test_select_tops_up_a_thin_edition(pipe):
+    for day in range(1, 5):
+        send(pipe, f"b{day}", day)  # four banking stories this week: the cap
+    add_event(pipe.state, "bank", "Bank merger deadline extended", topic="bd_banking_monetary", score=90)
+    add_event(pipe.state, "trade", "Exports grow in October", topic="bd_trade", score=80)
+    add_event(pipe.state, "chile", "Chile seeks free trade agreement", topic="fp_bilateral", subject="foreign_policy_geopolitics",
+              priority=6.0, score=76)
+    add_event(pipe.state, "fees", "Savings certificate fee introduced", topic="bd_budget_fiscal", priority=5.0, score=74)
+    picked = pipe._select(NOW)
+    assert ids(picked) == ["bank", "trade", "chile"]
+    assert [bool(s.get("topup")) for s in picked] == [True, False, True]
+    assert ids(strict(pipe)._select(NOW)) == ["trade"]
+
+
+def test_a_thin_day_analyses_priority_6_candidates(pipe, settings):
+    add_event(pipe.state, "p8", "Parliament passes data protection law", status="selected", priority=8)
+    for i in range(6):
+        add_event(pipe.state, f"p6_{i}", f"Pending priority-6 story {i}", status="selected", priority=6, topic="bd_banking_monetary")
+    add_event(pipe.state, "p5", "Pending priority-5 story", status="selected", priority=5, topic="bd_banking_monetary")
+    events = pipe.state["events"]
+    pipe._analyse(NOW)
+    assert pipe.analyses_done == 1 and events["p8"]["attempts"] == 1  # priority 6 waits for a thin day
+    assert pipe._topup_analyses(NOW, have=4) == 3  # three calls per missing story
+    assert pipe._topup_analyses(NOW, have=4) == 3  # never the same story twice in a run
+    assert sum(events[f"p6_{i}"]["attempts"] for i in range(6)) == 6 and events["p5"]["attempts"] == 0
+    assert events["p8"]["attempts"] == 1
+
+
+def test_topup_analyses_stay_within_the_budgets(pipe, settings):
+    for i in range(12):
+        add_event(pipe.state, f"p6_{i}", f"Pending priority-6 story {i}", status="selected", priority=6, topic="bd_banking_monetary")
+    assert pipe._topup_analyses(NOW, have=0) == 10  # analysis.topup_max_analyses, not 3 x 5
+    pipe.s = replace(settings, analysis=replace(settings.analysis, max_analyses_per_run=11))
+    assert pipe._topup_analyses(NOW, have=0) == 1  # the run's budget: 11 in all
+    pipe.llm_stop_reason = "quota"
+    pipe.s = settings
+    assert pipe._topup_analyses(NOW, have=0) == 0
+
+
+def test_only_the_daily_edition_is_topped_up(make_pipeline, settings, monkeypatch):
+    import app.pipeline as pipeline_mod
+
+    floors, topups, runs = [], [], []
+    real = pipeline_mod.rank_stories
+    monkeypatch.setattr(pipeline_mod, "rank_stories", lambda *a, **kw: floors.append(kw["min_count"]) or real(*a, **kw))
+    for manual in (True, False):  # a manual (live) run first, then the day's edition
+        pipe = make_pipeline(telegram=FakeTelegram())
+        monkeypatch.setattr(pipe, "_topup_analyses", lambda now, have, manual=manual: topups.append(manual) or 0)
+        runs.append(pipe.run(now=NOW, manual=manual))
+    assert runs[0].outcome == "delivered" and 0 < runs[0].stories < settings.edition.min_target_stories  # thin, left as it is
+    assert floors == [0, settings.edition.min_target_stories] and topups == [False]
+
+
+def test_an_analysis_stands_in_only_for_a_report_that_could_take_no_better_slot(pipe):
+    # A thin day's top-up analysed a priority-6 report. A priority-8 report of the
+    # same event could take a normal slot, which the first never can: it gets its call.
+    add_event(pipe.state, "icc_p6", "Duterte pleads not guilty at start of ICC trial", topic="int_un_system", priority=6.0,
+              hook="ICC trial of former Philippine president Duterte", analysed_at=NOW - timedelta(hours=10))
+    add_event(pipe.state, "icc_new", "ICC opens trial of Philippines' Duterte", status="selected", priority=8, topic="int_un_system",
+              hook="Duterte ICC trial opens in The Hague")
+    events = pipe.state["events"]
+    assert ids(pipe._pending_analysis(NOW)) == ["icc_new"]
+    # Analysed at a normal priority, it stands in whatever the new report's priority.
+    events["icc_p6"]["screening"]["priority"] = 7.0
+    assert ids(pipe._pending_analysis(NOW)) == []
+    # A new report that could only take a top-up slot as well is skipped.
+    events["icc_p6"]["screening"]["priority"] = 6.0
+    events["icc_new"]["screening"]["priority"] = 6.0
+    assert ids(pipe._pending_analysis(NOW, topup=True)) == []
+    # Once sent, it stands in for any report.
+    events["icc_new"]["screening"]["priority"] = 9.0
+    day = (NOW - timedelta(hours=10)).date().isoformat()
+    pipe.state["editions"][day] = {"date": day, "edition_date": day, "status": "delivered", "story_event_ids": ["icc_p6"],
+                                   "created_at": iso(NOW - timedelta(hours=11)), "delivered_at": iso(NOW - timedelta(hours=10))}
+    assert ids(pipe._pending_analysis(NOW)) == []
+
+
+# Prothom Alo's and the Daily Star's reports of one Bangladesh Bank order
+# (2026-12-21): titles and exam hooks share no rare word, the Bengali notes
+# written from them do. The preview of 2026-12-22 took both as top-up picks.
+KYC_BN = {
+    "title": "গ্রাহকের সম্পূর্ণ পরিচয় না দেওয়া হিসাবের লেনদেন বন্ধের নির্দেশ",
+    "hook": "Banks were told to stop transactions in accounts without complete customer identity information.",
+    "headline_bn": "অসম্পূর্ণ কেওয়াইসি-সংবলিত সব হিসাবের লেনদেন স্থগিতের নির্দেশ দিল বাংলাদেশ ব্যাংক",
+    "what_happened": "বাংলাদেশ ব্যাংক অসম্পূর্ণ ও অযাচাইকৃত কেওয়াইসি-সংবলিত সব হিসাবের লেনদেন অবিলম্বে স্থগিতের নির্দেশ দিয়েছে। "
+                     "নির্দেশনায় ই-কেওয়াইসি, জাতীয় পরিচয়পত্র যাচাই ও বায়োমেট্রিক শনাক্তকরণের বাধ্যবাধকতা উল্লেখ করা হয়েছে।",
+    "facts": ["গ্রাহকের হিসাব খোলার সময় ই-কেওয়াইসি সম্পন্ন করা বাধ্যতামূলক।",
+              "সাইবার হামলার আশঙ্কায় দেশের একাধিক ব্যাংক অনলাইনভিত্তিক লেনদেন বন্ধ বা সীমিত করেছে।"],
+}
+KYC_EN = {
+    "title": "Bangladesh Bank orders to freeze unverified accounts amid cyber threat",
+    "hook": "Bangladesh Bank ordered freezing of unverified accounts across banks and financial service providers amid cyber threats.",
+    "headline_bn": "অবৈধ বা অসম্পূর্ণ হিসাব স্থগিতের নির্দেশ দিল বাংলাদেশ ব্যাংক",
+    "what_happened": "বাংলাদেশ ব্যাংক আর্থিক প্রতিষ্ঠানগুলোকে অসম্পূর্ণ বা যাচাই না করা গ্রাহক তথ্যযুক্ত হিসাবে লেনদেন অবিলম্বে স্থগিত করতে বলেছে।",
+    "facts": ["e-KYC নির্দেশনায় হিসাব খোলার সময় জাতীয় পরিচয়পত্র ও বায়োমেট্রিক যাচাইয়ের কথা বলা হয়েছে।",
+              "যে হিসাবগুলোর শর্ত পূরণ করা হবে, সেগুলো আবার চালু করা যেতে পারে বলে বাংলাদেশ ব্যাংক জানিয়েছে।"],
+}
+LOAN_LIMIT = {  # another Bangladesh Bank decision the same day: a different event
+    "title": "Central bank relaxes single-borrower exposure limit for four state banks",
+    "hook": "Bangladesh Bank relaxed the single-borrower exposure limit for four state-owned banks.",
+    "headline_bn": "চার রাষ্ট্রায়ত্ত ব্যাংকের একক ঋণগ্রহীতা ঋণসীমা শিথিল করল বাংলাদেশ ব্যাংক",
+    "what_happened": "বাংলাদেশ ব্যাংক চারটি রাষ্ট্রায়ত্ত ব্যাংকের একক ঋণগ্রহীতার ঋণসীমা মূলধনের ২৫ শতাংশ থেকে বাড়িয়েছে।",
+    "facts": ["সরকারি খাদ্য আমদানি ও জ্বালানি কেনার ঋণে এই ছাড় প্রযোজ্য।"],
+}
+BANK_NOTES = [  # other banking notes: "বাংলাদেশ ব্যাংক", "হিসাব" and the like are common words
+    ("বাংলাদেশ ব্যাংক নীতি সুদহার অপরিবর্তিত রাখল", "বাংলাদেশ ব্যাংক মুদ্রানীতিতে নীতি সুদহার ১০ শতাংশে অপরিবর্তিত রেখেছে।"),
+    ("পদ্মা ব্যাংকের পর্ষদ ভেঙে প্রশাসক বসাল বাংলাদেশ ব্যাংক", "বাংলাদেশ ব্যাংক পদ্মা ব্যাংকের পর্ষদ ভেঙে দিয়ে প্রশাসক নিয়োগের নির্দেশ দিয়েছে।"),
+    ("নভেম্বরে প্রবাসী আয় বেড়েছে", "বাংলাদেশ ব্যাংকের তথ্য অনুযায়ী নভেম্বরে প্রবাসী আয় বেড়েছে, ব্যাংক হিসাবে লেনদেন বেড়েছে।"),
+    ("ঋণ পুনঃতফসিলের নীতিমালা কড়াকড়ি করল বাংলাদেশ ব্যাংক", "বাংলাদেশ ব্যাংক ঋণ পুনঃতফসিলের নতুন নির্দেশনা দিয়েছে; ব্যাংক হিসাব যাচাই করতে বলেছে।"),
+    ("দুটি ডিজিটাল ব্যাংকের লাইসেন্স দিল বাংলাদেশ ব্যাংক", "বাংলাদেশ ব্যাংক দুটি ডিজিটাল ব্যাংকের লাইসেন্স দিয়েছে; গ্রাহক হিসাব খোলা যাবে অ্যাপে।"),
+    ("সঞ্চয়পত্রের মুনাফার হার কমল", "জাতীয় সঞ্চয় অধিদপ্তর সঞ্চয়পত্রের মুনাফার হার কমিয়েছে; ব্যাংক হিসাবে মুনাফা জমা হবে।"),
+    ("মোবাইল আর্থিক সেবায় লেনদেনের সীমা বাড়ল", "বাংলাদেশ ব্যাংক মোবাইল আর্থিক সেবায় দৈনিক লেনদেনের সীমা বাড়ানোর নির্দেশ দিয়েছে।"),
+    ("খেলাপি ঋণ সেপ্টেম্বরে রেকর্ড ছাড়াল", "বাংলাদেশ ব্যাংকের হিসাবে সেপ্টেম্বর শেষে খেলাপি ঋণ রেকর্ড ছাড়িয়েছে।"),
+]
+
+
+def add_note(pipe, eid, note, score, topic="bd_banking_monetary", priority=6.0):
+    ev = add_event(pipe.state, eid, note["title"], topic=topic, priority=priority, score=score, hook=note["hook"])
+    ev["analysis"].update(headline_bn=note["headline_bn"], what_happened=note["what_happened"],
+                          key_facts=[{"fact": f} for f in note["facts"]])
+    return ev
+
+
+def test_topup_takes_no_second_report_of_an_event_told_in_another_language(pipe):
+    for i, (headline, text) in enumerate(BANK_NOTES):  # sent earlier: they only make the common words common
+        ev = add_event(pipe.state, f"bank{i}", f"Banking story {i}", status="included", topic="bd_banking_monetary")
+        ev["analysis"].update(headline_bn=headline, what_happened=text)
+    add_note(pipe, "kyc_bn", KYC_BN, 74.5)
+    add_note(pipe, "kyc_en", KYC_EN, 74.0)
+    add_note(pipe, "loans", LOAN_LIMIT, 73.0)
+    # The thin-day top-up takes two stories on the topic: the order once, and the other decision.
+    picked = pipe._select(NOW)
+    assert ids(picked) == ["kyc_bn", "loans"] and all(s.get("topup") for s in picked)
+    # Notes are compared within a topic only: across topics they are not evidence enough.
+    pipe.state["events"]["kyc_en"]["analysis"]["syllabus_topic"] = "bd_ict_digital"
+    assert ids(pipe._select(NOW)) == ["kyc_bn", "kyc_en", "loans"]
