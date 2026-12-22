@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:bcs_daily_news/core/strings.dart';
+import 'package:bcs_daily_news/data/feed.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A pushed notification (app/push.py) and the one the app raises itself when
@@ -19,5 +20,15 @@ void main() {
     expect(push, contains("counts += f\" · {bn_num(len(edition['mcqs']))}টি প্রশ্ন\""));
     expect(push, contains('counts += ", সঙ্গে সাপ্তাহিক রিভিশন"'));
     expect(push, contains('body = f"{headline} · {counts}" if headline else counts'));
+  });
+
+  test("after the morning edition jsDelivr renews the very copies the app asks for", () {
+    // It keeps one for each spelling of an address, and GitHub calls the
+    // repository NEWSPAPER-ANALYZER.
+    final jobs = File('../.github/workflows/daily-briefing.yml').readAsStringSync();
+    expect(jobs, contains(r'"https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY,,}@${GITHUB_REF_NAME}/${file}"'));
+    final copy = defaultBases.firstWhere((b) => b.host == 'cdn.jsdelivr.net');
+    expect(copy.path, '/gh/fr-ost/newspaper-analyzer@main/feed/v1/');
+    expect(copy.path, copy.path.toLowerCase());
   });
 }
