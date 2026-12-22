@@ -394,7 +394,8 @@ RULES:
 def mcq_prompt(facts: list[dict], count: int, needed: int | None = None) -> str:
     target = f"Write up to {count} candidate MCQs (the best {needed} will be used)" if needed else f"Write up to {count} MCQs"
     return f"""{target} from these verified facts.
-Allowed subject tags: {SUBJECT_LIST}
+Allowed subject tags (the question's own subject, which need not be its story's: a foreign capital or the seat of a
+UN agency is international_affairs): {SUBJECT_LIST}
 
 Return JSON exactly in this shape:
 {{"questions": [{{"question": "Bengali question", "options": ["A", "B", "C", "D"], "answer_index": 0,
