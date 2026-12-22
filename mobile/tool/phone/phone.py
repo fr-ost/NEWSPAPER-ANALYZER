@@ -222,11 +222,17 @@ class Phone:
         return int(took[1]) if took else -1
 
     def kill(self) -> None:
-        """Out of memory, as Android does with an app in the background: its alarms stay."""
+        """Ends the app in the background, as Android does when it needs the
+        memory: its alarms stay, and so does the state its pages have saved.
+        Android 7's own command for it, "am kill", does nothing for a while."""
         self.home()
-        time.sleep(1)
-        self.sh(f"am kill {self.package}")
-        time.sleep(1)
+        time.sleep(2)
+        before = self.pid()
+        if before:
+            self.sh(f"kill -9 {before}", check=False)
+            time.sleep(1)
+            if self.pid() == before:
+                raise PhoneError("the app was not ended")
 
     def stop(self) -> None:
         """'Force stop' in the phone's settings: its alarms go too."""
@@ -287,11 +293,20 @@ class Phone:
     # ---- notices
     def notices(self) -> str:
         """The app's notices that are showing, as Android keeps them. Its report
-        goes on with a second list, of notices just being put up."""
+        goes on with other lists: of notices just being put up, and of those
+        that are gone."""
         out = self.sh("dumpsys notification --noredact", check=False)
         part = out.split("Notification List:", 1)[-1].split("Enqueued Notification List:", 1)[0]
-        blocks = re.split(r"\n\s*(?=NotificationRecord\()", part)
-        return "\n".join(b for b in blocks if b.lstrip().startswith("NotificationRecord(") and f"pkg={self.package}" in b)
+        kept, depth = [], None
+        for line in part.splitlines():
+            now = len(line) - len(line.lstrip())
+            if line.lstrip().startswith("NotificationRecord("):
+                depth = now if f"pkg={self.package} " in line else None
+            elif line.strip() and depth is not None and now <= depth:
+                depth = None
+            if depth is not None:
+                kept.append(line)
+        return "\n".join(kept)
 
     def show_notices(self) -> None:
         self.sh("cmd statusbar expand-notifications" if self.api >= 26 else "service call statusbar 1", check=False)

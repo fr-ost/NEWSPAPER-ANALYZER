@@ -235,14 +235,8 @@ class Tour:
     def ended_by_android(self) -> None:
         """The reader leaves, Android needs the memory, and the reader comes
         back from the list of recent apps, with the state Android has kept."""
-        p = self.phone
-        p.home()
-        time.sleep(2)
-        before = p.pid()
-        p.sh(f"am kill {PACKAGE}")
-        time.sleep(1)
-        check(before and p.pid() != before, "the app was not ended")
-        p.start(ACTIVITY)
+        self.phone.kill()
+        self.phone.start(ACTIVITY)
 
     def quiz(self) -> None:
         p, questions = self.phone, self.newest["mcqs"]
@@ -281,7 +275,8 @@ class Tour:
         p = self.phone
         self.tab("tabPractice")
         p.shot("practice")
-        p.tap(p.scroll_to(S["quizToday"], clickable=True))
+        day = " ".join(self.newest["date_bn"].split()[:2])
+        p.tap(p.scroll_to(day, clickable=True))
         p.wait(S["resReview"])
         right = max((n for n in p.nodes() if n.clickable and n.middle[1] < p.height * 0.12), key=lambda n: n.middle[0], default=None)
         check(right and right.middle[0] > p.width * 0.7, "no button to share at the top right")
@@ -445,7 +440,14 @@ class Tour:
         self.left_the_app("saving the PDF")
         time.sleep(1.5)
         p.shot("pdf-choose-a-place")
-        p.tap(p.wait_exactly("SAVE", 20))
+        save = p.wait_exactly("SAVE", 20)
+        if not save.enabled:
+            # Android 7 shows the last files, among which nothing can be put.
+            menu = min((n for n in p.nodes() if n.clickable and n.middle[1] < p.height * 0.12), key=lambda n: n.middle[0])
+            p.tap(menu)
+            p.tap(p.wait_exactly("Downloads"))
+            save = p.wait_exactly("SAVE")
+        p.tap(save)
         end = time.monotonic() + 20
         while PACKAGE not in p.top():
             check(time.monotonic() < end, "the phone's file page did not close")
@@ -648,7 +650,8 @@ class Tour:
         if not apk.exists() or not (feed / "index.json").exists():
             print("      left out: there is no feed yet")
             return
-        key = min(e["key"] for e in json.loads((feed / "index.json").read_text(encoding="utf-8"))["editions"])
+        keys = [e["key"] for e in json.loads((feed / "index.json").read_text(encoding="utf-8"))["editions"]]
+        key = min(keys)
         oldest = json.loads((feed / "editions" / f"{key}.json").read_text(encoding="utf-8"))
         p.adb("uninstall", PACKAGE)
         p.adb("install", str(apk), timeout=180)
@@ -656,8 +659,9 @@ class Tour:
         p.online()
         self.straight_in()
         self.top_of("tabArchive")
-        p.wait("নভেম্বর", 60)
-        p.tap(p.scroll_to(oldest["stories"][0]["headline"], most=40))
+        p.wait(f"{bn(len(keys))}টি", 60)
+        p.shot("real-archive")
+        p.tap(p.scroll_to(oldest["stories"][0]["headline"], most=60))
         # The list has only the first headline of an edition.
         p.wait(oldest["stories"][0]["what_happened"][:40], 40)
         p.shot("real-feed")
