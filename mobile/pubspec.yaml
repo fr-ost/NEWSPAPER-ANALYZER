@@ -1,7 +1,7 @@
 name: bcs_daily_news
 description: "Daily News Updates for BCS Preparation: the morning's news briefing for Bangladesh's civil service exam."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.0+2
 
 environment:
   sdk: ^3.14.4

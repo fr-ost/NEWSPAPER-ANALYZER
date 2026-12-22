@@ -12,9 +12,9 @@ import 'package:bcs_daily_news/ui/pages/quiz_page.dart';
 import 'package:bcs_daily_news/ui/pages/reader_page.dart';
 import 'package:bcs_daily_news/ui/pages/weekly_page.dart';
 import 'package:bcs_daily_news/ui/theme.dart';
+import 'package:bcs_daily_news/ui/widgets/headline.dart';
 import 'package:bcs_daily_news/ui/widgets/paper.dart';
 import 'package:bcs_daily_news/ui/widgets/streak.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -76,10 +76,14 @@ void main() {
         if (feedText(s.headline).evaluate().isNotEmpty) tester.getRect(feedText(s.headline)),
     ];
     await app.show(null);
-    // The lead shows how it begins, in three lines.
-    final excerpt = tester.renderObject<RenderParagraph>(feedText(app.library.latest!.stories.first.whatHappened.substring(0, 20), part: true));
-    expect(excerpt.didExceedMaxLines, isTrue);
-    expect(excerpt.size.height, closeTo(3 * 26, 3));
+    // The lead shows how it begins, in three lines that end with a whole word.
+    final whole = app.library.latest!.stories.first.whatHappened;
+    final teaser = find.descendant(of: find.byType(Teaser), matching: find.byType(RichText));
+    final shown = tester.widget<RichText>(teaser).text.toPlainText().replaceAll('\u00A0', ' ');
+    expect(shown, endsWith('\u2026'));
+    expect(whole, startsWith(shown.substring(0, shown.length - 1)));
+    expect(whole[shown.length - 1], anyOf(' ', ',', ';', ':'));
+    expect(tester.getSize(teaser).height, closeTo(3 * 26, 3));
     final bar = tester.getRect(find.byIcon(Icons.newspaper)).top - 12;
     expect(tester.getRect(find.text('২২').first).bottom, lessThan(bar));
     expect(headlines().where((r) => r.bottom < bar).length, greaterThanOrEqualTo(3));

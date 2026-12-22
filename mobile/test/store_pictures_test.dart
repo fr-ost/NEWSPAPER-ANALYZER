@@ -4,9 +4,9 @@
 //
 // design/store-pictures.js then puts a line of text over each.
 //
-// They show 16 December 2026: no story of that day is about a death or a
-// disaster, which Google asks for. Look at them again when the bundled
-// editions no longer reach back to that day.
+// The first shows 11 December 2026, a full day whose lines are well filled,
+// the others 16 December. None of their stories is about a death or a
+// disaster, which Google asks for. They come from the tests' own editions.
 import 'dart:io';
 
 import 'package:bcs_daily_news/core/bn.dart';
@@ -25,27 +25,39 @@ import 'support/practice.dart';
 
 const _day = '2026-12-16', _friday = '2026-12-11';
 
-void main() {
-  testWidgets('pictures for the store', skip: Platform.environment['STORE'] == null, (tester) async {
-    final later = seedEditions.indexWhere((e) => e['date'] == _day), date = parseDay(_day)!;
-    final app = await TestApp.open(tester, now: DateTime.utc(2026, 12, 16, 3), without: later, settings: {'quizKnown': true});
-    Future<void> show(Widget? page, {bool dark = false}) => app.show(page, dark: dark, size: const Size(360, 640), ratio: 3);
-    final edition = Edition.fromJson(seedEditions[later]), quiz = Quiz.daily(edition)!;
+const _screen = Size(360, 640);
 
-    // A reader of two weeks, who missed a day.
-    await tester.runAsync(() async {
-      for (final back in [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12]) {
-        await app.boot.store.putDay(isoDay(date.subtract(Duration(days: back))));
-      }
-      await app.library.load();
-    });
-    for (final e in seedEditions.skip(later + 1)) {
-      final id = Quiz.daily(Edition.fromJson(e))?.id;
-      if (id != null) await app.answer(id, wrong: e['date'] == '2026-12-13' ? 1 : 0);
+final _notNow = Platform.environment['STORE'] == null;
+
+/// The app at nine in the morning of [day], with a reader of two weeks who
+/// missed a day.
+Future<TestApp> _on(WidgetTester tester, String day) async {
+  final later = seedEditions.indexWhere((e) => e['date'] == day), date = parseDay(day)!;
+  final app = await TestApp.open(tester, now: DateTime.utc(date.year, date.month, date.day, 3), without: later, settings: {'quizKnown': true});
+  await tester.runAsync(() async {
+    for (final back in [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12]) {
+      await app.boot.store.putDay(isoDay(date.subtract(Duration(days: back))));
     }
+    await app.library.load();
+  });
+  for (final e in seedEditions.skip(later + 1)) {
+    final id = Quiz.daily(Edition.fromJson(e))?.id;
+    if (id != null) await app.answer(id, wrong: e['date'] == '2026-12-13' ? 1 : 0);
+  }
+  return app;
+}
 
-    await show(null);
+void main() {
+  testWidgets('the first picture for the store', skip: _notNow, (tester) async {
+    final app = await _on(tester, _friday);
+    await app.show(null, size: _screen, ratio: 3);
     await app.shot('1-today');
+  });
+
+  testWidgets('the other pictures for the store', skip: _notNow, (tester) async {
+    final app = await _on(tester, _day);
+    Future<void> show(Widget? page, {bool dark = false}) => app.show(page, dark: dark, size: _screen, ratio: 3);
+    final edition = Edition.fromJson(seedEditions.singleWhere((e) => e['date'] == _day)), quiz = Quiz.daily(edition)!;
 
     await show(ReaderPage(edition: _day, story: edition.stories[4].id));
     await app.shot('2-story');
