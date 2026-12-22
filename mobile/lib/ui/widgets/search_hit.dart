@@ -15,6 +15,7 @@ import '../../data/library.dart';
 import '../../data/models.dart';
 import '../../data/store.dart';
 import '../theme.dart';
+import 'headline.dart';
 import 'marker_text.dart';
 import 'paper.dart';
 
@@ -113,7 +114,7 @@ class _SearchHitState extends State<SearchHit> {
     final (read, year) = context.select((Library l) => (l.isRead(hit.edition, hit.story), l.today.year));
     final date = parseDay(hit.edition.substring(0, 10))!;
     final subject = subjects.where((s) => s.id == widget.subject).firstOrNull ?? Subject.other;
-    final line = Type.excerpt.copyWith(color: p.ink2);
+    final head = Type.headlineSmall.copyWith(color: read ? p.ink2 : p.ink), line = Type.excerpt.copyWith(color: p.ink2);
     return Semantics(
       container: true,
       button: true,
@@ -133,11 +134,7 @@ class _SearchHitState extends State<SearchHit> {
                 style: Type.meta.copyWith(color: p.ink3),
               ),
               const SizedBox(height: 2),
-              MarkerText(
-                hit.headline,
-                style: Type.headlineSmall.copyWith(color: read ? p.ink2 : p.ink),
-                spans: _marks,
-              ),
+              if (_marks.isEmpty) Headline(hit.headline, style: head) else MarkerText(hit.headline, style: head, spans: _marks),
               if (_piece != null)
                 FutureBuilder(
                   future: _piece,

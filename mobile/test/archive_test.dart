@@ -13,6 +13,7 @@ import 'package:bcs_daily_news/ui/pages/edition_page.dart';
 import 'package:bcs_daily_news/ui/pages/reader_page.dart';
 import 'package:bcs_daily_news/ui/shell.dart';
 import 'package:bcs_daily_news/ui/theme.dart';
+import 'package:bcs_daily_news/ui/widgets/headline.dart';
 import 'package:bcs_daily_news/ui/widgets/marker_text.dart';
 import 'package:bcs_daily_news/ui/widgets/paper.dart';
 import 'package:bcs_daily_news/ui/widgets/search_hit.dart';
@@ -326,6 +327,8 @@ void main() {
       expect(heading(tester), S.counts(2, 0));
       // The row names the subject that was chosen, or the reader would wonder.
       expect(find.textContaining(' · ${nameOf(awards)}'), findsNWidgets(2));
+      // Without marks the headline's lines are chosen as they are elsewhere.
+      expect(find.byType(Headline), findsNWidgets(2));
 
       // Words as well: both must fit.
       await type(app, 'ম্যালেরিয়া');
