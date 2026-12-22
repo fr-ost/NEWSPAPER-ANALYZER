@@ -835,6 +835,40 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('one that comes while the page is out of sight is seen from its top', (tester) async {
+      final app = await TestApp.open(tester, now: at(8, 2), without: 2);
+      await app.show(null);
+      double place() => tester.state<ScrollableState>(find.byType(Scrollable).first).position.pixels;
+      Future<void> read() async {
+        await tester.drag(page, const Offset(0, -400));
+        await app.settle();
+        expect(place(), greaterThan(100));
+      }
+
+      await read();
+      app.go.story('2026-12-20');
+      await app.settle();
+      await app.settle();
+      app.serve(without: 1);
+      await app.sync();
+      await tester.binding.handlePopRoute();
+      await app.settle();
+      await app.settle();
+      expect(app.library.latest!.key, '2026-12-21');
+      expect(place(), 0);
+
+      await read();
+      await tester.tap(find.text(S.tabMe));
+      await app.settle();
+      app.serve();
+      await app.sync();
+      await tester.tap(find.text(S.tabToday));
+      await app.settle();
+      expect(feedText(app.library.latest!.stories.first.headline), findsOneWidget);
+      expect(place(), 0);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a new edition doesn\'t throw the reader back to the top', (tester) async {
       final app = await TestApp.open(tester, now: at(8, 2), without: 6);
       app.serve(without: 6);

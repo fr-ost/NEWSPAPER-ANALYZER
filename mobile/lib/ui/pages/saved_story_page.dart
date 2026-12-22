@@ -28,6 +28,13 @@ class _SavedStoryPageState extends State<SavedStoryPage> {
   /// Kept while the page is open: the reader may let the story go here.
   late final Saved? _saved = context.read<Library>().saved.where((s) => s.kind == Saved.story && s.id == widget.id).firstOrNull;
   late final Story? _story = _saved == null ? null : Story.parse(_saved.body);
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,13 +45,17 @@ class _SavedStoryPageState extends State<SavedStoryPage> {
         body: SingleChildScrollView(child: EmptyNote(title: S.toastUnsaved)),
       );
     }
-    return Scaffold(
-      appBar: TopBar(title: S.meSaved, actions: [SaveButton.story(saved.edition, story)]),
-      body: SafeArea(
-        top: false,
-        bottom: false,
-        child: SelectionArea(
-          child: StoryView(edition: saved.edition, date: day, story: story, copy: true),
+    return PageKeys(
+      scroll: _scroll,
+      text: true,
+      child: Scaffold(
+        appBar: TopBar(title: S.meSaved, actions: [SaveButton.story(saved.edition, story)]),
+        body: SafeArea(
+          top: false,
+          bottom: false,
+          child: SelectionArea(
+            child: StoryView(edition: saved.edition, date: day, story: story, copy: true, scroll: _scroll),
+          ),
         ),
       ),
     );

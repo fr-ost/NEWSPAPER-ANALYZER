@@ -8,6 +8,7 @@ import 'pages/practice_page.dart';
 import 'pages/today_page.dart';
 import 'theme.dart';
 import 'widgets/awake.dart';
+import 'widgets/paper.dart';
 
 /// The four pages behind the bar at the bottom.
 enum ShellTab {
@@ -104,21 +105,24 @@ class ShellState extends State<Shell> with RestorationMixin {
       if (!popped && !(leaves[tab]?.call() ?? false)) show(ShellTab.today);
     },
     child: Scaffold(
-      body: IndexedStack(
-        index: tab.index,
-        children: [
-          for (final t in ShellTab.values)
-            if (_opened.contains(t))
-              PrimaryScrollController(
-                controller: _scrolls[t]!,
-                child: TickerMode(
-                  enabled: t == tab,
-                  child: Awake(child: _page(t)),
-                ),
-              )
-            else
-              const SizedBox.shrink(),
-        ],
+      body: PageKeys(
+        scroll: _scrolls[tab]!,
+        child: IndexedStack(
+          index: tab.index,
+          children: [
+            for (final t in ShellTab.values)
+              if (_opened.contains(t))
+                PrimaryScrollController(
+                  controller: _scrolls[t]!,
+                  child: TickerMode(
+                    enabled: t == tab,
+                    child: Awake(child: _page(t)),
+                  ),
+                )
+              else
+                const SizedBox.shrink(),
+          ],
+        ),
       ),
       bottomNavigationBar: _Bar(selected: tab, onTap: show),
     ),

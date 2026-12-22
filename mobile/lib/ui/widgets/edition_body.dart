@@ -34,12 +34,15 @@ String? shortNote(Edition e) => e.partial
 
 /// The slivers of [edition], for a page that scrolls.
 class EditionBody extends StatelessWidget {
-  const EditionBody(this.edition, {this.lines = const [], super.key});
+  const EditionBody(this.edition, {this.lines = const [], this.day, super.key});
 
   final Edition edition;
 
   /// How things stand, in bands under the date.
   final List<Widget> lines;
+
+  /// On the date, for a page that leads there.
+  final GlobalKey? day;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +50,7 @@ class EditionBody extends StatelessWidget {
     final e = edition, weekly = e.weekly, quiz = Quiz.daily(e), extras = library.extras(e);
     return SliverMainAxisGroup(
       slivers: [
-        SliverToBoxAdapter(child: _Dateline(e)),
+        SliverToBoxAdapter(child: _Dateline(e, key: day)),
         _KeepsPlace(child: Column(children: lines)),
         SliverList.list(
           children: [
@@ -79,7 +82,7 @@ class EditionBody extends StatelessWidget {
 
 /// The day as a newspaper prints it, and what the edition holds.
 class _Dateline extends StatelessWidget {
-  const _Dateline(this.edition);
+  const _Dateline(this.edition, {super.key});
 
   final Edition edition;
 

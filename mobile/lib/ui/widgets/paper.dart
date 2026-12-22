@@ -2,6 +2,8 @@
 library;
 
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
+import 'package:flutter/semantics.dart' show FocusSemanticEvent;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/figures.dart';
@@ -70,6 +72,47 @@ class Said extends StatelessWidget {
     container: true,
     explicitChildNodes: !whole,
     child: Padding(padding: padding, child: child),
+  );
+}
+
+/// Takes TalkBack along to the part of the page with this [key], once the page
+/// is built again. It stood on a button that goes away, and would lose its
+/// place.
+void takeAlong(GlobalKey key) => WidgetsBinding.instance.addPostFrameCallback((_) => key.currentContext?.findRenderObject()?.sendSemanticsEvent(const FocusSemanticEvent()));
+
+/// A page that a keyboard moves from the start. Page Down looks for what it can
+/// move from where the focus is, and at first that is above the page, where
+/// nobody knows its [scroll]. In a [text] the arrows move it too: they would
+/// lead from link to link, over all that stands between.
+class PageKeys extends StatelessWidget {
+  const PageKeys({required this.scroll, required this.child, this.text = false, super.key});
+
+  final ScrollController scroll;
+  final Widget child;
+  final bool text;
+
+  static const _arrows = <ShortcutActivator, Intent>{
+    SingleActivator(LogicalKeyboardKey.arrowDown): ScrollIntent(direction: AxisDirection.down),
+    SingleActivator(LogicalKeyboardKey.arrowUp): ScrollIntent(direction: AxisDirection.up),
+  };
+
+  @override
+  Widget build(BuildContext context) => PrimaryScrollController(
+    controller: scroll,
+    child: Shortcuts(
+      shortcuts: text ? _arrows : const {},
+      // Or the page's name and all loose texts would melt into this for
+      // TalkBack.
+      includeSemantics: false,
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          child,
+          // At the top, where the arrows go on to what comes first.
+          const Positioned(left: 0, top: 0, right: 0, child: Focus(autofocus: true, skipTraversal: true, includeSemantics: false, child: SizedBox.shrink())),
+        ],
+      ),
+    ),
   );
 }
 

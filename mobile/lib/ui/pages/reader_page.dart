@@ -128,7 +128,11 @@ class _ReaderState extends State<_Reader> with RestorationMixin {
     _built.value = {_story.value!};
     _prepare();
     final now = _at;
-    if (now == was || !_pages.hasClients) return;
+    if (!_pages.hasClients) return;
+    // Under another page since the app was started again they have no size yet.
+    if (!_pages.position.hasViewportDimension) return _pages.jumpToPage(now);
+    // A finger may rest between two stories.
+    if (now == was) return _show(_pages.page!);
     // The pages are laid out with the right story in place at once, and then
     // an animation that still heads for the old place is ended.
     _pages.position.correctPixels(now * _pages.position.viewportDimension);
@@ -314,13 +318,11 @@ class _ReaderState extends State<_Reader> with RestorationMixin {
     },
   );
 
-  /// Page Down and the arrows move the story on the screen, from the start and
-  /// wherever the focus is.
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _story,
-    builder: (context, page) => PrimaryScrollController(controller: _scroll(_story.value!), child: page!),
-    child: Focus(autofocus: true, skipTraversal: true, includeSemantics: false, child: _page(context)),
+    builder: (_, page) => PageKeys(scroll: _scroll(_story.value!), text: true, child: page!),
+    child: _page(context),
   );
 
   Widget _page(BuildContext context) => Scaffold(

@@ -431,10 +431,11 @@ class Phone:
         bad = []
         lines = log.splitlines()
         for i, ln in enumerate(lines):
-            if re.search(r"FATAL EXCEPTION|Fatal signal", ln):
-                near = "\n".join(lines[i:i + 14])
-                if self.package in near or "flutter" in near:
-                    bad.append(near)
+            near = "\n".join(lines[i:i + 14])
+            # Android's own programs crash too, on an emulator. Each crash
+            # names its process: Java's right after, a native one like this.
+            if f">>> {self.package} <<<" in ln or ("FATAL EXCEPTION" in ln and f"Process: {self.package}," in near):
+                bad.append(near)
             elif self._HARMLESS.search(ln):
                 continue
             elif re.match(r"E/flutter\s*\(", ln) or f"ANR in {self.package}" in ln:

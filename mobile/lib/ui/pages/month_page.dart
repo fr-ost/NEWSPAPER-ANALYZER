@@ -67,9 +67,9 @@ class _MonthPageState extends State<MonthPage> with RestorationMixin {
     super.dispose();
   }
 
-  /// Past the page's head. (A page that is under another one since the app
-  /// was started again has no size yet.)
-  bool get _reading => _scroll.hasClients && _scroll.offset > (_headHeight ?? double.infinity);
+  /// At the first story or further down. (A page that is under another one
+  /// since the app was started again has no size yet.)
+  bool get _reading => _scroll.hasClients && _scroll.offset >= (_headHeight ?? double.infinity);
 
   double? get _headHeight => switch (_head.currentContext?.findRenderObject()) {
     final RenderBox box when box.hasSize => box.size.height,
@@ -95,10 +95,19 @@ class _MonthPageState extends State<MonthPage> with RestorationMixin {
     unawaited(_fetch());
   }
 
-  /// Shows one subject, or all, from the first story on.
+  /// Shows one subject, or all, from the first story on, with what has come
+  /// meanwhile.
   void _show(String subject) {
-    if (_reading) _scroll.jumpTo(_headHeight!);
-    setState(() => _subject.value = subject);
+    final reading = _reading;
+    setState(() {
+      _subject.value = subject;
+      _shown = null;
+    });
+    if (!reading) return;
+    // Only then: with other news in it the page's head has another height.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _scroll.jumpTo(_headHeight!);
+    });
   }
 
   static Widget _frame(BuildContext context, Widget body) => Scaffold(
@@ -113,7 +122,7 @@ class _MonthPageState extends State<MonthPage> with RestorationMixin {
     builder: (context, revision) {
       final missing = _missing(context.watch<Library>()).length;
       if (_shown == null || !_reading) _shown = (revision: revision, missing: missing, fetching: _fetching);
-      return _frame(context, _body(context, _shown!));
+      return PageKeys(scroll: _scroll, child: _frame(context, _body(context, _shown!)));
     },
   );
 

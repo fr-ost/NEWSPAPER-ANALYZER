@@ -341,6 +341,53 @@ void main() {
     expect(find.text(S.monthlyFactsMeta(month.storyCount, month.factCount)), findsOneWidget);
   });
 
+  for (final late in [false, true]) {
+    testWidgets('a subject begins at its first story, chosen ${late ? 'before' : 'after'} the last edition has come', (tester) async {
+      final app = await TestApp.open(tester, without: 2, now: newYear);
+      await list14(app);
+      app.host.publish(seedTexts, '2026-12-22T02:00:40Z');
+      final gates = <Completer<void>>[];
+      final client = MockClient((r) async {
+        gates.add(Completer<void>());
+        await gates.last.future;
+        return app.host.answer(r);
+      });
+      final sync = Sync(
+        app.boot.store,
+        app.library,
+        client: (_) => FeedClient(bases: [app.host.base], client: client),
+        clock: () => app.now,
+      );
+      addTearDown(sync.dispose);
+      await open(app, ChangeNotifierProvider<Sync>.value(value: sync, child: december));
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
+      await app.settle();
+      expect(gates, hasLength(2));
+      Future<void> come() async {
+        for (final g in gates) {
+          g.complete();
+          await app.settle();
+          await app.settle();
+        }
+      }
+
+      if (!late) await come();
+      final MapEntry(key: subject, value: stories) = month.stories.entries.elementAt(1);
+      await tester.tap(option(subject.name));
+      await app.settle();
+      // With the last edition's stories in it, or without them.
+      final facts = tester.widget<FactList>(find.byType(FactList).first).facts;
+      final first = stories.firstWhere((s) => listEquals(s.facts, facts));
+      if (!late) expect(first, stories.first);
+      final headline = feedText(first.headline);
+      final place = tester.getTopLeft(headline).dy;
+      expect(tester.getTopLeft(find.text(bnDayMonth(first.date)).first).dy, inInclusiveRange(tester.getBottomLeft(head(subject.name)).dy, tester.getBottomLeft(head(subject.name)).dy + 40));
+      if (late) await come();
+      expect(tester.getTopLeft(headline).dy, place, reason: 'the reader has begun with this one');
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('leaving while editions come', (tester) async {
     final app = await TestApp.open(tester, without: 3, now: newYear);
     await list14(app);

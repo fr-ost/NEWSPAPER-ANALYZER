@@ -32,10 +32,14 @@ class _TodayPageState extends State<TodayPage> with DayTurn {
   final _refresh = GlobalKey<RefreshIndicatorState>();
   Timer? _closing;
 
-  /// The edition the page shows, and whether the reader has moved the page
-  /// since they came to the app.
+  /// The edition the page shows, whether the reader has moved the page since
+  /// they came to the app, and whether it was in sight when it last heard of
+  /// anything.
   String? _shown;
-  bool _moved = false;
+  bool _moved = false, _seen = true;
+
+  /// On the date, right above the lines.
+  final _day = GlobalKey();
 
   /// The phone lets the morning's notification through, as far as is known.
   bool _allowed = true;
@@ -70,9 +74,11 @@ class _TodayPageState extends State<TodayPage> with DayTurn {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final seen = TickerMode.valuesOf(context).enabled, reading = _moved && seen && _seen;
+    _seen = seen;
     final latest = context.watch<Library>().latest?.key;
     if (latest == _shown) return;
-    if (_shown != null && !_moved) {
+    if (_shown != null && !reading) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final scroll = mounted ? PrimaryScrollController.of(context) : null;
         if (scroll == null || !scroll.hasClients) return;
@@ -107,6 +113,7 @@ class _TodayPageState extends State<TodayPage> with DayTurn {
     if (_closing?.isActive ?? false) return;
     _closing = Timer(const Duration(milliseconds: 500), () {});
     close();
+    takeAlong(_day);
   }
 
   /// Asks the feed because the reader wants it, and says why nothing came.
@@ -207,7 +214,7 @@ class _TodayPageState extends State<TodayPage> with DayTurn {
             slivers: [
               const SliverToBoxAdapter(child: Masthead()),
               if (latest != null)
-                EditionBody(latest, lines: lines)
+                EditionBody(latest, lines: lines, day: _day)
               else
                 SliverList.list(
                   children: [

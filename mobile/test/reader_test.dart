@@ -388,6 +388,25 @@ void main() {
       expect(t.takeException(), isNull);
     });
 
+    testWidgets('leaves both stories there for a finger that rests between them', (t) async {
+      await open(t);
+      await app.show(ReaderPage(edition: today, story: stories()[1].id));
+      final finger = await t.startGesture(const Offset(300, 400));
+      await finger.moveBy(const Offset(-30, 0));
+      await finger.moveBy(const Offset(-90, 0));
+      await t.pump();
+      final e = editionOf(today);
+      storiesOf(e)[2]['headline'] = 'সংশোধিত শিরোনাম';
+      // How far from the left each one stands with this headline: a story
+      // names the next one too, at its end.
+      List<double> at(String headline) => [for (final e in feedText(headline).evaluate()) (e.renderObject! as RenderBox).localToGlobal(Offset.zero).dx];
+      await put(e, atOnce: () => expect(at('সংশোধিত শিরোনাম'), contains(inInclusiveRange(200, 340))));
+      expect(at(stories()[1].headline), contains(inInclusiveRange(-160, 0)));
+      await finger.up();
+      await rest();
+      expect(t.takeException(), isNull);
+    });
+
     testWidgets('has the end looked for again', (t) async {
       await open(t);
       await app.show(const ReaderPage(edition: today));

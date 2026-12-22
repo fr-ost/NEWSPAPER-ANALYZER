@@ -176,19 +176,23 @@ class ToStory extends StatelessWidget {
 
 /// Keeps a story or a question on the reader's own page, or lets it go.
 class SaveButton extends StatelessWidget {
-  SaveButton.story(this.edition, Story story, {super.key}) : kind = Saved.story, id = story.id, body = story.raw;
-  SaveButton.question(this.edition, Mcq question, {super.key}) : kind = Saved.question, id = question.id, body = question.raw;
+  SaveButton.story(this.edition, Story story, {this.onDone, super.key}) : kind = Saved.story, id = story.id, body = story.raw;
+  SaveButton.question(this.edition, Mcq question, {this.onDone, super.key}) : kind = Saved.question, id = question.id, body = question.raw;
 
   final String kind;
   final String id;
   final String edition;
   final Json body;
 
+  /// Told after each press, for the page where the button goes away with what
+  /// it let go.
+  final VoidCallback? onDone;
+
   @override
   Widget build(BuildContext context) {
     final kept = context.select((Library l) => l.isSaved(kind, id));
     return IconButton(
-      onPressed: () => unawaited(toggleSaved(context, kind: kind, id: id, edition: edition, body: body)),
+      onPressed: () => unawaited(toggleSaved(context, kind: kind, id: id, edition: edition, body: body).then((_) => onDone?.call())),
       icon: Icon(kept ? Icons.bookmark : Icons.bookmark_border),
       tooltip: kept ? S.btnUnsave : S.btnSave,
       isSelected: kept,

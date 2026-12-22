@@ -118,12 +118,10 @@ class _Fold extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => AnimatedSize(
-    duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
-    curve: Curves.easeOutCubic,
-    alignment: Alignment.topCenter,
-    child: open ? child : const SizedBox(width: double.infinity),
-  );
+  Widget build(BuildContext context) {
+    final row = open ? child : const SizedBox(width: double.infinity);
+    return MediaQuery.disableAnimationsOf(context) ? row : AnimatedSize(duration: const Duration(milliseconds: 200), curve: Curves.easeOutCubic, alignment: Alignment.topCenter, child: row);
+  }
 }
 
 /// What the editions take on the phone. Nothing to press: they are small, and

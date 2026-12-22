@@ -66,6 +66,18 @@ void main() {
     expect(app.notices.asked, hasLength(2));
   });
 
+  testWidgets('without animations a row is there at once', (tester) async {
+    final app = await TestApp.open(tester);
+    await app.show(const SettingsPage(), still: true);
+    for (final on in [true, false, true]) {
+      await tester.tap(find.text(S.setEvening));
+      await tester.pump();
+      expect(find.text(S.setEveningTime), on ? findsOneWidget : findsNothing);
+      expect(tester.takeException(), isNull);
+      await app.settle();
+    }
+  });
+
   testWidgets('turning the morning notification on asks the phone, once', (tester) async {
     final app = await TestApp.open(tester, settings: {'dailyNotice': false});
     app.notices.isAllowed = false;

@@ -40,6 +40,12 @@ class _SavedPageState extends State<SavedPage> with RestorationMixin {
   final _stories = Expando<Story>();
   final _questions = Expando<Mcq>();
 
+  /// What TalkBack is led to in each row, and in a list without any.
+  final _heads = <(String, String), GlobalKey>{};
+  final _none = GlobalKey();
+
+  final _scrolls = {Saved.story: ScrollController(), Saved.question: ScrollController()};
+
   bool _opening = false;
 
   @override
@@ -55,7 +61,22 @@ class _SavedPageState extends State<SavedPage> with RestorationMixin {
   void dispose() {
     _kind.dispose();
     _solved.dispose();
+    for (final s in _scrolls.values) {
+      s.dispose();
+    }
     super.dispose();
+  }
+
+  GlobalKey _head(String kind, String id) => _heads.putIfAbsent((kind, id), GlobalKey.new);
+
+  /// Row [i] has been let go: on to the one that has taken its place.
+  void _goOn(String kind, int i) {
+    if (!mounted) return;
+    final left = [
+      for (final s in context.read<Library>().saved)
+        if (s.kind == kind) s.id,
+    ];
+    takeAlong(left.isEmpty ? _none : _head(kind, left[math.min(i, left.length - 1)]));
   }
 
   /// In its edition, or else the copy that was kept: an edition may be
@@ -88,60 +109,83 @@ class _SavedPageState extends State<SavedPage> with RestorationMixin {
           if (_questions[s] ??= Mcq.parse(s.body) case final question?) (s, question),
     ];
     final solved = _solved.value.split(' ');
-    const empty = SingleChildScrollView(child: EmptyNote(title: S.meSavedEmpty));
+    // Never there twice: with nothing in either list it is the whole page.
+    final empty = SingleChildScrollView(
+      // Or it would take the keys that are for the other list.
+      primary: false,
+      child: Said(
+        key: _none,
+        child: const EmptyNote(title: S.meSavedEmpty),
+      ),
+    );
     Widget list(String kind, int count, IndexedWidgetBuilder row) => count == 0
         ? empty
-        // Two lists can't both be the page's main one.
         : ListView.builder(
-            primary: false,
+            controller: _scrolls[kind],
             restorationId: kind,
             padding: EdgeInsets.only(bottom: pageEnd(context)),
             itemCount: count,
             itemBuilder: row,
           );
-    return Scaffold(
-      appBar: const TopBar(title: S.meSaved),
-      body: stories.isEmpty && questions.isEmpty
-          ? empty
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border(bottom: BorderSide(color: context.palette.rule)),
+    return PageKeys(
+      scroll: _scrolls[_kind.value]!,
+      child: Scaffold(
+        appBar: const TopBar(title: S.meSaved),
+        body: stories.isEmpty && questions.isEmpty
+            ? empty
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border(bottom: BorderSide(color: context.palette.rule)),
+                    ),
+                    child: ChoiceRow(
+                      options: [
+                        (Saved.story, stories.isEmpty ? S.meSavedStories : S.counts(stories.length, 0)),
+                        (Saved.question, questions.isEmpty ? S.meSavedQuestions : S.quizMeta(questions.length)),
+                      ],
+                      selected: _kind.value,
+                      onSelect: (v) => setState(() => _kind.value = v),
+                    ),
                   ),
-                  child: ChoiceRow(
-                    options: [(Saved.story, stories.isEmpty ? S.meSavedStories : S.counts(stories.length, 0)), (Saved.question, questions.isEmpty ? S.meSavedQuestions : S.quizMeta(questions.length))],
-                    selected: _kind.value,
-                    onSelect: (v) => setState(() => _kind.value = v),
+                  // Both stay, so that each keeps its place.
+                  Expanded(
+                    child: IndexedStack(
+                      index: _kind.value == Saved.story ? 0 : 1,
+                      sizing: StackFit.expand,
+                      children: [
+                        list(Saved.story, stories.length, (context, i) {
+                          final (s, story) = stories[i];
+                          return _StoryRow(
+                            key: ValueKey(s.id),
+                            head: _head(Saved.story, s.id),
+                            story: story,
+                            edition: s.edition,
+                            date: date,
+                            onTap: () => unawaited(_open(s)),
+                            onLetGo: () => _goOn(Saved.story, i),
+                          );
+                        }),
+                        list(Saved.question, questions.length, (context, i) {
+                          final (s, question) = questions[i];
+                          return _QuestionRow(
+                            key: ValueKey(s.id),
+                            head: _head(Saved.question, s.id),
+                            question: question,
+                            edition: s.edition,
+                            date: date,
+                            solved: solved.contains(s.id),
+                            onSolve: () => setState(() => _solved.value = '${_solved.value} ${s.id}'),
+                            onLetGo: () => _goOn(Saved.question, i),
+                          );
+                        }),
+                      ],
+                    ),
                   ),
-                ),
-                // Both stay, so that each keeps its place.
-                Expanded(
-                  child: IndexedStack(
-                    index: _kind.value == Saved.story ? 0 : 1,
-                    sizing: StackFit.expand,
-                    children: [
-                      list(Saved.story, stories.length, (context, i) {
-                        final (s, story) = stories[i];
-                        return _StoryRow(key: ValueKey(s.id), story: story, edition: s.edition, date: date, onTap: () => unawaited(_open(s)));
-                      }),
-                      list(Saved.question, questions.length, (context, i) {
-                        final (s, question) = questions[i];
-                        return _QuestionRow(
-                          key: ValueKey(s.id),
-                          question: question,
-                          edition: s.edition,
-                          date: date,
-                          solved: solved.contains(s.id),
-                          onSolve: () => setState(() => _solved.value = '${_solved.value} ${s.id}'),
-                        );
-                      }),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+                ],
+              ),
+      ),
     );
   }
 }
@@ -161,17 +205,20 @@ String _dayOf(String edition, DateTime date) {
 double _beside(BuildContext context, double top) => math.max(0, top + MediaQuery.textScalerOf(context).scale(Type.meta.fontSize!) * Type.meta.height! / 2 - 24);
 
 class _StoryRow extends StatelessWidget {
-  const _StoryRow({required this.story, required this.edition, required this.date, required this.onTap, super.key});
+  const _StoryRow({required this.head, required this.story, required this.edition, required this.date, required this.onTap, required this.onLetGo, super.key});
 
+  final GlobalKey head;
   final Story story;
   final String edition;
   final DateTime date;
   final VoidCallback onTap;
+  final VoidCallback onLetGo;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     return Semantics(
+      key: head,
       container: true,
       button: true,
       child: Pressable(
@@ -199,7 +246,7 @@ class _StoryRow extends StatelessWidget {
               ),
               Padding(
                 padding: EdgeInsets.only(top: _beside(context, 14)),
-                child: SaveButton.story(edition, story),
+                child: SaveButton.story(edition, story, onDone: onLetGo),
               ),
             ],
           ),
@@ -210,13 +257,15 @@ class _StoryRow extends StatelessWidget {
 }
 
 class _QuestionRow extends StatefulWidget {
-  const _QuestionRow({required this.question, required this.edition, required this.date, required this.solved, required this.onSolve, super.key});
+  const _QuestionRow({required this.head, required this.question, required this.edition, required this.date, required this.solved, required this.onSolve, required this.onLetGo, super.key});
 
+  final GlobalKey head;
   final Mcq question;
   final String edition;
   final DateTime date;
   final bool solved;
   final VoidCallback onSolve;
+  final VoidCallback onLetGo;
 
   @override
   State<_QuestionRow> createState() => _QuestionRowState();
@@ -225,12 +274,11 @@ class _QuestionRow extends StatefulWidget {
 class _QuestionRowState extends State<_QuestionRow> {
   final _why = GlobalKey();
 
-  /// The button goes with this, and TalkBack stood on it.
   void _solve() {
     widget.onSolve();
     final q = widget.question;
     unawaited(SemanticsService.sendAnnouncement(View.of(context), S.quizAnswerIs(optionLetters[q.answer], q.options[q.answer]), Directionality.of(context)));
-    WidgetsBinding.instance.addPostFrameCallback((_) => _why.currentContext?.findRenderObject()?.sendSemanticsEvent(const FocusSemanticEvent()));
+    takeAlong(_why);
   }
 
   @override
@@ -243,8 +291,12 @@ class _QuestionRowState extends State<_QuestionRow> {
       children: [
         Stack(
           children: [
-            QuestionView(question: widget.question, from: _dayOf(widget.edition, widget.date), solved: widget.solved, why: _why),
-            Positioned(top: _beside(context, 20), right: gutter - 12, child: SaveButton.question(widget.edition, widget.question)),
+            QuestionView(question: widget.question, from: _dayOf(widget.edition, widget.date), solved: widget.solved, head: widget.head, why: _why),
+            Positioned(
+              top: _beside(context, 20),
+              right: gutter - 12,
+              child: SaveButton.question(widget.edition, widget.question, onDone: widget.onLetGo),
+            ),
           ],
         ),
         if (!widget.solved)

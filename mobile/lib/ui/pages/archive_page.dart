@@ -64,7 +64,7 @@ class _ArchivePageState extends State<ArchivePage> with RestorationMixin {
 
   final _focus = FocusNode();
   final _subjectsRow = ScrollController();
-  final _head = GlobalKey();
+  final _head = GlobalKey(), _field = GlobalKey();
   late final ShellState? _shell;
 
   /// Stands in place of the editions while there are words or a subject.
@@ -259,6 +259,7 @@ class _ArchivePageState extends State<ArchivePage> with RestorationMixin {
           Padding(
             padding: const EdgeInsets.fromLTRB(gutter, 6, gutter, 0),
             child: _SearchField(
+              key: _field,
               text: _text.value,
               focus: _focus,
               onType: () => _changed(typing: true),
@@ -266,6 +267,7 @@ class _ArchivePageState extends State<ArchivePage> with RestorationMixin {
               onClear: () {
                 _text.value.clear();
                 _changed();
+                takeAlong(_field);
               },
             ),
           ),
@@ -398,7 +400,7 @@ class _ArchivePageState extends State<ArchivePage> with RestorationMixin {
 }
 
 class _SearchField extends StatelessWidget {
-  const _SearchField({required this.text, required this.focus, required this.onType, required this.onSearch, required this.onClear});
+  const _SearchField({required this.text, required this.focus, required this.onType, required this.onSearch, required this.onClear, super.key});
 
   final TextEditingController text;
   final FocusNode focus;
@@ -420,6 +422,9 @@ class _SearchField extends StatelessWidget {
     return NotificationListener<ScrollNotification>(
       onNotification: (_) => true,
       child: Semantics(
+        // The same field for TalkBack, empty or not: it would lose its place
+        // with the first letter.
+        container: true,
         // With something in it, the field no longer says its hint.
         label: text.text.isEmpty ? null : S.archHint,
         child: TextField(
