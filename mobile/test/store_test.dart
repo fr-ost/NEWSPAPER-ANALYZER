@@ -97,7 +97,7 @@ void main() {
         'key': '2026-12-30',
         'date': '2026-12-30',
         'stories': [
-          for (final MapEntry(:key, :value) in heads.entries) {'id': key, 'headline': value, 'what_happened': 'কিছু ঘটেছে।'},
+          for (final MapEntry(:key, :value) in heads.entries) {'id': key, 'headline': value, 'what_happened': 'কিছু ঘটেছে।', 'syllabus': 'বৈশ্বিক সমস্যা: মাদক ও ক্ষুধা'},
         ],
       });
       await store.putEdition(Edition.fromJson(jsonDecode(edition)), edition);
@@ -114,6 +114,8 @@ void main() {
       expect(await found('জাতিসংঘ'), 'f');
       expect(await found('unr'), 'h');
       expect(await found('hai'), '');
+      // The syllabus topic names what the story may have nothing to do with.
+      expect(await found('মাদক'), '');
     });
 
     test('all words must be there, newest first, by subject', () async {

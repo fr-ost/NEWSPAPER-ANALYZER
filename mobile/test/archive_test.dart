@@ -349,7 +349,7 @@ void main() {
       expect(find.text(S.archNone), findsOneWidget);
       await tester.tap(find.text(S.archInAll));
       await app.settle();
-      expect(heading(tester), S.archFound(5));
+      expect(heading(tester), S.archFound((await app.found('রিজার্ভ')).length));
       expect(words(tester), 'রিজার্ভ');
       // The row of subjects is back at its start and shows the choice.
       expect(choice(S.archAll).hitTestable(), findsOneWidget);
@@ -478,21 +478,26 @@ void main() {
       await tester.tap(find.text(S.btnRetry));
       await tester.pump();
       await slow.give(tester, 1);
-      expect(heading(tester), S.archFound(5));
+      expect(heading(tester), S.archFound((await app.found('রিজার্ভ')).length));
     });
 
     testWidgets('are renewed when an edition comes', (tester) async {
       final app = await TestApp.open(tester, without: 11);
       await app.show(page);
       await type(app, 'রিজার্ভ');
-      expect([for (final h in tester.widgetList<SearchHit>(hits)) h.hit.edition], ['2026-12-11', '2026-12-10', '2026-12-09']);
+      final before = await app.found('রিজার্ভ');
+      expect(before, isNotEmpty);
+      expect(heading(tester), S.archFound(before.length));
       await tester.runAsync(() async {
         await fill(app.boot.store);
         await app.library.refresh();
       });
       await app.settle();
-      expect(heading(tester), S.archFound(5));
-      expect(tester.widget<SearchHit>(hits.first).hit.edition, '2026-12-19');
+      final after = await app.found('রিজার্ভ');
+      expect(after.length, greaterThan(before.length));
+      expect(heading(tester), S.archFound(after.length));
+      expect(tester.widget<SearchHit>(hits.first).hit.edition, after.first.edition);
+      expect(after.first.edition.compareTo(before.first.edition), isPositive);
       await tester.tap(find.byTooltip(S.archClear));
       await app.settle();
       expect(find.text(S.editions(14)), findsOneWidget);

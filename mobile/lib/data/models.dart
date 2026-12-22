@@ -212,8 +212,9 @@ class Story {
 
   bool get hasWritten => writtenTexts.isNotEmpty;
 
-  /// Every text of the story, for the search.
-  Iterable<String> get texts => [...mainTexts, ...writtenTexts, ?syllabus];
+  /// Every text of the story, for the search. Not the syllabus topic: its name
+  /// is a list, and whoever looks for drugs doesn't want the report on hunger.
+  Iterable<String> get texts => [...mainTexts, ...writtenTexts];
 
   static List<SourceLink> _links(Object? v) => [
     if (v is List)
