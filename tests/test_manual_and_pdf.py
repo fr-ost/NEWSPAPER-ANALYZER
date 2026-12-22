@@ -230,6 +230,28 @@ def test_gk_lines_group_figures_as_the_quiz_does(sources):
     assert story["analysis"]["static_gk"][0]["statement"] == "বাংলাদেশের আয়তন ১৪৭,৫৭০ বর্গকিলোমিটার।"  # stored as written
 
 
+def test_claims_are_shown_as_a_summary_never_as_a_quotation(sources):
+    """The heading said "quoted claims" over sentences the model had summed up
+    or translated: a reader could quote a minister with words never said."""
+    from app.feed import LABELS, NOTES
+    from app.render import render_edition
+
+    title, note = "বক্তাদের দাবি", "কথার সারমর্ম, হুবহু উদ্ধৃতি বা যাচাই করা তথ্য নয়"  # the app's own words
+    story = {
+        "event_id": "e1",
+        "analysis": {"headline_bn": "শিরোনাম", "categories": ["economy"], "exam_focus": "both", "score": 70, "what_happened": "ঘটনা",
+                     "why_it_matters": "", "key_facts": [{"fact": "তথ্য ১", "evidence": "x", "prelims": True}],
+                     "attributed_claims": [{"attributed_to": "মন্ত্রী", "claim": "কাজ শেষ হবে জুনে", "evidence": "x"}], "institutions": []},
+        "published_at": "2026-11-30T18:00:00+00:00", "date_status": "ok", "source_names": ["X"],
+        "links": [("X", "https://example.com/a")], "primary_url": "https://example.com/a", "primary_source": "X",
+    }
+    lines = render_edition(date(2026, 12, 1), [story], [], [], 0, sources, 3)
+    html = render_pdf_html(date(2026, 12, 1), [story], [], [], sources)
+    assert f"<b>{title}</b> <i>({note})</i>\n• মন্ত্রী: কাজ শেষ হবে জুনে" in "\n".join(lines)
+    assert f"<h3>{title} <small>({note})</small></h3><ul><li>মন্ত্রী: কাজ শেষ হবে জুনে</li></ul>" in html
+    assert (LABELS["claims"], NOTES["claims"]) == (title, note)
+
+
 def test_find_browser_respects_chrome_path(tmp_path):
     fake = tmp_path / "chrome"
     fake.write_text("")

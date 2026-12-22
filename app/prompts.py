@@ -204,7 +204,14 @@ GROUNDING RULES:
   Tk → টাকা, $ → ডলার, £ → পাউন্ড, € → ইউরো, °C → ডিগ্রি সেলসিয়াস), e.g. "$20.7 billion" → "২০.৭ বিলিয়ন ডলার"; the
   value itself never changes.
 - Every key fact MUST include "evidence": a short verbatim quote copied character-for-character from the source text that supports it.
-  The quote must contain every number and month the fact states, apart from a year you added under the next rule.
+  The quote must contain every number and month the fact states, apart from a year you added under the rule on dates.
+- From a Bengali source only the evidence is in the paper's words. Tell the headline, the summary, every key fact and
+  every claim in your own words: another sentence than the paper's, in another order, shorter, one idea in a sentence.
+  The paper's sentence with a word or two changed or left out is still the paper's. Names, figures with their units,
+  legal terms and official titles stay exactly as they are, dates too (the next rule says how), and so does the meaning.
+  Example:
+  evidence "২০২৫-২৬ অর্থবছরে দেশের ১৪টি জেলায় গমের উৎপাদন আগের অর্থবছরের তুলনায় প্রায় ৯ শতাংশ বেড়ে ১২ লাখ ৩০ হাজার টনে দাঁড়িয়েছে বলে কৃষি সম্প্রসারণ অধিদপ্তর জানিয়েছে।"
+  fact "কৃষি সম্প্রসারণ অধিদপ্তরের হিসাবে ১৪ জেলায় ২০২৫-২৬ অর্থবছরে গম ফলেছে ১২ লাখ ৩০ হাজার টন। আগের অর্থবছরের চেয়ে তা প্রায় ৯ শতাংশ বেশি।"
 - Dates: copy a date as the source gives it. When the source leaves out the year of the month of Published or of the
   month before it, add that month's year ("in November" in a December 2026 story → "২০২৬ সালের নভেম্বরে"; December in a
   January story is the year before). For any other month, write the year only if the source gives it: "from January"
@@ -256,7 +263,7 @@ ANALYSIS_SHAPE = """{
  "what_happened": "2-3 sentence factual summary in Bengali",
  "why_it_matters": "1-2 specific sentences on BCS relevance",
  "whats_new": "",
- "key_facts": [{"fact": "Bengali fact", "evidence": "verbatim quote from source", "kind": "number", "prelims": true}],
+ "key_facts": [{"fact": "Bengali fact in your own words", "evidence": "verbatim quote from source", "kind": "number", "prelims": true}],
  "attributed_claims": [{"claim": "Bengali", "attributed_to": "who", "evidence": "verbatim quote"}],
  "written_points": ["Bengali point", "Bengali point"],
  "background_context": "brief, number-free general background, or empty",
@@ -327,6 +334,16 @@ def headline_note(headline: str) -> str:
 Your previous answer to this request had this headline_bn, with a figure the source text does not state: {headline}
 Answer again in full, in the same JSON shape and with the same facts. In headline_bn state only figures that the source
 text states, exactly as it states them, or none.
+"""
+
+
+def own_words_note(facts: list[str]) -> str:
+    """Added to a second try when facts of the first answer were nearly the paper's own sentences."""
+    return f"""
+Your previous answer to this request told these key facts nearly in the paper's own words:
+{wrap_untrusted(facts)}
+Answer again in full, in the same JSON shape and with the same facts, and tell each of these in your own words: another
+sentence, with the same names, figures, dates and meaning. The evidence quotes stay as they are in the source.
 """
 
 

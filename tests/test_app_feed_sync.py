@@ -63,6 +63,32 @@ def test_an_edition_corrected_by_hand_is_never_written_over(make_pipeline, setti
         assert correct(rev)["written"] == ["2026-10-23"] and read(path)["stories"][0]["what_happened"] == whole
 
 
+def test_a_file_that_is_not_its_names_edition_stays_out_of_the_index(make_pipeline, settings, sources, tmp_path, caplog):
+    """A file corrected by hand with another edition's date went into the index
+    as it was, and no phone got any further edition."""
+    pipe, state = delivered(make_pipeline, settings)
+    root = tmp_path / "feed"
+    write(pipe, state, sources, root, now=T0)
+    folder = root / "v1" / "editions"
+    good = read(folder / "2026-10-23.json")
+
+    def put(name, **changes):
+        (folder / name).write_text(json.dumps({**good, "key": name.removesuffix(".json"), "date": name[:10], "rev": 2, **changes}, ensure_ascii=False), encoding="utf-8")
+
+    put("2026-10-22.json")
+    put("2026-10-22-m1.json", kind="extra")
+    put("2026-10-21.json", date="2026-10-22")
+    put("2026-10-20.json", date=None)
+    put("2026-10-19.json", key="2026-10-18")
+    put("2026-10-17 (copy).json")
+    (folder / "2026-10-16.json").write_text("[]", encoding="utf-8")
+    report = write(pipe, state, sources, root, now=T0, today=date(2026, 10, 23))
+    assert [e["key"] for e in read(root / "v1" / "index.json")["editions"]] == ["2026-10-23", "2026-10-22-m1", "2026-10-22"]
+    assert report["left_out"] == ["2026-10-16.json", "2026-10-17 (copy).json", "2026-10-19.json", "2026-10-20.json", "2026-10-21.json"]
+    assert "2026-10-21.json left out of the index (ValueError: its date isn't its key's day but '2026-10-22')" in caplog.text
+    assert read(folder / "2026-10-21.json")["date"] == "2026-10-22"  # the person's file stays as it is
+
+
 def test_a_question_names_its_story_only_if_there_is_one():
     q = {"question": "২০২৬ সালে কত?", "options": ["ক", "খ", "গ", "ঘ"], "answer_index": 1, "source_event_id": "ev_1"}
     assert feed_mcq(1, q)["story_id"] == "ev_1"

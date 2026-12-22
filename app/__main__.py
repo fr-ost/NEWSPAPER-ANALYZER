@@ -61,6 +61,7 @@ SAMPLE_DIR = PROJECT_ROOT / "sample_data"
 RESULT_FILE = "run-result.json"
 FEED_RESULT_FILE = "feed-result.json"  # what the last `feed` wrote; `push` announces its new edition
 EXIT_OK, EXIT_FAILED, EXIT_REPORTED_FAILURE, EXIT_CONFIG = 0, 1, 2, 3
+EXIT_LEFT_OUT = 4  # `feed`: all is written but a broken file of the archive; the workflow goes on with it
 
 log = logging.getLogger("app")
 _sleep = time.sleep  # replaced in tests
@@ -422,7 +423,9 @@ def cmd_collect(settings: Settings, args) -> int:
 def cmd_feed(settings: Settings, args) -> int:
     """Write the public app feed (feed/v1, app/feed.py) from the saved state,
     and its report to output/feed-result.json for ``push``. Read only: the
-    state is never saved, and its private part is never read."""
+    state is never saved, and its private part is never read. Ends with
+    EXIT_LEFT_OUT if a file of the archive isn't in the index, so that whoever
+    has corrected one by hand notices."""
     report_path = settings.output_dir / FEED_RESULT_FILE
     report_path.unlink(missing_ok=True)  # push never acts on a stale report
     sources = load_sources(settings.config_dir)
@@ -449,6 +452,9 @@ def cmd_feed(settings: Settings, args) -> int:
     settings.output_dir.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=1))
+    if report["left_out"]:
+        print(f"::warning title=App feed::Not in the archive's index: {', '.join(report['left_out'])}. The log says why.", file=sys.stderr)
+        return EXIT_LEFT_OUT
     return EXIT_OK
 
 

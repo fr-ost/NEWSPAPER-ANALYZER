@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from .util import extract_numbers, normalize_digits, normalize_text, stated_numbers, tokens
+from .util import extract_numbers, fold_number_words, halves_to_digits, normalize_digits, normalize_text, stated_numbers, tokens, words_to_digits
 
 _URL = re.compile(r"(https?://\S+|www\.\S+|\b[\w-]+\.(?:com|net|org|bd|io|xyz|info)/\S*)", re.I)
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?।])\s+")
@@ -93,7 +93,9 @@ def evidence_supported(evidence: str, source_text: str) -> bool:
 
 
 def numbers_supported(text: str, allowed: set[str]) -> bool:
-    return extract_numbers(text) <= allowed
+    """Every number of the text is among those allowed; a half counts in any
+    form ("সাড়ে ৭ হাজার" where the source has 7,500)."""
+    return any(extract_numbers(t) <= allowed for t in (text, halves_to_digits(text), halves_to_digits(text, decimal=True)))
 
 
 # Openings that point back to the sentence before. Once that one is cut they
@@ -140,10 +142,33 @@ def verify_fact(fact: str, evidence: str, source_text: str, years: frozenset[str
     without being in the quote, so "২০২৬ সালের নভেম্বরে রপ্তানি ৪ বিলিয়ন
     ডলার" in a December 2026 story verifies against "...rose to $4 billion":
     naming the year makes the fact stand alone. Only the year itself is
-    exempt; a fiscal-year suffix ("২০২৬-২৭") must still be in the quote."""
+    exempt; a fiscal-year suffix ("২০২৬-২৭") must still be in the quote.
+    "২৭ শতাংশ" doesn't pass for the quote's "সাড়ে ২৭ শতাংশ"."""
     if not fact or not evidence_supported(evidence, source_text):
         return False
     probe = fact
     if years:
         probe = _YEAR.sub(lambda m: " " if m.group(1) in years else m.group(0), normalize_digits(fact))
-    return numbers_supported(probe, stated_numbers(evidence))
+    worded = words_to_digits(evidence)
+    without_half = extract_numbers(worded) - extract_numbers(halves_to_digits(worded))
+    return numbers_supported(probe, stated_numbers(evidence)) and not extract_numbers(halves_to_digits(probe)) & without_half
+
+
+CLOSE_WORDS = 8
+_BN_WORD = re.compile(r"[\u0980-\u09FF]+")  # in tokens(), which has the digits in ASCII
+
+
+def close_to_quote(fact: str, evidence: str, names: list[str] | tuple = ()) -> bool:
+    """The fact is nearly the paper's own sentence: CLOSE_WORDS or more
+    Bengali words in a row are the quote's. Figures, the words of ``names``
+    and English titles have to stay as they are: they neither count nor end
+    the row."""
+    fixed = {word for name in names for word in tokens(name)}
+    quote = tokens(fold_number_words(evidence))
+    row = [0] * (len(quote) + 1)  # row[i]: the words in common that end at quote[i - 1]
+    for word in tokens(fold_number_words(fact)):
+        counts = word not in fixed and bool(_BN_WORD.fullmatch(word))
+        row = [0] + [row[i] + counts if other == word else 0 for i, other in enumerate(quote)]
+        if max(row) >= CLOSE_WORDS:
+            return True
+    return False

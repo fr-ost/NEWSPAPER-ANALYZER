@@ -9,9 +9,9 @@ from dataclasses import dataclass, replace
 
 from .config import SUBJECTS
 from .deduplicator import distinctive_numbers
-from .grounding import clean_model_text, filter_unsupported_sentences, foreign_words, numbers_supported, verify_fact
+from .grounding import clean_model_text, close_to_quote, filter_unsupported_sentences, foreign_words, numbers_supported, verify_fact
 from .llm import InvalidResponseError, LLMClient, LLMRequest
-from .prompts import ANALYSIS_SYSTEM, analysis_prompt, foreign_words_note, headline_note
+from .prompts import ANALYSIS_SYSTEM, analysis_prompt, foreign_words_note, headline_note, own_words_note
 from .scoring import ScoreError, validate_criteria, weighted_score
 from .util import bengalify, dhaka_time, extract_numbers, jaccard, normalize_digits, one_of, stated_numbers, tokens
 
@@ -481,6 +481,12 @@ def _foreign_words(note: dict) -> list[str]:
     return [w for t in [*texts, *note["written_points"]] for w in foreign_words(t)]
 
 
+def close_facts(note: dict) -> list[str]:
+    """The key facts that are nearly their Bengali source's own sentence."""
+    names = [*(note.get("institutions") or []), *(c["attributed_to"] for c in note.get("attributed_claims") or [])]
+    return [f["fact"] for f in note["key_facts"] if close_to_quote(f["fact"], f["evidence"], names)]
+
+
 def analyse(
     client: LLMClient,
     inp: AnalysisInput,
@@ -513,9 +519,11 @@ def analyse(
             len(left), " and an unproven headline" if unproven else "", headline[:80])
         try:
             wanted = (foreign_words_note(left) if left else "") + (headline_note(unproven) if unproven else "")
+            close = close_facts(note)  # no reason to ask again, but one more thing to say
+            wanted += own_words_note(close) if close else ""
             again, still, wrong = ask(replace(request, prompt=request.prompt + wanted))
-            # Not at the price of the facts the note is there for.
-            if len(still) + bool(wrong) < len(left) + bool(unproven) and len(again["key_facts"]) + 1 >= len(note["key_facts"]):
+            # Not at the price of the facts the note is there for: one at most, and none for the sake of its wording.
+            if len(still) + bool(wrong) < len(left) + bool(unproven) and len(again["key_facts"]) + (not close) >= len(note["key_facts"]):
                 note, left = again, still
         except Exception as exc:  # whatever happened, the first note is still good
             log.info("The second try gave no note (%s); keeping the first", type(exc).__name__)
