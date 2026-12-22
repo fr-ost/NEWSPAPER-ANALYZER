@@ -319,6 +319,15 @@ Bengali word, and in names and abbreviations.
 """
 
 
+def headline_note(headline: str) -> str:
+    """Added when a first answer's headline had a figure the source lacks."""
+    return f"""
+Your previous answer to this request had this headline_bn, with a figure the source text does not state: {headline}
+Answer again in full, in the same JSON shape and with the same facts. In headline_bn state only figures that the source
+text states, exactly as it states them, or none.
+"""
+
+
 MCQ_SYSTEM = f"""You are a BPSC question setter writing BCS preliminary-style multiple-choice questions (MCQs) in Bengali.
 
 {SECURITY_RULES}

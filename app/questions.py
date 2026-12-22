@@ -28,7 +28,7 @@ from .grounding import clean_model_text, mixed_words
 from .llm import InvalidResponseError, LLMClient, LLMError, LLMRequest, calls_fit
 from .prompts import MCQ_SYSTEM, MCQ_VERIFY_SYSTEM, mcq_prompt, mcq_verify_prompt
 from .util import (
-    bengalify, dhaka_time, extract_numbers, fold_number_words, group_figures, normalize_digits, normalize_text, one_of, tokens,
+    bengalify, dhaka_time, extract_numbers, fold_number_words, group_figures, normalize_digits, normalize_text, one_of, stated_numbers, tokens,
     unify_digits,
 )
 
@@ -368,7 +368,7 @@ def _support(fact: dict, question: str = "") -> set[str]:
     publication month or the month before; December figures come out in
     January). No year is implied for any other month ("from January" in a
     December story may be next year), nor for a quarter."""
-    found = extract_numbers(fact["fact"]) | extract_numbers(fact["evidence"]) | extract_numbers(fact.get("story", ""))
+    found = stated_numbers(fact["fact"]) | stated_numbers(fact["evidence"]) | extract_numbers(fact.get("story", ""))
     text = f"{fact['fact']} {question}"
     if _QUARTER.search(_nfc(text)):
         return found
@@ -514,7 +514,7 @@ def _check_candidate(item: object, by_id: dict[str, dict]) -> tuple[dict | None,
     problem = option_problem(options, idx, question) or _year_problem(question, options, idx, basis)
     if problem:
         return None, problem
-    if not extract_numbers(answer) <= extract_numbers(fact["fact"]) | extract_numbers(fact["evidence"]):
+    if not extract_numbers(answer) <= stated_numbers(fact["fact"]) | stated_numbers(fact["evidence"]):
         return None, "correct answer contains numbers not in the supporting fact"
     if basis == "gk" and not _matches_verified(answer, fact.get("gk_answers") or []):
         return None, "GK answer differs from the verified answer"

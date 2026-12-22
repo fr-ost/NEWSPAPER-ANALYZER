@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from .util import extract_numbers, normalize_digits, normalize_text, tokens
+from .util import extract_numbers, normalize_digits, normalize_text, stated_numbers, tokens
 
 _URL = re.compile(r"(https?://\S+|www\.\S+|\b[\w-]+\.(?:com|net|org|bd|io|xyz|info)/\S*)", re.I)
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?।])\s+")
@@ -132,7 +132,8 @@ def filter_unsupported_sentences(
 
 def verify_fact(fact: str, evidence: str, source_text: str, years: frozenset[str] | set[str] = frozenset()) -> bool:
     """A fact is verified when its evidence quote is in the source and every
-    number in the fact also appears in that evidence quote.
+    number in the fact also appears in that evidence quote, in digits or in
+    words ("a seven-member committee" for "৭ সদস্যের কমিটি").
 
     ``years`` (see ``analysis.implied_years``: the publication year, or the
     year of the publication month or the month before) may appear in the fact
@@ -145,4 +146,4 @@ def verify_fact(fact: str, evidence: str, source_text: str, years: frozenset[str
     probe = fact
     if years:
         probe = _YEAR.sub(lambda m: " " if m.group(1) in years else m.group(0), normalize_digits(fact))
-    return numbers_supported(probe, extract_numbers(evidence))
+    return numbers_supported(probe, stated_numbers(evidence))

@@ -11,9 +11,9 @@ from .config import SUBJECTS
 from .deduplicator import distinctive_numbers
 from .grounding import clean_model_text, filter_unsupported_sentences, foreign_words, numbers_supported, verify_fact
 from .llm import InvalidResponseError, LLMClient, LLMRequest
-from .prompts import ANALYSIS_SYSTEM, analysis_prompt, foreign_words_note
+from .prompts import ANALYSIS_SYSTEM, analysis_prompt, foreign_words_note, headline_note
 from .scoring import ScoreError, validate_criteria, weighted_score
-from .util import bengalify, dhaka_time, extract_numbers, jaccard, normalize_digits, one_of, tokens
+from .util import bengalify, dhaka_time, extract_numbers, jaccard, normalize_digits, one_of, stated_numbers, tokens
 
 log = logging.getLogger(__name__)
 
@@ -24,8 +24,10 @@ MAX_WRITTEN_POINTS = 3
 FACT_KINDS = {"number", "name", "date", "place", "institution", "rank", "law_policy", "other"}
 SAME_FACT_JACCARD = 0.6  # token overlap at which two facts (or a fact and a claim) say the same thing
 MIN_FOLLOWUP_FACTS = 2
-# A note with English left in its Bengali is asked for once more, unless that
-# would eat into the calls the run still needs (other stories, the quiz).
+MAX_HEADLINE_FACT = 130  # a longer fact makes no headline while there is a shorter one
+# A note with English left in its Bengali, or with a figure in its headline
+# that the source doesn't state, is asked for once more, unless that would eat
+# into the calls the run still needs (other stories, the quiz).
 KEEP_CALLS = 14
 
 
@@ -286,7 +288,7 @@ def allowed_numbers_for(source_text: str, headline: str, published_at: str | Non
     """Numbers the notes may use: the source's, and the publication day and
     month. The publication year is added per sentence (implied_years), so
     "২০২৬ সালের ১ জানুয়ারি" in a December 2026 story is not let through."""
-    allowed = extract_numbers(source_text) | extract_numbers(headline)
+    allowed = stated_numbers(source_text) | stated_numbers(headline)
     dt = dhaka_time(published_at)
     if dt:
         allowed |= {str(dt.day), f"{dt.day:02d}", str(dt.month)}
@@ -434,9 +436,11 @@ def validate_analysis(
     # The headline's figure must be grounded: an invented number there is the most visible
     # error of all. A grounded figure missing from the facts is only logged (prompt issue).
     headline_bn = _TOPIC_ID.sub("", clean_model_text(raw.get("headline_bn"), 200)).strip()
+    unproven = ""
     if headline_bn and not numbers_supported(headline_bn, allowed | implied_years(headline_bn, published_at)):
-        log.info("Headline figure not in the source, using the first fact: %s", headline_bn[:80])
-        headline_bn = clean_model_text(facts[0]["fact"].rstrip("। "), 200)  # already cleaned up
+        log.info("Headline figure not in the source, using a fact: %s", headline_bn[:80])
+        unproven, texts = headline_bn, [f["fact"].rstrip("। ") for f in facts]  # already cleaned up
+        headline_bn = clean_model_text(next((t for t in texts if len(t) <= MAX_HEADLINE_FACT), texts[0]), 200)
     elif headline_bn:
         if distinctive_numbers([headline_bn]) - extract_numbers(" ".join(f["fact"] for f in facts)):
             log.info("headline_fact_missing: %s", headline_bn[:80])
@@ -444,6 +448,7 @@ def validate_analysis(
 
     return {
         "headline_bn": headline_bn or headline,
+        "unproven_headline": unproven,  # for a second try; not kept (see analyse)
         "categories": categories,
         "syllabus_topic": topic,
         "likely_question": _likely_question(raw.get("likely_question")),
@@ -496,20 +501,22 @@ def analyse(
         payload={"headline": headline, "source": source_name, "mode": inp.mode, "text": inp.text, "published": published_at},
     )
 
-    def ask(req: LLMRequest) -> dict:
-        return validate_analysis(
+    def ask(req: LLMRequest) -> tuple[dict, list[str], str]:
+        note = validate_analysis(
             client.generate_json(req), inp.text, headline, published_at, weights, profile, min_syllabus_relevance, followup)
+        return note, _foreign_words(note), note.pop("unproven_headline")
 
-    note = ask(request)
-    left = _foreign_words(note)
-    if left and getattr(client, "spare_calls", 0) > KEEP_CALLS:
-        log.info("%d word(s) left in English in the note on %s: asking once more", len(left), headline[:80])
+    note, left, unproven = ask(request)
+    if (left or unproven) and getattr(client, "spare_calls", 0) > KEEP_CALLS:
+        log.info(
+            "%d word(s) left in English%s in the note on %s: asking once more",
+            len(left), " and an unproven headline" if unproven else "", headline[:80])
         try:
-            again = ask(replace(request, prompt=request.prompt + foreign_words_note(left)))
-            better = _foreign_words(again)
+            wanted = (foreign_words_note(left) if left else "") + (headline_note(unproven) if unproven else "")
+            again, still, wrong = ask(replace(request, prompt=request.prompt + wanted))
             # Not at the price of the facts the note is there for.
-            if len(better) < len(left) and len(again["key_facts"]) + 1 >= len(note["key_facts"]):
-                note, left = again, better
+            if len(still) + bool(wrong) < len(left) + bool(unproven) and len(again["key_facts"]) + 1 >= len(note["key_facts"]):
+                note, left = again, still
         except Exception as exc:  # whatever happened, the first note is still good
             log.info("The second try gave no note (%s); keeping the first", type(exc).__name__)
     if left:
