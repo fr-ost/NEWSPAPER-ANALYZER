@@ -21,6 +21,8 @@ import pytest
 
 import app.pipeline
 from app.config import RevisionConfig, load_settings
+from app.feed import feed_mcq, feed_weekly
+from app.questions import check_mcqs
 from app.render import render_pdf_html
 from app.revision import (
     PER_SUBJECT,
@@ -350,6 +352,28 @@ def test_end_to_end_weekly_from_the_week():
     # The PDF pages show the same.
     pdf = render_pdf_html(TODAY, [], [], [], [], weekly={"from": FIRST.isoformat(), "to": TODAY.isoformat(), "entries": [list(e) for e in top], "mcqs": []})
     assert "৩ দিনের খবর" in pdf and "আজকের" not in pdf and pdf.count("জাতিসংঘের প্রধান বিচারিক অঙ্গ") == 1
+
+
+def test_the_app_opens_the_story_a_headline_or_a_question_is_from():
+    """A storyline's id is its oldest story's: the revision's "শাহজালালের তৃতীয় টার্মিনাল
+    আংশিকভাবে চালু হচ্ছে" opened the story of the day before, with another headline."""
+    top = top_entries(WEEK, 10, today=TODAY)
+    lookup = {"ev_mag": "ev_stay", "ev_hdi": "ev_hdi"}  # by storyline: the story its headline is from
+    shown = {i["headline"]: i["story_id"] for i in feed_weekly({"from": FIRST.isoformat(), "entries": [list(e) for e in top]}, TODAY, {})["items"]}
+    assert {s["thread"]: shown[s["h"]] for _d, s in top if s["thread"] in lookup} == lookup
+    pool = [f for f in weekly_fact_pool(top, today=TODAY) if f["event_id"] == "ev_mag" and f["basis"] == "article"]
+    links = {s["eid"]: s["u"] for _d, s in WEEK}
+    assert [(f["fact"].split()[0], f["story_id"]) for f in pool] == [("হাইকোর্ট", "ev_stay"), ("টিআইবি", "ev_tib"), ("সংবিধানের", "ev_tib")]
+    assert all(f["url"] == links[f["story_id"]] for f in pool)
+    raw = {"questions": [{"fact_id": pool[1]["fact_id"], "question": "নির্বাহী ম্যাজিস্ট্রেটদের ক্ষমতা দেওয়ার প্রজ্ঞাপন প্রত্যাহারের দাবি জানিয়েছে কোন সংস্থা?",
+                          "options": ["টিআইবি", "সুজন", "আসক", "ব্লাস্ট"], "answer_index": 0, "explanation": "টিআইবি প্রজ্ঞাপনটি প্রত্যাহারের দাবি জানিয়েছে।"}]}
+    ((question,), _why) = check_mcqs(raw, pool)
+    # Two questions of one storyline still count as two of one story.
+    assert question["source_event_id"] == "ev_mag" and question["source_url"] == links["ev_tib"] and feed_mcq(1, question)["story_id"] == "ev_tib"
+    # A revision stored before the stories' ids were: the storyline's.
+    old = [(d, {k: v for k, v in s.items() if k not in ("eid", "fs")}) for d, s in top]
+    assert {f["story_id"] or f["event_id"] for f in weekly_fact_pool(old, today=TODAY) if "ম্যাজিস্ট্রেট" in f["story"]} == {"ev_mag"}
+    assert "ev_mag" in {i["story_id"] for i in feed_weekly({"from": FIRST.isoformat(), "entries": old}, TODAY, {})["items"]}
 
 
 def test_gk_is_shown_once_in_the_whole_revision():

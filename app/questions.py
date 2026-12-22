@@ -577,6 +577,8 @@ def _check_candidate(item: object, by_id: dict[str, dict]) -> tuple[dict | None,
         "fact_id": fact["fact_id"],
         "basis": basis,
         "source_event_id": fact["event_id"],
+        # In the weekly revision the id above is a whole storyline's.
+        **({"source_story_id": fact["story_id"]} if fact.get("story_id") else {}),
         "source_url": fact["url"],
         "source_name": fact["source_name"],
         "source_story": fact["story"],

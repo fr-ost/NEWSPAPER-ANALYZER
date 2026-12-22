@@ -188,7 +188,7 @@ def feed_mcq(n: int, q: dict) -> dict:
         "subject": _subject(q.get("subject")),
         "basis": basis,
         "source": _link(q.get("source_name"), q.get("source_url")),
-        "story_id": _event_id(q.get("source_event_id")),
+        "story_id": _event_id(q.get("source_story_id")) or _event_id(q.get("source_event_id")),
     }
 
 
@@ -221,7 +221,7 @@ def feed_weekly(weekly: dict, ed_date: date, lookup: dict) -> dict | None:
             "facts": facts,
             "gk": gk,
             "source": _link(s.get("src"), s.get("u")),
-            "story_id": _event_id(s.get("thread")),
+            "story_id": _event_id(s.get("eid")) or _event_id(s.get("thread")),
         })
     mcqs = [q for q in weekly.get("mcqs") or [] if _valid_mcq(q)]
     return {"from": first, "to": ed_date.isoformat(), "items": items, "mcqs": [feed_mcq(i, q) for i, q in enumerate(mcqs, start=1)]}

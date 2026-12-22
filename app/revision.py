@@ -688,13 +688,16 @@ def _merge_thread(
     lead = next((m for m, facts in offers if facts), members[0])
     offers.sort(key=lambda o: o[0] is not lead)  # stable: the rest stay newest first
     facts: list[str] = []
-    fact_days: list[str] = []  # each fact's own story date: a weekly fact is dated by its story
+    # Each fact's own story: a weekly fact is dated by it, and a question on the fact names it.
+    fact_days: list[str] = []
+    fact_from: list[list[str]] = []
     picked: list[set[str]] = []
     for m, candidates in offers:
         for fact, words in candidates:
             if len(facts) < FACTS_PER_STORY and not _repeats(words, picked):
                 facts.append(fact)
                 fact_days.append(_published_day(m[1], m[0]))
+                fact_from.append([_text(m[1].get(k)) for k in ("eid", "u", "src")])
                 picked.append(words)
     shown.extend(picked)
     gk: list[tuple] = []
@@ -716,12 +719,15 @@ def _merge_thread(
         "u": head.get("u", ""),
         "src": head.get("src", ""),
         "thread": t.id,
+        # The headline's own story: the thread's id is its oldest one's.
+        "eid": _text(head.get("eid")),
         "days": len(t.days),
         "since": t.days[0],
         # Story dates (a 31 December story in the 1 January edition is not a
         # 2027 story): the lead's, and each fact's, in the order of "f".
         "p": _published_day(head, lead[0]),
         "fd": fact_days,
+        "fs": fact_from,
     }
     return day, entry, position
 
@@ -792,20 +798,24 @@ def weekly_fact_pool(
     for depth in range(max(FACTS_PER_STORY, GK_PER_STORY)):
         for day, s in entries:
             published = _published_day(s, day)
-            # A thread's facts come from several stories: each is dated by its own ("fd", in the order of "f").
-            facts, dates = (s.get(k) if isinstance(s.get(k), list) else [] for k in ("f", "fd"))
+            # A thread's facts come from several stories: each has its own one's date, id
+            # and source ("fd" and "fs", in the order of "f").
+            facts, dates, origins = (s.get(k) if isinstance(s.get(k), list) else [] for k in ("f", "fd", "fs"))
             fact_day = {f: _published_day({"p": d}, published) for f, d in zip(facts, dates) if isinstance(f, str)}
+            fact_from = {f: dict(zip(("story_id", "url", "source_name"), o)) for f, o in zip(facts, origins)
+                         if isinstance(f, str) and isinstance(o, list) and len(o) == 3 and all(_text(x) for x in o)}
             base = {
                 "story": s["h"],
                 "subject": _subject(s) or "bangladesh_affairs",
                 "event_id": _text(s.get("thread")) or _entry_id(day, s),
+                "story_id": _text(s.get("eid")),
                 "url": s.get("u", ""),
                 "source_name": s.get("src", ""),
                 "year": published[:4],
                 "published": published,
             }
             article = [
-                {"fact": f, "evidence": f, "basis": "article", "published": on, "year": on[:4]}
+                {"fact": f, "evidence": f, "basis": "article", "published": on, "year": on[:4], **fact_from.get(f, {})}
                 for f in weekly_facts(s.get("f")) if quizzable(f, on := fact_day.get(f, published))
             ]
             gk = [
