@@ -116,6 +116,8 @@ class StoryView extends StatelessWidget {
       ),
       SelectionContainer.disabled(
         child: Padding(
+          // With a margin at the right they wouldn't stand side by side on a
+          // phone 360 wide.
           padding: const EdgeInsets.only(left: gutter - 12, top: 4),
           child: Wrap(
             children: [

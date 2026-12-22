@@ -145,7 +145,7 @@ Future<void> showStories(BuildContext context, {required Edition edition, requir
     barrierLabel: S.btnClose,
     builder: (context) {
       final p = context.palette, library = context.watch<Library>();
-      final quiz = Quiz.daily(edition);
+      final quiz = Quiz.daily(edition), result = library.result(quiz?.id ?? '');
       return SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.only(bottom: 12),
@@ -172,7 +172,7 @@ Future<void> showStories(BuildContext context, {required Edition edition, requir
                 ),
               if (quiz != null)
                 _Entry(
-                  bubble: Bubble('?', size: 30, mark: library.isDone(quiz) ? Mark.filled : Mark.empty),
+                  bubble: Bubble('?', size: 30, mark: result == null ? Mark.empty : Mark.filled),
                   onTap: () {
                     Navigator.pop(context);
                     onQuiz(quiz);
@@ -181,7 +181,7 @@ Future<void> showStories(BuildContext context, {required Edition edition, requir
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(edition.date == library.date ? S.quizToday : quiz.title, style: Type.headlineSmall.copyWith(color: p.ink)),
-                      Text(S.quizMeta(quiz.questions.length), style: Type.meta.copyWith(color: p.ink3)),
+                      Text(result == null ? S.quizMeta(quiz.questions.length) : S.pracDone(result.right, result.total), style: Type.meta.copyWith(color: p.ink3)),
                     ],
                   ),
                 ),

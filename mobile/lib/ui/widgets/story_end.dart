@@ -8,6 +8,7 @@ import '../../data/models.dart';
 import '../../domain/quiz.dart';
 import '../theme.dart';
 import 'paper.dart';
+import 'quiz_state.dart';
 import 'story_view.dart' show SlowPress;
 
 /// What comes after a story: the next one, and after the last one what is
@@ -79,22 +80,15 @@ class StoryEnd extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(gutter, 16, gutter, 0),
           child: SlowPress(
             onPress: () => onQuiz(quiz),
-            child: MainButton(
-              done
-                  ? S.resReview
-                  : open < questions.length
-                  ? S.quizResume
-                  : S.endStart,
-              onPressed: () => onQuiz(quiz),
-            ),
+            child: MainButton(quizButton(library, quiz, start: S.endStart), onPressed: () => onQuiz(quiz)),
           ),
         ),
     ];
   }
 
-  /// Reading this edition, which asks nothing, has filled today's bubble.
-  /// Before eight in the morning the bubble is still yesterday's.
-  bool _countsToday(Library library) => edition.date == library.today && edition.date == library.date && library.days.contains(isoDay(edition.date));
+  /// Whether reading this edition, which asks nothing, has filled today's
+  /// bubble. After midnight it is yesterday's that was filled.
+  bool _countsToday(Library library) => edition.date == library.date && library.days.contains(isoDay(edition.date));
 }
 
 /// A story to go on to: why, and its headline.
