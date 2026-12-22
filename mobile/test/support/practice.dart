@@ -44,6 +44,8 @@ extension Practice on TestApp {
   /// Presses [what] twice in one go, and once more while the next page is
   /// coming in.
   Future<void> tapHard(Finder what) async {
+    await tester.ensureVisible(what);
+    await tester.pump();
     final at = tester.getCenter(what);
     await tester.tapAt(at);
     await tester.tapAt(at);

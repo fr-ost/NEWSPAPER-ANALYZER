@@ -109,12 +109,15 @@ void folder(WidgetTester tester, {bool Function()? full}) {
 }
 
 /// The picture that was sent last, and its pixels.
-Future<(Uint8List, ui.Image, ByteData)> sent(TestApp app, String name) async => (await app.tester.runAsync(() async {
-  final file = File(app.shares.last.files!.single.path), png = await file.readAsBytes();
-  if (shotsDir != null) await file.copy('$shotsDir/$name.png');
-  final image = (await (await ui.instantiateImageCodec(png)).getNextFrame()).image;
-  return (png, image, (await image.toByteData())!);
-}))!;
+Future<(Uint8List, ui.Image, ByteData)> sent(TestApp app, String name) async {
+  await app.waitFor(() => app.shares.isNotEmpty);
+  return (await app.tester.runAsync(() async {
+    final file = File(app.shares.last.files!.single.path), png = await file.readAsBytes();
+    if (shotsDir != null) await file.copy('$shotsDir/$name.png');
+    final image = (await (await ui.instantiateImageCodec(png)).getNextFrame()).image;
+    return (png, image, (await image.toByteData())!);
+  }))!;
+}
 
 /// What the picture is painted from, beside the screen.
 final card = find.byType(ResultCard);
@@ -773,7 +776,6 @@ void main() {
     await app.open(weekly);
     folder(tester);
     await app.tap(find.byTooltip(S.resShare));
-    await app.settle();
     await sent(app, 'shared_week');
     await app.open(weekly, question: q.id);
     await app.tap(find.text(S.quizOpenStory));
@@ -856,8 +858,6 @@ void main() {
       expect(onCard(tester).where((b) => b.mark == Mark.filled), hasLength(score.right));
       final band = tester.getRect(find.descendant(of: card, matching: find.byType(Wrap))), page = tester.getRect(card);
       expect(band.bottom, lessThan(page.bottom - 40));
-      await app.settle();
-      await app.settle();
       await sent(app, 'shared_month');
     });
 
@@ -948,13 +948,13 @@ void main() {
       await app.give(app.today, [0, 0]);
       await app.open(daily);
       await app.tap(find.byTooltip(S.resShare));
-      await app.settle();
+      await app.waitFor(() => find.text(S.errShare).evaluate().isNotEmpty);
       expect(tester.takeException(), isA<PlatformException>());
       expect(find.text(S.errShare), findsOneWidget);
       expect(app.shares, isEmpty);
       full = false;
       await app.tap(find.byTooltip(S.resShare));
-      await app.settle();
+      await app.waitFor(() => app.shares.isNotEmpty);
       expect(app.shares, hasLength(1));
     });
 
@@ -970,8 +970,6 @@ void main() {
       await tester.pump();
       expect(find.descendant(of: card, matching: find.text('২টির মধ্যে\n২টি সঠিক')), findsOneWidget);
       expect([for (final b in onCard(tester)) b.mark], [Mark.filled, Mark.filled]);
-      await app.settle();
-      await app.settle();
       await sent(app, 'shared_changed');
     });
   });

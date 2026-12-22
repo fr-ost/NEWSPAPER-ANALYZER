@@ -131,7 +131,7 @@ void main() {
         ],
       }),
     ]);
-    await app.show(friday);
+    await app.show(friday, size: const Size(360, 1200));
     expect(feedText(item['headline']! as String), findsNWidgets(2));
     expect(find.byType(LinkRow), findsNothing);
     expect(find.text(S.quizOpenStory), findsNothing);
