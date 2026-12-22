@@ -232,6 +232,26 @@ void main() {
     }
   });
 
+  testWidgets('nor does a page reach under a camera or the buttons at a side', (tester) async {
+    // The phone is held sideways, with the app on all of it or on one half.
+    final app = await TestApp.open(tester);
+    const camera = 32.0, buttons = 48.0;
+    for (final wide in [800.0, 420.0]) {
+      for (final open in [() {}, () => app.go.story('2026-12-22'), () => app.go.settings()]) {
+        await app.show(null, size: Size(wide, 360));
+        tester.view.padding = tester.view.viewPadding = const FakeViewPadding(top: 48, left: camera * 2, right: buttons * 2);
+        open();
+        await app.settle();
+        final parts = find.byWidgetPredicate((w) => w is RichText || w is IconButton || w is Switch).evaluate();
+        expect(parts.length, greaterThan(5));
+        for (final part in parts) {
+          final box = part.renderObject! as RenderBox, at = box.localToGlobal(Offset.zero) & box.size;
+          expect(at.left >= camera && at.right <= wide - buttons, isTrue, reason: '${part.widget} at $at');
+        }
+      }
+    }
+  });
+
   testWidgets('settings from another phone: what was true of that one is dropped', (tester) async {
     final app = await TestApp.open(tester, settings: {'noticeAsked': true, 'notified': '2026-12-22', 'theme': 'dark', 'eveningNotice': true});
     await tester.runAsync(() => app.settings.forgetPhone());
