@@ -19,7 +19,7 @@ never read. The text comes from news articles and an AI model, so the app
 must show it as plain text, never as HTML or Markdown.
 
 Each part keeps its provenance, as the Telegram edition marks it: ``facts``
-are from the report, ``claims`` are attributed and not verified,
+are from the report, ``claims`` sum up what somebody said and are not verified,
 ``why_it_matters`` and ``written_points`` are AI analysis, and ``gk`` is
 background knowledge from the model, outside the report (``notes`` carries
 the wording to show with each).
@@ -54,7 +54,7 @@ from typing import Callable
 
 from .config import SUBJECTS
 from .enrichment import retracted
-from .render import FOCUS_LABELS, FOOTER, GK_NOTE, bn_date, official_references
+from .render import CLAIMS_NOTE, CLAIMS_TITLE, FOCUS_LABELS, FOOTER, GK_NOTE, bn_date, official_references
 from .revision import gk_lookup, weekly_items
 from .sources import Source
 from .util import dhaka_time, group_figures, is_valid_http_url, normalize_text
@@ -73,7 +73,7 @@ REVISION = "rev"  # in an edition's file: above 1, a person corrected it
 # Wording the app shows with each part (the same as the Telegram edition).
 NOTES = {
     "facts": "প্রতিবেদন থেকে",
-    "claims": "যাচাইকৃত তথ্য নয়",
+    "claims": CLAIMS_NOTE,
     "analysis": "AI বিশ্লেষণ",
     "gk": GK_NOTE,
     "gk_mcq": "সাধারণ জ্ঞান, প্রতিবেদনের বাইরে",
@@ -87,7 +87,7 @@ LABELS = {
     "whats_new": "নতুন কী",
     "prelims_facts": "প্রিলির জন্য মনে রাখুন",
     "other_facts": "আরও তথ্য",
-    "claims": "উদ্ধৃত দাবি",
+    "claims": CLAIMS_TITLE,
     "why_it_matters": "বিসিএস-এ কেন গুরুত্বপূর্ণ",
     "written_points": "লিখিত উত্তরের পয়েন্ট",
     "gk": "প্রাসঙ্গিক সাধারণ জ্ঞান",

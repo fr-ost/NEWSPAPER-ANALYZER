@@ -5,7 +5,8 @@ import copy
 import json
 
 from app.__main__ import main
-from app.feed import GK_NOTE, HEADERS_FILE, edition_order, feed_story, load_public_state, write_feed
+from app.feed import HEADERS_FILE, edition_order, feed_story, load_public_state, write_feed
+from app.render import CLAIMS_NOTE, GK_NOTE
 from app.util import group_figures
 
 from .conftest import NOW, FakeTelegram
@@ -47,7 +48,7 @@ def test_feed_writes_each_delivered_edition_with_an_index_and_latest(make_pipeli
         assert [c["text"] for c in story["claims"]] == [c["claim"] for c in note.get("attributed_claims") or []]
         assert story["sources"] and all(link["url"].startswith(("https://", "http://")) for link in story["sources"])
     # The wording that marks each part's provenance travels with the edition.
-    assert edition["notes"]["gk"] == GK_NOTE and edition["notes"]["claims"] == "যাচাইকৃত তথ্য নয়"
+    assert edition["notes"]["gk"] == GK_NOTE and edition["notes"]["claims"] == CLAIMS_NOTE
 
 
 def test_feed_holds_nothing_about_subscribers_or_deliveries(make_pipeline, settings, sources, tmp_path):

@@ -24,6 +24,10 @@ WORDS_PER_MINUTE = 150  # conservative for mixed Bengali/English reading on a ph
 # Honest about where the GK comes from: the model's own knowledge, not the
 # article, and not a source anyone can cite.
 GK_NOTE = "AI-র সাধারণ জ্ঞান থেকে, প্রতিবেদনের বাইরে; পরীক্ষার আগে বই মিলিয়ে নিন"
+# The claims are the model's summary of what somebody said: no quotation, and
+# nothing anyone has checked. The app uses the same words.
+CLAIMS_TITLE = "বক্তাদের দাবি"
+CLAIMS_NOTE = "কথার সারমর্ম, হুবহু উদ্ধৃতি বা যাচাই করা তথ্য নয়"
 FOOTER = (
     "AI-সহায়িত নোট। 'প্রতিবেদন থেকে' অংশগুলো মূল লেখার উদ্ধৃতির সঙ্গে মিলিয়ে রাখা হয়েছে; "
     "'AI বিশ্লেষণ' ও 'পটভূমি' ব্যাখ্যামূলক; 'প্রাসঙ্গিক সাধারণ জ্ঞান' প্রতিবেদনের বাইরের। "
@@ -99,7 +103,7 @@ def _story_section(n: int, story: dict, official_refs: list[tuple[str, str]]) ->
         lines.append("<b>আরও তথ্য</b> <i>(প্রতিবেদন থেকে)</i>")
         lines.extend(f"• {esc(f['fact'])}" for f in others)
     if note.get("attributed_claims"):
-        lines.append("<b>উদ্ধৃত দাবি</b> <i>(যাচাইকৃত তথ্য নয়)</i>")
+        lines.append(f"<b>{CLAIMS_TITLE}</b> <i>({CLAIMS_NOTE})</i>")
         lines.extend(f"• {esc(c['attributed_to'])}: {esc(c['claim'])}" for c in note["attributed_claims"])
     if note.get("why_it_matters"):
         lines.append(f"<b>বিসিএস-এ কেন গুরুত্বপূর্ণ:</b> {esc(note['why_it_matters'])}")
@@ -328,7 +332,7 @@ def _pdf_story(n: int, story: dict, sources: list[Source]) -> str:
     if others:
         parts.append("<h3>আরও তথ্য <small>(প্রতিবেদন থেকে)</small></h3><ul>" + "".join(f"<li>{esc(f['fact'])}</li>" for f in others) + "</ul>")
     if note.get("attributed_claims"):
-        parts.append("<h3>উদ্ধৃত দাবি <small>(যাচাইকৃত তথ্য নয়)</small></h3><ul>"
+        parts.append(f"<h3>{CLAIMS_TITLE} <small>({CLAIMS_NOTE})</small></h3><ul>"
                      + "".join(f"<li>{esc(c['attributed_to'])}: {esc(c['claim'])}</li>" for c in note["attributed_claims"]) + "</ul>")
     if note.get("why_it_matters"):
         parts.append(f"<h3>বিসিএস-এ কেন গুরুত্বপূর্ণ</h3><p>{esc(note['why_it_matters'])}</p>")
