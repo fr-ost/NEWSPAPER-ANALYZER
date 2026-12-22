@@ -12,7 +12,16 @@ import 'store.dart';
 
 /// What one round of reading the feed brought.
 class SyncReport {
-  const SyncReport({this.fresh = const [], this.changed = const [], this.answered = false, this.current = false, this.busy = false, this.needsUpdate = false, this.clockWrong = false});
+  const SyncReport({
+    this.fresh = const [],
+    this.changed = const [],
+    this.answered = false,
+    this.current = false,
+    this.listed = false,
+    this.busy = false,
+    this.needsUpdate = false,
+    this.clockWrong = false,
+  });
 
   /// Editions that are new on the phone, newest first.
   final List<String> fresh;
@@ -27,6 +36,10 @@ class SyncReport {
 
   /// A host gave the list as it is now: what it doesn't name isn't there yet.
   final bool current;
+
+  /// The phone's list of editions is another one than before, or was read on
+  /// another day.
+  final bool listed;
 
   /// A host refused because too many ask from this address.
   final bool busy;
@@ -49,13 +62,14 @@ class _Round {
   final void Function()? onStored;
   final fresh = <String>[], changed = <String>[];
   bool answered, busy;
-  bool current = false, needsUpdate = false, clockWrong = false;
+  bool current = false, listed = false, needsUpdate = false, clockWrong = false;
 
   SyncReport get report => SyncReport(
     fresh: fresh..sort((a, b) => compareEditions(b, a)),
     changed: changed..sort((a, b) => compareEditions(b, a)),
     answered: answered,
     current: current,
+    listed: listed,
     busy: busy,
     needsUpdate: needsUpdate,
     clockWrong: clockWrong && !answered,
@@ -172,6 +186,7 @@ class FeedSync {
           final notes = {'list $base': answer.tag == null ? null : '$at ${answer.tag}'};
           if (at.compareTo(known) > 0 || known == '') {
             await store.putIndex(list, meta: {...notes, 'updatedAt': known = at, 'info': list.app == null ? null : jsonEncode(list.app)});
+            round.listed = true;
           } else {
             await store.setMeta('list $base', notes['list $base']);
           }
@@ -179,6 +194,7 @@ class FeedSync {
       if (at.compareTo(known) < 0) continue;
       if (!round.current) {
         round.current = true;
+        if (await store.meta('listedOn') != today) round.listed = true;
         await store.setMeta('syncedAt', now.toIso8601String());
         await store.setMeta('listedOn', today);
       }
@@ -427,7 +443,7 @@ class Sync extends ChangeNotifier {
       );
       soon?.cancel();
       _report = report;
-      if (dirty || report.stored) await _library.refresh();
+      if (dirty || report.stored || report.listed) await _library.refresh();
       await load();
       return report;
     } finally {

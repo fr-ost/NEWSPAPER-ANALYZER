@@ -419,6 +419,34 @@ void main() {
       expect(sync.last!.toUtc(), dhaka(8, 21));
     });
 
+    test('a list shows at once, also when none of its editions could be fetched', () async {
+      asOf([raw], older, at21);
+      await fill(store, without: seedTexts.length - 13);
+      await store.setMeta('listedOn', '2026-12-20');
+      now = dhaka(7, 30);
+      final library = Library(store, clock: () => now);
+      await library.load();
+      final sync = Sync(store, library, client: (_) => clientOf([raw]), clock: () => now);
+      await sync.run();
+      expect(library.info('2026-12-22'), isNull);
+      var revision = library.revision;
+      await sync.run();
+      expect(library.revision, revision, reason: 'the same list on the same day');
+
+      asOf([raw], texts, at22);
+      raw.failing['editions/2026-12-22.json'] = 500;
+      await sync.run();
+      expect((sync.report!.stored, sync.report!.listed), (false, true));
+      expect(library.info('2026-12-22')?.stored, isFalse);
+
+      raw.failing.clear();
+      revision = library.revision;
+      now = dhaka(7, 30).add(const Duration(days: 1));
+      asOf([raw], texts, at22);
+      await sync.run();
+      expect(library.revision, greaterThan(revision), reason: 'read on another day');
+    });
+
     test('an open app gets the day\'s edition by itself, one in the background asks nothing', () async {
       asOf([raw], older, at21);
       await fill(store, without: seedTexts.length - 13);

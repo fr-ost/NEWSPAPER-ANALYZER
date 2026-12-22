@@ -282,8 +282,7 @@ class PageTitle extends StatelessWidget {
   }
 }
 
-/// The heading of a block on a page, with a thick rule over it when it starts
-/// a new part of the paper.
+/// The heading of a block on a page.
 class BlockHead extends StatelessWidget {
   const BlockHead(this.title, {this.note = '', this.padding = const EdgeInsets.fromLTRB(gutter, 26, gutter, 10), super.key});
 
