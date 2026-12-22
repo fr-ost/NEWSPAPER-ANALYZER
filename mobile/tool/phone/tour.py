@@ -799,7 +799,14 @@ class Tour:
         """Two thousand random taps and swipes, the same ones every time."""
         p = self.phone
         self.tab("tabToday")
-        out = p.sh(f"monkey -p {PACKAGE} -s 20261222 --throttle 40 --pct-syskeys 0 --pct-appswitch 2 --pct-anyevent 0 -v 2000 2>&1 | tail -4", timeout=400, check=False)
+        # They stay in the app. Once they pulled down Android's own switches
+        # and turned Bluetooth on, on a phone that has none: its Bluetooth
+        # service crashed, and that ends the taps.
+        p.keep_switches_shut(True)
+        try:
+            out = p.sh(f"monkey -p {PACKAGE} -s 20261222 --throttle 40 --pct-syskeys 0 --pct-appswitch 2 --pct-anyevent 0 -v 2000 2>&1 | tail -4", timeout=400, check=False)
+        finally:
+            p.keep_switches_shut(False)
         print("      " + out.replace("\n", "\n      "))
         check("Monkey finished" in out, "the random taps ended early")
         self.come_back()

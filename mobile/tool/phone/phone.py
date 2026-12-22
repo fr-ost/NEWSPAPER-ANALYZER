@@ -388,6 +388,12 @@ class Phone:
         self.sh("cmd statusbar collapse" if self.api >= 26 else "service call statusbar 2", check=False)
         time.sleep(1)
 
+    def keep_switches_shut(self, shut: bool) -> None:
+        """Whether a swipe from the top can't pull down Android's notices and
+        switches. Older Androids know no such order."""
+        if self.api >= 29:
+            self.sh("cmd statusbar send-disable-flag" + (" statusbar-expansion" if shut else ""), check=False)
+
     def alarms(self) -> list[str]:
         """The app's alarms that are set: "RTC_WAKEUP #3: Alarm{… when … package}".
         Newer Androids also list the alarms that were taken away, and why."""
