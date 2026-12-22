@@ -119,8 +119,11 @@ jobs:
             image: system-images;android-30;google_apis;x86_64
           - android: "14"
             image: system-images;android-34;google_apis;x86_64
+          # With memory pages of 16 KB, as newer phones have them.
           - android: "16"
-            image: system-images;android-36;google_apis;x86_64
+            image: system-images;android-36;google_apis_ps16k;x86_64
+          - android: "17"
+            image: system-images;android-37.0;google_apis;x86_64
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v6
