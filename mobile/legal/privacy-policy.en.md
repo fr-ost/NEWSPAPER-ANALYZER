@@ -20,15 +20,15 @@ The app keeps these in its own private storage, which other apps can't read: the
 
 ## 2. What the file servers see
 
-The news is a set of public files. The app asks for them when you open it, when you refresh, and in the background after 8 am until the day's edition has arrived.
+The news is a set of public files. The app asks for them when you open it, when you refresh, when you open an edition that isn't on your phone yet, and after 8 in the morning also by itself (in the background) until the day's edition has arrived.
 
-A request only asks for a file, for example the edition of a certain date. It carries no name, no phone number, no account and no ID of you or your phone.
+A request only says that it comes from this app and which file it wants, for example the edition of a certain date. It carries no name, no phone number, no account and no ID of you or your phone.
 
-The company that runs the server sees what every web server sees, and may keep it in its logs: your IP address, the time, the file that was asked for, and basic technical details of the connection. These companies are:
+The company that runs the server sees what every web server sees, and may keep it in its logs: your IP address, the time, the file that was asked for, and basic technical details of the connection. The app asks these companies in this order. It goes on to the next one when a server can't be reached or doesn't have the newest edition yet, as can happen just after 8 in the morning:
 
 - **GitHub** (raw.githubusercontent.com): [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
-- **jsDelivr** (cdn.jsdelivr.net), used when GitHub can't be reached: [privacy policy](https://www.jsdelivr.com/terms/privacy-policy)
-- **Cloudflare** (Cloudflare Pages), when the news files are kept there: [privacy policy](https://www.cloudflare.com/privacypolicy/)
+- **jsDelivr** (cdn.jsdelivr.net): [privacy policy](https://www.jsdelivr.com/terms/privacy-policy)
+- **Cloudflare** (bcs.shahriarahmed.net, my own address, once the news is kept there too): [privacy policy](https://www.cloudflare.com/privacypolicy/)
 
 Their servers can be outside your country. I do not get their logs. At most I can see totals, such as how many times a file was downloaded in a day.
 
@@ -36,12 +36,12 @@ Their servers can be outside your country. I do not get their logs. At most I ca
 
 The 8 am notification and the evening reminder are made by the app itself, on your phone. No notification service is told about you. You can turn them off in the app's settings or in the phone's settings at any time.
 
-## 4. Links, sharing, PDF and e-mail
+## 4. Links, sharing, PDF and email
 
 - **Links** (newspapers, official websites, Telegram, the developer's pages) open in your browser or in that service's own app. That service's own privacy policy then applies.
 - **Sharing** sends only what you chose, through the app you chose.
-- **A PDF** is made on your phone. It leaves the app only when you save or share it.
-- **"Report a mistake" and "Contact"** open your own e-mail app with a message that you can read and change before you send it. If you send it, I have your e-mail address and what you wrote. I use them only to answer you and to correct the mistake, I give them to nobody, and I delete them when you ask.
+- **A PDF** is made on your phone. It leaves the app only when you open it in another app, save it or share it.
+- **"ভুল চোখে পড়েছে? জানান"** (report a mistake), under every story, and my email address open your own email app. In a report, the story's headline and the app's version are already filled in. You can read and change the message before you send it. If you send it, I have your email address and what you wrote. I use them only to answer you and to correct the mistake, I give them to nobody, and I delete them when you ask.
 
 ## 5. Android's own backup
 
@@ -50,7 +50,7 @@ If backup is turned on in your phone, Android may copy your reading marks, quiz 
 ## 6. Permissions
 
 - **Internet and network state:** to download the editions.
-- **Notifications:** only if you allow them.
+- **Notifications:** on Android 13 and later only if you allow them. On Android 12 and earlier the morning notification is on until you turn it off.
 - **Alarms and reminders:** so that the notifications come at the minute you expect and not up to an hour later. On Android 14 and later only if you allow it.
 - **Start after a restart:** to set the morning and evening notifications again after the phone was switched off.
 - **Vibrate, and keep the phone awake for a moment:** to show a notification and to finish a download.
@@ -69,13 +69,15 @@ All downloads use encrypted connections (HTTPS). The app contains no advertising
 
 - **On your phone:** until you delete it. To delete everything, clear the app's storage in your phone's settings (Apps, BCS Daily News, Storage), or uninstall the app.
 - **In your Google backup:** until you delete the backup, or Google removes it by its own rules.
-- **E-mails you sent me:** until your question is settled; earlier if you ask.
+- **Emails you sent me:** until your question is settled; earlier if you ask.
 
-You can ask me at any time what I have about you (your e-mails, or the bot's record, see section 10) and ask me to correct or delete it. I hold nothing else.
+You can ask me at any time what I have about you, and ask me to correct or delete it: the emails you sent me, or the bot's record and its older versions (see section 10). The app itself sends me nothing about you.
 
 ## 10. Telegram channel and bot
 
-The app links to a Telegram channel and a Telegram bot that carry the same news. They are not part of the app. If you press Start in the bot, it receives your Telegram chat number and the name shown on your Telegram account. It keeps them, with the dates you joined and left and which editions were delivered, only to send you the news. Since 3 December 2026 this list is kept encrypted. Send /stop to end the messages. To have the record deleted, write to me. [Telegram's own privacy policy](https://telegram.org/privacy) applies as well.
+The app links to a Telegram channel and a Telegram bot that carry the same news. They are not part of the app. If you press Start in the bot, it receives your Telegram chat number and the name shown on your Telegram account. It keeps them, with when you joined, when and how you left, and which editions were delivered, only to send you the news. Send /stop to end the messages. To have the record deleted, write to me. [Telegram's own privacy policy](https://telegram.org/privacy) applies as well.
+
+The bot's list is kept with this project's public files on GitHub. Since 3 December 2026 it is encrypted there. The versions from before that were not, and they can still be read, because the history of those files is public too. They show these details of the people who used the bot until then: chat number, name, when they joined, when and how they left, and which editions were delivered. If you are one of them, you can ask me to remove your old entry.
 
 ## 11. Google Play
 
@@ -91,4 +93,4 @@ If the app begins to handle data in a new way, this text will change first. The 
 
 ## 14. Contact
 
-Shahriar Ahmed, Bangladesh. E-mail: shahriar.bmb@gmail.com. Write in Bengali or English.
+Shahriar Ahmed, Bangladesh. Email: shahriar.bmb@gmail.com. Write in Bengali or English.

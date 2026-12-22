@@ -691,7 +691,7 @@ void main() {
       await app.shot('reader_all_parts');
       expect(words(), [
         'অর্থনীতি · সংবিধান ও সুশাসন · শুধু লিখিত', 'শিরোনাম', S.storyExcerptOnly, //
-        S.secNew, 'এ নিয়ে আগের খবর: ১৯ ডিসেম্বর', 'নতুন কথা',
+        S.secNew, S.noteAi, 'এ নিয়ে আগের খবর: ১৯ ডিসেম্বর', 'নতুন কথা',
         S.secWhat, S.noteReport, 'যা ঘটেছে',
         S.secPrelims, S.noteReport, 'মনে রাখার তথ্য ৯',
         S.secGk, S.noteGk, 'বইয়ের কথা ৫',
@@ -735,7 +735,7 @@ void main() {
         }),
       );
       expect(words(), [
-        'সাধারণ', 'শিরোনাম', S.secNew, 'নতুন কথা', S.secFactsOnly, S.noteReport, 'তথ্য', //
+        'সাধারণ', 'শিরোনাম', S.secNew, S.noteAi, 'নতুন কথা', S.secFactsOnly, S.noteReport, 'তথ্য', //
         S.secWritten, 'পটভূমি · বক্তাদের দাবি', S.secSources, S.storyUndated, 'BSS', 'bssnews.net', ...foot, S.endNoQuiz,
       ]);
     });
@@ -1131,6 +1131,8 @@ void main() {
   testWidgets('fits every shape and can be pressed', (t) async {
     await open(t);
     await app.everyShape(const ReaderPage(edition: today), 'reader_top');
+    // A story that goes on.
+    await app.everyShape(const ReaderPage(edition: '2026-12-21'), 'reader_new');
     // The longest headline, and the end of the first layer.
     final long = stories('2026-12-09').first;
     await app.everyShape(ReaderPage(edition: '2026-12-09', story: long.id), 'reader_long');

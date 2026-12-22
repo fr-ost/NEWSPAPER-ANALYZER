@@ -2,7 +2,7 @@
 
 **Daily News Updates for BCS Preparation** (ফোনে নাম: BCS Daily News) তৈরি ও পরিচালনা করেন একজন স্বাধীন ডেভেলপার, Shahriar Ahmed, বাংলাদেশ।
 
-- **ই-মেইল:** shahriar.bmb@gmail.com
+- **ইমেইল:** shahriar.bmb@gmail.com
 - **ওয়েবসাইট:** [shahriarahmed.net](https://shahriarahmed.net)
 
 ## সরকারি অ্যাপ নয়
@@ -11,7 +11,7 @@
 
 ## খবর আসে কোথা থেকে
 
-নিচের প্রকাশকদের প্রতিবেদন থেকে AI বাংলায় সারাংশ, নোট ও প্রশ্ন তৈরি করে। প্রতিটি খবরে প্রকাশকের নাম, প্রকাশের তারিখ ও মূল প্রতিবেদনের লিংক থাকে। মূল প্রতিবেদনের স্বত্ব প্রকাশকের। এই প্রকাশকেরা অ্যাপটি তৈরি বা অনুমোদন করেনি।
+নিচের প্রকাশকদের প্রতিবেদন থেকে এআই বাংলায় সারাংশ, নোট ও প্রশ্ন তৈরি করে। কিছু সাধারণ জ্ঞান এআই নিজে যোগ করে; সেখানে তা লেখা থাকে। প্রতিটি খবরে প্রকাশকের নাম, প্রকাশের তারিখ ও মূল প্রতিবেদনের লিংক থাকে। মূল প্রতিবেদনের স্বত্ব প্রকাশকের। এই প্রকাশকেরা অ্যাপটি তৈরি বা অনুমোদন করেনি।
 
 - [প্রথম আলো](https://www.prothomalo.com/)
 - [The Daily Star](https://www.thedailystar.net/)
@@ -23,13 +23,13 @@
 
 ## ভুল পেলে বা আপত্তি থাকলে
 
-সব লেখা প্রকাশের আগে মানুষ যাচাই করে না, তাই ভুল থাকতে পারে। খবরের শিরোনাম ও তারিখসহ ই-মেইল করুন। আপনি প্রকাশক বা স্বত্বাধিকারী হলে এবং কোনো লেখা নিয়ে আপত্তি থাকলে একই ঠিকানায় লিখুন। লেখাটি দেখে সংশোধন করা বা সরিয়ে নেওয়া হবে।
+সব লেখা প্রকাশের আগে মানুষ যাচাই করে না, তাই ভুল থাকতে পারে। খবরের শিরোনাম ও তারিখসহ ইমেইল করুন। আপনি প্রকাশক বা স্বত্বাধিকারী হলে এবং কোনো লেখা নিয়ে আপত্তি থাকলে একই ঠিকানায় লিখুন। লেখাটি দেখে সংশোধন করা বা সরিয়ে নেওয়া হবে।
 
 # Contact and news sources
 
 **Daily News Updates for BCS Preparation** (on the phone: BCS Daily News) is made and run by one independent developer, Shahriar Ahmed, Bangladesh.
 
-- **E-mail:** shahriar.bmb@gmail.com
+- **Email:** shahriar.bmb@gmail.com
 - **Website:** [shahriarahmed.net](https://shahriarahmed.net)
 
 ## Not a government app
@@ -38,7 +38,7 @@ This app is not connected with the Government of Bangladesh, the Bangladesh Publ
 
 ## Where the news comes from
 
-AI writes the summaries, notes and questions in Bengali from the reports of the publishers below. Each story shows its publisher, the date it was published and a link to the full report. The reports belong to their publishers. These publishers did not make or approve this app.
+AI writes the summaries, notes and questions in Bengali from the reports of the publishers below. It adds some general knowledge of its own, and the app says so there. Each story shows its publisher, the date it was published and a link to the full report. The reports belong to their publishers. These publishers did not make or approve this app.
 
 - [Prothom Alo](https://www.prothomalo.com/)
 - [The Daily Star](https://www.thedailystar.net/)
@@ -50,4 +50,4 @@ Official information can be checked here: [Bangladesh Public Service Commission]
 
 ## Mistakes and objections
 
-Not every text is checked by a person before it is published, so there can be mistakes. Write to the e-mail address above with the headline and the date. If you are a publisher or rights holder and object to a text, write to the same address. The text will be reviewed and corrected or removed.
+Not every text is checked by a person before it is published, so there can be mistakes. Write to the email address above with the headline and the date. If you are a publisher or rights holder and object to a text, write to the same address. The text will be reviewed and corrected or removed.

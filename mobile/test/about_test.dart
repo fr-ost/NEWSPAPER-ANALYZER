@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:bcs_daily_news/core/links.dart';
 import 'package:bcs_daily_news/core/strings.dart';
+import 'package:bcs_daily_news/data/feed.dart' show defaultBases;
 import 'package:bcs_daily_news/data/models.dart' show Json;
 import 'package:bcs_daily_news/services/licences.dart';
 import 'package:bcs_daily_news/services/outside.dart' as outside;
@@ -168,6 +169,9 @@ void main() {
     final all = jsonDecode(File('assets/legal.json').readAsStringSync()) as Json;
     const pages = [('privacy', PrivacyPage()), ('contact', ContactPage())];
 
+    /// The headings, paragraphs and entries of one of them, as written.
+    List<String> blocksOf(String name, String language) => [for (final block in ((all[name]! as Json)[language]! as List).cast<Json>()) (block['s']! as List).cast<Json>().map((s) => s['x']).join()];
+
     testWidgets('they fit every shape', (tester) async {
       final app = await open(tester);
       for (final (name, legal) in pages) {
@@ -190,10 +194,21 @@ void main() {
         await app.show(legal, size: whole);
         for (final language in ['bn', 'en']) {
           if (language == 'en') await app.tap(find.text('English'));
-          final blocks = [for (final block in ((all[name]! as Json)[language]! as List).cast<Json>()) (block['s']! as List).cast<Json>().map((s) => s['x']).join()];
+          final blocks = blocksOf(name, language);
           if (name == 'privacy') blocks.insert(1, language == 'bn' ? 'সংস্করণ ১.০ · ২২ ডিসেম্বর ২০২৬' : 'Version 1.0 · 22 December 2026');
           expect(texts(tester), blocks, reason: '$name, $language');
         }
+      }
+    });
+
+    test('they name the servers, a button and everyday words as the app does', () {
+      final servers = RegExp([for (final base in defaultBases) RegExp.escape(base.host)].join('.*'), dotAll: true);
+      for (final language in ['bn', 'en']) {
+        expect(blocksOf('privacy', language).join('\n'), allOf(contains(servers), contains('"${S.storyReport}"')), reason: language);
+      }
+      for (final (name, _) in pages) {
+        // One heading gives the English word too.
+        expect(blocksOf(name, 'bn').join('\n').replaceAll('(AI)', ''), isNot(contains(RegExp(r'ই-মেইল|\bAI\b|PDF'))), reason: name);
       }
     });
 
@@ -269,7 +284,7 @@ void main() {
       final app = await open(tester);
       outside.launcher = (_, _) async => false;
       await app.show(const ContactPage());
-      await app.tap(find.textContaining('ই-মেইল:'));
+      await app.tap(find.textContaining('ইমেইল:'));
       expect(copied, ['shahriar.bmb@gmail.com']);
       expect(find.byType(SnackBar), findsOneWidget);
     });
@@ -293,7 +308,7 @@ void main() {
       final app = await open(tester);
       for (final bold in [false, true]) {
         await app.show(const ContactPage(), bold: bold);
-        final line = tester.widget<RichText>(find.descendant(of: find.textContaining('ই-মেইল:'), matching: find.byType(RichText)));
+        final line = tester.widget<RichText>(find.descendant(of: find.textContaining('ইমেইল:'), matching: find.byType(RichText)));
         final weights = <FontWeight>[];
         line.text.visitChildren((span) {
           if (span is TextSpan && span.text != null) weights.add((line.text.style!.merge(span.style)).fontWeight!);
@@ -365,13 +380,31 @@ void main() {
       });
       addLicences();
       final app = await open(tester);
-      await app.show(null);
+      await app.show(null, size: const Size(360, 1400));
       app.go.licences();
       await app.settle();
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
       ready.complete();
       await loaded(app);
-      expect(texts(tester), [S.licNote, 'Anek Bangla', 'flutter', '২টি লাইসেন্স', 'flutter_local_notifications_platform_interface', 'Noto Serif Bengali', 'Skia', 'sqflite']);
+      expect(texts(tester), [
+        S.licNote,
+        'AndroidX',
+        'Anek Bangla',
+        'desugar_jdk_libs',
+        'flutter',
+        '২টি লাইসেন্স',
+        'flutter_local_notifications_platform_interface',
+        'Gson',
+        'Guava',
+        'Kotlin',
+        'kotlinx.coroutines',
+        'Material Icons',
+        'Noto Serif Bengali',
+        'Protocol Buffers',
+        'ReLinker',
+        'Skia',
+        'sqflite',
+      ]);
 
       await app.tap(find.text('flutter'));
       expect(texts(tester), [
@@ -397,6 +430,23 @@ void main() {
       await loaded(app);
       await app.tap(find.text('Anek Bangla'));
       expect(find.textContaining('SIL Open Font License', findRichText: true), findsWidgets);
+    });
+
+    testWidgets('what Android brings has its own licence, to the last line', (tester) async {
+      addLicences();
+      final app = await open(tester);
+      for (final (name, first, last) in const [
+        ('AndroidX', 'Apache License', 'limitations under the License.'),
+        ('Protocol Buffers', 'Copyright 2008 Google Inc.', 'covered by the above license.'),
+        ('desugar_jdk_libs', 'The GNU General Public License (GPL)', 'delete this exception statement from your version.'),
+      ]) {
+        await app.show(LicencePage(package: name), size: whole);
+        await loaded(app);
+        final words = texts(tester);
+        expect(words.first, name);
+        expect(words[1], startsWith(first));
+        expect(words.last, endsWith(last));
+      }
     });
 
     testWidgets('when they can\'t be read, the reader can try again', (tester) async {

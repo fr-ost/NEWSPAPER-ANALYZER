@@ -100,7 +100,7 @@
     "t": "li",
     "s": [
      {
-      "x": "খবর নামাতে অ্যাপটি উন্মুক্ত ফাইল-সার্ভারে যোগাযোগ করে। যেকোনো ওয়েবসাইটের মতো ওই সার্ভারও আপনার ফোনের ইন্টারনেট ঠিকানা (IP address) দেখতে পায়।"
+      "x": "খবর নামাতে অ্যাপটি উন্মুক্ত ফাইল সার্ভারে যোগাযোগ করে। যেকোনো ওয়েবসাইটের মতো ওই সার্ভারও আপনার ফোনের ইন্টারনেট ঠিকানা (IP address) দেখতে পায়।"
      }
     ]
    },
@@ -124,7 +124,7 @@
     "t": "p",
     "s": [
      {
-      "x": "অ্যাপ এগুলো রাখে নিজের আলাদা জায়গায়, যা অন্য অ্যাপ পড়তে পারে না: নামানো সংখ্যাগুলো, কোন খবর পড়েছেন, অনুশীলনীর উত্তর ও নম্বর, কোন কোন দিন পড়েছেন, সংরক্ষিত খবর ও প্রশ্ন, আপনার সেটিংস (লেখার আকার, থিম, নোটিফিকেশনের সময়) এবং আপনার বানানো PDF। অ্যাপ এর কিছুই আমার কাছে বা অন্য কারও কাছে পাঠায় না।"
+      "x": "অ্যাপ এগুলো রাখে নিজের আলাদা জায়গায়, যা অন্য অ্যাপ পড়তে পারে না: নামানো সংখ্যাগুলো, কোন খবর পড়েছেন, অনুশীলনীর উত্তর ও নম্বর, কোন কোন দিন পড়েছেন, সংরক্ষিত খবর ও প্রশ্ন, আপনার সেটিংস (লেখার আকার, থিম, নোটিফিকেশনের সময়) এবং আপনার বানানো পিডিএফ। অ্যাপ এর কিছুই আমার কাছে বা অন্য কারও কাছে পাঠায় না।"
      }
     ]
    },
@@ -132,7 +132,7 @@
     "t": "h2",
     "s": [
      {
-      "x": "২. ফাইল-সার্ভার যা দেখতে পায়"
+      "x": "২. ফাইল সার্ভার যা দেখতে পায়"
      }
     ]
    },
@@ -140,7 +140,7 @@
     "t": "p",
     "s": [
      {
-      "x": "খবরগুলো কিছু উন্মুক্ত ফাইলে থাকে। আপনি অ্যাপ খুললে বা টেনে হালনাগাদ করলে অ্যাপ সেই ফাইল চায়। সকাল ৮টার পর অ্যাপ বন্ধ থাকলেও নিজে থেকে খোঁজ নেয় (background), দিনের সংখ্যা না পাওয়া পর্যন্ত।"
+      "x": "খবরগুলো কিছু উন্মুক্ত ফাইলে থাকে। আপনি অ্যাপ খুললে, টেনে হালনাগাদ করলে বা ফোনে নেই এমন কোনো সংখ্যা খুললে অ্যাপ সেই ফাইল চায়। সকাল ৮টার পর অ্যাপ বন্ধ থাকলেও নিজে থেকে খোঁজ নেয় (background), দিনের সংখ্যা না পাওয়া পর্যন্ত।"
      }
     ]
    },
@@ -148,7 +148,7 @@
     "t": "p",
     "s": [
      {
-      "x": "অনুরোধে শুধু ফাইলের নাম থাকে, যেমন কোন তারিখের সংখ্যা দরকার। আপনার নাম, ফোন নম্বর, অ্যাকাউন্ট কিংবা আপনার বা ফোনের কোনো আইডি থাকে না।"
+      "x": "অনুরোধে থাকে শুধু অ্যাপের নাম আর কোন ফাইল দরকার, যেমন কোন তারিখের সংখ্যা। আপনার নাম, ফোন নম্বর, অ্যাকাউন্ট কিংবা আপনার বা ফোনের কোনো আইডি থাকে না।"
      }
     ]
    },
@@ -156,7 +156,7 @@
     "t": "p",
     "s": [
      {
-      "x": "সার্ভার চালায় যে প্রতিষ্ঠান, সে যেকোনো ওয়েব সার্ভারের মতো এগুলো দেখে এবং নিজের লগে রাখতে পারে: আপনার IP address, সময়, কোন ফাইল চাওয়া হয়েছে, আর সংযোগের সাধারণ কারিগরি তথ্য। প্রতিষ্ঠানগুলো হলো:"
+      "x": "সার্ভার চালায় যে প্রতিষ্ঠান, সে যেকোনো ওয়েব সার্ভারের মতো এগুলো দেখে এবং নিজের লগে রাখতে পারে: আপনার IP address, সময়, কোন ফাইল চাওয়া হয়েছে, আর সংযোগের সাধারণ কারিগরি তথ্য। অ্যাপ নিচের ক্রমে এই প্রতিষ্ঠানগুলোর কাছে ফাইল চায়। একটি সার্ভারে পৌঁছানো না গেলে, বা নতুন সংখ্যা সেখানে তখনো না এলে (সকাল ৮টার ঠিক পরে এমন হতে পারে), পরেরটিতে খোঁজে:"
      }
     ]
    },
@@ -184,7 +184,7 @@
       "b": true
      },
      {
-      "x": " (cdn.jsdelivr.net), GitHub-এ পৌঁছানো না গেলে: "
+      "x": " (cdn.jsdelivr.net): "
      },
      {
       "x": "গোপনীয়তা নীতি",
@@ -200,7 +200,7 @@
       "b": true
      },
      {
-      "x": " (Cloudflare Pages), খবরের ফাইল সেখানে রাখা হলে: "
+      "x": " (bcs.shahriarahmed.net, আমার নিজের ঠিকানা; খবর সেখানেও রাখা শুরু হলে): "
      },
      {
       "x": "গোপনীয়তা নীতি",
@@ -228,7 +228,7 @@
     "t": "p",
     "s": [
      {
-      "x": "সকাল ৮টার নোটিফিকেশন ও রাতের রিমাইন্ডার অ্যাপ নিজেই আপনার ফোনে তৈরি করে। কোনো নোটিফিকেশন-সেবাকে আপনার কথা জানানো হয় না। অ্যাপের সেটিংস বা ফোনের সেটিংস থেকে যেকোনো সময় বন্ধ করতে পারেন।"
+      "x": "সকাল ৮টার নোটিফিকেশন ও রাতের রিমাইন্ডার অ্যাপ নিজেই আপনার ফোনে তৈরি করে। কোনো নোটিফিকেশন সেবাকে আপনার কথা জানানো হয় না। অ্যাপের সেটিংস বা ফোনের সেটিংস থেকে যেকোনো সময় বন্ধ করতে পারেন।"
      }
     ]
    },
@@ -236,7 +236,7 @@
     "t": "h2",
     "s": [
      {
-      "x": "৪. লিংক, শেয়ার, PDF ও ই-মেইল"
+      "x": "৪. লিংক, শেয়ার, পিডিএফ ও ইমেইল"
      }
     ]
    },
@@ -268,11 +268,11 @@
     "t": "li",
     "s": [
      {
-      "x": "PDF",
+      "x": "পিডিএফ",
       "b": true
      },
      {
-      "x": " তৈরি হয় আপনার ফোনেই। আপনি সেভ বা শেয়ার করলে তবেই তা অ্যাপের বাইরে যায়।"
+      "x": " তৈরি হয় আপনার ফোনেই। আপনি অন্য অ্যাপে খুললে, ফোনে রাখলে বা শেয়ার করলে তবেই তা এই অ্যাপের বাইরে যায়।"
      }
     ]
    },
@@ -280,11 +280,11 @@
     "t": "li",
     "s": [
      {
-      "x": "\"ভুল জানান\" ও \"যোগাযোগ\"",
+      "x": "\"ভুল চোখে পড়েছে? জানান\"",
       "b": true
      },
      {
-      "x": " চাপলে আপনার ই-মেইল অ্যাপে একটি খসড়া খোলে। পাঠানোর আগে সেটি পড়তে ও বদলাতে পারেন। পাঠালে আপনার ই-মেইল ঠিকানা ও লেখাটুকু আমার কাছে আসে। আমি তা শুধু উত্তর দিতে ও ভুল ঠিক করতে ব্যবহার করি, কাউকে দিই না, আর আপনি বললে মুছে ফেলি।"
+      "x": " (প্রতিটি খবরের নিচে) বা আমার ইমেইল ঠিকানায় চাপলে আপনার ইমেইল অ্যাপ খোলে। ভুল জানানোর খসড়ায় খবরের শিরোনাম ও অ্যাপের সংস্করণ আগে থেকেই লেখা থাকে। পাঠানোর আগে লেখাটি পড়তে ও বদলাতে পারেন। পাঠালে আপনার ইমেইল ঠিকানা ও লেখাটুকু আমার কাছে আসে। আমি তা শুধু উত্তর দিতে ও ভুল ঠিক করতে ব্যবহার করি, কাউকে দিই না, আর আপনি বললে মুছে ফেলি।"
      }
     ]
    },
@@ -332,7 +332,7 @@
       "b": true
      },
      {
-      "x": " শুধু আপনি অনুমতি দিলে।"
+      "x": " Android 13 বা তার পরের ফোনে শুধু আপনি অনুমতি দিলে। Android 12 বা তার আগের ফোনে সকালের নোটিফিকেশন আপনি বন্ধ না করা পর্যন্ত চালু থাকে।"
      }
     ]
    },
@@ -392,7 +392,7 @@
     "t": "p",
     "s": [
      {
-      "x": "সারাংশ, নোট ও প্রশ্ন AI-এর সাহায্যে লেখা হয় অ্যাপে আসার আগেই। আপনি অ্যাপে যা পড়েন, উত্তর দেন বা লেখেন, তার কিছুই কোনো AI সেবায় পাঠানো হয় না।"
+      "x": "সারাংশ, নোট ও প্রশ্ন এআইয়ের সাহায্যে লেখা হয় অ্যাপে আসার আগেই। আপনি অ্যাপে যা পড়েন, উত্তর দেন বা লেখেন, তার কিছুই কোনো এআই সেবায় পাঠানো হয় না।"
      }
     ]
    },
@@ -448,7 +448,7 @@
     "t": "li",
     "s": [
      {
-      "x": "আমাকে পাঠানো ই-মেইল:",
+      "x": "আমাকে পাঠানো ইমেইল:",
       "b": true
      },
      {
@@ -460,7 +460,7 @@
     "t": "p",
     "s": [
      {
-      "x": "আপনার সম্পর্কে আমার কাছে কী আছে (আপনার ই-মেইল, কিংবা বটের রেকর্ড; ১০ নম্বর অংশ দেখুন), তা যেকোনো সময় জানতে চাইতে পারেন; সংশোধন করতে বা মুছতেও বলতে পারেন। এর বাইরে আমার কাছে কিছু নেই।"
+      "x": "আপনার সম্পর্কে আমার কাছে কী আছে, তা যেকোনো সময় জানতে চাইতে পারেন; সংশোধন করতে বা মুছতেও বলতে পারেন। তা হতে পারে আমাকে পাঠানো আপনার ইমেইল, কিংবা বটের রেকর্ড ও তার পুরোনো সংস্করণ (১০ নম্বর অংশ দেখুন)। অ্যাপ নিজে আপনার সম্পর্কে আমার কাছে কিছুই পাঠায় না।"
      }
     ]
    },
@@ -476,7 +476,7 @@
     "t": "p",
     "s": [
      {
-      "x": "একই খবর টেলিগ্রাম চ্যানেল ও বটেও যায়; অ্যাপে তার লিংক আছে। চ্যানেল ও বট এই অ্যাপের অংশ নয়। বটে Start চাপলে বট আপনার টেলিগ্রাম চ্যাট নম্বর ও টেলিগ্রামে দেখানো নাম পায়। শুধু খবর পাঠানোর জন্য সেগুলো রাখা হয়, সঙ্গে থাকে যুক্ত হওয়া ও ছেড়ে যাওয়ার তারিখ এবং কোন সংখ্যা পৌঁছেছে তার হিসাব। ৩ ডিসেম্বর ২০২৬ থেকে এই তালিকা এনক্রিপ্ট করে রাখা হচ্ছে। বার্তা বন্ধ করতে /stop লিখুন। রেকর্ডটি মুছে ফেলতে চাইলে আমাকে লিখুন। "
+      "x": "একই খবর টেলিগ্রাম চ্যানেল ও বটেও যায়; অ্যাপে তার লিংক আছে। চ্যানেল ও বট এই অ্যাপের অংশ নয়। বটে Start চাপলে বট আপনার টেলিগ্রাম চ্যাট নম্বর ও টেলিগ্রামে দেখানো নাম পায়। শুধু খবর পাঠানোর জন্য সেগুলো রাখা হয়; সঙ্গে থাকে কবে যুক্ত হয়েছেন, কবে ও কীভাবে ছেড়ে গেছেন এবং কোন কোন সংখ্যা পৌঁছেছে, তার হিসাব। বার্তা বন্ধ করতে /stop লিখুন। রেকর্ডটি মুছে ফেলতে চাইলে আমাকে লিখুন। "
      },
      {
       "x": "টেলিগ্রামের নিজস্ব গোপনীয়তা নীতিও",
@@ -484,6 +484,14 @@
      },
      {
       "x": " প্রযোজ্য।"
+     }
+    ]
+   },
+   {
+    "t": "p",
+    "s": [
+     {
+      "x": "বটের তালিকাটি থাকে GitHub-এ, এই প্রকল্পের উন্মুক্ত ফাইলের সঙ্গে। ৩ ডিসেম্বর ২০২৬ থেকে তা এনক্রিপ্ট করা থাকে। তার আগের সংস্করণগুলো এনক্রিপ্ট করা ছিল না। ওই ফাইলগুলোর ইতিহাসও উন্মুক্ত, তাই সেগুলো এখনো পড়া যায়। তখন পর্যন্ত যাঁরা বট ব্যবহার করেছেন, সেখানে তাঁদের এসব তথ্য দেখা যায়: চ্যাট নম্বর, নাম, কবে যুক্ত হয়েছেন, কবে ও কীভাবে ছেড়ে গেছেন এবং কোন কোন সংখ্যা পৌঁছেছে। আপনি তাঁদের একজন হলে পুরোনো তথ্যটুকু সরিয়ে দিতে আমাকে বলতে পারেন।"
      }
     ]
    },
@@ -554,7 +562,7 @@
     "t": "p",
     "s": [
      {
-      "x": "Shahriar Ahmed, বাংলাদেশ। ই-মেইল: "
+      "x": "Shahriar Ahmed, বাংলাদেশ। ইমেইল: "
      },
      {
       "x": "shahriar.bmb@gmail.com",
@@ -704,7 +712,7 @@
     "t": "p",
     "s": [
      {
-      "x": "The news is a set of public files. The app asks for them when you open it, when you refresh, and in the background after 8 am until the day's edition has arrived."
+      "x": "The news is a set of public files. The app asks for them when you open it, when you refresh, when you open an edition that isn't on your phone yet, and after 8 in the morning also by itself (in the background) until the day's edition has arrived."
      }
     ]
    },
@@ -712,7 +720,7 @@
     "t": "p",
     "s": [
      {
-      "x": "A request only asks for a file, for example the edition of a certain date. It carries no name, no phone number, no account and no ID of you or your phone."
+      "x": "A request only says that it comes from this app and which file it wants, for example the edition of a certain date. It carries no name, no phone number, no account and no ID of you or your phone."
      }
     ]
    },
@@ -720,7 +728,7 @@
     "t": "p",
     "s": [
      {
-      "x": "The company that runs the server sees what every web server sees, and may keep it in its logs: your IP address, the time, the file that was asked for, and basic technical details of the connection. These companies are:"
+      "x": "The company that runs the server sees what every web server sees, and may keep it in its logs: your IP address, the time, the file that was asked for, and basic technical details of the connection. The app asks these companies in this order. It goes on to the next one when a server can't be reached or doesn't have the newest edition yet, as can happen just after 8 in the morning:"
      }
     ]
    },
@@ -748,7 +756,7 @@
       "b": true
      },
      {
-      "x": " (cdn.jsdelivr.net), used when GitHub can't be reached: "
+      "x": " (cdn.jsdelivr.net): "
      },
      {
       "x": "privacy policy",
@@ -764,7 +772,7 @@
       "b": true
      },
      {
-      "x": " (Cloudflare Pages), when the news files are kept there: "
+      "x": " (bcs.shahriarahmed.net, my own address, once the news is kept there too): "
      },
      {
       "x": "privacy policy",
@@ -800,7 +808,7 @@
     "t": "h2",
     "s": [
      {
-      "x": "4. Links, sharing, PDF and e-mail"
+      "x": "4. Links, sharing, PDF and email"
      }
     ]
    },
@@ -836,7 +844,7 @@
       "b": true
      },
      {
-      "x": " is made on your phone. It leaves the app only when you save or share it."
+      "x": " is made on your phone. It leaves the app only when you open it in another app, save it or share it."
      }
     ]
    },
@@ -844,11 +852,11 @@
     "t": "li",
     "s": [
      {
-      "x": "\"Report a mistake\" and \"Contact\"",
+      "x": "\"ভুল চোখে পড়েছে? জানান\"",
       "b": true
      },
      {
-      "x": " open your own e-mail app with a message that you can read and change before you send it. If you send it, I have your e-mail address and what you wrote. I use them only to answer you and to correct the mistake, I give them to nobody, and I delete them when you ask."
+      "x": " (report a mistake), under every story, and my email address open your own email app. In a report, the story's headline and the app's version are already filled in. You can read and change the message before you send it. If you send it, I have your email address and what you wrote. I use them only to answer you and to correct the mistake, I give them to nobody, and I delete them when you ask."
      }
     ]
    },
@@ -896,7 +904,7 @@
       "b": true
      },
      {
-      "x": " only if you allow them."
+      "x": " on Android 13 and later only if you allow them. On Android 12 and earlier the morning notification is on until you turn it off."
      }
     ]
    },
@@ -1012,7 +1020,7 @@
     "t": "li",
     "s": [
      {
-      "x": "E-mails you sent me:",
+      "x": "Emails you sent me:",
       "b": true
      },
      {
@@ -1024,7 +1032,7 @@
     "t": "p",
     "s": [
      {
-      "x": "You can ask me at any time what I have about you (your e-mails, or the bot's record, see section 10) and ask me to correct or delete it. I hold nothing else."
+      "x": "You can ask me at any time what I have about you, and ask me to correct or delete it: the emails you sent me, or the bot's record and its older versions (see section 10). The app itself sends me nothing about you."
      }
     ]
    },
@@ -1040,7 +1048,7 @@
     "t": "p",
     "s": [
      {
-      "x": "The app links to a Telegram channel and a Telegram bot that carry the same news. They are not part of the app. If you press Start in the bot, it receives your Telegram chat number and the name shown on your Telegram account. It keeps them, with the dates you joined and left and which editions were delivered, only to send you the news. Since 3 December 2026 this list is kept encrypted. Send /stop to end the messages. To have the record deleted, write to me. "
+      "x": "The app links to a Telegram channel and a Telegram bot that carry the same news. They are not part of the app. If you press Start in the bot, it receives your Telegram chat number and the name shown on your Telegram account. It keeps them, with when you joined, when and how you left, and which editions were delivered, only to send you the news. Send /stop to end the messages. To have the record deleted, write to me. "
      },
      {
       "x": "Telegram's own privacy policy",
@@ -1048,6 +1056,14 @@
      },
      {
       "x": " applies as well."
+     }
+    ]
+   },
+   {
+    "t": "p",
+    "s": [
+     {
+      "x": "The bot's list is kept with this project's public files on GitHub. Since 3 December 2026 it is encrypted there. The versions from before that were not, and they can still be read, because the history of those files is public too. They show these details of the people who used the bot until then: chat number, name, when they joined, when and how they left, and which editions were delivered. If you are one of them, you can ask me to remove your old entry."
      }
     ]
    },
@@ -1118,7 +1134,7 @@
     "t": "p",
     "s": [
      {
-      "x": "Shahriar Ahmed, Bangladesh. E-mail: "
+      "x": "Shahriar Ahmed, Bangladesh. Email: "
      },
      {
       "x": "shahriar.bmb@gmail.com",
@@ -1157,7 +1173,7 @@
     "t": "li",
     "s": [
      {
-      "x": "ই-মেইল:",
+      "x": "ইমেইল:",
       "b": true
      },
      {
@@ -1220,7 +1236,7 @@
     "t": "p",
     "s": [
      {
-      "x": "নিচের প্রকাশকদের প্রতিবেদন থেকে AI বাংলায় সারাংশ, নোট ও প্রশ্ন তৈরি করে। প্রতিটি খবরে প্রকাশকের নাম, প্রকাশের তারিখ ও মূল প্রতিবেদনের লিংক থাকে। মূল প্রতিবেদনের স্বত্ব প্রকাশকের। এই প্রকাশকেরা অ্যাপটি তৈরি বা অনুমোদন করেনি।"
+      "x": "নিচের প্রকাশকদের প্রতিবেদন থেকে এআই বাংলায় সারাংশ, নোট ও প্রশ্ন তৈরি করে। কিছু সাধারণ জ্ঞান এআই নিজে যোগ করে; সেখানে তা লেখা থাকে। প্রতিটি খবরে প্রকাশকের নাম, প্রকাশের তারিখ ও মূল প্রতিবেদনের লিংক থাকে। মূল প্রতিবেদনের স্বত্ব প্রকাশকের। এই প্রকাশকেরা অ্যাপটি তৈরি বা অনুমোদন করেনি।"
      }
     ]
    },
@@ -1324,7 +1340,7 @@
     "t": "p",
     "s": [
      {
-      "x": "সব লেখা প্রকাশের আগে মানুষ যাচাই করে না, তাই ভুল থাকতে পারে। খবরের শিরোনাম ও তারিখসহ ই-মেইল করুন। আপনি প্রকাশক বা স্বত্বাধিকারী হলে এবং কোনো লেখা নিয়ে আপত্তি থাকলে একই ঠিকানায় লিখুন। লেখাটি দেখে সংশোধন করা বা সরিয়ে নেওয়া হবে।"
+      "x": "সব লেখা প্রকাশের আগে মানুষ যাচাই করে না, তাই ভুল থাকতে পারে। খবরের শিরোনাম ও তারিখসহ ইমেইল করুন। আপনি প্রকাশক বা স্বত্বাধিকারী হলে এবং কোনো লেখা নিয়ে আপত্তি থাকলে একই ঠিকানায় লিখুন। লেখাটি দেখে সংশোধন করা বা সরিয়ে নেওয়া হবে।"
      }
     ]
    }
@@ -1354,7 +1370,7 @@
     "t": "li",
     "s": [
      {
-      "x": "E-mail:",
+      "x": "Email:",
       "b": true
      },
      {
@@ -1417,7 +1433,7 @@
     "t": "p",
     "s": [
      {
-      "x": "AI writes the summaries, notes and questions in Bengali from the reports of the publishers below. Each story shows its publisher, the date it was published and a link to the full report. The reports belong to their publishers. These publishers did not make or approve this app."
+      "x": "AI writes the summaries, notes and questions in Bengali from the reports of the publishers below. It adds some general knowledge of its own, and the app says so there. Each story shows its publisher, the date it was published and a link to the full report. The reports belong to their publishers. These publishers did not make or approve this app."
      }
     ]
    },
@@ -1521,7 +1537,7 @@
     "t": "p",
     "s": [
      {
-      "x": "Not every text is checked by a person before it is published, so there can be mistakes. Write to the e-mail address above with the headline and the date. If you are a publisher or rights holder and object to a text, write to the same address. The text will be reviewed and corrected or removed."
+      "x": "Not every text is checked by a person before it is published, so there can be mistakes. Write to the email address above with the headline and the date. If you are a publisher or rights holder and object to a text, write to the same address. The text will be reviewed and corrected or removed."
      }
     ]
    }
