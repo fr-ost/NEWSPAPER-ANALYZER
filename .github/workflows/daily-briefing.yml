@@ -359,41 +359,7 @@ jobs:
       - name: Commit and push state
         id: state
         if: always() && (env.MODE == 'scheduled' || env.MODE == 'deliver' || env.MODE == 'live' || env.MODE == 'collect' || env.MODE == 'subscribers' || env.MODE == 'test-telegram')
-        run: |
-          if [ ! -f state/state.json ]; then
-            echo "No state file was produced; nothing to commit."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add state/state.json
-          # The encrypted subscriber file always goes in the same commit as the
-          # state that refers to it.
-          if [ -f state/state.private.enc ]; then git add state/state.private.enc; fi
-          # The app feed, written from this state, goes in the same commit.
-          if [ -d feed ]; then git add feed; fi
-          if git diff --cached --quiet; then
-            echo "State unchanged."
-            exit 0
-          fi
-          git commit -m "state: run for $(TZ=Asia/Dhaka date +%F)"
-          for attempt in 1 2 3; do
-            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
-              echo "State saved."
-              echo "pushed=true" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            echo "Push rejected (attempt $attempt); rebasing onto the latest remote commit."
-            git fetch origin "${GITHUB_REF_NAME}"
-            if ! git rebase "origin/${GITHUB_REF_NAME}"; then
-              git rebase --abort
-              echo "::error::state/state.json changed on the remote too. Not overwriting newer state. The state from this run is in the workflow artifact."
-              exit 1
-            fi
-            sleep $((attempt * 5))
-          done
-          echo "::error::Could not push state after 3 attempts. The state from this run is in the workflow artifact."
-          exit 1
+        run: bash .github/save-state.sh
 
       - name: Refresh the feed's copy on jsDelivr
         # The app's second address (mobile/lib/data/feed.dart) keeps a file for

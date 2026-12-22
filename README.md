@@ -330,6 +330,7 @@ A normal day is about **20–30 model requests**: up to **4** screening calls (1
 | `assets/` | Project logo (SVG and PNG) |
 | `tests/` | Pytest suite. External calls are mocked. |
 | `.github/workflows/daily-briefing.yml` | Schedule, manual modes, state commit, app feed upload and push |
+| `.github/save-state.sh` | Commits and pushes the state and the feed after a run, whatever was pushed meanwhile |
 | `.github/workflows/app.yml` | Tests and builds of the Android app, and its trial on real Android systems |
 
 <a id="stack"></a>
@@ -393,7 +394,7 @@ Until each part is set up, it is skipped and the Telegram edition is unaffected:
 
 **The archive.** The committed `feed/` is the archive: the state keeps an edition's stories for `state.retention_days` (14 days), so the first run writes the last 14 days. A file is updated if its content changes during the 2 days after its date and then stays as written. A file whose content would not change is not touched.
 
-**Correct an edition by hand.** Change its file in `feed/v1/editions/`, set `"rev": 2` in it (`3` the next time), run `python -m app feed` and commit `feed/`. A file whose `rev` is above 1 is never written over, and its new `hash` in the index makes every phone fetch it again. Friday's revision and the month's PDF take the corrected texts too. If the command ends with an error (code 4), a file isn't in the index and the app won't show it: the log names the file and says why (broken JSON, or a `key` or `date` that isn't its name's). The rest is written, and the morning's run doesn't stop for it.
+**Correct an edition by hand.** Change its file in `feed/v1/editions/`, set `"rev": 2` in it (`3` the next time), run `python -m app feed` and commit `feed/`. A file whose `rev` is above 1 is never written over, and its new `hash` in the index makes every phone fetch it again. Friday's revision and the month's PDF take the corrected texts too. If the command ends with an error (code 4), a file isn't in the index and the app won't show it: the log names the file and says why (broken JSON, a `key` or `date` that isn't its name's, or a `rev` in quotation marks). Your text stays as it is, the rest is written, and the morning's run doesn't stop for it. If your push is refused because a run has saved its state meanwhile, run `git pull --no-rebase`; when that reports conflicts in `index.json` or `latest.json`, run `python -m app feed` once more, which makes both anew, then commit and push.
 
 **Tell the installed apps something.** An optional file `config/app.json` goes into the index as `app`: another address for the feed (`bases`), the page to share (`share_url`), the newest version and where to get it (`android`), and a short notice for the front page (`notice`). [`app/app_config.py`](app/app_config.py) shows the format. Only the owner's own addresses are accepted, there and in the app. A part that is not valid is left out and named in the run's warnings.
 
@@ -897,8 +898,8 @@ Workflow modes (`workflow_dispatch` on **Daily BCS briefing**): `offline`, `dry-
 - **Subscribers:** chat id, first name, type (private/group), active/inactive, join/leave time, plus the last processed Telegram `update_id` so no `/start` is handled twice. In the workflow the subscriber list and the per-edition delivery records (keyed by chat id) are stored encrypted in `state/state.private.enc` and committed together with `state.json`, which keeps a stub with counts and the file's SHA-256. If the encrypted file is missing or can't be decrypted, the run stops without writing anything. Local runs keep one plain file unless `BCS_ENCRYPT_PRIVATE=1` is set.
 - **Idempotent delivery:** an edition is rendered once and its chunks saved *before* sending. For each subscriber, each chunk's Telegram message id is saved as soon as Telegram confirms it. An edition is marked `delivered` only when **every active subscriber** has **all** chunks. The PDF counts as the last item. A retry sends each person only what they are missing. The scheduled edition for a date is never sent twice. Manual extra editions are stored as `<date>-m1`, `-m2`, … and never repeat a story.
   - Residual risk: if the runner dies in the instant between Telegram accepting a message and the state write, that one chunk could be sent twice on retry. Telegram has no idempotency key to prevent this.
-- **Git:** the workflow commits `state/state.json` and `state/state.private.enc` in one commit with the workflow token (`contents: write` only). On a rejected push it rebases and retries. If the state file itself conflicts, it **stops without overwriting** newer state and keeps this run's state in the workflow artifact. It never force-pushes. A `concurrency` group (`bcs-briefing-state`) ensures only one run touches state at a time.
-- **If a state commit fails,** the edition was still delivered (or saved in the artifact), the job turns red, and you get a Telegram notice. Download the artifact to recover the state if needed.
+- **Git:** the workflow commits `state/state.json` and `state/state.private.enc` in one commit with the workflow token (`contents: write` only). If something was pushed while the run was working (a merge, an edition corrected by hand), it puts the state on top of that, writes the feed again and tries for about five minutes (`.github/save-state.sh`). If `state/` itself was changed there too, it **stops without overwriting** newer state and keeps this run's state in the workflow artifact. It never force-pushes. A `concurrency` group (`bcs-briefing-state`) ensures only one run touches state at a time.
+- **If a state commit fails,** the edition was still delivered (or saved in the artifact), the job turns red, and GitHub emails you. The next run can't know that the edition is out and would send it again: [disable the workflow](#schedule-off), commit the state files from the artifact, and enable it again.
 - Old records are pruned after `retention_days` (14). Editions are pruned after 30 days. Compact per-edition digests used by the weekly and monthly revisions are kept for `revision.keep_days` (40), so those revisions never depend on pruned article text and never contain anything that was not already checked and sent.
 
 To **reset** everything: delete `state/state.json` and `state/state.private.enc` and commit. The next run starts fresh (with no subscribers until people press Start again), so it may re-send stories it had already shown you.
@@ -932,7 +933,7 @@ To **reset** everything: delete `state/state.json` and `state/state.private.enc`
 | `Source X failed: Malformed feed` | Feed URL is wrong or has moved. Re-verify. |
 | Many stories ⚠️ excerpt-only | The site blocks article pages or renders with JavaScript. Acceptable, or set `fetch_articles = false`. |
 | No briefing at 08:00 | Scheduled run delayed or skipped by GitHub, workflow not on the default branch, or Actions disabled. Check the Actions tab and run `live`. |
-| `state/state.json changed on the remote too` | Someone edited state while a run was going. Resolve by hand. Never force-push. |
+| `state/ changed on the remote too` | Someone edited the state while a run was going. Disable the workflow, then put the run's state (in its artifact) in place by hand. Never force-push. |
 | Exit code 3 / "Configuration error" | Typo in `config/*.toml`. The message names the key. |
 
 <a id="schedule-off"></a>
