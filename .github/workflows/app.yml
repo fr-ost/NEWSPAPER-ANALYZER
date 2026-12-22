@@ -201,6 +201,7 @@ jobs:
           # the bundle also has that for x86-64, as in Chromebooks.
           flutter build appbundle --release
           cp build/app/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/release/BCS-Daily-News-$version.aab"
+          tool/check_release.sh "$RUNNER_TEMP/release/BCS-Daily-News-$version.aab" "$(cat android/certificate.sha256)"
       - name: Forget the key
         if: always()
         run: rm -f "$RUNNER_TEMP/app.p12"
