@@ -50,16 +50,20 @@ class Feed:
     def newest(self) -> str:
         return max(self.files)
 
-    def publish(self, day: date, like: str | None = None) -> dict:
-        """An edition of [day], made from the bundled one of [like]."""
-        d = json.loads(self.files[like or self.newest])
+    def edition(self, key: str) -> dict:
+        return json.loads(self.files[key])
+
+    def publish(self, day: date, headline: str = NEW_HEADLINE) -> dict:
+        """An edition of [day], made from the newest one, with a first
+        [headline] of its own."""
+        d = self.edition(self.newest)
         key = day.isoformat()
         d.update(key=key, date=key, date_bn=f"{bn(day.day)} {MONTHS[day.month - 1]} {bn(day.year)}", kind="daily", delivered_at=f"{key}T02:00:20+00:00")
         new = {}
         for s in d["stories"]:
             new[s["id"]] = f"{s['id']}t{day:%m%d}"
             s["id"] = new[s["id"]]
-        d["stories"][0]["headline"] = NEW_HEADLINE
+        d["stories"][0]["headline"] = headline
         for q in d["mcqs"]:
             q["story_id"] = new.get(q.get("story_id"))
         self.files[key] = (json.dumps(d, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")

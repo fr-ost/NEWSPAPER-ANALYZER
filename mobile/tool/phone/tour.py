@@ -1,15 +1,18 @@
 """Uses the app on a real Android system the way a reader would, from the first
 start to the next morning's notification, and looks for crashes on the way.
 
-    python3 tour.py APK_FOLDER OUT_FOLDER
+    python3 tour.py APK_FOLDER OUT_FOLDER [STEP ...]
 
 APK_FOLDER has emulator-1.apk and emulator-2.apk (the same app, the second
-with a higher number), both reading the feed this script serves. OUT_FOLDER
-gets a picture of every step. Ends with an error if a step failed.
+with a higher number), both reading the feed this script serves, and phone.apk
+as it is handed out. OUT_FOLDER gets a picture of every step. With STEPs, only
+those run after the first start. Ends with an error if a step failed.
 """
 
 from __future__ import annotations
 
+import re
+import subprocess
 import sys
 import time
 import traceback
@@ -17,28 +20,39 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from feed import Feed  # noqa: E402
-from phone import DHAKA, Phone, PhoneError  # noqa: E402
-from words import words  # noqa: E402
+from feed import NEW_HEADLINE, Feed  # noqa: E402
+from phone import DHAKA, Node, Phone, PhoneError, norm  # noqa: E402
+from words import bn, words  # noqa: E402
 
 PACKAGE = "net.shahriarahmed.bcsdailynews.trial"
 ACTIVITY = "net.shahriarahmed.bcsdailynews.MainActivity"
 S = words()
 
 
+def check(ok: object, says: str) -> None:
+    if not ok:
+        raise PhoneError(says)
+
+
 class Tour:
-    def __init__(self, apks: Path, out: Path):
-        self.apks, self.phone = apks, Phone(PACKAGE, out)
+    def __init__(self, apks: Path, out: Path, only: list[str]):
+        self.apks, self.out, self.only = apks, out, only
+        self.phone = Phone(PACKAGE, out)
         self.feed = Feed(Path(__file__).resolve().parents[2] / "assets" / "seed" / "editions.json")
-        self.day = date.fromisoformat(self.feed.newest) + timedelta(days=1)
+        self.newest = self.feed.edition(self.feed.newest)
+        # The morning after the newest edition in the app.
+        self.day = date.fromisoformat(self.newest["date"]) + timedelta(days=1)
         self.failed: list[str] = []
 
-    def at(self, hour: int, minute: int = 0, second: int = 0) -> datetime:
-        return datetime(self.day.year, self.day.month, self.day.day, hour, minute, second, tzinfo=DHAKA)
+    def at(self, hour: int, minute: int = 0, second: int = 0, days: int = 0) -> datetime:
+        d = self.day + timedelta(days=days)
+        return datetime(d.year, d.month, d.day, hour, minute, second, tzinfo=DHAKA)
 
     def step(self, name: str, what, needs: bool = False) -> None:
-        """Runs one step; a failed one is noted, photographed, and the tour
+        """Runs one step; a failed one is noted and photographed, and the tour
         goes on, unless everything after it [needs] it."""
+        if self.only and not needs and name not in self.only:
+            return
         began = time.monotonic()
         try:
             what()
@@ -57,7 +71,57 @@ class Tour:
         else:
             print(f"ok    {name} ({time.monotonic() - began:.0f} s)", flush=True)
 
-    # ---- the steps
+    # ---- getting about
+    def tab(self, name: str) -> None:
+        """To one of the four pages, from wherever the app is."""
+        p, label = self.phone, f"{S[name]}, ট্যাব"
+        for _ in range(8):
+            if PACKAGE not in p.top():
+                p.start(ACTIVITY)
+                p.wait_for_app()
+            node = p.find(label)
+            if node:
+                p.tap(node)
+                return
+            p.back()
+        raise PhoneError(f"no way to the page {S[name]}")
+
+    def top_of(self, name: str) -> None:
+        """The same, at the top of the page."""
+        self.tab(name)
+        self.phone.tap(f"{S[name]}, ট্যাব")
+        time.sleep(0.6)
+
+    def left_the_app(self, what: str) -> None:
+        end = time.monotonic() + 15
+        while PACKAGE in (top := self.phone.top()):
+            check(time.monotonic() < end, f"{what} opened nothing; in front: {top}")
+            time.sleep(0.5)
+        print(f"      {what}: {top}")
+
+    def come_back(self) -> None:
+        for _ in range(6):
+            if PACKAGE in self.phone.top():
+                return
+            self.phone.back()
+        self.phone.start(ACTIVITY)
+        self.phone.wait_for_app()
+
+    def through(self, name: str, most: int = 12) -> str:
+        """Pictures of a whole page, and all it says."""
+        p, said, before = self.phone, [], None
+        for i in range(most):
+            nodes = p.nodes()
+            now = [(n.label, n.box) for n in nodes]
+            if now == before:
+                break
+            before = now
+            said += [n.label for n in nodes if n.label]
+            p.shot(f"{name}-{i + 1}")
+            p.scroll(share=0.6)
+        return norm("\n".join(said))
+
+    # ---- the first start
     def install(self) -> None:
         p = self.phone
         p.root()
@@ -69,17 +133,466 @@ class Tour:
     def first_start(self) -> None:
         p = self.phone
         took = p.start(ACTIVITY)
+        p.wait(S["onbTitle"], 40)
         print(f"      first picture after {took} ms")
+        said = self.through("welcome", 5)
+        for w in ("onbNotGov", "onbAi"):
+            check(norm(S[w]) in said, f"the welcome doesn't say: {S[w]}")
+        if p.api >= 33:
+            p.tap(S["onbAllow"])
+            p.tap(p.wait_exactly("Allow", 15))
+        else:
+            p.tap(S["onbStart"])
+        p.wait(f"{S['tabToday']}, ট্যাব", 20)
+        p.wait(self.newest["stories"][0]["headline"])
+
+    # ---- reading
+    def today(self) -> None:
+        self.top_of("tabToday")
+        said = self.through("today", 6)
+        for s in self.newest["stories"]:
+            check(norm(s["headline"]) in said, f"not on the page: {s['headline']}")
+        check(norm(S["streakTitle"]) in said or norm(S["streakZero"]) in said, "the days in a row are missing")
+
+    def reader(self) -> None:
+        p, story = self.phone, self.newest["stories"][0]
+        self.top_of("tabToday")
+        p.tap(story["headline"])
+        p.wait(S["secWhat"])
+        said = self.through("story", 10)
+        check(norm(S["secSources"]) in said, "no sources under the story")
+        p.scroll_to(S["secWritten"], down=False)
+        p.tap(S["secWritten"])
+        said = self.through("story-written", 10)
+        check(norm(S["secPoints"]) in said, "the part for the written test didn't open")
+        p.scroll_to(S["secWritten"], down=False)
+        p.tap(S["secWritten"])
+        # On to the next story, by its row at the end and by a swipe.
+        if len(self.newest["stories"]) > 2:
+            p.scroll_to(S["storyNext"])
+            p.tap(self.newest["stories"][1]["headline"])
+            p.wait(self.newest["stories"][1]["headline"])
+            p.swipe_sideways()
+            p.wait(self.newest["stories"][2]["headline"])
+            p.shot("story-3")
+            p.swipe_sideways(onward=False)
+            p.wait(self.newest["stories"][1]["headline"])
+        p.back()
+        p.wait(f"{S['tabToday']}, ট্যাব")
+        p.shot("today-after-reading")
+
+    def links(self) -> None:
+        """A source opens in the browser, sharing in the phone's own sheet, and
+        the way back leads to the same story."""
+        p, story = self.phone, self.newest["stories"][0]
+        self.top_of("tabToday")
+        p.tap(story["headline"])
+        p.scroll_to(S["secSources"])
+        p.tap(p.scroll_to(story["sources"][0]["name"], clickable=True))
+        self.left_the_app("a source")
+        p.shot("source-in-browser")
+        self.come_back()
+        p.wait(S["secSources"])
+        p.tap(p.scroll_to(S["btnShare"], clickable=True))
+        self.left_the_app("sharing a story")
+        p.shot("share-sheet")
+        self.come_back()
+        p.scroll_to(S["btnShare"], clickable=True)
+
+    def came_back(self) -> None:
+        """Android ended the app while the reader was in the browser."""
+        p, story = self.phone, self.newest["stories"][1]
+        self.top_of("tabToday")
+        p.tap(p.scroll_to(story["headline"]))
+        p.wait(S["secWhat"])
+        p.home()
+        time.sleep(2)
+        before = p.pid()
+        p.sh(f"am kill {PACKAGE}")
+        time.sleep(1)
+        check(before and p.pid() != before, "the app was not ended")
+        # From the list of recent apps, with the state Android has kept.
+        p.start(ACTIVITY)
+        p.wait(story["headline"], 40)
+        p.wait(S["secWhat"])
+        p.shot("restored-story")
+
+    def quiz(self) -> None:
+        p, questions = self.phone, self.newest["mcqs"]
+        self.top_of("tabToday")
+        p.tap(p.scroll_to(S["endStart"], clickable=True))
+        for i, q in enumerate(questions):
+            p.wait(q["question"])
+            if i == 0:
+                p.shot("quiz-open")
+            time.sleep(0.6)
+            last = i == len(questions) - 1
+            if last and len(questions) > 1:
+                p.tap(S["quizBlank"])
+            else:
+                p.tap(p.scroll_to(f"উত্তর {'কখগঘ'[i % 4]}: "))
+            button = p.wait(S["quizResult"] if last else S["quizNext"], clickable=True)
+            p.shot(f"quiz-{i + 1}-answered")
+            p.tap(button)
+        p.wait(S["resReview"])
+        said = self.through("result", 4)
+        check(norm(S["resRule"]) in said, "the result doesn't explain the marks")
+        p.scroll_to(S["resReview"], down=False)
+        p.tap(S["resReview"])
+        p.wait(S["quizExplanation"])
+        p.shot("quiz-looking-back")
+        p.back()
+
+    def share_result(self) -> None:
+        p = self.phone
+        self.tab("tabPractice")
+        p.shot("practice")
+        p.tap(p.scroll_to(f"{len(self.newest['mcqs'])}টি প্রশ্ন".translate(str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯"))))
+        p.wait(S["resReview"])
+        right = max((n for n in p.nodes() if n.clickable and n.middle[1] < p.height * 0.12), key=lambda n: n.middle[0], default=None)
+        check(right and right.middle[0] > p.width * 0.7, "no button to share at the top right")
+        p.tap(right)
+        self.left_the_app("sharing the result")
+        time.sleep(1)
+        p.shot("share-result")
+        self.come_back()
+        # The picture itself, as the other app gets it.
+        for path in p.sh("find /data/data/%s/cache -name '*.png' 2>/dev/null" % PACKAGE, check=False).split():
+            (self.out / f"shared-{Path(path).name}").write_bytes(p.adb("exec-out", "cat", path, binary=True))
+
+    def practice(self) -> None:
+        p = self.phone
+        self.top_of("tabPractice")
+        for name, word in (("daily", "pracDaily"), ("weekly", "pracWeekly"), ("monthly", "pracMonthly")):
+            p.tap(S[word])
+            time.sleep(0.5)
+            p.shot(f"practice-{name}")
+        month = p.find("ডিসেম্বর", [n for n in p.nodes() if n.clickable])
+        check(month, "no month to revise")
+        p.tap(month)
+        p.wait(S["monthlyFacts"])
+        self.through("month", 4)
+        p.back()
+        p.tap(S["pracWeekly"])
+        week = p.find("প্রশ্ন", [n for n in p.nodes() if n.clickable and n.middle[1] > p.height * 0.2])
+        check(week, "no week to revise")
+        p.tap(week)
+        p.wait(S["weeklyQuiz"][:6])
+        self.through("week", 6)
+        p.back()
+
+    def archive(self) -> None:
+        p = self.phone
+        self.top_of("tabArchive")
+        p.shot("archive")
+        p.scroll()
+        p.shot("archive-2")
+        self.top_of("tabArchive")
+        field = p.field(S["archHint"])
+        p.tap(field)
+        # adb can only type Latin letters; the numbers count as Bengali ones.
+        p.type("2026")
+        time.sleep(1.5)
+        p.shot("archive-search")
+        p.back()
+        said = p.text()
+        check("টি খবর" in said or S["archNone"] in said, "the search gave no answer")
+        self.top_of("tabArchive")
+        p.shot("archive-after-search")
+        p.kill()
+        p.start(ACTIVITY)
+        p.wait_for_app()
+        self.top_of("tabArchive")
+        chips = sorted((n for n in p.nodes() if n.clickable and p.height * 0.1 < n.middle[1] < p.height * 0.4 and n.label), key=lambda n: (n.middle[1], n.middle[0]))
+        subject = next((n for n in chips if "বাংলাদেশ" in n.label), None)
+        check(subject, "no row of subjects: " + " | ".join(norm(n.label)[:30] for n in chips))
+        p.tap(subject)
+        time.sleep(1)
+        p.shot("archive-subject")
+
+    # ---- the reader's own pages
+    def me(self) -> None:
+        self.top_of("tabMe")
+        said = self.through("me", 4)
+        for w in ("meSettings", "meAbout", "meDeveloper"):
+            check(norm(S[w]) in said, f"no way to {S[w]}")
+
+    def developer(self) -> None:
+        p = self.phone
+        self.top_of("tabMe")
+        p.tap(p.scroll_to(S["meDeveloper"], clickable=True))
+        p.wait("Shahriar Ahmed")
+        said = self.through("developer", 10)
+        for w in ("Unique Labs", "shahriar.bmb@gmail.com", "shahriarahmed.net", "igfrostt", "Journal of Molecular Structure", "UnfollowX Pro", "UniqueFarm", "ORCID"):
+            check(w in said, f"the developer's page doesn't say {w}")
+        p.back()
+
+    def about(self) -> None:
+        p = self.phone
+        self.top_of("tabMe")
+        p.tap(p.scroll_to(S["meAbout"], clickable=True))
+        p.wait("Daily News Updates for BCS Preparation")
+        said = self.through("about", 8)
+        check(norm(S["aboutNotGov"]) in said, "the page about the app doesn't say that it isn't the government's")
+        p.back()
+
+    def settings(self) -> None:
+        p = self.phone
+        self.top_of("tabMe")
+        p.tap(p.scroll_to(S["meSettings"], clickable=True))
+        p.wait(S["setTheme"])
+        self.through("settings", 5)
+        for word, name in (("setPrivacy", "privacy"), ("aboutContact", "contact"), ("setLicences", "licences")):
+            p.scroll_to(S[word], down=False) if p.find(S[word]) is None else None
+            p.tap(p.scroll_to(S[word], clickable=True))
+            time.sleep(1.5)
+            self.through(name, 3)
+            p.back()
+        p.tap(p.scroll_to(S["setNotifHelp"], down=False, clickable=True))
+        p.wait(S["help1"])
+        self.through("help", 3)
+        p.back()
+
+    def dark(self) -> None:
+        p = self.phone
+        self.top_of("tabMe")
+        p.tap(p.scroll_to(S["meSettings"], clickable=True))
+        p.tap(S["setTheme"])
+        p.tap(S["setThemeDark"])
+        time.sleep(1)
+        p.shot("settings-dark")
+        p.back()
+        for t in ("tabToday", "tabPractice", "tabArchive", "tabMe"):
+            self.top_of(t)
+            p.shot(f"dark-{t[3:].lower()}")
+        self.top_of("tabToday")
+        p.tap(self.newest["stories"][0]["headline"])
+        p.wait(S["secWhat"])
+        p.shot("dark-story")
+        p.back()
+        self.tab("tabMe")
+        p.tap(p.scroll_to(S["meSettings"], clickable=True))
+        p.tap(S["setTheme"])
+        p.tap(S["setThemeSystem"])
+        p.back()
+
+    def large(self) -> None:
+        """The phone's own largest text, and the phone held sideways."""
+        p = self.phone
+        p.sh("settings put system font_scale 1.3")
+        time.sleep(1)
+        try:
+            for t in ("tabToday", "tabPractice", "tabArchive", "tabMe"):
+                self.top_of(t)
+                p.shot(f"large-{t[3:].lower()}")
+        finally:
+            p.sh("settings put system font_scale 1.0")
+        p.sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1")
+        time.sleep(2)
+        try:
+            p.shot("sideways")
+        finally:
+            p.sh("settings put system user_rotation 0")
+            time.sleep(2)
+
+    # ---- the PDF
+    def pdf(self) -> None:
+        p = self.phone
+        self.top_of("tabToday")
+        p.tap(p.scroll_to(S["todayPdf"], clickable=True))
+        p.wait(S["pdfSave"], 60)
+        p.shot("pdf-ready")
+        made = p.sh(f"ls /data/data/{PACKAGE}/cache/pdf").split()
+        check(made, "no PDF in the app's folder")
+        (self.out / made[0]).write_bytes(p.adb("exec-out", "cat", f"/data/data/{PACKAGE}/cache/pdf/{made[0]}", binary=True))
+        check((self.out / made[0]).read_bytes().startswith(b"%PDF"), "it is no PDF")
+        p.tap(S["pdfSave"])
+        self.left_the_app("saving the PDF")
+        time.sleep(1.5)
+        p.shot("pdf-choose-a-place")
+        p.tap(p.wait_exactly("SAVE", 20))
+        end = time.monotonic() + 20
+        while PACKAGE not in p.top():
+            check(time.monotonic() < end, "the phone's file page did not close")
+            time.sleep(0.5)
+        time.sleep(1)
+        p.shot("pdf-saved")
+        saved = p.sh("find /sdcard/ -name 'BCS-Daily-News-*.pdf' 2>/dev/null", check=False).split()
+        check(saved, "the PDF is not among the phone's files")
+        size = int(p.sh(f"stat -c %s '{saved[0]}'"))
+        check(size == (self.out / made[0]).stat().st_size, f"the saved PDF has {size} bytes")
+        p.back()
+
+    # ---- without the internet, and after an update
+    def offline(self) -> None:
+        p = self.phone
+        p.sh("svc wifi disable; svc data disable")
+        try:
+            time.sleep(2)
+            p.stop()
+            p.start(ACTIVITY)
+            p.wait_for_app()
+            self.top_of("tabToday")
+            p.wait(self.newest["stories"][0]["headline"])
+            p.shot("offline-today")
+            p.scroll(down=False, share=0.7)
+            time.sleep(2)
+            p.shot("offline-pulled")
+            self.top_of("tabArchive")
+            p.shot("offline-archive")
+        finally:
+            p.sh("svc wifi enable; svc data enable")
+            p.online()
+
+    def update(self) -> None:
+        p = self.phone
+        p.home()
+        p.adb("install", "-r", str(self.apks / "emulator-2.apk"), timeout=180)
         time.sleep(3)
-        p.shot("first-start")
-        print("      on the screen: " + " | ".join(p.text().split("\n"))[:600])
+        check(p.alarms(), "the morning alarm is gone after an update")
+        p.start(ACTIVITY)
+        p.wait(f"{S['tabToday']}, ট্যাব", 40)
+        p.shot("after-update")
+
+    # ---- the morning
+    def morning_alarm(self) -> None:
+        """At 8:05, with the app closed and no new edition out yet."""
+        p = self.phone
+        if p.api >= 31:
+            p.sh(f"appops set {PACKAGE} SCHEDULE_EXACT_ALARM allow")
+        p.set_clock(self.at(7, 40))
+        p.stop()
+        p.start(ACTIVITY)
+        p.wait_for_app()
+        time.sleep(3)
+        check(p.alarms(), "no alarm is set")
+        p.kill()
+        check(not p.notices(), "there is a notice already")
+        p.set_clock(self.at(8, 4, 40))
+        self.wait_for_notice(S["notifLocalTitle"], 60)
+        p.show_notices()
+        p.shot("morning-alarm")
+        p.hide_notices()
+
+    def wait_for_notice(self, words: str, seconds: float) -> str:
+        end = time.monotonic() + seconds
+        while True:
+            now = self.phone.notices()
+            if words in now:
+                return now
+            check(time.monotonic() < end, f"no notice “{words}”; there is: {now[:800] or 'none'}")
+            time.sleep(1)
+
+    def background_check(self) -> None:
+        """The edition comes out; the check finds it with the app closed, and
+        its headline takes the place of the alarm's text."""
+        p = self.phone
+        self.feed.publish(self.day)
+        jobs = p.jobs()
+        check(jobs, "Android has no background check planned")
+        print(f"      checks planned: {jobs}")
+        for j in jobs:
+            print(f"      {p.run_job(j)}")
+        now = self.wait_for_notice(NEW_HEADLINE[:20], 60)
+        check(now.count("NotificationRecord(") == 1, "there are two notices")
+        p.show_notices()
+        p.shot("morning-headline")
+        p.hide_notices()
+
+    def tap_notice(self) -> None:
+        """A tap starts the app at that edition."""
+        p = self.phone
+        p.kill()
+        p.show_notices()
+        p.tap(p.wait(NEW_HEADLINE[:20]))
+        p.wait_for_app()
+        p.wait(NEW_HEADLINE, 40)
+        time.sleep(2)
+        p.shot("from-the-notice")
+        check(not p.notices(), "the notice is still there")
+
+    def new_edition(self) -> None:
+        """An edition that comes while the app is open."""
+        p = self.phone
+        self.tab("tabToday")
+        p.set_clock(self.at(8, 1, days=1))
+        self.feed.publish(self.day + timedelta(days=1), headline="আরেকটি সকালের প্রথম খবর")
+        p.home()
+        time.sleep(1)
+        p.start(ACTIVITY)
+        p.wait("আরেকটি সকালের প্রথম খবর", 90)
+        p.shot("new-edition-while-open")
+
+    def evening(self) -> None:
+        p = self.phone
+        self.top_of("tabMe")
+        p.tap(p.scroll_to(S["meSettings"], clickable=True))
+        p.tap(p.scroll_to(S["setEvening"], clickable=True))
+        time.sleep(1.5)
+        p.shot("settings-evening")
+        p.kill()
+        p.set_clock(self.at(20, 59, 40, days=1))
+        self.wait_for_notice(S["notifEveningTitle"], 60)
+        p.show_notices()
+        p.shot("evening-reminder")
+        p.tap(p.wait(S["notifEveningTitle"]))
+        p.wait_for_app()
+        p.wait(S["quizBlank"], 40)
+        p.shot("quiz-from-the-reminder")
+
+    def restart(self) -> None:
+        """The phone is switched off and on: the alarms are set again without
+        the app being opened."""
+        p = self.phone
+        p.kill()
+        p.reboot()
+        end = time.monotonic() + 60
+        while not p.alarms():
+            check(time.monotonic() < end, "the morning alarm is gone after a restart")
+            time.sleep(2)
+
+    def forced_stop(self) -> None:
+        """After 'Force stop' the next start sets the alarms again."""
+        p = self.phone
+        p.stop()
+        check(not p.alarms(), "Android kept an alarm of a stopped app")
+        p.start(ACTIVITY)
+        p.wait_for_app()
+        time.sleep(3)
+        check(p.alarms(), "no alarm after the next start")
+
+    def monkey(self) -> None:
+        """Two thousand random taps and swipes, the same ones every time."""
+        p = self.phone
+        self.tab("tabToday")
+        out = p.sh(f"monkey -p {PACKAGE} -s 20261222 --throttle 40 --pct-syskeys 0 --pct-appswitch 2 --pct-anyevent 0 -v 2000 2>&1 | tail -4", timeout=400, check=False)
+        print("      " + out.replace("\n", "\n      "))
+        check("Monkey finished" in out, "the random taps ended early")
+        self.come_back()
+        self.tab("tabToday")
+
+    def as_handed_out(self) -> None:
+        """The very build that goes to readers, where this phone can run it."""
+        p, apk = self.phone, self.apks / "phone.apk"
+        kinds = p.sh("getprop ro.product.cpu.abilist")
+        if "arm" not in kinds or not apk.exists():
+            print(f"      left out: this phone runs only {kinds}")
+            return
+        p.adb("uninstall", PACKAGE)
+        p.adb("install", str(apk), timeout=180)
+        p.start(ACTIVITY)
+        p.wait(S["onbTitle"], 90)
+        p.shot("as-handed-out")
 
     def run(self) -> int:
         self.step("install", self.install, needs=True)
-        self.step("first start", self.first_start, needs=True)
+        self.step("first-start", self.first_start, needs=True)
+        for name in ("today", "reader", "links", "came_back", "quiz", "share_result", "practice", "archive", "me", "developer", "about", "settings", "dark", "large", "pdf",
+                     "offline", "update", "morning_alarm", "background_check", "tap_notice", "new_edition", "evening", "forced_stop", "restart", "monkey", "as_handed_out"):  # fmt: skip
+            self.step(name.replace("_", "-"), getattr(self, name))
         print(f"{len(self.failed)} step(s) failed" + (": " + ", ".join(self.failed) if self.failed else ""))
         return 1 if self.failed else 0
 
 
 if __name__ == "__main__":
-    sys.exit(Tour(Path(sys.argv[1]), Path(sys.argv[2])).run())
+    sys.exit(Tour(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:]).run())

@@ -58,7 +58,7 @@ class Reminders {
     final now = (_settings.dailyNotice, _settings.eveningNotice, _settings.eveningHour, here?.key, done, skip);
     if (now == _last && !again) return;
     _last = now;
-    if (again) await planChecks(_settings);
+    if (again) await planChecks(_settings, clock: () => _library.now);
     here == null ? await notices.armMorning() : await notices.seen(today);
     if (done) await notices.quizDone();
     await notices.armEvening(skipToday: skip);

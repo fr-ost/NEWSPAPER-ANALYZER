@@ -51,6 +51,7 @@ If backup is turned on in your phone, Android may copy your reading marks, quiz 
 
 - **Internet and network state:** to download the editions.
 - **Notifications:** only if you allow them.
+- **Alarms and reminders:** so that the notifications come at the minute you expect and not up to an hour later. On Android 14 and later only if you allow it.
 - **Start after a restart:** to set the morning and evening notifications again after the phone was switched off.
 - **Vibrate, and keep the phone awake for a moment:** to show a notification and to finish a download.
 

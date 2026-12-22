@@ -4,8 +4,9 @@ name: Android app
 # and that build on real Android systems (emulators), used the way a reader
 # would (mobile/tool/phone). It never publishes anything.
 #
-# Started by hand with "release" it builds the app signed with its own key,
-# from the four BCS_* secrets, for the owner to download (README: The app).
+# Started by hand with "release" on, it also builds the app signed with its own
+# key, for the owner to download and hand out (README: Android app). That needs
+# the secrets BCS_KEYSTORE_BASE64 and BCS_KEYSTORE_PASSWORD.
 
 on:
   push:
@@ -17,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: "Also build the signed app (needs the BCS_* secrets)"
+        description: "Also build the signed app (needs the two BCS_KEYSTORE secrets)"
         type: boolean
         default: false
 
@@ -67,6 +68,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/apk"
           flutter build apk --release --target-platform android-arm,android-arm64 -P compact-libs=true
           cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/apk/phone.apk"
+          tool/check_release.sh "$RUNNER_TEMP/apk/phone.apk" trial
       - name: For the emulators, reading a feed on this machine
         # The same code for x86-64, twice: the second with a higher number, to
         # try an update over the first.
@@ -126,3 +128,51 @@ jobs:
           name: phone-android-${{ matrix.android }}
           path: ${{ runner.temp }}/phone
           retention-days: 7
+
+  release:
+    name: Signed release
+    if: github.event_name == 'workflow_dispatch' && inputs.release
+    needs: [check, phone]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: The app's key
+        # Written outside the checkout, gone with the runner.
+        env:
+          KEYSTORE: ${{ secrets.BCS_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.BCS_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$PASSWORD" ]; then
+            echo "::error::The secrets BCS_KEYSTORE_BASE64 and BCS_KEYSTORE_PASSWORD are not set (README: Android app)."
+            exit 1
+          fi
+          base64 -d <<< "$KEYSTORE" > "$RUNNER_TEMP/app.p12"
+      - uses: ./.github/actions/flutter
+      - name: Android SDK parts
+        run: |
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-37.0" "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.22.1" > /dev/null
+      - name: APK to hand out, bundle for Google Play
+        working-directory: mobile
+        env:
+          BCS_KEYSTORE_PASSWORD: ${{ secrets.BCS_KEYSTORE_PASSWORD }}
+          BCS_KEY_PASSWORD: ${{ secrets.BCS_KEYSTORE_PASSWORD }}
+          BCS_KEY_ALIAS: bcs
+        run: |
+          export JAVA_HOME=$JAVA_HOME_21_X64 BCS_KEYSTORE_FILE=$RUNNER_TEMP/app.p12
+          version=$(sed -n 's/^version: *\([0-9.]*\)+.*/\1/p' pubspec.yaml)
+          mkdir -p "$RUNNER_TEMP/release"
+          flutter build apk --release --target-platform android-arm,android-arm64 -P compact-libs=true
+          cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/release/BCS-Daily-News-$version.apk"
+          tool/check_release.sh "$RUNNER_TEMP/release/BCS-Daily-News-$version.apk" "$(cat android/certificate.sha256)"
+          flutter build appbundle --release --target-platform android-arm,android-arm64
+          cp build/app/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/release/BCS-Daily-News-$version.aab"
+      - name: Forget the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/app.p12"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: signed-app
+          path: ${{ runner.temp }}/release
+          retention-days: 14

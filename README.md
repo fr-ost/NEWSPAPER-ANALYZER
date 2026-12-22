@@ -52,7 +52,7 @@
 | 10 | [Tech stack](#stack) | 23 | [Security and privacy](#security) |
 | 11 | [Scheduled runs and the PDF](#pdf) | 24 | [Configuration reference](#config-reference) |
 | 12 | [Subscribers](#subscribers) | 25 | [Credits](#credits) |
-| 13 | [Cost and free-tier limits](#cost) |  |  |
+| 13 | [Cost and free-tier limits](#cost) | 26 | [The app feed](#app) and the [Android app](#android) |
 
 ---
 
@@ -321,10 +321,12 @@ A normal day is about **20–30 model requests**: up to **4** screening calls (1
 | `config/` | `settings.toml`, `sources.toml`, `syllabus.toml` |
 | `state/state.json` | Created by the first live run, committed by the workflow |
 | `feed/` | The app feed (`feed/v1`), written after each edition is sent and committed by the workflow: it is also the archive |
+| `mobile/` | The [Android app](#android) (Flutter) |
 | `sample_data/` | Fictional feeds and articles for offline runs and tests |
 | `assets/` | Project logo (SVG and PNG) |
 | `tests/` | Pytest suite. External calls are mocked. |
 | `.github/workflows/daily-briefing.yml` | Schedule, manual modes, state commit, app feed upload and push |
+| `.github/workflows/app.yml` | Tests and builds of the Android app, and its trial on emulators |
 
 <a id="stack"></a>
 
@@ -371,11 +373,11 @@ Model ids and the prices in [Cost](#cost) came from third-party trackers and cou
 
 ## The app edition · Feed and push notifications
 
-For the mobile app ("Daily News Updates for BCS Preparation"). Each run that sends an edition then:
+For the [Android app](#android) ("Daily News Updates for BCS Preparation"). Each run that sends an edition then:
 
 1. writes the **feed** (`python -m app feed`): `feed/v1/editions/<date>.json` for each edition (extra editions: `<date>-m1.json` …), `feed/v1/latest.json` (the newest daily edition, which the app opens on) and `feed/v1/index.json` (the archive, newest first, with a few headlines each). They are committed with the state. An edition goes in once its sending has started, so one subscriber whose Telegram send keeps failing doesn't hold it back; an edition built early and held for 08:00 never goes in before then.
 2. uploads `feed/` to **Cloudflare Pages**, once set up: `https://<project>.pages.dev/v1/latest.json`.
-3. sends one **push notification** (`python -m app push`) to the FCM topic every app install subscribes to, once the feed with the edition is online.
+3. sends one **push notification** (`python -m app push`) to the FCM topic every app install subscribes to, once the feed with the edition is online: uploaded in step 2, or committed to this repository.
 
 Until each part is set up, it is skipped and the Telegram edition is unaffected: without the Cloudflare settings the feed is only committed; without the Firebase secret there is no push. A failed upload or push never fails the run.
 
@@ -385,6 +387,10 @@ Until each part is set up, it is skipped and the Telegram edition is unaffected:
 
 **The archive.** The committed `feed/` is the archive: the state keeps an edition's stories for `state.retention_days` (14 days), so the first run writes the last 14 days. A file is updated if its content changes during the 2 days after its date and then stays as written. A file whose content would not change is not touched.
 
+**Correct an edition by hand.** Change its file in `feed/v1/editions/`, set `"rev": 2` in it (`3` the next time), run `python -m app feed` and commit `feed/`. A file whose `rev` is above 1 is never written over, and its new `hash` in the index makes every phone fetch it again.
+
+**Tell the installed apps something.** An optional file `config/app.json` goes into the index as `app`: another address for the feed (`bases`), the page to share (`share_url`), the newest version and where to get it (`android`), and a short notice for the front page (`notice`). [`app/app_config.py`](app/app_config.py) shows the format. Only the owner's own addresses are accepted, there and in the app. A part that is not valid is left out and named in the run's warnings.
+
 **Set up Cloudflare Pages (free).**
 
 1. Create a free Cloudflare account. Note your **Account ID** (dashboard → *Workers & Pages*, right-hand column).
@@ -392,14 +398,54 @@ Until each part is set up, it is skipped and the Telegram edition is unaffected:
 3. In GitHub (Step 4): secret `CLOUDFLARE_API_TOKEN`; variables `CLOUDFLARE_ACCOUNT_ID` and `CF_PAGES_PROJECT` (a name such as `bcs-daily-feed`: lowercase letters, digits and dashes; it becomes `bcs-daily-feed.pages.dev`).
 4. The next delivered edition (or a `live` run) creates the project and uploads the feed. The run log prints the address.
 
-**Set up push notifications (Firebase Cloud Messaging, free).**
+**Set up push notifications (Firebase Cloud Messaging, free).** Not needed today: the app sets its own morning notification and contains no Firebase. These steps are for a later version of it that does.
 
 1. [console.firebase.google.com](https://console.firebase.google.com) → *Add project*. Add an Android app with the app's package name (the app build needs its `google-services.json`).
 2. *Project settings → Service accounts → Generate new private key*. Paste the **whole** downloaded JSON into the GitHub secret `FIREBASE_SERVICE_ACCOUNT`, then delete the file. Never commit it.
 3. Optional variable `FCM_TOPIC` (default `daily`): the topic the app subscribes every install to.
 4. Run the workflow in **`test-push`** mode: FCM validates the message for the latest edition and the key (`validate_only`). Nothing reaches any phone.
 
-The push goes out once per edition: from the run whose feed step first adds today's edition (`output/feed-result.json` lists it under `created`), after the upload succeeded. If that upload fails, the next run still uploads the edition, but no notification is sent for it; the app shows it when opened. A send is repeated only when the connection was never made or Google answers busy or a server error (as FCM advises), so a lost reply can't notify anyone twice. On Android it uses the notification channel `daily_briefing`; a new briefing notification replaces the previous one, and FCM keeps it for 12 hours for a phone that is offline.
+The push goes out once per edition: from the run whose feed step first adds today's edition (`output/feed-result.json` lists it under `created`), after the feed was uploaded or committed. If both fail, the next run still publishes the edition, but no notification is sent for it; the app shows it when opened. A send is repeated only when the connection was never made or Google answers busy or a server error (as FCM advises), so a lost reply can't notify anyone twice. On Android it uses the notification channel `daily_briefing`; a new briefing notification replaces the previous one, and FCM keeps it for 12 hours for a phone that is offline.
+
+<a id="android"></a>
+
+## The pocket edition · Android app
+
+**Daily News Updates for BCS Preparation** (under the icon: *BCS Daily News*) is a Flutter app in [`mobile/`](mobile) for Android 7 and later. It has the day's stories, a daily quiz marked by the preliminary test's rule, the weekly and monthly revision, a searchable archive, saved stories and questions, an A4 PDF of any edition, a morning notification and an optional evening reminder. It is free, works offline, and has no account, advertising or analytics.
+
+**Where its news comes from.** Only from the feed above: this repository (`raw.githubusercontent.com`), then jsDelivr's copy of it, then `bcs.shahriarahmed.net` once that is set up. The newest editions are bundled, so there is something to read before the first download.
+
+> **Keep this repository public, under this name.** Its address is built into the app. If the repository is renamed, made private or deleted, installed phones stop getting new editions.
+
+**The morning notification.** The phone keeps an alarm of its own for 08:05 Dhaka time. From 08:06 a background check fetches the edition, and its first headline takes the place of the alarm's text. Neither needs a server. Phones that save battery aggressively can hold both back; the app's help page says what to change.
+
+**Folders**
+
+| Path | Purpose |
+|---|---|
+| `mobile/lib/core/` | Bengali numbers, dates and search, every word the app says (`strings.dart`), the owner's addresses (`links.dart`) |
+| `mobile/lib/data/` | Models, the feed client, the sync, the database, settings |
+| `mobile/lib/domain/` | Rules without a screen: marking, the days in a row, revision |
+| `mobile/lib/services/` | Notifications, background check, PDF, sharing |
+| `mobile/lib/ui/` | Theme, shared pieces, pages |
+| `mobile/android/` | The Android project; `PdfMaker.kt` lays out the PDF |
+| `mobile/legal/` | Privacy policy and contact page. `tool/legal.py` turns them into the app's copy and the web pages. |
+| `mobile/tool/` | `seed.dart` (bundled editions), `check_release.sh` (checks a finished APK), `phone/` (uses the app on an emulator) |
+
+**Work on it.** Flutter 3.50.4, then in `mobile/`: `flutter pub get`, `flutter test`, `flutter run`.
+
+**Checks on GitHub.** [`app.yml`](.github/workflows/app.yml) runs on every change to `mobile/`: format, analysis and tests, then a release build, which it uses on emulators with Android 7, 11, 14 and 16 from the first start to the next morning's notification. The run's artifacts hold a picture of every step.
+
+**The signing key.** Android takes an update only if it is signed with the same key as the installed app, so there is one key for the app's whole life. It is **not** in this repository. Keep it and its password in two safe places; without them the app can never be updated. The build reads `mobile/android/key.properties` (ignored by git) or four environment variables (`BCS_KEYSTORE_FILE`, `BCS_KEYSTORE_PASSWORD`, `BCS_KEY_ALIAS`, `BCS_KEY_PASSWORD`). Without the key it makes a trial app, which installs beside the real one.
+
+**Release a new version**
+
+1. Raise `version:` in `mobile/pubspec.yaml`. The number after the `+` must be higher than in every version handed out before.
+2. In `mobile/`, run `dart run tool/seed.dart ../feed/v1` to bundle the newest editions. Commit both.
+3. *Actions → Android app → Run workflow*, with *release* on. It needs two secrets: `BCS_KEYSTORE_BASE64` (the output of `base64 -w0 bcs-app-signing.p12`) and `BCS_KEYSTORE_PASSWORD`. The artifact `signed-app` holds the APK to hand out and the bundle for Google Play. On your own computer: `flutter build apk --release --target-platform android-arm,android-arm64 -P compact-libs=true`, then `tool/check_release.sh APK "$(cat android/certificate.sha256)"`.
+4. Put the APK on a [GitHub release](https://github.com/fr-ost/newspaper-analyzer/releases) and name the version in `config/app.json`. The installed apps then offer the update.
+
+**Google Play.** At the first upload choose *use my own app signing key*, not one made by Google: otherwise phones that have the APK can't update from Play.
 
 ---
 

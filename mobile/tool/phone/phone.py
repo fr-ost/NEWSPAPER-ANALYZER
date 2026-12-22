@@ -124,6 +124,33 @@ class Phone:
                 raise PhoneError(f"“{words}” is not on the screen; there is: " + " | ".join(norm(n.label)[:40] for n in nodes if n.label)[:600])
             time.sleep(0.5)
 
+    def wait_exactly(self, words: str, seconds: float = 20) -> Node:
+        """For the phone's own buttons: "Allow", not "Don't allow"."""
+        end = time.monotonic() + seconds
+        while True:
+            nodes = self.nodes()
+            node = next((n for n in nodes if norm(n.label).lower() == words.lower() and n.area), None)
+            if node:
+                return node
+            if time.monotonic() > end:
+                raise PhoneError(f"no button “{words}”; there is: " + " | ".join(norm(n.label)[:40] for n in nodes if n.label)[:600])
+            time.sleep(0.5)
+
+    def wait_for_app(self, seconds: float = 60) -> None:
+        """Until the app has drawn something that can be read."""
+        end = time.monotonic() + seconds
+        while not any(n.label and n.package == self.package for n in self.nodes()):
+            if time.monotonic() > end:
+                raise PhoneError(f"the app shows nothing; in front: {self.top()}")
+            time.sleep(0.5)
+
+    def field(self, hint: str) -> Node:
+        """A field to write in."""
+        for n in self.nodes():
+            if n.kind == "EditText":
+                return n
+        return self.wait(hint)
+
     def gone(self, words: str, seconds: float = 10) -> None:
         end = time.monotonic() + seconds
         while self.find(words):
@@ -206,6 +233,30 @@ class Phone:
         self.sh(f"am force-stop {self.package}")
         time.sleep(1)
 
+    def pid(self) -> str:
+        return self.sh(f"pidof {self.package}", check=False)
+
+    def reboot(self) -> None:
+        self.adb("reboot")
+        time.sleep(5)
+        self.adb("wait-for-device", timeout=240)
+        end = time.monotonic() + 240
+        while self.sh("getprop sys.boot_completed", check=False) != "1":
+            if time.monotonic() > end:
+                raise PhoneError("the phone did not start again")
+            time.sleep(2)
+        self.root()
+        # The lock screen, if there is one.
+        self.sh("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard", check=False)
+        time.sleep(3)
+
+    def online(self, seconds: float = 60) -> None:
+        end = time.monotonic() + seconds
+        while "10.0.2.2" not in self.sh("ping -c 1 -W 2 10.0.2.2 | tail -3", check=False):
+            if time.monotonic() > end:
+                raise PhoneError("the phone has no network")
+            time.sleep(1)
+
     def top(self) -> str:
         """The activity in front."""
         out = self.sh("dumpsys activity activities", check=False)
@@ -238,6 +289,14 @@ class Phone:
         blocks = re.split(r"\n\s*(?=NotificationRecord\()", part)
         return "\n".join(b for b in blocks if b.lstrip().startswith("NotificationRecord(") and f"pkg={self.package}" in b)
 
+    def show_notices(self) -> None:
+        self.sh("cmd statusbar expand-notifications" if self.api >= 26 else "service call statusbar 1", check=False)
+        time.sleep(2)
+
+    def hide_notices(self) -> None:
+        self.sh("cmd statusbar collapse" if self.api >= 26 else "service call statusbar 2", check=False)
+        time.sleep(1)
+
     def alarms(self) -> list[str]:
         out = self.sh("dumpsys alarm", check=False)
         return [ln.strip() for ln in out.splitlines() if self.package in ln and ("RTC" in ln or "tag=" in ln)]
@@ -245,7 +304,7 @@ class Phone:
     def jobs(self) -> list[int]:
         """The numbers of the background checks Android has planned for the app."""
         out = self.sh("dumpsys jobscheduler", check=False)
-        return sorted({int(m[1]) for m in re.finditer(rf"JOB #u0a\d+/(\d+): \S+ {re.escape(self.package)}/androidx\.work", out)})
+        return sorted({int(m[1]) for m in re.finditer(rf"JOB \S*?u0a\d+/(\d+): .*{re.escape(self.package)}/androidx\.work", out)})
 
     def run_job(self, number: int) -> str:
         space = "-n androidx.work.systemjobscheduler " if self.api >= 34 else ""
