@@ -77,7 +77,7 @@ You can ask me at any time what I have about you, and ask me to correct or delet
 
 The app links to a Telegram channel and a Telegram bot that carry the same news. They are not part of the app. If you press Start in the bot, it receives your Telegram chat number and the name shown on your Telegram account. It keeps them, with when you joined, when and how you left, and which editions were delivered, only to send you the news. Send /stop to end the messages. To have the record deleted, write to me. [Telegram's own privacy policy](https://telegram.org/privacy) applies as well.
 
-The bot's list is kept with this project's public files on GitHub. Since 3 December 2026 it is encrypted there. The versions from before that were not, and they can still be read, because the history of those files is public too. They show these details of the people who used the bot until then: chat number, name, when they joined, when and how they left, and which editions were delivered. If you are one of them, you can ask me to remove your old entry.
+Since 3 December 2026 this list is kept encrypted. Before that it was not, and copies from that time are still online, where others can read them. They show these details of the people who used the bot until then: chat number, name, when they joined, when and how they left, and which editions were delivered. If you are one of them, you can ask me to remove your old entry.
 
 ## 11. Google Play
 

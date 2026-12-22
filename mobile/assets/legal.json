@@ -491,7 +491,7 @@
     "t": "p",
     "s": [
      {
-      "x": "বটের তালিকাটি থাকে GitHub-এ, এই প্রকল্পের উন্মুক্ত ফাইলের সঙ্গে। ৩ ডিসেম্বর ২০২৬ থেকে তা এনক্রিপ্ট করা থাকে। তার আগের সংস্করণগুলো এনক্রিপ্ট করা ছিল না। ওই ফাইলগুলোর ইতিহাসও উন্মুক্ত, তাই সেগুলো এখনো পড়া যায়। তখন পর্যন্ত যাঁরা বট ব্যবহার করেছেন, সেখানে তাঁদের এসব তথ্য দেখা যায়: চ্যাট নম্বর, নাম, কবে যুক্ত হয়েছেন, কবে ও কীভাবে ছেড়ে গেছেন এবং কোন কোন সংখ্যা পৌঁছেছে। আপনি তাঁদের একজন হলে পুরোনো তথ্যটুকু সরিয়ে দিতে আমাকে বলতে পারেন।"
+      "x": "৩ ডিসেম্বর ২০২৬ থেকে এই তালিকা এনক্রিপ্ট করে রাখা হয়। তার আগে তা এনক্রিপ্ট করা ছিল না, আর সেই সময়ের কপি এখনো অনলাইনে আছে; অন্যরাও সেগুলো পড়তে পারে। তখন পর্যন্ত যাঁরা বট ব্যবহার করেছেন, সেখানে তাঁদের এসব তথ্য দেখা যায়: চ্যাট নম্বর, নাম, কবে যুক্ত হয়েছেন, কবে ও কীভাবে ছেড়ে গেছেন এবং কোন কোন সংখ্যা পৌঁছেছে। আপনি তাঁদের একজন হলে পুরোনো তথ্যটুকু সরিয়ে দিতে আমাকে বলতে পারেন।"
      }
     ]
    },
@@ -1063,7 +1063,7 @@
     "t": "p",
     "s": [
      {
-      "x": "The bot's list is kept with this project's public files on GitHub. Since 3 December 2026 it is encrypted there. The versions from before that were not, and they can still be read, because the history of those files is public too. They show these details of the people who used the bot until then: chat number, name, when they joined, when and how they left, and which editions were delivered. If you are one of them, you can ask me to remove your old entry."
+      "x": "Since 3 December 2026 this list is kept encrypted. Before that it was not, and copies from that time are still online, where others can read them. They show these details of the people who used the bot until then: chat number, name, when they joined, when and how they left, and which editions were delivered. If you are one of them, you can ask me to remove your old entry."
      }
     ]
    },

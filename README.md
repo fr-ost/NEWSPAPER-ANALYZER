@@ -870,7 +870,7 @@ Do not run `python -m app run`, `subscribers`, or `test-telegram` locally *and* 
 | `python -m app push` | Push notification for today's edition that the last `feed` added (needs `FIREBASE_SERVICE_ACCOUNT`). `--validate-only`: FCM checks the latest edition's message; nothing is sent. |
 | `python -m app -v` before a command | Verbose logs. |
 
-Exit codes: `0` success, dry run, or already delivered; `1` failed; `2` failed but a failure notice was already sent to Telegram; `3` configuration error.
+Exit codes: `0` success, dry run, or already delivered; `1` failed; `2` failed but a failure notice was already sent to Telegram; `3` configuration error; `4` (`feed` only) all is written, but a broken file of the archive isn't in the index.
 
 Workflow modes (`workflow_dispatch` on **Daily BCS briefing**): `offline`, `dry-run`, `preview`, `live`, `deliver`, `subscribers`, `test-telegram`, `collect`, `verify-sources`, `check-model`, `status`, `test-relay`, `test-push`, and `relay` (started by the workflow itself). `dry-run` and `preview` never send. `deliver` is the on-demand path used by the external 07:15 trigger (`python -m app run --hold`). `test-push` checks the app's push setup without sending (see [the app edition](#app)). Only `offline`, `dry-run`, `preview`, `verify-sources`, `check-model`, `status`, `test-relay`, and `test-push` run on a branch other than the default one.
 
