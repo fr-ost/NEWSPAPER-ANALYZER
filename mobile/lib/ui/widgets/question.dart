@@ -16,7 +16,7 @@ import 'story.dart';
 /// would cost the mark on a real sheet. Right and wrong are said in words as
 /// well as in colour.
 class QuestionView extends StatelessWidget {
-  const QuestionView({required this.question, this.number, this.choice, this.solved = false, this.onPick, this.hint = '', this.from = '', this.onStory, super.key});
+  const QuestionView({required this.question, this.number, this.choice, this.solved = false, this.onPick, this.hint = '', this.from = '', this.onStory, this.rightKey, super.key});
 
   final Mcq question;
 
@@ -40,6 +40,9 @@ class QuestionView extends StatelessWidget {
 
   /// Leads to the story the question is about.
   final VoidCallback? onStory;
+
+  /// On the row of the right option, for a page that scrolls to it.
+  final GlobalKey? rightKey;
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +94,10 @@ class QuestionView extends StatelessWidget {
           color: p.sheet,
           shape: Border.symmetric(horizontal: BorderSide(color: p.print)),
           child: Column(
-            children: [for (final (i, text) in q.options.indexed) _Option(number: i, text: text, choice: choice, right: solved ? q.answer : null, onTap: onPick == null ? null : () => onPick!(i))],
+            children: [
+              for (final (i, text) in q.options.indexed)
+                _Option(key: i == q.answer ? rightKey : null, number: i, text: text, choice: choice, right: solved ? q.answer : null, onTap: onPick == null ? null : () => onPick!(i)),
+            ],
           ),
         ),
         if (solved) ...[
@@ -143,7 +149,7 @@ class QuestionView extends StatelessWidget {
 }
 
 class _Option extends StatelessWidget {
-  const _Option({required this.number, required this.text, required this.choice, required this.right, required this.onTap});
+  const _Option({required this.number, required this.text, required this.choice, required this.right, required this.onTap, super.key});
 
   final int number;
   final String text;

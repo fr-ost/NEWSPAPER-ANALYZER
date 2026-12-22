@@ -136,6 +136,7 @@ abstract final class S {
   static const quizHint = 'একবার বৃত্ত ভরাট করলে উত্তর আর বদলানো যায় না। নিশ্চিত না হলে ফাঁকা রাখুন।';
   static const quizBlank = 'ফাঁকা রাখুন';
   static const quizNext = 'পরের প্রশ্ন';
+  static const quizPrev = 'আগের প্রশ্ন';
   static const quizResult = 'ফল দেখুন';
   static const quizRight = 'উত্তর সঠিক হয়েছে';
   static const quizWrong = 'উত্তর ভুল হয়েছে';
@@ -156,17 +157,20 @@ abstract final class S {
   // The result
   static const resTitle = 'ফল';
   static String resScore(int n, int r) => '${_n(n)}টির মধ্যে ${_n(r)}টি সঠিক';
-  static String resCounts(int r, int w, int b) => 'সঠিক ${_n(r)} · ভুল ${_n(w)} · ফাঁকা ${_n(b)}';
+  static String resOf(int n) => '${_n(n)} নম্বরের মধ্যে';
+  static String resCounts(int r, int w, int b) => 'সঠিক\u00A0${_n(r)} · ভুল\u00A0${_n(w)} · ফাঁকা\u00A0${_n(b)}';
   static String resMark(String mark) => 'প্রিলির নিয়মে নম্বর: $mark';
-  static const resRule = 'সঠিক উত্তরে ১, ভুল উত্তরে −০.৫, ফাঁকা থাকলে ০';
+  static const resRule = 'সঠিক উত্তরে\u00A0১, ভুল উত্তরে\u00A0−০.৫, ফাঁকা থাকলে\u00A0০';
   static const resAll = 'সব কটি উত্তর সঠিক হয়েছে।';
   static const resAllOne = 'উত্তর সঠিক হয়েছে।';
   static const resSome = 'ভুল উত্তরের ব্যাখ্যা একবার দেখে নিন।';
+  static const resBlank = 'ফাঁকা রাখা প্রশ্নের ব্যাখ্যা একবার দেখে নিন।';
   static const resNone = 'খবর আরেকবার পড়ে আবার উত্তর দিতে পারেন।';
   static const resReview = 'উত্তর মিলিয়ে দেখুন';
   static const resRetake = 'আবার উত্তর দিন';
   static const resRetakeNote = 'প্রথমবারের ফলই হিসাবে থাকবে।';
   static String resFirstWas(int n, int r) => 'প্রথমবার: ${_n(n)}টির মধ্যে ${_n(r)}টি সঠিক';
+  static const resChanged = 'যে প্রশ্ন পরে যোগ হয়েছে, সেটি হিসাবে ধরা হয়নি।';
   static const resShare = 'ফল শেয়ার করুন';
 
   // The days in a row

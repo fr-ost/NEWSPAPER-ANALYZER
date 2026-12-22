@@ -34,6 +34,32 @@ class AnswerSheet extends StatelessWidget {
   }
 }
 
+/// The same in a page's own scroll view, each row made as it comes into
+/// sight: a month asks a hundred questions.
+class SliverAnswerSheet extends StatelessWidget {
+  const SliverAnswerSheet({required this.questions, required this.answers, this.onTap, super.key});
+
+  final List<Mcq> questions;
+  final Answers answers;
+
+  /// Opens a question.
+  final void Function(int index)? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final started = questions.any((q) => answers.containsKey(q.id)), edge = BorderSide(color: p.print);
+    return SliverList.builder(
+      itemCount: questions.length,
+      itemBuilder: (_, i) => Material(
+        color: p.sheet,
+        shape: Border(top: i == 0 ? edge : BorderSide.none, bottom: i == questions.length - 1 ? edge : BorderSide.none),
+        child: _AnswerRow(number: i + 1, question: questions[i], choice: answers[questions[i].id], band: !started && i.isOdd, rule: i > 0, onTap: onTap == null ? null : () => onTap!(i)),
+      ),
+    );
+  }
+}
+
 class _AnswerRow extends StatelessWidget {
   const _AnswerRow({required this.number, required this.question, required this.choice, required this.band, required this.rule, required this.onTap});
 
