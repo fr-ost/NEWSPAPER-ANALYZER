@@ -34,6 +34,7 @@ const _sp = '[ \u00A0]';
 const _num = '$_digit+(?:[.,:/\u2013-]$_digit+)*(?:$_sp\u09A6\u09B6\u09AE\u09BF\u0995$_sp$_digit+)?';
 const _scale = '(?:হাজার|লাখ|লক্ষ|কোটি|মিলি$_yন|বিলি$_yন|ট্রিলি$_yন)';
 const _month = '(?:জানু$_yারি|ফেব্রু$_yারি|মার্চ|এপ্রিল|মে|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর)';
+const _monthEnd = '(?:$_yের|ের|র|$_y|ে|তে)?(?!$_bn)';
 const _unit =
     '(?:শতাংশ|বেসিস প$_yেন্ট|টাকা(?:$_sp$_num$_spপ$_yসা)?|প$_yসা|মার্কিন ডলার|ডলার|ইউরো|পাউন্ড|রুপি|ই$_yেন|ইউ$_yান'
     '|বর্গকিলোমিটার|বর্গমিটার|কিলোমিটার|কিমি|মিটার|ফুট|হেক্টর|একর|মেগাও$_yাট|গিগাও$_yাট|মেট্রিক টন|টন|কেজি|মাইক্রোগ্রাম|লিটার|ব্যারেল|ডিগ্রি(?: সেলসি$_yাস)?'
@@ -44,7 +45,12 @@ final _figure = RegExp(
   '(?<![A-Za-z0-9\u0980-\u09EF][-\u2013/.]?)'
   '(?:'
   // ২০২৯ সালের ২৪ নভেম্বর · ১ জানুয়ারি · ২৮ ফেব্রুয়ারি ২০২৭ · ৭–১০ অক্টোবর
-  '(?<date>(?:$_digit{4}$_spসালের$_sp)?$_digit{1,2}(?:[-\u2013]$_digit{1,2})?$_sp$_month(?:$_sp$_digit{4}(?!$_digit))?(?:$_yের|ের|র|$_y|ে|তে)?(?!$_bn))'
+  '(?<date>(?:$_digit{4}$_spসালের$_sp)?$_digit{1,2}(?:[-\u2013]$_digit{1,2})?$_sp$_month(?:$_sp$_digit{4}(?!$_digit))?$_monthEnd)'
+  '|'
+  // ২০২৬ সালের নভেম্বরে · ২০২৬ সালের জুলাই-নভেম্বর · ডিসেম্বর ২০২৬
+  '$_digit{4}$_spসালের$_sp$_month(?:[-\u2013]$_month)?$_monthEnd'
+  '|'
+  '$_month$_sp$_digit{4}(?!$_digit)(?!$_bn)'
   '|'
   // সাড়ে ১২ লাখ কোটি টাকা · ৪ হাজার ৫৯৭ কোটি ২৯ লাখ ৮৫ হাজার ৬০০ টাকা
   '(?:(?:সা$_rে|সো$_yা|পৌনে)$_sp)?$_num(?:%|$_bn+)?'
@@ -58,7 +64,7 @@ final _latin = RegExp('[A-Za-z]');
 
 /// A lone one-digit number with nothing written onto it is not a figure. A
 /// fact with more than five figures (a list of law sections, a run of years)
-/// keeps only those with a unit or a date.
+/// keeps only those with a unit or a day.
 List<Span> figureSpans(String text) {
   final all = <(Span, bool)>[];
   for (final m in _figure.allMatches(text)) {
