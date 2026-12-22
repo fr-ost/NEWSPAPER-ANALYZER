@@ -49,10 +49,10 @@ def test_what_counts_as_english_left_standing(text, words):
     assert foreign_words(text) == words
 
 
-def ask(replies, profile, max_calls=36):  # noqa: F811
+def ask(replies, profile, max_calls=36, source=SOURCE):  # noqa: F811
     provider = ScriptedProvider(replies)
     client = LLMClient(provider, max_calls=max_calls, min_interval=0, max_retries=0, backoff_base=0, backoff_max=0, max_retry_after=0, sleep=no_sleep)
-    note = analyse(client, AnalysisInput("full", SOURCE, "a1"), "Exports hit $4bn", "The Daily Star", PUBLISHED, WEIGHTS, profile, 7)
+    note = analyse(client, AnalysisInput("full", source, "a1"), "Exports hit $4bn", "The Daily Star", PUBLISHED, WEIGHTS, profile, 7)
     return note, provider
 
 

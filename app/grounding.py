@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from .util import extract_numbers, halves_to_digits, normalize_digits, normalize_text, stated_numbers, tokens, words_to_digits
+from .util import extract_numbers, fold_number_words, halves_to_digits, normalize_digits, normalize_text, stated_numbers, tokens, words_to_digits
 
 _URL = re.compile(r"(https?://\S+|www\.\S+|\b[\w-]+\.(?:com|net|org|bd|io|xyz|info)/\S*)", re.I)
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?।])\s+")
@@ -152,3 +152,23 @@ def verify_fact(fact: str, evidence: str, source_text: str, years: frozenset[str
     worded = words_to_digits(evidence)
     without_half = extract_numbers(worded) - extract_numbers(halves_to_digits(worded))
     return numbers_supported(probe, stated_numbers(evidence)) and not extract_numbers(halves_to_digits(probe)) & without_half
+
+
+CLOSE_WORDS = 8
+_BN_WORD = re.compile(r"[\u0980-\u09FF]+")  # in tokens(), which has the digits in ASCII
+
+
+def close_to_quote(fact: str, evidence: str, names: list[str] | tuple = ()) -> bool:
+    """The fact is nearly the paper's own sentence: CLOSE_WORDS or more
+    Bengali words in a row are the quote's. Figures, the words of ``names``
+    and English titles have to stay as they are: they neither count nor end
+    the row."""
+    fixed = {word for name in names for word in tokens(name)}
+    quote = tokens(fold_number_words(evidence))
+    row = [0] * (len(quote) + 1)  # row[i]: the words in common that end at quote[i - 1]
+    for word in tokens(fold_number_words(fact)):
+        counts = word not in fixed and bool(_BN_WORD.fullmatch(word))
+        row = [0] + [row[i] + counts if other == word else 0 for i, other in enumerate(quote)]
+        if max(row) >= CLOSE_WORDS:
+            return True
+    return False

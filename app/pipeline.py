@@ -30,7 +30,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from .analysis import AnalysisInput, AnalysisRejected, analyse
+from .analysis import AnalysisInput, AnalysisRejected, analyse, close_facts
 from .collector import FeedItem, SourceReport, collect, load_fixture_items
 from .config import Settings
 from .deduplicator import assign_events, distinctive_numbers, merge_groups, same_story, title_signature
@@ -202,6 +202,7 @@ class Pipeline:
         if unknown:
             log.warning("screening.max_candidates_per_source names unknown sources (ignored): %s", unknown)
         self.prefiltered = 0
+        self.close_facts = self.bengali_facts = 0  # in this run's edition (_count_close_facts)
         self.analyses_done = 0  # analysis calls this run (analysis.max_analyses_per_run)
         self._attempted: set[str] = set()  # events analysed (or tried) this run
         self.screen_stats: dict[str, int] = {}
@@ -288,6 +289,8 @@ class Pipeline:
                 partial=result.partial,
                 llm_calls=self.llm.calls_made,
                 prefiltered=self.prefiltered,
+                close_facts=self.close_facts,
+                bengali_facts=self.bengali_facts,
                 errors=self.errors[-20:],
             )
             self.state.setdefault("runs", []).append(run_record)
@@ -408,6 +411,7 @@ class Pipeline:
         self._enrich(stories, ed_date, weekly_quiz)
         self._save()
         self._log_selection(stories)
+        self._count_close_facts(stories)
         mcqs, mcq_problem = self._questions(stories, ed_date, weekly_quiz)
 
         unprocessed = self._unprocessed_count(now)
@@ -984,6 +988,19 @@ class Pipeline:
         for st in stories:
             a = st["analysis"]
             log.info("  SELECTED%s [%s] %s :: %s", " (thin-day top-up)" if st.get("topup") else "", a["score"], a.get("syllabus_topic"), a["headline_bn"][:90])
+
+    def _count_close_facts(self, stories: list[dict]) -> None:
+        """How many facts from Bengali papers are nearly the paper's own
+        sentence, although the prompt asks for the note's own: a number to
+        watch, never a reason to leave a fact out."""
+        try:
+            notes = [st["analysis"] for st in stories
+                     if (self.state["articles"].get(st["analysis"].get("analysed_article_id")) or {}).get("language") == "bn"]
+            self.bengali_facts = sum(len(note["key_facts"]) for note in notes)
+            self.close_facts = sum(len(close_facts(note)) for note in notes)
+            log.info("%d of %d facts from Bengali papers are close to the paper's wording", self.close_facts, self.bengali_facts)
+        except Exception as exc:  # no count is worth an edition
+            log.warning("Facts close to the paper's wording not counted: %s: %s", type(exc).__name__, exc)
 
     def _story_for_event(self, ev: dict) -> dict:
         arts = self._articles_of(ev)
