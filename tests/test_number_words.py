@@ -26,14 +26,14 @@ MEMBERS = {"fact": "প্রস্তাবিত অনুসন্ধান �
 @pytest.mark.parametrize("text, numbers", [
     ("a five-member search committee, then a seven-member one", {"1", "5", "7"}),
     ("Six more children die with measles-like symptoms", {"6"}),
-    ("twenty-one people, the forty-fifth president, thirty days, seventeen", {"21", "45", "30", "17"}),
+    ("twenty-one people, the forty-fifth president, thirty days, the Seventeenth Amendment", {"21", "45", "30", "17"}),
     ("two dozen boats, a dozen crew, three hundred homes, a hundred days", {"2", "24", "12", "3", "300", "100"}),
     ("seven thousand and two lakh, 1,250.5", {"7000", "200000", "1250.5"}),
     # Not in the middle of other words.
     ("someone, often, tension, weighted, sevenths, dozens, hundreds", set()),
     ("সাত সদস্যের কমিটি, পাঁচটি দেশ, দুজনের, ছয় মাস, দশ লাখ মানুষ", {"7", "5", "2", "6", "1000000"}),
     ("ছ\u09df মাস ও ছ\u09af\u09bc মাস", {"6"}),  # both spellings of য়
-    ("প্রথমবারের মতো দ্বিতীয় মেয়াদ, ত্রয়োদশ সংশোধনী", {"1", "2", "13"}),
+    ("প্রথমবারের মতো দ্বিতীয় মেয়াদ, ত্রয়োদশ ও সপ্তদশ সংশোধনী", {"1", "2", "13", "17"}),
     ("নয়টি দল, নয় সদস্য", {"9"}),
     ("তিনি আটক নন, একই বিশেষ কথা সত্য নয়; চারপাশে, সাতক্ষীরা, একাধিক, দুধ", set()),
     ("", set()),

@@ -170,7 +170,9 @@ def extract_numbers(text: str) -> set[str]:
 # seven-member committee", "Six more children die"), Bengali ones often ("সাত
 # সদস্যের কমিটি"). A note may give them in digits.
 _EN_ONES = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
-_EN_RANKS = "first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth".split()
+_EN_RANKS = (
+    "first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth "
+    "seventeenth eighteenth nineteenth twentieth").split()
 _EN_TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
 _EN_VALUE = {w: n for words in (_EN_ONES, _EN_RANKS) for n, w in enumerate(words, 1)} | {w: 10 * n for n, w in enumerate(_EN_TENS, 2)}
 _EN_WORDED = re.compile(
@@ -178,7 +180,7 @@ _EN_WORDED = re.compile(
 _EN_MANY = re.compile(r"(?:(?<![\d.,])(\d{1,2})|(?<![A-Za-z])an?)[ -](hundred|dozen)(?![A-Za-z])", re.I)
 
 _BN_ONES = "এক দুই তিন চার পাঁচ ছয় সাত আট নয় দশ এগারো বারো তেরো চৌদ্দ পনেরো ষোলো সতেরো আঠারো উনিশ".split()
-_BN_RANKS = "প্রথম দ্বিতীয় তৃতীয় চতুর্থ পঞ্চম ষষ্ঠ সপ্তম অষ্টম নবম দশম একাদশ দ্বাদশ ত্রয়োদশ".split()
+_BN_RANKS = "প্রথম দ্বিতীয় তৃতীয় চতুর্থ পঞ্চম ষষ্ঠ সপ্তম অষ্টম নবম দশম একাদশ দ্বাদশ ত্রয়োদশ চতুর্দশ পঞ্চদশ ষোড়শ সপ্তদশ অষ্টাদশ".split()
 _BN_TENS = "বিশ ত্রিশ চল্লিশ পঞ্চাশ ষাট সত্তর আশি নব্বই".split()
 _BN_VALUE = {
     unicodedata.normalize("NFC", w): n for words in (_BN_ONES, _BN_RANKS) for n, w in enumerate(words, 1)
@@ -193,7 +195,8 @@ _BN_WORDED = re.compile(unicodedata.normalize(
     rf"({'|'.join(sorted(_BN_VALUE, key=len, reverse=True))})((?:(?:{_BN_COUNTED})(?:র|ের|য়|ে|তে|কে|ই|ও)?)?)(?![\u0980-\u09FF])"))
 
 
-def _words_to_digits(text: str) -> str:
+def words_to_digits(text: str) -> str:
+    """The text with its small numbers in digits: 17 for "Seventeenth", 11 for "এগারো"."""
     text = _EN_WORDED.sub(lambda m: str(sum(_EN_VALUE[w.lower()] for w in m.groups() if w)), unicodedata.normalize("NFC", text))
     return _BN_WORDED.sub(lambda m: f"{_BN_VALUE[m.group(1)]}{m.group(2)}", text)
 
@@ -201,7 +204,7 @@ def _words_to_digits(text: str) -> str:
 def stated_numbers(text: str) -> set[str]:
     """The numbers a source states, in digits or in words: what a note made
     from it may state in digits."""
-    worded = _words_to_digits(text or "")
+    worded = words_to_digits(text or "")
     many = {str(int(n or 1) * (12 if unit.lower() == "dozen" else 100)) for n, unit in _EN_MANY.findall(worded)}
     return extract_numbers(text) | extract_numbers(worded) | many
 

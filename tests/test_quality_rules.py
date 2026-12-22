@@ -208,6 +208,12 @@ def test_gk_shape_rules():
     ("1 December", "১ ডিসেম্বর", "Dec 1", True),
     ("Section 144", "ধারা ১৪৪", "Sec. 144", True),
     ("1 December", "১ ডিসেম্বর", "Nov 1", False),
+    # A number in words on one side (preview of 12-22).
+    ("Seventeenth", "সপ্তদশ", "17th Amendment", True),
+    ("Seventeenth", "সপ্তদশ", "15th Amendment", False),
+    ("11", "১১", "Eleven members", True),
+    ("Six-Point Movement", "ছয় দফা", "6-Point Movement", True),
+    ("Seven Sisters", "সেভেন সিস্টার্স", "Seven Sisters", True),
 ])
 def test_blind_answers_must_agree(claimed_en, claimed_bn, got, agree):
     assert answers_agree(claimed_en, claimed_bn, got) is agree
