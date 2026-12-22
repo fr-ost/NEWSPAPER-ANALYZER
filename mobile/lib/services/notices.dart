@@ -232,6 +232,9 @@ class Notices {
   /// on every version and also after a "no". Only Android 13 and newer have
   /// the question, and only while all of the app's notices are off.
   Future<void> allow() async {
+    // A slow phone's word came too late for the page that asks, or the reader
+    // has seen to it meanwhile.
+    if (await allowed()) return;
     if (_settings.noticeAsked || (await Device.state()).sdk < 33 || (await _android?.areNotificationsEnabled() ?? false)) {
       await _android?.openAppNotificationSettings();
     } else {

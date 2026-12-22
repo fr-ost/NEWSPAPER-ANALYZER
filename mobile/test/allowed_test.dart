@@ -82,4 +82,13 @@ void main() {
     await (await notices()).allow();
     expect(opened, ['openAppNotificationSettings', 'openAppNotificationSettings']);
   });
+
+  test('nothing opens where the phone lets the notice through already', () async {
+    // The welcome page asks too when a slow phone hasn't answered in time.
+    for (sdk in const [24, 31, 33, 36]) {
+      await (await notices()).allow();
+      await (await notices({'noticeAsked': true})).allow();
+      expect(opened, isEmpty, reason: 'API $sdk');
+    }
+  });
 }
