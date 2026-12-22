@@ -147,7 +147,7 @@ abstract final class S {
   static const quizOptionWrong = 'ভুল';
   static const quizOpenStory = 'খবরটি দেখুন';
   static const quizMade = 'প্রশ্ন ও ব্যাখ্যা এআই দিয়ে তৈরি; এগুলো বিপিএসসির প্রশ্ন নয়।';
-  static const quizLeft = 'আপনার উত্তর রাখা আছে। পরে যেখানে থেমেছেন, সেখান থেকেই শুরু করতে পারবেন।';
+  static const quizLeft = 'আপনার উত্তর রাখা আছে। যেখানে থেমেছেন, পরে সেখান থেকেই শুরু করতে পারবেন।';
   static String quizAskedOn(String dayMonthOf) => '$dayMonthOf খবর থেকে';
 
   // The result
@@ -289,7 +289,7 @@ abstract final class S {
   static const helpOppo = 'অ্যাপটির Allow auto-launch ও Allow background activity চালু করুন।';
   static const helpTecno = 'Phone Master-এর Auto-start management-এ অ্যাপটি চালু করুন।';
   static const helpSamsung = 'Background usage limits থেকে অ্যাপটি Never sleeping apps-এ রাখুন।';
-  static String helpAlarm({required bool abroad}) => 'নোটিফিকেশন ঠিক ${dhakaTime('৮টা ৫ মিনিটে', abroad: abroad)} পেতে ‘অ্যালার্ম ও রিমাইন্ডার’-এর অনুমতি দিন।';
+  static String helpAlarm({required bool abroad}) => 'নোটিফিকেশন ${dhakaTime('ঠিক ৮টা ৫ মিনিটে', abroad: abroad)} পেতে ‘অ্যালার্ম ও রিমাইন্ডার’-এর অনুমতি দিন।';
   static const helpStopped = 'Force stop করলে বা সাম্প্রতিক অ্যাপের তালিকা থেকে মুছে দিলে কিছু ফোনে অ্যাপ আবার না খোলা পর্যন্ত নোটিফিকেশন আসে না।';
   static const helpBtn = 'ফোনের সেটিংস খুলুন';
   static const helpNote = 'নোটিফিকেশন না এলেও অ্যাপ খুললেই নতুন সংখ্যা পাবেন।';

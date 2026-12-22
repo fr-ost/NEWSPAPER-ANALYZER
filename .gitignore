@@ -21,6 +21,7 @@ key.properties
 keystore.properties
 *keystore*.b64
 *keystore*.txt
+bcs-app-signing*
 # Firebase configuration of the app: it belongs to a build, not to a public repository
 google-services.json
 GoogleService-Info.plist

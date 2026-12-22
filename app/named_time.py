@@ -60,8 +60,8 @@ _IN_YEAR = {_nfc(k): _nfc(v) for k, v in {
 # in "এ বছর উষ্ণতম বছর হবে" the year itself is what is spoken of.
 _MONTH_NEXT = _rx(rf"\s+(?:{_DAY})?(?:{_MONTH}){_CASE}{_END}")
 _YEAR_ITSELF = _rx(
-    rf"\s+(?:থেকে|পর্যন্ত|নাগাদ|জুড়ে|শেষে)(?![{_BN}])|\s+ছিল\s+[^।;,]*তম(?![{_BN}])"
-    rf"|[^।;,]*(?<![{_BN}])(?:বছর\s+(?:হ|ছিল)|বছর(?:ের|গুলোর)\s+(?:একটি|অন্যতম))|\s+আন্তর্জাতিক\s+[^।;,]*বর্ষ\s*(?:[।;,]|$)"
+    rf"\s+(?:থেকে|পর্যন্ত|নাগাদ|জুড়ে|শেষে)(?:ই|ও)?(?![{_BN}])|\s+ছিল\s+[^।;,]*তম(?![{_BN}])"
+    rf"|[^।;,]*(?<![{_BN}])(?:(?<![০-৯0-9]\s)বছর\s+(?:হ|ছিল)|বছর(?:ের|গুলোর)\s+(?:একটি|অন্যতম))|\s+আন্তর্জাতিক\s+[^।;,]*বর্ষ\s*(?:[।;,]|$)"
 )
 
 # A time may count from another than the day of publication: from one that stands beside it, or from the one just over.
@@ -126,7 +126,7 @@ def name_time(text: str, published_at: str | None, home: bool = False, quote: st
             # In its first months the news is still of the old year, and compares it with the one before.
             return bool(others or _JUST_OVER.search(after) or (days <= 90 and not present and _COMPARED.match(after, m.end())))
         if m.group("next"):
-            return False
+            return days <= 1  # what comes out just after midnight was written the day before
         return days <= _SETTLED or bool(m.group("this") and any(at < m.start() for at in others))
 
     def named_month(m: re.Match) -> str:

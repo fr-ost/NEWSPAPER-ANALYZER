@@ -45,7 +45,7 @@ The 8 am notification and the evening reminder are made by the app itself, on yo
 
 ## 5. Android's own backup
 
-If backup is turned on in your phone, Android may copy your reading marks, quiz results, saved items and settings to your own Google account, and bring them back when you set up a new phone. Google does this for you; I can't see that copy. On Android 9 and later, on a phone with a screen lock, the copy is encrypted with your screen lock. When you move to a new phone, Android can also copy the same data straight from the old phone to the new one. You can turn backup off, or delete the copy, in your phone's settings under Google, Backup.
+If backup is turned on in your phone, Android may copy your reading marks, quiz answers and results, the days you studied, saved items and settings to your own Google account, and bring them back when you set up a new phone. Google does this for you; I can't see that copy. On Android 9 and later, on a phone with a screen lock, the copy is encrypted with your screen lock. When you move to a new phone, Android can also copy the same data straight from the old phone to the new one. You can turn backup off, or delete the copy, in your phone's settings under Google, Backup.
 
 ## 6. Permissions
 

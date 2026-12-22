@@ -84,7 +84,7 @@
     "t": "li",
     "s": [
      {
-      "x": "অ্যাকাউন্ট লাগে না, বিজ্ঞাপন নেই। অ্যাপে আপনি কী করছেন, তা কেউ নজরে রাখে না।"
+      "x": "অ্যাকাউন্ট লাগে না, বিজ্ঞাপন নেই, ব্যবহারের হিসাবও (analytics) রাখা হয় না। অ্যাপে আপনি কী করছেন, তা কেউ নজরে রাখে না।"
      }
     ]
    },
@@ -156,7 +156,7 @@
     "t": "p",
     "s": [
      {
-      "x": "সার্ভার চালায় যে প্রতিষ্ঠান, সে যেকোনো ওয়েব সার্ভারের মতো এগুলো দেখে এবং নিজের লগে রাখতে পারে: আপনার IP address, সময়, কোন ফাইল চাওয়া হয়েছে, আর সংযোগের সাধারণ কারিগরি তথ্য। অ্যাপ নিচের ক্রমে এই প্রতিষ্ঠানগুলোর কাছে ফাইল চায়। একটি সার্ভারে পৌঁছানো না গেলে, বা নতুন সংখ্যা সেখানে তখনো না এলে (সকাল ৮টার ঠিক পরে এমন হতে পারে), পরেরটিতে খোঁজে:"
+      "x": "যে প্রতিষ্ঠান সার্ভার চালায়, তারা যেকোনো ওয়েব সার্ভারের মতো এগুলো দেখে এবং নিজেদের লগে রাখতে পারে: আপনার IP address, সময়, কোন ফাইল চাওয়া হয়েছে, আর সংযোগের সাধারণ কারিগরি তথ্য। অ্যাপ নিচের ক্রমে এই প্রতিষ্ঠানগুলোর কাছে ফাইল চায়। একটি সার্ভারে পৌঁছানো না গেলে, বা নতুন সংখ্যা সেখানে তখনো না এলে (সকাল ৮টার ঠিক পরে এমন হতে পারে), পরেরটিতে খোঁজে:"
      }
     ]
    },
@@ -300,7 +300,7 @@
     "t": "p",
     "s": [
      {
-      "x": "ফোনে ব্যাকআপ চালু থাকলে অ্যান্ড্রয়েড আপনার পড়ার চিহ্ন, অনুশীলনীর ফল, সংরক্ষিত লেখা ও সেটিংস আপনার নিজের Google অ্যাকাউন্টে কপি করে রাখতে পারে, এবং নতুন ফোনে ফিরিয়ে আনতে পারে। এই সেবা Google আপনাকে দেয়; ওই কপি আমি দেখতে পাই না। Android 9 বা তার পরের ফোনে স্ক্রিন লক থাকলে কপিটি আপনার স্ক্রিন লক দিয়ে এনক্রিপ্ট করা থাকে। নতুন ফোনে যাওয়ার সময় অ্যান্ড্রয়েড পুরোনো ফোন থেকে সরাসরিও একই তথ্য কপি করতে পারে। ফোনের সেটিংসে Google, তারপর Backup-এ গিয়ে ব্যাকআপ বন্ধ করতে বা কপি মুছতে পারেন।"
+      "x": "ফোনে ব্যাকআপ চালু থাকলে অ্যান্ড্রয়েড আপনার পড়ার চিহ্ন, অনুশীলনীর উত্তর ও ফল, পড়ার দিনগুলোর হিসাব, সংরক্ষিত লেখা ও সেটিংস আপনার নিজের Google অ্যাকাউন্টে কপি করে রাখতে পারে, এবং নতুন ফোনে ফিরিয়ে আনতে পারে। এই সেবা Google আপনাকে দেয়; ওই কপি আমি দেখতে পাই না। Android 9 বা তার পরের ফোনে স্ক্রিন লক থাকলে কপিটি আপনার স্ক্রিন লক দিয়ে এনক্রিপ্ট করা থাকে। নতুন ফোনে যাওয়ার সময় অ্যান্ড্রয়েড পুরোনো ফোন থেকে সরাসরিও একই তথ্য কপি করতে পারে। ফোনের সেটিংসে Google, তারপর Backup-এ গিয়ে ব্যাকআপ বন্ধ করতে বা কপি মুছতে পারেন।"
      }
     ]
    },
@@ -872,7 +872,7 @@
     "t": "p",
     "s": [
      {
-      "x": "If backup is turned on in your phone, Android may copy your reading marks, quiz results, saved items and settings to your own Google account, and bring them back when you set up a new phone. Google does this for you; I can't see that copy. On Android 9 and later, on a phone with a screen lock, the copy is encrypted with your screen lock. When you move to a new phone, Android can also copy the same data straight from the old phone to the new one. You can turn backup off, or delete the copy, in your phone's settings under Google, Backup."
+      "x": "If backup is turned on in your phone, Android may copy your reading marks, quiz answers and results, the days you studied, saved items and settings to your own Google account, and bring them back when you set up a new phone. Google does this for you; I can't see that copy. On Android 9 and later, on a phone with a screen lock, the copy is encrypted with your screen lock. When you move to a new phone, Android can also copy the same data straight from the old phone to the new one. You can turn backup off, or delete the copy, in your phone's settings under Google, Backup."
      }
     ]
    },

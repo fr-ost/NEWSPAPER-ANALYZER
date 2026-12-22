@@ -125,7 +125,7 @@ opened.
 ## Order of work for the store
 
 1. The owner opens the Play Console account: fee US$25, passport/NID/driving licence, and a proof of address whose name and address match the payments profile exactly.
-2. Upload the signed bundle to internal testing. Before any open-testing or production release: Play app signing page, "Change key", "Provide a copy of your app signing key", so that phones with the direct APK can update from Play. The key's fingerprint is in [../android/certificate.sha256](../android/certificate.sha256).
+2. Upload the signed bundle to internal testing. Google then signs the app with a key of its own. Before inviting testers, and at the latest before any open-testing or production release, give it ours, so that phones with the direct APK can update from Play: page "Play app signing", "Change key", "Provide a copy of your app signing key". Google doesn't take the `.p12` file as it is: the page offers a small Java program (PEPK) and an encryption key of Google's, and shows the command that packs our key into an encrypted zip with them (keystore `bcs-app-signing.p12`, alias `bcs`). Upload that zip, never the `.p12` or its password. Afterwards the page must show the fingerprint in [../android/certificate.sha256](../android/certificate.sha256). (Google's help page: answer/9842756.)
 3. Closed test: at least 12 testers opted in for 14 days in a row (personal accounts made after 13 November 2023), then apply for production access.
 4. The app's package name and key are registered for Android developer verification in the same account.
 

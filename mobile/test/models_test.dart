@@ -4,11 +4,9 @@ import 'dart:io';
 import 'package:bcs_daily_news/data/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'support/data.dart';
-
 void main() {
   final seed = jsonDecode(File('assets/seed/editions.json').readAsStringSync()) as Map;
-  final raw = seedEditions;
+  final raw = [for (final t in seed['editions'] as List) (jsonDecode(t as String) as Map).cast<String, Object?>()];
 
   test('every bundled edition parses in full', () {
     for (final j in raw) {

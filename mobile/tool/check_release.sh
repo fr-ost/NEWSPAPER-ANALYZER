@@ -80,6 +80,7 @@ got=$(sed -n "s/^package: name='\([^']*\)' versionCode='\([^']*\)' versionName='
 if [ "$got" = "$package $version" ]; then ok "name and version"; else fail "it is $got, not $package $version"; fi
 if grep -q "^targetSdkVersion:'36'" <<<"$badging"; then ok "target API 36"; else fail "target API is not 36"; fi
 if grep -q '^application-debuggable' <<<"$badging"; then fail "it is debuggable"; else ok "not debuggable"; fi
+if grep -qE ':testOnly\(0x[0-9a-f]+\)=true' <<<"$manifest"; then fail "marked testOnly: phones install it only by cable"; fi
 
 # 3. Exactly the permissions the privacy policy names. Without one of them the
 # morning's notice stays away, and nobody sees why.
@@ -135,7 +136,8 @@ if [ "$open" = "$code.MainActivity" ]; then ok "exported components"; else fail 
 secrets='BEGIN (RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----[^-]{40}|"private_key_id"|[0-9]{8,10}:AA[A-Za-z0-9_-]{33}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{50}|sk-(ant|proj|svcacct|admin)-[A-Za-z0-9_-]{20}|t\.me/[A-Za-z0-9_]+\?start=[A-Za-z0-9]'
 # Gemini's keys look like Firebase's, which is public and has to be inside.
 [ "$variant" = b ] || secrets+='|AIza[A-Za-z0-9_-]{35}'
-hits=$(grep -rlaE "$secrets" "$dir/in"; find "$dir/in" -name '*.p12' -o -name '*.jks' -o -name '*.keystore' -o -name 'key.properties')
+# Files as a whole (-z): a key's letters begin on the line after BEGIN.
+hits=$(grep -rlazE "$secrets" "$dir/in"; find "$dir/in" -name '*.p12' -o -name '*.jks' -o -name '*.keystore' -o -name 'key.properties')
 if [ -z "$hits" ]; then ok "no secret found"; else fail "looks like a secret or an invite link in: $(sed "s|$dir/in/||" <<<"$hits" | tr '\n' ' ')"; fi
 
 # 6. Firebase only in the build that declares it, and asleep until switched on.

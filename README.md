@@ -457,13 +457,13 @@ The push goes out once per edition: from the run whose feed step first adds toda
 **Release a new version**
 
 1. Raise `version:` in `mobile/pubspec.yaml`. The number after the `+` must be higher than in every version handed out before.
-2. In `mobile/`, run `dart run tool/seed.dart ../feed/v1` to bundle the newest editions. Commit both.
+2. In `mobile/`, run `dart run tool/seed.dart ../feed/v1` to bundle the newest editions. Commit both. (The tests have editions of their own and stay as they are.)
 3. *Actions → Android app → Run workflow* on the branch `main`, with *release* on. After the checks the run waits for you: *Review deployments*, `release`, *Approve and deploy*. With that, the code that is on `main` gets the key, so first look at what has changed there. The artifact `signed-app` holds the APK to hand out and the bundle for Google Play. On your own computer: `flutter build apk --release --target-platform android-arm,android-arm64 -P compact-libs=true --split-debug-info=build/symbols`, then `tool/check_release.sh APK "$(cat android/certificate.sha256)"`; the bundle is `flutter build appbundle --release --split-debug-info=build/symbols`, checked in the same way.
 4. Post the APK in the Telegram channel (a ready text is in [`channel-post.md`](mobile/store/channel-post.md)), then name the version and the post's address in `config/app.json`. The installed apps offer the update. Once the app is on Google Play, name its page there instead.
 
 **A crash in a phone's log.** To save a megabyte, the app doesn't carry the names of its own code. They are in the artifact `symbols-…` of the run that built it (kept 90 days for a release, so save it with the APK), or in `build/symbols` on your own computer. With the log's stack trace in `trace.txt`: `grep -v isolate_instructions trace.txt | flutter symbolize -d app.android-arm64.symbols`, on a 32-bit phone `app.android-arm.symbols`. The `grep` takes out a line at which Flutter 3.50.4 fails.
 
-**Google Play.** At the first upload choose *use my own app signing key*, not one made by Google: otherwise phones that have the APK can't update from Play.
+**Google Play.** At the first upload Google makes a signing key of its own. Give it ours before anybody gets the app from there, or phones that have the APK can't update from Play, and it can't be changed later. How is told in step 2 of "Order of work for the store" in [`listing-and-declarations.md`](mobile/store/listing-and-declarations.md#order-of-work-for-the-store).
 
 **What only you can do**
 

@@ -52,9 +52,12 @@ class Tour:
         self.phone = Phone(PACKAGE, out)
         self.feed = Feed(Path(__file__).resolve().parents[2] / "assets" / "seed" / "editions.json")
         self.newest = self.feed.edition(self.feed.newest)
+        # The second story, or the only one: some days have no more.
+        self.other = self.newest["stories"][:2][-1]
         # The morning after the newest edition in the app.
         self.day = date.fromisoformat(self.newest["date"]) + timedelta(days=1)
         self.failed: list[str] = []
+        self.names: set[str] = set()
 
     def at(self, hour: int, minute: int = 0, second: int = 0, days: int = 0) -> datetime:
         d = self.day + timedelta(days=days)
@@ -63,6 +66,7 @@ class Tour:
     def step(self, name: str, what, needs: bool = False) -> None:
         """Runs one step; a failed one is noted and photographed, and the tour
         goes on, unless everything after it [needs] it."""
+        self.names.add(name)
         if self.only and not needs and name not in self.only:
             return
         if self.phone.container and name in OWN:
@@ -258,7 +262,7 @@ class Tour:
 
     def came_back(self) -> None:
         """Android ended the app while the reader was in the browser."""
-        p, story = self.phone, self.newest["stories"][1]
+        p, story = self.phone, self.other
         self.top_of("tabToday")
         p.tap(p.scroll_to(story["headline"]))
         p.wait(S["secWhat"])
@@ -271,7 +275,7 @@ class Tour:
         """A tap on the morning's notice opened the app, and Android ended it
         later: the way back leads to the page the reader was on, not once more
         to what the notice was about."""
-        p, story = self.phone, self.newest["stories"][1]
+        p, story = self.phone, self.other
         self.by_a_notice()
         p.tap(p.scroll_to(story["headline"]))
         p.wait(S["secWhat"])
@@ -320,6 +324,8 @@ class Tour:
 
     def quiz(self) -> None:
         p, questions = self.phone, self.newest["mcqs"]
+        if not questions:
+            return print("      left out: the newest edition has no question")
         self.top_of("tabToday")
         p.tap(p.scroll_to(S["endStart"], clickable=True))
         for i, q in enumerate(questions):
@@ -365,6 +371,8 @@ class Tour:
 
     def share_result(self) -> None:
         p = self.phone
+        if not self.newest["mcqs"]:
+            return print("      left out: the newest edition has no question")
         self.tab("tabPractice")
         p.shot("practice")
         p.tap(self.newest_quiz())
@@ -417,7 +425,7 @@ class Tour:
         p.shot("archive-search")
         p.back()
         said = p.text()
-        check("খবরে পাওয়া" in norm(said) or norm(S["archNone"]) in norm(said), "the search gave no answer")
+        check("খবরে পাওয়া" in norm(said), "the search found nothing")
         # Back leaves the search before it leaves the page.
         p.back()
         p.field(S["archHint"])
@@ -897,6 +905,8 @@ class Tour:
         for name in ("today", "reader", "links", "came_back", "answered_tap", "back_by_icon", "quiz", "share_result", "practice", "archive", "me", "developer", "about", "settings", "dark", "large", "buttons", "pdf",
                      "offline", "update", "update_under_a_source", "morning_alarm", "background_check", "tap_notice", "new_edition", "evening", "forced_stop", "restart", "monkey", "new_phone", "real_feed", "as_handed_out"):  # fmt: skip
             self.step(name.replace("_", "-"), getattr(self, name))
+        # A name nobody knows would pass without anything having been tried.
+        self.failed += [f"{name} (no such step)" for name in self.only if name not in self.names]
         print(f"{len(self.failed)} step(s) failed" + (": " + ", ".join(self.failed) if self.failed else ""))
         return 1 if self.failed else 0
 

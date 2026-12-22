@@ -8,12 +8,12 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-/// The bundled editions: the text of each file, as the feed serves it.
-final List<String> seedTexts = ((jsonDecode(File('assets/seed/editions.json').readAsStringSync()) as Map)['editions'] as List).cast<String>();
+/// Fourteen editions, of 9 to 22 December 2026: the text of each file, as the
+/// feed serves it. A copy, for the bundled ones are other ones at each release.
+final List<String> seedTexts = ((jsonDecode(File('test/support/editions.json').readAsStringSync()) as Map)['editions'] as List).cast<String>();
 final List<Map<String, Object?>> seedEditions = [for (final t in seedTexts) (jsonDecode(t) as Map).cast<String, Object?>()];
 
-/// The bundled editions and older ones made from them, [count] in all, newest
-/// first.
+/// These editions and older ones made from them, [count] in all, newest first.
 List<String> archiveOf(int count) => [
   for (var i = 0; i < count; i++)
     if (i < seedTexts.length)
@@ -40,7 +40,7 @@ Future<Store> memoryStore() {
   return Store.open(factory: databaseFactoryFfiNoIsolate, shared: false);
 }
 
-/// Puts the bundled editions in, but for the newest [without].
+/// Puts these editions in, but for the newest [without].
 Future<void> fill(Store store, {int without = 0}) async {
   for (final t in seedTexts.skip(without)) {
     await store.putEdition(Edition.fromJson(jsonDecode(t)), t);
