@@ -234,7 +234,9 @@ Fixed terms: ECNEC জাতীয় অর্থনৈতিক পরিষ�
 স্থিতিশীলতা বাহিনী; DGHS স্বাস্থ্য অধিদপ্তর; CAAB বেসামরিক বিমান চলাচল কর্তৃপক্ষ.
 Translate the sense, never word for word: "accounted for 40% of" is a share (মোট ...-এর ৪০ শতাংশ), never দায়ী; "at risk"
 ঝুঁকিতে থাকা, never ঝুঁকিপূর্ণ; "while" between two contrasts আর or অন্যদিকে, never যখন; "expects" something bad আশঙ্কা,
-never আশা; "developed" meaning made তৈরি, never উন্নত; "access to" ...পাওয়ার সুযোগ, never প্রবেশাধিকার; "contact tracing"
+never আশা; "developed" meaning made তৈরি, never উন্নত; "access to" ...পাওয়ার সুযোগ, never প্রবেশাধিকার ("limit China's
+access to sensitive US technology" → চীনের জন্য সংবেদনশীল মার্কিন প্রযুক্তি পাওয়ার সুযোগ সীমিত করা); "lenders" meaning banks
+ব্যাংক, never ঋণদাতা ব্যাংক; a vote of "331-0" ৩৩১-০ ভোটে, never ৩৩১ ভোটে ০ ভোটে; "contact tracing"
 সংস্পর্শে আসা ব্যক্তিদের শনাক্তকরণ; "southern Africa" আফ্রিকার দক্ষিণাঞ্চল, never দক্ষিণ আফ্রিকা; "unfair practices" অন্যায্য চর্চা.
 Keep every word that carries the meaning, in the headline and the facts too: who did it, "not", "proposed", "net", "up to",
 "among the top", "some of", "confirmed" or "suspected". A projection stays a projection; adopted (গৃহীত) is not signed
