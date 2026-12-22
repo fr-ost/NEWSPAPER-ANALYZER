@@ -560,7 +560,9 @@ class Sync extends ChangeNotifier {
   void _plan() {
     _next?.cancel();
     final wait = _front ? FeedSync.nextLook(_clock(), latest: _library.latest?.key) : null;
-    _next = wait == null ? null : Timer(wait, () => unawaited(_look()));
+    // A timer can go off a touch too soon, and even a moment before its time
+    // the edition isn't asked for by its name.
+    _next = wait == null ? null : Timer(wait + const Duration(milliseconds: 20), () => unawaited(_look()));
   }
 
   /// The clock has turned while the app lies open: past midnight there is the

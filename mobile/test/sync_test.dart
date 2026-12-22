@@ -875,25 +875,31 @@ void main() {
     test('an open app gets the day\'s edition by itself, one in the background asks nothing', () async {
       asOf([raw], older, at21);
       await fill(store, without: seedTexts.length - 13);
-      final start = DateTime.now(), from = dhaka(8, 2, 14);
-      DateTime clock() => from.add(DateTime.now().difference(start));
-      final library = Library(store, clock: clock);
+      final library = Library(store, clock: () => dhaka(8, 2, 12));
       await library.load();
-      final sync = Sync(store, library, client: (_) => clientOf([raw]), clock: clock);
+      // Each time the clock starts three seconds before the look: a busy machine needs a while.
+      Sync opened() {
+        final start = DateTime.now();
+        return Sync(store, library, client: (_) => clientOf([raw]), clock: () => dhaka(8, 2, 12).add(DateTime.now().difference(start)));
+      }
+
+      final sync = opened();
       await sync.resume();
       expect(library.latest!.key, '2026-12-21');
       sync.pause();
       forget();
-      await Future<void>.delayed(const Duration(milliseconds: 1300));
+      await Future<void>.delayed(const Duration(milliseconds: 3500));
       expect(raw.asked, isEmpty);
       sync.dispose();
 
-      // The same second again, and this time the app stays open.
-      final open = Sync(store, library, client: (_) => clientOf([raw]), clock: () => clock().subtract(const Duration(milliseconds: 1500)));
+      // The same seconds again, and this time the app stays open.
+      final open = opened();
       await open.resume();
       raw.publish(texts, at22);
       forget();
-      await Future<void>.delayed(const Duration(milliseconds: 2000));
+      for (var i = 0; i < 200 && library.latest!.key != '2026-12-22'; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
       expect(raw.asked.first, 'editions/2026-12-22.json');
       expect(library.latest!.key, '2026-12-22');
       open.dispose();
