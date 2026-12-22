@@ -175,6 +175,9 @@ class PdfMaker(assets: AssetManager, assetPath: (String) -> String) {
     /** The distances between blocks, times this. */
     private var air = 1f
     private var y = 0f
+
+    /** What has to stay on the page with the end of the block that is being drawn. */
+    private var tail = 0f
     private var footer = ""
     private var warning = ""
     private var pageWord = ""
@@ -236,10 +239,22 @@ class PdfMaker(assets: AssetManager, assetPath: (String) -> String) {
         newPage()
         blocks.forEachIndexed { i, block ->
             if (block["keep"] == true) keepWithNext(blocks, i)
+            tail = tailAfter(blocks, i)
             draw(block)
         }
         endPage()
         return pageNumber
+    }
+
+    /** The height of what follows block [i] and belongs to its end: a story's sources. */
+    private fun tailAfter(blocks: List<Map<*, *>>, i: Int): Float {
+        var height = 0f
+        var last = i
+        while (last + 1 < blocks.size && blocks[last + 1]["tail"] == true) {
+            height += (number(blocks[last]["after"]) + number(blocks[last + 1]["before"])) * air + height(blocks[last + 1], whole = true)
+            last++
+        }
+        return height
     }
 
     private fun newPage() {
@@ -285,7 +300,10 @@ class PdfMaker(assets: AssetManager, assetPath: (String) -> String) {
                 need += height(block, whole = true) + number(block["after"]) * air
                 i++
             } else {
-                need += height(block, whole = false)
+                val start = height(block, whole = false)
+                need += start
+                // A short text goes to the next page whole if its sources don't fit (see [text]).
+                if (start == height(block, whole = true)) need += tailAfter(blocks, i)
                 break
             }
         }
@@ -384,6 +402,9 @@ class PdfMaker(assets: AssetManager, assetPath: (String) -> String) {
             if (last < l.count) {
                 if (last - first == 1 && first == 0) last = first
                 if (l.count - last == 1 && last - first > 2) last--
+            } else if (y + l.bottom(last - 1) - top + tail > bottom) {
+                // Nor the sources: the text's last two lines go with them.
+                last = if (l.loose && last - first > 3) last - 2 else first
             }
             if (last == first) {
                 if (y <= TOP + 1f) last = first + 1 else {

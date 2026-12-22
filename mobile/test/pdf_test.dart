@@ -50,6 +50,8 @@ void main() {
       for (final (i, b) in blocks.indexed) {
         // Headings, rules and questions go with what follows them.
         if (b['type'] == 'rule' || const {'headline', 'section', 'label'}.contains(b['style'])) expect(b['keep'], isTrue, reason: '${e.key} $i $b');
+        // Its sources stay with a story's end.
+        if ('${b['text']}'.startsWith(RegExp('(${S.secSources}|${S.secOfficial}): '))) expect((b['tail'], b['keep']), (true, null), reason: '${e.key} $i $b');
       }
       // The general knowledge of the weekly revision: explained once, marked always.
       final weekly = [

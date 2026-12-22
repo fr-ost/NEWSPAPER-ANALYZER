@@ -131,7 +131,8 @@ void _story(List<Block> out, Story s, int n) {
     }
   }
 
-  Block small(String text, {double before = 1, bool keep = true}) => {'type': 'text', 'style': 'note', 'text': text, 'indent': keep ? 27 : 0, 'before': before, 'keep': keep};
+  Block small(String text) => {'type': 'text', 'style': 'note', 'text': text, 'indent': 27, 'before': 1, 'keep': true};
+  Block source(String text, {double before = 1}) => {'type': 'text', 'style': 'note', 'text': text, 'before': before, 'tail': true};
 
   out
     ..add({'type': 'text', 'style': 'headline', 'text': s.headline, 'bubble': bnDigits(n), 'before': 8, 'after': 3, 'keep': true})
@@ -185,8 +186,8 @@ void _story(List<Block> out, Story s, int n) {
     body(s.whyItMatters!);
   }
   String links(List<SourceLink> all) => [for (final l in all) '${publisherOf(l.uri, l.name)} (${l.uri.host.replaceFirst('www.', '')})'].join(', ');
-  if (s.sources.isNotEmpty) out.add(small('${S.secSources}: ${links(s.sources)}', before: 7, keep: false));
-  if (s.official.isNotEmpty) out.add(small('${S.secOfficial}: ${links(s.official)}', keep: false));
+  if (s.sources.isNotEmpty) out.add(source('${S.secSources}: ${links(s.sources)}', before: 7));
+  if (s.official.isNotEmpty) out.add(source('${S.secOfficial}: ${links(s.official)}'));
 }
 
 void _questions(List<Block> out, List<Mcq> questions) {
