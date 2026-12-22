@@ -43,9 +43,30 @@ _BN_LETTER = "\u0981-\u09E3"
 _MIXED_WORD = re.compile(rf"[{_BN_LETTER}][a-z]|(?<![A-Za-z])[a-z]{{2,}}[{_BN_LETTER}]")
 
 
+# English left standing in a Bengali sentence: "lean season-এ", "terabits per
+# second" (edition of 12-11). Words without any capital: names, titles and
+# abbreviations have one ("Board of Peace", "iPhone"). In brackets a term may
+# follow its Bengali word, and a web address has dots.
+_IN_BRACKETS = re.compile(r"\([^()]*\)|\[[^\[\]]*\]")
+_LATIN_RUN = re.compile(r"[A-Za-z][A-Za-z.'’&/-]*(?:[ \u00A0]+[A-Za-z][A-Za-z.'’&/-]*)*")
+
+
 def mixed_words(text: str) -> int:
     """How many words of ``text`` mix Bengali and English letters."""
     return len(_MIXED_WORD.findall(text or ""))
+
+
+def foreign_words(text: str) -> list[str]:
+    """The words and phrases of a Bengali ``text`` that are in English, or half
+    in English, and should not be."""
+    found, rest = [], []
+    for word in (text or "").split():
+        (found if _MIXED_WORD.search(word) else rest).append(word)
+    for m in _LATIN_RUN.finditer(_IN_BRACKETS.sub(" ", " ".join(rest))):
+        run = m.group().strip(" \u00A0.'’&/-")
+        if run == run.lower() and "." not in run and sum(c.isalpha() for c in run) >= 3:
+            found.append(run)
+    return found
 
 
 def _norm_for_match(text: str) -> str:

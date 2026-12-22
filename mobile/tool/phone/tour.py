@@ -64,6 +64,7 @@ class Tour:
             try:
                 self.phone.shot(f"FAILED-{name}")
                 self.phone.clear_log()
+                self.phone.hide_notices()  # or they lie over the next step's pages
             except Exception:
                 pass
             if needs:
@@ -484,6 +485,7 @@ class Tour:
         p.wait_for_app()
         time.sleep(3)
         check(p.alarms(), "no alarm is set")
+        print("      " + "\n      ".join(p.alarms()))
         p.kill()
         check(not p.notices(), "there is a notice already")
         p.set_clock(self.at(8, 4, 40))

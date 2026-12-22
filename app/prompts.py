@@ -295,9 +295,14 @@ Input type: {mode_note}
 """
 
 
-MIXED_WORDS_NOTE = """
-Your previous answer to this request had words that mix Bengali and English letters inside one word. Answer again in
-full, in the same JSON shape, and write every such word completely in Bengali.
+def foreign_words_note(words: list[str]) -> str:
+    """Added when a first answer left ``words`` in English or half in English."""
+    named = "; ".join(dict.fromkeys(w[:40] for w in words[:12]))
+    return f"""
+Your previous answer to this request left these words in English, or half in English, in Bengali sentences: {named}
+Answer again in full, in the same JSON shape and with the same facts, and write every one of them completely in Bengali:
+the usual Bengali word, or the term in Bengali letters where there is none. English may stand only in brackets after its
+Bengali word, and in names and abbreviations.
 """
 
 

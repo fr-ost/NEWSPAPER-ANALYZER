@@ -64,6 +64,7 @@ def _sentences(text: str) -> list[str]:
 
 class MockProvider(LLMProvider):
     name = "mock"
+    repeats_itself = True
 
     def generate_raw(self, request: LLMRequest) -> str:
         handler = getattr(self, f"_{request.task}", None)

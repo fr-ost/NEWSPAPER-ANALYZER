@@ -283,9 +283,10 @@ class Phone:
 
     # ---- notices
     def notices(self) -> str:
-        """The app's notices that are showing, as Android keeps them."""
+        """The app's notices that are showing, as Android keeps them. Its report
+        goes on with a second list, of notices just being put up."""
         out = self.sh("dumpsys notification --noredact", check=False)
-        part = out.split("Notification List:", 1)[-1]
+        part = out.split("Notification List:", 1)[-1].split("Enqueued Notification List:", 1)[0]
         blocks = re.split(r"\n\s*(?=NotificationRecord\()", part)
         return "\n".join(b for b in blocks if b.lstrip().startswith("NotificationRecord(") and f"pkg={self.package}" in b)
 
@@ -298,8 +299,11 @@ class Phone:
         time.sleep(1)
 
     def alarms(self) -> list[str]:
+        """The app's alarms that are set: "RTC_WAKEUP #3: Alarm{… when … package}".
+        Newer Androids also list the alarms that were taken away, and why."""
         out = self.sh("dumpsys alarm", check=False)
-        return [ln.strip() for ln in out.splitlines() if self.package in ln and ("RTC" in ln or "tag=" in ln)]
+        mine = re.compile(rf"\s*RTC(_WAKEUP)? #\d+: Alarm\{{.*\b{re.escape(self.package)}\}}")
+        return [ln.strip() for ln in out.splitlines() if mine.match(ln)]
 
     def jobs(self) -> list[int]:
         """The numbers of the background checks Android has planned for the app."""
@@ -307,8 +311,11 @@ class Phone:
         return sorted({int(m[1]) for m in re.finditer(rf"JOB \S*?u0a\d+/(\d+): .*{re.escape(self.package)}/androidx\.work", out)})
 
     def run_job(self, number: int) -> str:
+        """Has Android run a planned check now. Android 7 lets the shell's user
+        (2000) ask for that, but not root."""
         space = "-n androidx.work.systemjobscheduler " if self.api >= 34 else ""
-        return self.sh(f"cmd jobscheduler run -f {space}{self.package} {number}", check=False)
+        user = "su 2000 " if self.api < 26 else ""
+        return self.sh(f"{user}cmd jobscheduler run -f {space}{self.package} {number}", check=False)
 
     # ---- the phone's diary
     def clear_log(self) -> None:

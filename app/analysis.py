@@ -9,9 +9,9 @@ from dataclasses import dataclass, replace
 
 from .config import SUBJECTS
 from .deduplicator import distinctive_numbers
-from .grounding import clean_model_text, filter_unsupported_sentences, mixed_words, numbers_supported, verify_fact
+from .grounding import clean_model_text, filter_unsupported_sentences, foreign_words, numbers_supported, verify_fact
 from .llm import InvalidResponseError, LLMClient, LLMRequest
-from .prompts import ANALYSIS_SYSTEM, MIXED_WORDS_NOTE, analysis_prompt
+from .prompts import ANALYSIS_SYSTEM, analysis_prompt, foreign_words_note
 from .scoring import ScoreError, validate_criteria, weighted_score
 from .util import bengalify, dhaka_time, extract_numbers, jaccard, normalize_digits, one_of, tokens
 
@@ -24,8 +24,8 @@ MAX_WRITTEN_POINTS = 3
 FACT_KINDS = {"number", "name", "date", "place", "institution", "rank", "law_policy", "other"}
 SAME_FACT_JACCARD = 0.6  # token overlap at which two facts (or a fact and a claim) say the same thing
 MIN_FOLLOWUP_FACTS = 2
-# A note with a half-Bengali, half-English word is asked for once more, unless
-# that would eat into the calls the run still needs (other stories, the quiz).
+# A note with English left in its Bengali is asked for once more, unless that
+# would eat into the calls the run still needs (other stories, the quiz).
 KEEP_CALLS = 14
 
 
@@ -464,11 +464,11 @@ def _likely_question(value: object) -> str:
     return bengalify(question)
 
 
-def _mixed_words(note: dict) -> int:
-    """Half-Bengali, half-English words in what readers see of a note."""
+def _foreign_words(note: dict) -> list[str]:
+    """What is left in English, or half in English, in what readers see of a note."""
     texts = [note[k] for k in ("headline_bn", "what_happened", "why_it_matters", "whats_new", "background_context", "likely_question")]
     texts += [f["fact"] for f in note["key_facts"]] + [t for c in note["attributed_claims"] for t in (c["claim"], c["attributed_to"])]
-    return sum(mixed_words(t) for t in [*texts, *note["written_points"]])
+    return [w for t in [*texts, *note["written_points"]] for w in foreign_words(t)]
 
 
 def analyse(
@@ -496,17 +496,19 @@ def analyse(
             client.generate_json(req), inp.text, headline, published_at, weights, profile, min_syllabus_relevance, followup)
 
     note = ask(request)
-    mixed = _mixed_words(note)
-    if mixed and getattr(client, "remaining_calls", 0) > KEEP_CALLS:
-        log.info("%d half-English word(s) in the note on %s: asking once more", mixed, headline[:80])
+    left = _foreign_words(note)
+    if left and getattr(client, "spare_calls", 0) > KEEP_CALLS:
+        log.info("%d word(s) left in English in the note on %s: asking once more", len(left), headline[:80])
         try:
-            again = ask(replace(request, prompt=request.prompt + MIXED_WORDS_NOTE))
-            if _mixed_words(again) < mixed:
-                note, mixed = again, _mixed_words(again)
+            again = ask(replace(request, prompt=request.prompt + foreign_words_note(left)))
+            better = _foreign_words(again)
+            # Not at the price of the facts the note is there for.
+            if len(better) < len(left) and len(again["key_facts"]) + 1 >= len(note["key_facts"]):
+                note, left = again, better
         except Exception as exc:  # whatever happened, the first note is still good
             log.info("The second try gave no note (%s); keeping the first", type(exc).__name__)
-    if mixed:
-        log.warning("half_english_words: %d in the note on %s", mixed, headline[:80])
+    if left:
+        log.warning("english_left: %d in the note on %s: %s", len(left), headline[:80], "; ".join(left)[:200])
     note["mode"] = inp.mode
     note["analysed_article_id"] = inp.article_id
     if followup:

@@ -80,6 +80,7 @@ class LLMRequest:
 
 class LLMProvider(ABC):
     name = "base"
+    repeats_itself = False  # True: the same question always gets the same answer
 
     @abstractmethod
     def generate_raw(self, request: LLMRequest) -> str:
@@ -169,6 +170,11 @@ class LLMClient:
     @property
     def remaining_calls(self) -> int:
         return max(0, self.max_calls - self.calls_made)
+
+    @property
+    def spare_calls(self) -> int:
+        """Calls that could go into asking something a second time."""
+        return 0 if self.provider.repeats_itself else self.remaining_calls
 
     def provider_for(self, prefer: str = "") -> str:
         """The provider a request would go to first (always this one)."""
@@ -280,6 +286,14 @@ class FallbackClient:
         for c in self.chain:
             if c.provider.name not in self.disabled:
                 return c.remaining_calls
+        return 0
+
+    @property
+    def spare_calls(self) -> int:
+        """Calls that could go into asking something a second time."""
+        for c in self.chain:
+            if c.provider.name not in self.disabled:
+                return c.spare_calls
         return 0
 
     def provider_for(self, prefer: str = "") -> str:
