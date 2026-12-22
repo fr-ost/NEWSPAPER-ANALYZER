@@ -4,6 +4,8 @@
 !.env.example
 *.pem
 *.key
+# Not a secret: the public root certificate the app brings for old phones
+!mobile/assets/ca/isrg_root_x1.pem
 # Firebase / Google service-account key files (paste into a secret instead)
 *firebase-adminsdk*.json
 *service-account*.json

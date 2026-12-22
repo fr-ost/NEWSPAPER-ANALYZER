@@ -1,0 +1,113 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/bn.dart';
+import '../../core/strings.dart';
+import '../../data/library.dart';
+import '../../domain/streak.dart';
+import '../theme.dart';
+import 'bubble.dart';
+
+/// The reader's days in a row, as they stand; a tap tells how days count.
+class StreakBlock extends StatelessWidget {
+  const StreakBlock({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final library = context.watch<Library>();
+    return StreakStrip(streak: library.streak, days: library.days, today: library.today, date: library.date, onTap: () => unawaited(showStreakRule(context)));
+  }
+}
+
+Future<void> showStreakRule(BuildContext context) => showDialog<void>(
+  context: context,
+  builder: (context) => AlertDialog(
+    scrollable: true,
+    title: const Text(S.streakHowTitle),
+    content: const Text(S.streakHow),
+    actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text(S.btnOk))],
+  ),
+);
+
+/// The last seven days as bubbles, today at the right.
+class StreakStrip extends StatelessWidget {
+  const StreakStrip({required this.streak, required this.days, required this.today, required this.date, this.onTap, super.key});
+
+  final Streak streak;
+
+  /// The days that count, as yyyy-MM-dd.
+  final Set<String> days;
+
+  /// The reader's day, and the date it is: they differ before eight in the
+  /// morning (Library.today, Library.date).
+  final DateTime today;
+  final DateTime date;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final week = [for (var i = 6; i >= 0; i--) today.subtract(Duration(days: i))];
+    final pending = today == date ? S.streakPending : S.streakPendingLate;
+    final (strong, rest) = switch (streak) {
+      Streak(current: 0) => ('', S.streakZero),
+      Streak(current: 1, doneToday: true) => ('', S.streakFirst),
+      Streak(current: 1) => ('', pending),
+      Streak(:final current, doneToday: true) => (S.streakNow(current), ''),
+      Streak(:final current) => (S.streakNow(current), pending),
+    };
+    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
+    return Semantics(
+      container: true,
+      button: onTap != null,
+      label: [S.streakTitle, if (strong.isNotEmpty) strong, if (rest.isNotEmpty) rest].join(', '),
+      child: ExcludeSemantics(
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: gutter, vertical: 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      if (strong.isNotEmpty)
+                        TextSpan(
+                          text: strong,
+                          style: Type.metaStrong.copyWith(color: p.ink),
+                        ),
+                      if (strong.isNotEmpty && rest.isNotEmpty) const TextSpan(text: ' · '),
+                      if (rest.isNotEmpty) TextSpan(text: rest),
+                    ],
+                  ),
+                  style: Type.meta.copyWith(color: p.ink2),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    for (final d in week)
+                      Column(
+                        children: [
+                          Bubble(bnDigits(d.day), mark: days.contains(isoDay(d)) ? Mark.filled : Mark.empty),
+                          const SizedBox(height: 4),
+                          Text(
+                            d == date ? S.tabToday : bnWeekdayShort(d),
+                            textScaler: scaler,
+                            style: Type.meta.copyWith(color: d == today ? p.ink : p.ink3),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

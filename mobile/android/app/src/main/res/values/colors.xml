@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The page colours of lib/ui/theme.dart, so the start screen and the
+         first drawn frame are one. -->
+    <color name="paper">#FBFDFB</color>
+    <color name="brand">#00694A</color>
+</resources>

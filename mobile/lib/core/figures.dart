@@ -1,0 +1,74 @@
+/// Finds the figures in a fact (amounts with their unit, percentages, dates),
+/// which the app marks with a highlighter: numbers are what the eye loses in a
+/// line.
+library;
+
+/// A stretch of a text from [start] to [end].
+typedef Span = ({int start, int end});
+
+/// [text] with no-break spaces inside each of [spans] that is short enough, so
+/// that an amount and its unit stay on one line. It keeps its length, so the
+/// spans still fit.
+String unbroken(String text, List<Span> spans) {
+  final out = StringBuffer();
+  var at = 0;
+  for (final s in spans) {
+    final figure = text.substring(s.start, s.end);
+    out
+      ..write(text.substring(at, s.start))
+      ..write(figure.length <= 22 ? figure.replaceAll(' ', '\u00A0') : figure);
+    at = s.end;
+  }
+  out.write(text.substring(at));
+  return out.toString();
+}
+
+// The feed's text may spell য়, ড় and ঢ় as one code point or as a letter
+// and a nukta.
+const _y = '(?:\u09DF|\u09AF\u09BC)';
+const _r = '(?:\u09DC|\u09A1\u09BC)';
+const _digit = '[0-9\u09E6-\u09EF]';
+const _bn = '[\u0980-\u09E5\u200C\u200D]';
+const _sp = '[ \u00A0]';
+// 4.7 · 46,019 · 2026–27 · 1/3 · ৯২ দশমিক ২
+const _num = '$_digit+(?:[.,:/\u2013-]$_digit+)*(?:$_sp\u09A6\u09B6\u09AE\u09BF\u0995$_sp$_digit+)?';
+const _scale = '(?:হাজার|লাখ|লক্ষ|কোটি|মিলি$_yন|বিলি$_yন|ট্রিলি$_yন)';
+const _month = '(?:জানু$_yারি|ফেব্রু$_yারি|মার্চ|এপ্রিল|মে|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর)';
+const _unit =
+    '(?:শতাংশ|টাকা|মার্কিন ডলার|ডলার|ইউরো|পাউন্ড|রুপি|ই$_yেন|ইউ$_yান|বর্গকিলোমিটার|বর্গমিটার|কিলোমিটার|কিমি|মিটার|ফুট|হেক্টর|একর'
+    '|মেগাও$_yাট|গিগাও$_yাট|মেট্রিক টন|টন|কেজি|লিটার|ব্যারেল|ডিগ্রি(?: সেলসি$_yাস)?|গুণ|বছর|মাস|সপ্তাহ|দিন|ঘণ্টা|মিনিট|জন|দেশ|আসন|মানুষ|শিশু|যাত্রী|পরিবার)';
+
+final _figure = RegExp(
+  // Not inside a Latin name or code: G20, F-16, COVID-19; nor a Bengali one: বিজি-৩৮৬.
+  '(?<![A-Za-z0-9\u0980-\u09EF][-\u2013/.]?)'
+  '(?:'
+  // ২০২৯ সালের ২৪ নভেম্বর · ১ জানুয়ারি · ২৮ ফেব্রুয়ারি ২০২৭ · ৭–১০ অক্টোবর
+  '(?<date>(?:$_digit{4}$_spসালের$_sp)?$_digit{1,2}(?:[-\u2013]$_digit{1,2})?$_sp$_month(?:$_sp$_digit{4}(?!$_digit))?(?:$_yের|ের|র|$_y|ে|তে)?(?!$_bn))'
+  '|'
+  // সাড়ে ১২ লাখ কোটি টাকা · ৪ হাজার ৫৯৭ কোটি ২৯ লাখ ৮৫ হাজার ৬০০ টাকা
+  '(?:(?:সা$_rে|সো$_yা|পৌনে)$_sp)?$_num(?:%|$_bn+)?'
+  '(?:[ \u00A0-]$_scale(?!$_bn)(?:$_sp$_scale(?!$_bn))?$_sp$_num(?!$_digit)$_bn{0,2}(?!$_bn))*'
+  '(?<scale>(?:[ \u00A0-]$_scale){1,2}$_bn{0,3}(?!$_bn))?'
+  '(?<unit>$_sp$_unit$_bn{0,3}(?!$_bn))?'
+  ')',
+);
+
+final _latin = RegExp('[A-Za-z]');
+
+/// A lone one-digit number with nothing written onto it is not a figure. A
+/// fact with more than five figures (a list of law sections, a run of years)
+/// keeps only those with a unit or a date.
+List<Span> figureSpans(String text) {
+  final all = <(Span, bool)>[];
+  for (final m in _figure.allMatches(text)) {
+    final s = m.group(0)!;
+    if (s.length == 1) continue;
+    if (m.end < text.length && _latin.hasMatch(text[m.end])) continue; // 5G, 3D
+    final strong = m.namedGroup('date') != null || m.namedGroup('scale') != null || m.namedGroup('unit') != null || s.endsWith('%');
+    all.add(((start: m.start, end: m.end), strong));
+  }
+  return [
+    for (final (span, strong) in all)
+      if (all.length <= 5 || strong) span,
+  ];
+}

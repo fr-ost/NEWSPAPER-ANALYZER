@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Daily News Updates for BCS Preparation</string>
+    <!-- Under the icon, where the full name would be cut off. -->
+    <string name="launcher_name" translatable="false">BCS Daily News</string>
+    <!-- Said by the phone itself when the app was closed while the reader
+         chose a place for a PDF. -->
+    <string name="pdf_saved" translatable="false">পিডিএফ ফোনে রাখা হয়েছে</string>
+    <string name="pdf_not_saved" translatable="false">পিডিএফ রাখা যায়নি</string>
+</resources>

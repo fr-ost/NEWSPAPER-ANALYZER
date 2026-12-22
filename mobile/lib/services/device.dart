@@ -1,0 +1,62 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+
+/// How the phone treats the app, which decides whether a notification comes
+/// on time (MainActivity.kt).
+class PhoneState {
+  const PhoneState({this.maker = '', this.sdk = 0, this.free = false, this.restricted = false});
+
+  /// The maker's name in small letters: "samsung", "xiaomi", "realme".
+  final String maker;
+
+  /// Android's version as a number: 24 is Android 7, 36 is Android 16.
+  final int sdk;
+
+  /// The reader has freed the app from the phone's battery saving.
+  final bool free;
+
+  /// The reader, or the phone, lets the app do nothing in the background.
+  final bool restricted;
+}
+
+/// The feed's first host has a certificate from ISRG Root X1, which phones
+/// trust from Android 7.1.1 on. For 7.0 the app brings it along; it adds to
+/// the phone's own list and does nothing where the phone has it. Every engine
+/// of the app has its own list, so the background check asks for it too.
+Future<void> trustNewerRoots(AssetBundle assets) async {
+  final pem = await assets.load('assets/ca/isrg_root_x1.pem');
+  SecurityContext.defaultContext.setTrustedCertificatesBytes(Uint8List.sublistView(pem));
+}
+
+/// Pages of the phone's own settings (MainActivity.kt).
+abstract final class Device {
+  static const _channel = MethodChannel('bcs/system');
+
+  static Future<PhoneState> state() async {
+    try {
+      final m = await _channel.invokeMapMethod<String, Object?>('state') ?? const {};
+      return PhoneState(maker: m['maker'] as String? ?? '', sdk: m['sdk'] as int? ?? 0, free: m['free'] as bool? ?? false, restricted: m['restricted'] as bool? ?? false);
+    } on PlatformException {
+      return const PhoneState();
+    } on MissingPluginException {
+      return const PhoneState();
+    }
+  }
+
+  /// This app's page; false when the phone doesn't show one.
+  static Future<bool> openAppSettings() => _open('appSettings');
+
+  /// The page where background work is allowed for an app.
+  static Future<bool> openBatterySettings() => _open('batterySettings');
+
+  static Future<bool> _open(String page) async {
+    try {
+      return await _channel.invokeMethod<bool>(page) ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+}
