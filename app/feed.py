@@ -40,9 +40,10 @@ To correct a published edition by hand, change its file and set ``"rev": 2``
 in it (3 the next time), then run ``python -m app feed`` and commit
 ``feed/``: a file whose ``rev`` is above 1 is never written over, and the new
 hash in the index makes every phone fetch it again. Friday's revision and the
-month's PDF take its texts too (revision.entries_between). A file that can't
-go into the index (broken JSON; a ``key`` or a ``date`` that isn't its name's)
-is left out, and the command then ends with an error code.
+month's PDF take its texts too (revision.entries_between). A file with a slip
+in it (broken JSON; a ``key`` or a ``date`` that isn't its name's; ``"2"`` for
+2) stays as it is too, but out of the index, and the command then ends with an
+error code.
 """
 
 from __future__ import annotations
@@ -285,15 +286,42 @@ def _edition_file(root: Path, key: str) -> Path:
     return root / FEED_DIR / "editions" / f"{key}.json"
 
 
+def _edition_in(path: Path) -> tuple[bytes, dict]:
+    """A file of the archive and what it holds. A ValueError says why it isn't
+    the edition it is named after: somebody's slip in correcting it, since this
+    module writes whole files only."""
+    if not KEY_RX.fullmatch(path.stem):
+        raise ValueError("its name is no edition's key")
+    raw = path.read_bytes()
+    data = json.loads(raw.decode("utf-8"))
+    if not isinstance(data, dict) or data.get("key") != path.stem:
+        raise ValueError("its key isn't its name")
+    # The app keeps the editions by day: one that names another's would stand in its place.
+    if data.get("date") != path.stem[:10]:
+        raise ValueError(f"its date isn't its key's day but {data.get('date')!r}")
+    rev = data.get(REVISION, 1)
+    if not isinstance(rev, int) or isinstance(rev, bool):
+        raise ValueError(f"its {REVISION} is no whole number but {rev!r}")
+    return raw, data
+
+
 def corrected_file(root: Path, key: str) -> dict | None:
     """The edition's file under ``root`` (feed/), if a person has corrected it
     (see the module's note)."""
     try:
-        data = json.loads(_edition_file(root, key).read_text(encoding="utf-8")) if KEY_RX.fullmatch(key) else None
-    except (OSError, UnicodeDecodeError, ValueError):
+        data = _edition_in(_edition_file(root, key))[1] if KEY_RX.fullmatch(key) else {}
+    except (OSError, ValueError):
         return None
-    rev = data.get(REVISION) if isinstance(data, dict) and data.get("key") == key else None
-    return data if isinstance(rev, int) and not isinstance(rev, bool) and rev > 1 else None
+    return data if data.get(REVISION, 1) > 1 else None
+
+
+def _changed_by_hand(path: Path) -> bool:
+    """Also with a slip in it: the index leaves such a file out and the command
+    ends with an error, instead of the correction being lost."""
+    try:
+        return _edition_in(path)[1].get(REVISION, 1) > 1
+    except (OSError, ValueError):
+        return True
 
 
 def edition_order(key: str) -> tuple[str, int]:
@@ -393,7 +421,7 @@ def write_feed(
         path = _edition_file(root, key)
         if today is not None and path.exists() and (today - date.fromisoformat(key[:10])).days > REWRITE_DAYS:
             continue  # kept as written
-        if corrected_file(root, key):
+        if path.exists() and _changed_by_hand(path):
             log.info("Feed: edition %s was corrected by hand; kept as it is", key)
             continue
         try:
@@ -415,15 +443,7 @@ def write_feed(
     folder = base / "editions"
     for path in sorted(folder.glob("*.json")) if folder.is_dir() else []:
         try:
-            if not KEY_RX.fullmatch(path.stem):
-                raise ValueError("its name is no edition's key")
-            raw = path.read_bytes()
-            data = json.loads(raw.decode("utf-8"))
-            if not isinstance(data, dict) or data.get("key") != path.stem:
-                raise ValueError("its key isn't its name")
-            # The app keeps the editions by day: one that names another's would stand in its place.
-            if data.get("date") != path.stem[:10]:
-                raise ValueError(f"its date isn't its key's day but {data.get('date')!r}")
+            raw, data = _edition_in(path)
             summaries.append({**_summary(path.stem, data), "hash": hashlib.sha256(raw).hexdigest()[:16], "bytes": len(raw)})
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
             log.warning("Feed: %s left out of the index (%s: %s)", path.name, type(exc).__name__, exc)

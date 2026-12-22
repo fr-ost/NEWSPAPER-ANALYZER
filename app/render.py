@@ -269,7 +269,12 @@ a { color: #00694a; text-decoration: none; }
 .masthead .meta { font-size: 10pt; opacity: .9; }
 .notice { margin: 10px 0 0; padding: 8px 12px; border-radius: 8px; background: #fff4f4; border-left: 4px solid #f42a41; font-size: 9.5pt; }
 .notice.info { background: #eef6f2; border-left-color: #00875f; }
-.story { margin: 14px 0 0; padding: 10px 14px 12px; border: 1px solid #d5e2dc; border-radius: 10px; break-inside: avoid; page-break-inside: avoid; }
+/* A story may go over the page: held together, a long first one left the front page empty. */
+.story { margin: 14px 0 0; padding: 10px 14px 12px; border: 1px solid #d5e2dc; border-radius: 10px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.story h2, .story h3, .tags, .excerpt, .section-title, .section-title + .notice { break-after: avoid; }
+.story h2, .story li, .remember, .gk { break-inside: avoid; }
+.story p { orphans: 2; widows: 2; }
+.story .sources { break-before: avoid; }
 .story h2 { margin: 0 0 4px; font-size: 13pt; line-height: 1.35; color: #00563f; }
 .tags { font-size: 8.8pt; color: #4d6159; margin-bottom: 6px; }
 .chip { display: inline-block; padding: 0 7px; margin-right: 4px; border-radius: 9px; background: #e3efe9; color: #00563f; }

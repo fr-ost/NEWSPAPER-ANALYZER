@@ -59,8 +59,15 @@ def test_an_edition_corrected_by_hand_is_never_written_over(make_pipeline, setti
     assert report["changed"] == ["latest", "index"] and read(root / "v1" / "latest.json")["rev"] == 2
     entry = read(root / "v1" / "index.json")["editions"][0]
     assert entry["hash"] == hashlib.sha256(path.read_bytes()).hexdigest()[:16]
-    for rev in (1, None, "2", True):  # not the mark of a correction: written from the state again
-        assert correct(rev)["written"] == ["2026-10-23"] and read(path)["stories"][0]["what_happened"] == whole
+    # The engine's own mark: written from the state again.
+    assert correct(1)["written"] == ["2026-10-23"] and read(path)["stories"][0]["what_happened"] == whole
+    # A slip never costs the correction. The command ends with an error instead.
+    for slip in ("2", None, True):
+        report = correct(slip)
+        assert report["written"] == [] and report["left_out"] == ["2026-10-23.json"] and read(path)["stories"][0]["what_happened"] == "সংশোধিত"
+    path.write_text(path.read_text(encoding="utf-8").replace('"stories"', ',"stories"'), encoding="utf-8")
+    report = write(pipe, state, sources, root, now=T0, today=date(2026, 10, 23))
+    assert report["left_out"] == ["2026-10-23.json"] and "সংশোধিত" in path.read_text(encoding="utf-8")
 
 
 def test_a_file_that_is_not_its_names_edition_stays_out_of_the_index(make_pipeline, settings, sources, tmp_path, caplog):
