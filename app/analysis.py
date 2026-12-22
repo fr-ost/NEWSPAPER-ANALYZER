@@ -191,7 +191,11 @@ def quoted_years(evidence: str, published_at: str | None) -> frozenset[str]:
     if not known:
         return frozenset()
     text = _nfc(evidence)
-    return frozenset(str(known[0] + shift) for shift, rx in _QUOTED_YEAR if rx.search(text))
+    years = {known[0] + shift for shift, rx in _QUOTED_YEAR if rx.search(text)}
+    # In January "in December … the same month last year" means the December before.
+    if known[0] - 1 in years and any(known[1].get(month) == known[0] - 1 for month in months_named(text)):
+        years.add(known[0] - 2)
+    return frozenset(map(str, years))
 
 
 def standalone(fact: str) -> bool:
@@ -326,8 +330,8 @@ def validate_analysis(
     def years_for(sentence: str) -> frozenset[str]:
         return implied_years(sentence, published_at)
 
-    def dated(text: str) -> str:
-        return name_time(text, published_at, home=(topic or "").startswith("bd_"))
+    def dated(text: str, quote: str = "") -> str:
+        return name_time(text, published_at, (topic or "").startswith("bd_"), quote)
 
     dropped = 0
     earlier_facts = [f for f in (followup or {}).get("facts") or [] if isinstance(f, str)]
@@ -376,7 +380,7 @@ def validate_analysis(
             dropped += 1
             continue
         fact = _reader_text(fact)
-        if earlier_facts and _restates(dated(fact), earlier_facts):
+        if earlier_facts and _restates(dated(fact, evidence), earlier_facts):
             restated += 1
             continue
         if _same_as(fact, claim_texts) or _same_as(fact, [f["fact"] for f in facts]):
@@ -384,7 +388,7 @@ def validate_analysis(
             continue
         kind = item.get("kind") if one_of(item.get("kind"), FACT_KINDS) else "other"
         # Only the first few durable facts make the "memorise for prelims" list.
-        prelims = item.get("prelims") is True and prelims_ok(dated(fact), kind) and sum(f["prelims"] for f in facts) < MAX_PRELIMS
+        prelims = item.get("prelims") is True and prelims_ok(dated(fact, evidence), kind) and sum(f["prelims"] for f in facts) < MAX_PRELIMS
         facts.append({"fact": fact, "evidence": evidence, "kind": kind, "prelims": prelims})
         if len(facts) >= MAX_FACTS:
             break
@@ -444,9 +448,9 @@ def validate_analysis(
 
     # Last: up to here the note's own words were compared with each other and with the source.
     for f in facts:
-        f["fact"] = dated(f["fact"])
+        f["fact"] = dated(f["fact"], f["evidence"])
     for c in claims:
-        c["claim"] = dated(c["claim"])
+        c["claim"] = dated(c["claim"], c["evidence"])
 
     return {
         "headline_bn": dated(headline_bn) or headline,

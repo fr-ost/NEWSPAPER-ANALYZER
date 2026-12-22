@@ -138,7 +138,7 @@ _BN_LAKH_THOUSAND = re.compile(
 )
 _BN_LAKH = re.compile(rf"(?<![\d.,])(\d+)\s*{_LAKH_WORD}(?:\s*(\d+)(?![\d.,]))?", re.I)
 _BN_THOUSAND = re.compile(rf"(?<![\d.,])(\d+)\s*{_THOUSAND_WORD}(?:\s*(\d+)(?![\d.,]))?", re.I)
-_BN_DECIMAL = re.compile(r"(\d+)\s*দশমিক\s*(\d+)")
+_BN_DECIMAL = re.compile(r"(\d+|শূন্য)\s*দশমিক\s*(\d+)")  # papers write 0.3 as "শূন্য দশমিক ৩"
 
 
 def fold_number_words(text: str) -> str:
@@ -146,7 +146,7 @@ def fold_number_words(text: str) -> str:
     হাজার ৩৯৬' -> '134396', '৩৩৯ দশমিক ১' -> '339.1', 'Tk 8 lakh' -> 'Tk
     800000', so the same figure written either way compares equal."""
     text = normalize_digits(text or "")
-    text = _BN_DECIMAL.sub(lambda m: f"{m.group(1)}.{m.group(2)}", text)
+    text = _BN_DECIMAL.sub(lambda m: f"{m.group(1).replace('শূন্য', '0')}.{m.group(2)}", text)
     text = _BN_LAKH_THOUSAND.sub(lambda m: str(int(m.group(1)) * 100_000 + int(m.group(2)) * 1000 + int(m.group(3) or 0)), text)
     text = _BN_LAKH.sub(lambda m: str(int(m.group(1)) * 100_000 + int(m.group(2) or 0)), text)
     text = _BN_THOUSAND.sub(lambda m: str(int(m.group(1)) * 1000 + int(m.group(2) or 0)), text)

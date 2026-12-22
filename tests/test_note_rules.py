@@ -59,6 +59,7 @@ PHARMA = fact("নভেম্বরে ওষুধ রপ্তানি প�
     ("১৮ লাখ ৫৬ হাজার ১৬৯", {"1856169"}),
     ("৪১ হাজার ৮৭৯", {"41879"}),
     ("৩৩৯ দশমিক ১ লাখ", {"339.1"}),
+    ("শূন্য দশমিক ৩০ শতাংশ", {"0.30"}),
 ])
 def test_bengali_place_value_words_keep_decimals(text, expected):
     assert extract_numbers(text) == expected
@@ -469,6 +470,15 @@ def test_story_dates_are_bangladesh_dates():
     }
     (entry,) = build_fact_pool([story])
     assert (entry["year"], entry["published"]) == ("2027", "2027-01-01")
+
+
+@pytest.mark.parametrize("quote", ["Remittances rose 22 percent to $3.2 billion in December from the same month last year", "ডিসেম্বরে এসেছে ৩.২ বিলিয়ন ডলার, গত বছরের একই মাসের চেয়ে ২২ শতাংশ বেশি"])
+def test_a_january_story_on_december_compares_with_the_year_before(quote):
+    from app.analysis import quoted_years
+
+    assert quoted_years(quote, "2027-01-03T04:00:00+00:00") == {"2026", "2025"}
+    assert quoted_years(quote, "2026-12-03T04:00:00+00:00") == {"2025"}
+    assert quoted_years("Remittances rose 22 percent last year", "2027-01-03T04:00:00+00:00") == {"2026"}
 
 
 @pytest.mark.parametrize("text, expected", [
