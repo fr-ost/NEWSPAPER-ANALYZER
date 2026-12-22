@@ -340,7 +340,7 @@ def validate_analysis(
         if not isinstance(item, dict):
             continue
         claim = clean_model_text(item.get("claim"), 300)
-        who = clean_model_text(item.get("attributed_to"), 100)
+        who = clean_model_text(item.get("attributed_to"), 140)
         # "X: X said ..." reads badly (the speaker is shown separately), but only a whole
         # word is the speaker: 'পোল্যান্ড' must not be cut from 'পোল্যান্ডের'.
         if who and claim.startswith(who) and (len(claim) == len(who) or claim[len(who)] in " :,-—"):
@@ -395,7 +395,9 @@ def validate_analysis(
     for key, limit in (("what_happened", 700), ("why_it_matters", 500), ("whats_new", 300), ("background_context", 400)):
         # The summary is factual reporting; meta text is policed in the analysis fields.
         banned = None if key == "what_happened" else _META
-        text, n = filter_unsupported_sentences(_TOPIC_ID.sub("", clean_model_text(raw.get(key), limit)), allowed, banned, years_for)
+        text, n = filter_unsupported_sentences(
+            _TOPIC_ID.sub("", clean_model_text(raw.get(key), limit)), allowed, banned, years_for, whole=key != "why_it_matters",
+        )
         sections[key] = bengalify(text)
         dropped += n
     if not followup:
@@ -413,7 +415,10 @@ def validate_analysis(
     if not facts:
         raise AnalysisRejected("No key fact could be verified against the source text")
     if not sections["what_happened"]:
-        raise AnalysisRejected("Summary could not be grounded in the source text")
+        # No sentence of the summary could stay. The facts are each proven by a quote: two of them tell the story.
+        if len(facts) < 2:
+            raise AnalysisRejected("Summary could not be grounded in the source text")
+        sections["what_happened"] = " ".join(f"{f['fact'].rstrip('। ')}।" for f in facts[:2])
 
     categories = [c for c in raw.get("categories") or [] if isinstance(c, str) and c in SUBJECTS]
     if topic is not None:

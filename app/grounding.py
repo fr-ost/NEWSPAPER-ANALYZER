@@ -8,6 +8,7 @@ better than an invented one.
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from .util import extract_numbers, normalize_digits, normalize_text, tokens
 
@@ -95,23 +96,37 @@ def numbers_supported(text: str, allowed: set[str]) -> bool:
     return extract_numbers(text) <= allowed
 
 
+# Openings that point back to the sentence before. Once that one is cut they
+# refer to nothing, or to the wrong thing: "এতে ৪.৫৯ কোটি সক্রিয় সংযোগ ..." opened
+# a summary (edition of 12-08), "এ নিয়ে চলতি বছরে ..." another (12-22).
+_LEANS_BACK = re.compile(unicodedata.normalize(
+    "NFC",
+    r"^(?:এতে|এ নিয়ে|এ ছাড়া|এছাড়া|এ সময়|এর|এসব|এগুলো|এটি|এটা|এই|এমন|ওই|সেই|সেটি|একই|সেখানে|এখানে|তিনি|তারা|তাঁরা|তাদের|তাঁদের"
+    r"|তার|তাঁর|তবে|কিন্তু|ফলে|আর|এবং|অন্যদিকে|পাশাপাশি|এরপর|পরে)(?=[\s,])",
+))
+
+
 def filter_unsupported_sentences(
-    text: str, allowed_numbers: set[str], banned: re.Pattern | None = None, years_for=None,
+    text: str, allowed_numbers: set[str], banned: re.Pattern | None = None, years_for=None, whole: bool = False,
 ) -> tuple[str, int]:
     """Drop sentences that contain numbers not present in the allowed set (or
     that match ``banned``, e.g. meta text about the syllabus or the article).
-    ``years_for(sentence)`` adds the years that sentence may state unquoted."""
+    ``years_for(sentence)`` adds the years that sentence may state unquoted.
+    With ``whole``, a sentence that leans on a dropped one goes with it."""
     if not text:
         return "", 0
-    kept, dropped = [], 0
+    kept, dropped, gap = [], 0, False
     for sentence in _SENTENCE_SPLIT.split(text):
         if not sentence.strip():
             continue
         allowed = allowed_numbers | years_for(sentence) if years_for else allowed_numbers
-        if numbers_supported(sentence, allowed) and not (banned and banned.search(sentence)):
+        fits = numbers_supported(sentence, allowed) and not (banned and banned.search(sentence))
+        if fits and not (whole and gap and _LEANS_BACK.match(unicodedata.normalize("NFC", sentence.strip()))):
             kept.append(sentence.strip())
+            gap = False
         else:
             dropped += 1
+            gap = True
     return " ".join(kept), dropped
 
 

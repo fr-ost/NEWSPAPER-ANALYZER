@@ -227,8 +227,21 @@ A case of a disease is a patient or an infection (রোগী, আক্রা�
 Use standard Bengali forms: বুধ গ্রহ, লোকসভা, হরমুজ প্রণালি, লোহিত সাগর, ফৌজদারি কার্যবিধি, ধারা ১৯০(১)(গ),
 সীমানা পুনর্নির্ধারণ (delimitation), সদস্যসংখ্যা (never শক্তি for strength), ঋণ পুনর্গঠন. Write names in Bengali
 script in every field, attributed_to included, spelled the same way each time (তারেক রহমান, আন্তোনিও গুতেরেস).
+Fixed terms: ECNEC জাতীয় অর্থনৈতিক পরিষদের নির্বাহী কমিটি (একনেক); MoU সমঝোতা স্মারক; an Act আইন; private sector
+বেসরকারি খাত; public-private partnership সরকারি-বেসরকারি অংশীদারত্ব; concession agreement কনসেশন চুক্তি; trade truce
+বাণিজ্যযুদ্ধের বিরতি; debt service ঋণের কিস্তি ও সুদ পরিশোধ; rate hike সুদের হার বৃদ্ধি; bank resolution ব্যাংক রেজল্যুশন
+(not অবসায়ন); outstanding loans ঋণের স্থিতি; unpaid deposits অপরিশোধিত আমানত; compliance পরিপালন; stabilisation force
+স্থিতিশীলতা বাহিনী; DGHS স্বাস্থ্য অধিদপ্তর; CAAB বেসামরিক বিমান চলাচল কর্তৃপক্ষ.
+Translate the sense, never word for word: "accounted for 40% of" is a share (মোট ...-এর ৪০ শতাংশ), never দায়ী; "at risk"
+ঝুঁকিতে থাকা, never ঝুঁকিপূর্ণ; "while" between two contrasts আর or অন্যদিকে, never যখন; "expects" something bad আশঙ্কা,
+never আশা; "developed" meaning made তৈরি, never উন্নত; "access to" ...পাওয়ার সুযোগ, never প্রবেশাধিকার; "contact tracing"
+সংস্পর্শে আসা ব্যক্তিদের শনাক্তকরণ; "southern Africa" আফ্রিকার দক্ষিণাঞ্চল, never দক্ষিণ আফ্রিকা; "unfair practices" অন্যায্য চর্চা.
+Keep every word that carries the meaning, in the headline and the facts too: who did it, "not", "proposed", "net", "up to",
+"among the top", "some of", "confirmed" or "suspected". A projection stays a projection; adopted (গৃহীত) is not signed
+(স্বাক্ষরিত); a comparison names what it is compared with. Where the source gives a rounded and an exact figure for one
+thing, use one of them throughout.
 The evidence field stays a verbatim quote in the source's own language.
-The headline states the core fact (who did what) with its key figure, not a topic label.
+The headline states the core fact (who did what) with its key figure, not a topic label, and claims no more than the facts.
 """
 
 ANALYSIS_SHAPE = """{
@@ -327,14 +340,17 @@ RULES:
   the fact does not state. A quarter keeps the year the fact gives it, written as its months if you like ("২০২৬ সালের
   জুলাই-সেপ্টেম্বরে"); never add a year to a quarter. Write no other year or date the fact does not state. Never "আজ", "চলতি বছর",
   "সর্বশেষ", "প্রতিবেদন অনুযায়ী" or "এই খবরে"; ask exactly ("কোন সালে প্রতিষ্ঠিত হয়?"), never "X সম্পর্কে কোনটি
-  সঠিক?"; never ask for an abbreviation whose full name is in the stem (ask the full form instead). Do not reveal the
-  answer, and never ask something its own wording answers.
+  সঠিক?"; never ask for an abbreviation whose full name is in the stem (ask the full form instead, and name its field:
+  "কৃষিতে IPM-এর পূর্ণরূপ কী?"). Say which meeting, study or agreement is meant; a rank, a reading or a certification
+  carries its date. Do not reveal the answer, and never ask something its own wording answers.
 - OPTIONS: four real, plausible options of one type, form and length (all UN agencies, all Bangladeshi regulators, all
   straits, real people of the same post; never invented names or variants of the answer's words); the same unit,
   qualifier ("প্রায়", "পর্যন্ত") and number style. No "সবগুলো" / "কোনোটিই নয়". Copy numbers exactly as in the fact.
 - Exactly one option defensible: for a founding or start year no distractor within two years of the answer (signing,
   entry into force, first session, start of work and retroactive effect often differ by a year); never a partner or
-  co-owner of the subject (ESA for the James Webb telescope); never another true figure from the same story.
+  co-owner of the subject (ESA for the James Webb telescope); never another true figure from the same story; never an
+  option the statement is also true of (a country certified earlier), nor a wider class of the answer (মুক্ত বাণিজ্য চুক্তি
+  beside CEPA).
 - extra_distractors: for a figure answer, one smaller and one larger plausible value in the same form (the answer must
   not always sit in the middle); otherwise [].
 - Candidates: up to two per story, each on a different fact, so a spare is ready when one fails review (the quiz

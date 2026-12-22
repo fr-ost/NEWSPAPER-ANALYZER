@@ -616,3 +616,38 @@ def test_a_threads_facts_are_dated_by_their_own_stories_in_the_weekly_quiz():
     assert top[1]["p"] == "2026-12-31" and len(top[1]["f"]) == 2
     pool = weekly_fact_pool([top], today=date(2027, 1, 1))
     assert {("৩২" in e["fact"], e["published"], e["year"]) for e in pool} == {(True, "2026-12-31", "2026"), (False, "2026-12-28", "2026")}
+
+
+# ------------------------------------------------------------------ sentences that lean on a cut one
+def test_a_sentence_that_leaned_on_a_cut_one_goes_with_it(profile):
+    """The summary of 12-08 opened with "এতে ৪.৫৯ কোটি সক্রিয় সংযোগ ...": the
+    sentence before it had a figure the source doesn't have."""
+    raw = raw_note([EXPORTS, LOANS], what_happened="রপ্তানি ৪ বিলিয়ন ডলারে পৌঁছেছে। আমদানি ৯ বিলিয়ন ডলার। এতে ঘাটতি বেড়েছে। ঋণ ১৮.৫৬ লাখ কোটি টাকা।")
+    assert validate(raw, profile)["what_happened"] == "রপ্তানি ৪ বিলিয়ন ডলারে পৌঁছেছে। ঋণ ১৮.৫৬ লাখ কোটি টাকা।"
+    # The letter with a dot below has two spellings, and "এ নিয়ে" holds one.
+    for opening in ("এ নি\u09af\u09bcে", "এ নি\u09dfে", "তবে", "তাদের"):
+        raw["what_happened"] = f"আমদানি ৯ বিলিয়ন ডলার। {opening} উদ্বেগ আছে। রপ্তানি ৪ বিলিয়ন ডলার।"
+        assert validate(raw, profile)["what_happened"] == "রপ্তানি ৪ বিলিয়ন ডলার।", opening
+    # Nothing was cut before it: it stays. Nor does a word that only begins like one count.
+    raw["what_happened"] = "রপ্তানি ৪ বিলিয়ন ডলার। এতে আয় বেড়েছে।"
+    assert validate(raw, profile)["what_happened"] == raw["what_happened"]
+    raw["what_happened"] = "আমদানি ৯ বিলিয়ন ডলার। তারাপুর বন্দরে রপ্তানি বেড়েছে।"
+    assert validate(raw, profile)["what_happened"] == "তারাপুর বন্দরে রপ্তানি বেড়েছে।"
+    # In the exam angle "this" means the story itself.
+    raw["why_it_matters"] = "আমদানি ৯ বিলিয়ন ডলার। এটি বাণিজ্য ভারসাম্যের প্রশ্ন।"
+    assert validate(raw, profile)["why_it_matters"] == "এটি বাণিজ্য ভারসাম্যের প্রশ্ন।"
+
+
+def test_two_proven_facts_stand_in_for_a_summary_that_was_cut_away(profile):
+    lost = "আমদানি ৯ বিলিয়ন ডলার। এতে ঘাটতি বেড়েছে।"
+    note = validate(raw_note([EXPORTS, LOANS, PHARMA], what_happened=lost), profile)
+    assert note["what_happened"] == " ".join(f"{f['fact'].rstrip('। ')}।" for f in note["key_facts"][:2])
+    with pytest.raises(AnalysisRejected, match="Summary"):  # one fact is no story
+        validate(raw_note([EXPORTS], what_happened=lost), profile)
+
+
+def test_a_long_post_of_a_speaker_is_not_cut_in_the_middle(profile):
+    who = "তানজিম আলমগীর, ইউসিবি ইনভেস্টমেন্ট লিমিটেডের ব্যবস্থাপনা পরিচালক, প্রধান নির্বাহী কর্মকর্তা ও সমিতির সভাপতি"
+    assert 100 < len(who) < 140
+    claim = {"claim": "রপ্তানি আয় আরও বাড়বে", "attributed_to": who, "evidence": "merchandise exports rose to $4 billion"}
+    assert validate(raw_note([EXPORTS, LOANS], attributed_claims=[claim]), profile)["attributed_claims"][0]["attributed_to"] == who
