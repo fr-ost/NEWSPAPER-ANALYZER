@@ -7,6 +7,12 @@
 * ``latest.json``: a copy of the newest daily edition, which the app opens on;
 * ``index.json``: the archive, newest first, with a few headlines each.
 
+The index carries ``updated_at`` (UTC; it moves only when something else in
+it changes) and each edition's ``hash`` (of its file's bytes), so that a
+phone can tell a stale mirror from a current one, and fetches an edition
+again when, and only when, its file has changed: also one corrected by hand
+long after its date.
+
 Public data only: what the Telegram edition already shows. Nothing about
 subscribers, deliveries or runs goes in, and the private (encrypted) state is
 never read. The text comes from news articles and an AI model, so the app
@@ -33,18 +39,20 @@ change is not touched.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import re
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Callable
 
 from .config import SUBJECTS
+from .enrichment import retracted
 from .render import FOCUS_LABELS, FOOTER, GK_NOTE, bn_date, official_references
 from .revision import gk_lookup, weekly_items
 from .sources import Source
-from .util import dhaka_time, group_figures, is_valid_http_url
+from .util import dhaka_time, group_figures, is_valid_http_url, normalize_text
 
 log = logging.getLogger(__name__)
 
@@ -122,7 +130,9 @@ def feed_story(n: int, story: dict, sources: list[Source]) -> dict:
     written = _texts(note.get("written_points"))
     if not written:  # notes written before written_points existed
         written = _texts([note.get("written_angle"), note.get("causes_effects")])
-    gk = [group_figures(_text(g.get("statement"))) for g in note.get("static_gk") or [] if isinstance(g, dict) and _text(g.get("statement"))]
+    # A statement retracted since (enrichment.RETRACTED) goes out in no revision; the app builds its own from these.
+    gk = [group_figures(_text(g.get("statement"))) for g in note.get("static_gk") or []
+          if isinstance(g, dict) and _text(g.get("statement")) and not retracted(g["statement"])]
     links = [lk for lk in (_link(name, url) for name, url in story.get("links") or []) if lk]
     official = [lk for lk in (_link(name, url) for name, url in official_references(note, sources)) if lk]
     focus = note.get("exam_focus") if note.get("exam_focus") in FOCUS_LABELS else "prelims"
@@ -152,6 +162,11 @@ def feed_story(n: int, story: dict, sources: list[Source]) -> dict:
     }
 
 
+def _event_id(value: object) -> str | None:
+    """An event's id; None for the made-up id ("w...") of a weekly entry without one."""
+    return value if isinstance(value, str) and value.startswith("ev_") else None
+
+
 def feed_mcq(n: int, q: dict) -> dict:
     basis = "gk" if q.get("basis") == "gk" else "article"
     return {
@@ -163,7 +178,7 @@ def feed_mcq(n: int, q: dict) -> dict:
         "subject": _subject(q.get("subject")),
         "basis": basis,
         "source": _link(q.get("source_name"), q.get("source_url")),
-        "story_id": q.get("source_event_id") if isinstance(q.get("source_event_id"), str) else None,
+        "story_id": _event_id(q.get("source_event_id")),
     }
 
 
@@ -172,8 +187,11 @@ def _valid_mcq(q: object) -> bool:
         return False
     options = q.get("options")
     idx = q.get("answer_index")
-    return (isinstance(options, list) and len(options) >= 2 and all(_text(o) for o in options)
-            and isinstance(idx, int) and not isinstance(idx, bool) and 0 <= idx < len(options))
+    if not (isinstance(options, list) and len(options) == 4 and len({normalize_text(_text(o)) for o in options} - {""}) == 4
+            and isinstance(idx, int) and not isinstance(idx, bool) and 0 <= idx < 4):
+        return False
+    # A question on a statement retracted since: "In which year was Bangladesh Bank founded?"
+    return not (q.get("basis") == "gk" and retracted(" ".join([_text(q["question"]), _text(options[idx]), _text(q.get("explanation"))])))
 
 
 def feed_weekly(weekly: dict, ed_date: date, lookup: dict) -> dict | None:
@@ -193,6 +211,7 @@ def feed_weekly(weekly: dict, ed_date: date, lookup: dict) -> dict | None:
             "facts": facts,
             "gk": gk,
             "source": _link(s.get("src"), s.get("u")),
+            "story_id": _event_id(s.get("thread")),
         })
     mcqs = [q for q in weekly.get("mcqs") or [] if _valid_mcq(q)]
     return {"from": first, "to": ed_date.isoformat(), "items": items, "mcqs": [feed_mcq(i, q) for i, q in enumerate(mcqs, start=1)]}
@@ -304,6 +323,24 @@ HEADERS_FILE = """/*
 """
 
 
+# Without a 404 page Cloudflare Pages answers a missing path with 200 and the
+# site's first page (its single-page-app fallback).
+NOT_FOUND_FILE = "404\n"
+
+
+def _dated(path: Path, doc: dict, now: datetime) -> dict:
+    """``doc`` with ``updated_at``: now if anything else in it changed, else
+    the time already in the file."""
+    try:
+        old = json.loads(path.read_text(encoding="utf-8"))
+        kept = old.pop("updated_at")
+        if isinstance(kept, str) and old == doc:
+            return {"schema": doc["schema"], "updated_at": kept, **doc}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass
+    return {"schema": doc["schema"], "updated_at": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), **doc}
+
+
 def write_feed(
     state: dict,
     root: Path,
@@ -311,12 +348,15 @@ def write_feed(
     story_for_event: Callable[[dict], dict],
     articles_of: Callable[[dict], list],
     today: date | None = None,
+    now: datetime | None = None,
+    app: dict | None = None,
 ) -> dict:
     """Write the feed under ``root`` (feed/) and return what changed:
     ``created`` lists the editions whose file is new (what the app's push
     announces), ``written`` those created or rewritten. ``today``
     (Bangladesh date) keeps files older than REWRITE_DAYS as they are;
-    without it every edition that can be built is rewritten."""
+    without it every edition that can be built is rewritten. ``app``: what
+    config/app.json tells the installed apps (app/app_config.py)."""
     base = root / FEED_DIR
     written, created, unavailable = [], [], 0
     for key in sorted(state.get("editions") or {}, key=edition_order):
@@ -348,10 +388,11 @@ def write_feed(
         if not KEY_RX.fullmatch(path.stem):
             continue
         try:
-            data = json.loads(path.read_text(encoding="utf-8"))
+            raw = path.read_bytes()
+            data = json.loads(raw.decode("utf-8"))
             if not isinstance(data, dict) or data.get("key") != path.stem:
                 raise ValueError("not an edition file")
-            summaries.append(_summary(path.stem, data))
+            summaries.append({**_summary(path.stem, data), "hash": hashlib.sha256(raw).hexdigest()[:16], "bytes": len(raw)})
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
             log.warning("Feed: %s left out of the index (%s)", path.name, type(exc).__name__)
     summaries.sort(key=lambda s: edition_order(s["key"]), reverse=True)
@@ -362,10 +403,13 @@ def write_feed(
         text = (folder / f"{latest}.json").read_text(encoding="utf-8")
         if _write_if_changed(base / "latest.json", text):
             changed.append("latest")
-        if _write_if_changed(base / "index.json", _dump({"schema": SCHEMA, "latest": latest, "editions": summaries})):
+        index = {"schema": SCHEMA, "latest": latest, **({"app": app} if app else {}), "editions": summaries}
+        if _write_if_changed(base / "index.json", _dump(_dated(base / "index.json", index, now or datetime.now(timezone.utc)))):
             changed.append("index")
         if _write_if_changed(root / "_headers", HEADERS_FILE):
             changed.append("_headers")
+        if _write_if_changed(root / "404.html", NOT_FOUND_FILE):
+            changed.append("404")
     return {
         "written": written, "created": created, "unavailable": unavailable, "changed": changed,
         "editions": len(summaries), "latest": latest, "today": today.isoformat() if today else None,

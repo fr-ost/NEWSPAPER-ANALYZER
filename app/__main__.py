@@ -43,6 +43,7 @@ from urllib.parse import urlsplit
 from .collector import parse_feed
 from .config import PROJECT_ROOT, ConfigError, Settings, load_settings
 from .extractor import Extraction, clean_article_html, extract_article
+from .app_config import load as load_app_config
 from .feed import FEED_DIR, KEY_RX, edition_order, load_public_state, write_feed
 from .http import FetchError, Fetcher, RobotsDisallowed
 from .llm import LLMError, build_llm, build_provider
@@ -435,8 +436,16 @@ def cmd_feed(settings: Settings, args) -> int:
     pipeline = Pipeline(settings, sources, None, None, None)  # no store, model or Telegram: reads only
     pipeline.state = state
     root = Path(args.dir) if args.dir else PROJECT_ROOT / "feed"
-    today = utcnow().astimezone(get_tz(settings.edition.timezone)).date()
-    report = write_feed(state, root, sources, pipeline._story_for_event, pipeline._articles_of, today=today)
+    now = utcnow()
+    today = now.astimezone(get_tz(settings.edition.timezone)).date()
+    try:
+        previous = json.loads((root / FEED_DIR / "index.json").read_text(encoding="utf-8")).get("app")
+    except (OSError, ValueError, AttributeError):
+        previous = None
+    app, warnings = load_app_config(settings.config_dir / "app.json", today, previous)
+    for w in warnings:
+        print(f"::warning title=config/app.json::{w}", file=sys.stderr)
+    report = write_feed(state, root, sources, pipeline._story_for_event, pipeline._articles_of, today=today, now=now, app=app)
     settings.output_dir.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=1))

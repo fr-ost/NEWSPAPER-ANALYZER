@@ -1,0 +1,66 @@
+{
+ "about": "Addresses in config/app.json that count and that don't. Read by tests/test_app_feed_sync.py and by mobile/test/remote_info_test.dart, so that the engine and the app keep to the same rules.",
+ "bases": {
+  "good": [
+   "https://bcs.shahriarahmed.net/v1/",
+   "https://shahriarahmed.net/bcs/feed/v1/",
+   "https://raw.githubusercontent.com/fr-ost/newspaper-analyzer/main/feed/v1/",
+   "https://cdn.jsdelivr.net/gh/fr-ost/newspaper-analyzer@main/feed/v1/"
+  ],
+  "bad": [
+   "http://bcs.shahriarahmed.net/v1/",
+   "https://bcs.shahriarahmed.net/",
+   "https://bcs.shahriarahmed.net/v1",
+   "https://bcs.shahriarahmed.net:8443/v1/",
+   "https://u:p@bcs.shahriarahmed.net/v1/",
+   "https://bcs.shahriarahmed.net/x//v1/",
+   "https://bcs.shahriarahmed.net/v1/?x=/v1/",
+   "https://bcs.shahriarahmed.net/v1/#/v1/",
+   "https://evilshahriarahmed.net/v1/",
+   "https://shahriarahmed.net.evil.example/v1/",
+   "https://raw.githubusercontent.com/someone/newspaper-analyzer/main/feed/v1/",
+   "https://cdn.jsdelivr.net/npm/fr-ost/v1/",
+   "https://bcs-daily-feed.pages.dev/v1/",
+   "https://10.0.0.1/v1/",
+   "https://localhost/v1/",
+   "javascript:alert(1)",
+   ""
+  ]
+ },
+ "update": {
+  "good": [
+   "https://play.google.com/store/apps/details?id=net.shahriarahmed.bcsdailynews",
+   "https://github.com/fr-ost/newspaper-analyzer/releases/latest",
+   "https://github.com/fr-ost/newspaper-analyzer/releases"
+  ],
+  "bad": [
+   "https://play.google.com/store/apps/details?id=com.evil.app",
+   "https://play.google.com/store/apps/dev?id=net.shahriarahmed.bcsdailynews",
+   "https://github.com/someone/newspaper-analyzer/releases/latest",
+   "https://github.com/fr-ost/newspaper-analyzer/blob/main/app.apk",
+   "https://github.com/fr-ost/newspaper-analyzer/releases-of-others",
+   "http://github.com/fr-ost/newspaper-analyzer/releases/latest",
+   "https://shahriarahmed.net/app.apk",
+   "https://t.me/BCSDailyNews/1",
+   "https://evil.example/app.apk"
+  ]
+ },
+ "own": {
+  "good": [
+   "https://shahriarahmed.net/bcs-daily-news",
+   "https://www.shahriarahmed.net/",
+   "https://t.me/BCSDailyNews",
+   "https://t.me/BCSNWZ_bot",
+   "https://play.google.com/store/apps/details?id=net.shahriarahmed.bcsdailynews"
+  ],
+  "bad": [
+   "https://t.me/someone_else",
+   "https://t.me/",
+   "http://shahriarahmed.net/",
+   "https://shahriarahmed.net:444/",
+   "https://user@shahriarahmed.net/",
+   "https://evil.example/shahriarahmed.net",
+   "https://github.com/fr-ost/newspaper-analyzer"
+  ]
+ }
+}
