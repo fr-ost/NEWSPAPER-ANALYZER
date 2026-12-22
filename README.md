@@ -319,6 +319,8 @@ A normal day is about **20–30 model requests**: up to **4** screening calls (1
 | `app/prompts.py` | Prompts with untrusted-content guards |
 | `app/llm/` | `openai.py`, `gemini.py`, `ollama.py` (local), `mock.py` (offline and tests), shared client in `base.py` |
 | `app/util.py` | Time, hashing, URL and text helpers |
+| `requirements.txt`, `requirements-dev.txt` | The five packages the engine and its tests use, for a local install |
+| `requirements.lock` | The same and all that they bring along, with hashes: what the workflow installs |
 | `config/` | `settings.toml`, `sources.toml`, `syllabus.toml` |
 | `state/state.json` | Created by the first live run, committed by the workflow |
 | `feed/` | The app feed (`feed/v1`), written after each edition is sent and committed by the workflow: it is also the archive |
@@ -338,6 +340,7 @@ A normal day is about **20–30 model requests**: up to **4** screening calls (1
 | Language | Python **3.11+**. GitHub Actions installs **3.12**. |
 | HTTP and parsing | `requests`, `feedparser`, `beautifulsoup4` (pinned in `requirements.txt`). No provider SDKs: OpenAI and Gemini are plain REST. |
 | Tests | `pytest` (`requirements-dev.txt`). Unit tests mock every external call. |
+| Packages | The workflow installs from `requirements.lock`: every package in one version, by its hash, so nothing new from PyPI runs beside the secrets. Nothing is updated by itself either: after a change in `requirements.txt` or `requirements-dev.txt`, and every few months, make the file again with the command in its first lines (`pip install uv` gets the tool; add `--upgrade` for newer versions of the packages that the five bring along), and run the tests with it. |
 | Models | OpenAI `gpt-5.4-mini` (override with `OPENAI_MODEL`). Fallback `gemini-3.8-flash` (override with `GEMINI_MODEL`). Optional local [Ollama](#local-model). |
 | Delivery | Telegram Bot API. Optional public channel. |
 | PDF | Headless Chrome or Chromium, plus a Bengali font (Noto). `CHROME_PATH` picks the browser. |
