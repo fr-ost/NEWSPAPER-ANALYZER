@@ -1,0 +1,128 @@
+name: Android app
+
+# Checks every change to the app: format, analysis and tests; a release build;
+# and that build on real Android systems (emulators), used the way a reader
+# would (mobile/tool/phone). It never publishes anything.
+#
+# Started by hand with "release" it builds the app signed with its own key,
+# from the four BCS_* secrets, for the owner to download (README: The app).
+
+on:
+  push:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/app.yml"
+      - ".github/actions/flutter/**"
+      - "app/push.py"
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Also build the signed app (needs the BCS_* secrets)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Format, analysis, tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/flutter
+      - name: Format
+        working-directory: mobile
+        run: dart format --output none --set-exit-if-changed -l 200 lib test tool
+      - name: Analyse
+        working-directory: mobile
+        run: flutter analyze
+      - name: Test
+        working-directory: mobile
+        run: flutter test
+
+  build:
+    name: Release build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/flutter
+      - name: Android SDK parts
+        run: |
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-37.0" "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.22.1" > /dev/null
+          df -h / | tail -1
+      - name: As it is handed out (32 and 64 bit phones)
+        # Without the app's own key: signed with a debug key made on this
+        # runner, under the name ....trial, so it can't pass for the real app.
+        working-directory: mobile
+        run: |
+          export JAVA_HOME=$JAVA_HOME_21_X64
+          mkdir -p "$RUNNER_TEMP/apk"
+          flutter build apk --release --target-platform android-arm,android-arm64 -P compact-libs=true
+          cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/apk/phone.apk"
+      - name: For the emulators, reading a feed on this machine
+        # The same code for x86-64, twice: the second with a higher number, to
+        # try an update over the first.
+        working-directory: mobile
+        run: |
+          export JAVA_HOME=$JAVA_HOME_21_X64
+          for n in 1 2; do
+            flutter build apk --release --target-platform android-x64 -P compact-libs=true \
+              --build-number "$n" --dart-define=FEED=http://10.0.2.2:8787/v1/
+            cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/apk/emulator-$n.apk"
+          done
+          ls -l "$RUNNER_TEMP/apk"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: apk
+          path: ${{ runner.temp }}/apk
+          retention-days: 7
+
+  phone:
+    name: Android ${{ matrix.android }}
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - android: "7"
+            image: system-images;android-24;default;x86_64
+          - android: "11"
+            image: system-images;android-30;google_apis;x86_64
+          - android: "14"
+            image: system-images;android-34;google_apis;x86_64
+          - android: "16"
+            image: system-images;android-36;google_apis;x86_64
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with:
+          name: apk
+          path: apk
+      - name: Start the phone
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: mobile/tool/phone/start.sh "$IMAGE"
+      - name: Use the app
+        run: python3 mobile/tool/phone/tour.py apk "$RUNNER_TEMP/phone"
+      - name: What the phone wrote down
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/phone"
+          adb logcat -d -b all > "$RUNNER_TEMP/phone/logcat.txt" 2>/dev/null || true
+          cp "$RUNNER_TEMP/emulator.log" "$RUNNER_TEMP/phone/" 2>/dev/null || true
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: phone-android-${{ matrix.android }}
+          path: ${{ runner.temp }}/phone
+          retention-days: 7
