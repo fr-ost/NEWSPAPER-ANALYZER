@@ -437,7 +437,7 @@ The push goes out once per edition: from the run whose feed step first adds toda
 | `mobile/legal/` | Privacy policy and contact page. `tool/legal.py` turns them into the app's copy and the web pages. |
 | `mobile/design/` | The icon and, for Google Play, the feature graphic and the captions of the screenshots |
 | `mobile/store/` | For Google Play: the listing's text, the declarations, the data safety form. For the Telegram channel: the post that brings the app. |
-| `mobile/tool/` | `seed.dart` (bundled editions), `check_release.sh` (checks a finished APK), `phone/` (uses the app on a real Android system) |
+| `mobile/tool/` | `seed.dart` (bundled editions), `check_release.sh` (checks a finished APK or bundle), `phone/` (uses the app on a real Android system) |
 
 **Work on it.** Flutter 3.50.4, then in `mobile/`: `flutter pub get`, `flutter test`, `flutter run`.
 
@@ -445,12 +445,21 @@ The push goes out once per edition: from the run whose feed step first adds toda
 
 **The signing key.** Android takes an update only if it is signed with the same key as the installed app, so there is one key for the app's whole life. It is **not** in this repository. Keep it and its password in two safe places; without them the app can never be updated. The build reads `mobile/android/key.properties` (ignored by git) or four environment variables (`BCS_KEYSTORE_FILE`, `BCS_KEYSTORE_PASSWORD`, `BCS_KEY_ALIAS`, `BCS_KEY_PASSWORD`). Without the key it makes a trial app, which installs beside the real one.
 
+**The key on GitHub.** Only needed to build releases there. Whoever can push a branch decides what the workflows do on it, and all of them can read the repository's own secrets. So the key goes into an *environment* instead, which only `main` can use, each time with your approval. Once, in this order:
+
+1. *Settings → Environments → New environment*, with the name `release`. If it is in the list already, open it: GitHub makes a missing one by itself, but without any protection.
+2. Tick *Required reviewers* and enter yourself. Leave *Prevent self-review* off, since it is you who starts a release. *Save protection rules*.
+3. Under *Deployment branches and tags* choose *Selected branches and tags* and add the branch `main`, nothing else.
+4. Only then add the two under *Environment secrets*: `BCS_KEYSTORE_BASE64` (the output of `base64 -w0 bcs-app-signing.p12`) and `BCS_KEYSTORE_PASSWORD`. If they are under *Settings → Secrets and variables → Actions* from before, delete them there.
+
 **Release a new version**
 
 1. Raise `version:` in `mobile/pubspec.yaml`. The number after the `+` must be higher than in every version handed out before.
 2. In `mobile/`, run `dart run tool/seed.dart ../feed/v1` to bundle the newest editions. Commit both.
-3. *Actions → Android app → Run workflow*, with *release* on. It needs two secrets: `BCS_KEYSTORE_BASE64` (the output of `base64 -w0 bcs-app-signing.p12`) and `BCS_KEYSTORE_PASSWORD`. The artifact `signed-app` holds the APK to hand out and the bundle for Google Play. On your own computer: `flutter build apk --release --target-platform android-arm,android-arm64 -P compact-libs=true`, then `tool/check_release.sh APK "$(cat android/certificate.sha256)"`; the bundle is `flutter build appbundle --release`.
+3. *Actions → Android app → Run workflow* on the branch `main`, with *release* on. After the checks the run waits for you: *Review deployments*, `release`, *Approve and deploy*. With that, the code that is on `main` gets the key, so first look at what has changed there. The artifact `signed-app` holds the APK to hand out and the bundle for Google Play. On your own computer: `flutter build apk --release --target-platform android-arm,android-arm64 -P compact-libs=true --split-debug-info=build/symbols`, then `tool/check_release.sh APK "$(cat android/certificate.sha256)"`; the bundle is `flutter build appbundle --release --split-debug-info=build/symbols`, checked in the same way.
 4. Post the APK in the Telegram channel (a ready text is in [`channel-post.md`](mobile/store/channel-post.md)), then name the version and the post's address in `config/app.json`. The installed apps offer the update. Once the app is on Google Play, name its page there instead.
+
+**A crash in a phone's log.** To save a megabyte, the app doesn't carry the names of its own code. They are in the artifact `symbols-…` of the run that built it (kept 90 days for a release, so save it with the APK), or in `build/symbols` on your own computer. With the log's stack trace in `trace.txt`: `grep -v isolate_instructions trace.txt | flutter symbolize -d app.android-arm64.symbols`, on a 32-bit phone `app.android-arm.symbols`. The `grep` takes out a line at which Flutter 3.50.4 fails.
 
 **Google Play.** At the first upload choose *use my own app signing key*, not one made by Google: otherwise phones that have the APK can't update from Play.
 
@@ -460,6 +469,7 @@ The push goes out once per edition: from the run whose feed step first adds toda
 |---|---|---|
 | At once | Keep the signing key and its password in two safe places, neither of them online | Without them no update can ever be made |
 | Before sharing it widely | Use the app for three mornings on a real phone, best a Xiaomi, Realme or Tecno | Some makers' battery savers hold back the 08:05 notification, and only a real phone shows it |
+| Before the first release on GitHub | Make the environment `release` and put the key into it (*The key on GitHub*, above) | Among the repository's own secrets, code from any branch could use the key, and it can't be changed for the app's whole life |
 | Soon | Set up Cloudflare Pages ([above](#app)) with the address `bcs.shahriarahmed.net` | The app already asks there when GitHub and jsDelivr fail. GitHub may turn readers away when many share one internet address, as on mobile data |
 | Before Google Play | Put the pages from `mobile/legal/` online, for example at `shahriarahmed.net/bcs-daily-news/privacy` and `/contact` | Google wants a public privacy policy and a contact page |
 | Before Google Play | Ask Prothom Alo and The Daily Star for permission in writing, and switch off the two BBC feeds in `config/sources.toml` | Their terms of use ask for it. A publisher's complaint can take down the whole app |
@@ -993,7 +1003,7 @@ RUN_INTEGRATION=1 GEMINI_API_KEY=… TELE_BOT_TOKEN=… python -m pytest -m inte
 - **No secrets in logs.** The OpenAI and Gemini keys travel in headers, never URLs. A logging filter redacts credentials from every log line. urllib3 debug logging (which would print Telegram's token-bearing URL) is suppressed. The bot token is part of Telegram's request URL by their design, so it is never logged.
 - **Web content is untrusted.** Article text is wrapped in delimiters the article cannot forge. The model is told to treat it as data, and the model has no tools. Its output is parsed as JSON and validated. URLs are stripped from model text, all text is HTML-escaped, and links only ever come from our own feed records. A hostile article can at worst get itself rejected.
 - **Network hygiene.** Timeouts on every request, size caps (3 MB) on feeds and pages, `robots.txt` respected, honest user agent, no paywall or anti-bot bypass.
-- **Least privilege.** The briefing job's token has `contents: write`, used solely to commit the state files and the app feed. The overnight wait job has `actions: write` only to start the next run of this workflow, and read access to the code. No force-push. The optional cron-job.org token is scoped to Actions on this one repository.
+- **Least privilege.** The briefing job's token has `contents: write`, used solely to commit the state files and the app feed. The overnight wait job has `actions: write` only to start the next run of this workflow, and read access to the code. No force-push. The optional cron-job.org token is scoped to Actions on this one repository. The app's signing key belongs in the environment `release`, which only `main` can use and only with the owner's approval.
 - **Data use.** OpenAI states API data is not used for training by default. On Gemini's free tier, Google may use prompts and responses to improve its products. Only public news text is sent to either.
 - **PDF.** Article and model text is escaped. The document's Content-Security-Policy blocks scripts and external loads.
 - **App feed and push.** The feed is public by design and holds only what the Telegram edition shows; it is written from `state/state.json` alone and never from the encrypted subscriber file. `CLOUDFLARE_API_TOKEN` reaches only the upload step and `FIREBASE_SERVICE_ACCOUNT` only the push step; neither is logged. The push signs a short-lived token request with the service-account key (RS256) and sends to Google's endpoints only, with timeouts and a response size cap.

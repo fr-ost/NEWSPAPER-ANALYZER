@@ -25,8 +25,9 @@ class PhoneError(Exception):
 
 
 def norm(text: str) -> str:
-    """য় and ড় have two spellings, and texts of several parts have line breaks."""
-    return " ".join(unicodedata.normalize("NFC", text or "").replace("\u200c", "").replace("\u200d", "").split())
+    """য় and ড় have two spellings, texts of several parts have line breaks, and
+    the app marks where a line may not end (a no-break space) or may."""
+    return " ".join(re.sub("[\u200b-\u200d]", "", unicodedata.normalize("NFC", text or "")).split())
 
 
 @dataclass(frozen=True)
@@ -297,6 +298,12 @@ class Phone:
         self.sh("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard", check=False)
         time.sleep(3)
 
+    def browser_in_use(self) -> None:
+        """Chrome's pages for its own first start would open in place of a link,
+        and not above the app but apart from it."""
+        flags = "/data/local/tmp/chrome-command-line"
+        self.sh(f"echo 'chrome --disable-fre' > {flags}; chmod 644 {flags}; am force-stop com.android.chrome", check=False)
+
     def network(self, on: bool, seconds: float = 60) -> None:
         """Wi-Fi and mobile data. Switched on, the phone also leaves flight
         mode, which a random tap may have chosen."""
@@ -319,6 +326,21 @@ class Phone:
         out = self.sh("dumpsys activity activities", check=False)
         m = re.search(r"(?:topResumedActivity|mResumedActivity|ResumedActivity)[=:].*? (\S+/\S+)", out)
         return m[1] if m else ""
+
+    def task(self, of: str = "") -> list[str]:
+        """The app's own activities and the others in the same task, from the
+        top one down, without any that is just closing."""
+        found = [(name, task) for _, name, task in self._activities()]
+        mine = {task for name, task in found if name.startswith(f"{of or self.package}/")}
+        return [name for name, task in found if task in mine]
+
+    def copies(self) -> set[str]:
+        """Android's own names for each copy of the app's window."""
+        return {copy for copy, name, _ in self._activities() if name.startswith(f"{self.package}/")}
+
+    def _activities(self) -> list[tuple[str, str, str]]:
+        out = self.sh("dumpsys activity activities", check=False)
+        return [(copy, name, task) for copy, name, task, closing in re.findall(r"Hist +#\d+: ActivityRecord\{(\S+) u\d+ (\S+/\S+) t(\d+)( f)?", out) if not closing]
 
     # ---- the clock
     def set_clock(self, when: datetime) -> None:

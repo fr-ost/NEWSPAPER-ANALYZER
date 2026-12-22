@@ -25,20 +25,25 @@ from urllib.parse import urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from feed import NEW_HEADLINE, Feed  # noqa: E402
 from phone import DHAKA, Node, Phone, PhoneError, norm  # noqa: E402
-from words import bn, words  # noqa: E402
+from words import words  # noqa: E402
 
 PACKAGE = "net.shahriarahmed.bcsdailynews.trial"
 ACTIVITY = "net.shahriarahmed.bcsdailynews.MainActivity"
 S = words()
 
-# What needs a phone with a clock and a network of its own, that can be
-# restarted: not one in a container.
-OWN = {"links", "offline", "morning-alarm", "background-check", "tap-notice", "new-edition", "evening", "restart", "new-phone"}
+# What needs a phone with a real browser, a clock and a network of its own, that
+# can be restarted: not one in a container.
+OWN = {"links", "back-by-icon", "update-under-a-source", "offline", "morning-alarm", "background-check", "tap-notice", "new-edition", "evening", "restart", "new-phone"}
 
 
 def check(ok: object, says: str) -> None:
     if not ok:
         raise PhoneError(says)
+
+
+def address(story: dict) -> str:
+    """What the app shows of a story's first source, whose name it shortens."""
+    return urlsplit(story["sources"][0]["url"]).hostname.removeprefix("www.")
 
 
 class Tour:
@@ -109,12 +114,19 @@ class Tour:
         self.phone.tap(f"{S[name]}, ট্যাব")
         time.sleep(0.6)
 
-    def left_the_app(self, what: str) -> None:
+    def in_front(self, right, says: str) -> str:
+        """Waits until the app in front is the right one."""
         end = time.monotonic() + 15
-        while PACKAGE in (top := self.phone.top()):
-            check(time.monotonic() < end, f"{what} opened nothing; in front: {top}")
+        while not (top := self.phone.top()) or not right(top.split("/")[0]):
+            check(time.monotonic() < end, f"{says}; in front: {top}")
             time.sleep(0.5)
+        return top
+
+    def left_the_app(self, what: str) -> str:
+        """For another one, whose name it returns."""
+        top = self.in_front(lambda app: app != PACKAGE, f"{what} opened nothing")
         print(f"      {what}: {top}")
+        return top.split("/")[0]
 
     def come_back(self) -> None:
         for _ in range(6):
@@ -144,6 +156,7 @@ class Tour:
         p.root()
         p.set_zone()
         p.set_clock(self.at(7, 30))
+        p.browser_in_use()
         p.clear_log()
         p.install(str(self.apks / "emulator-1.apk"))
 
@@ -195,7 +208,7 @@ class Tour:
         p.tap(story["headline"])
         p.wait(S["secWhat"])
         said = self.through("story", 10)
-        check(norm(S["secSources"]) in said, "no sources under the story")
+        check(address(story) in said, "no source under the story")
         p.scroll_to(S["secWritten"], down=False)
         p.tap(S["secWritten"])
         said = self.through("story-written", 10)
@@ -221,19 +234,27 @@ class Tour:
         the way back leads to the same story."""
         p, story = self.phone, self.newest["stories"][0]
         self.top_of("tabToday")
-        p.tap(story["headline"])
-        p.scroll_to(S["secSources"])
-        site = urlsplit(story["sources"][0]["url"]).hostname.removeprefix("www.")
-        p.tap(p.scroll_to(site, clickable=True))
-        self.left_the_app("a source")
+        self.to_a_source(story)
         p.shot("source-in-browser")
         self.come_back()
-        p.wait(S["secSources"])
+        p.wait(address(story), clickable=True)
         p.tap(p.scroll_to(S["btnShare"], clickable=True))
         self.left_the_app("sharing a story")
         p.shot("share-sheet")
         self.come_back()
         p.scroll_to(S["btnShare"], clickable=True)
+
+    def to_a_source(self, story: dict) -> str:
+        """From the front page to its first story and on to the source, in
+        another app, whose name it returns."""
+        p = self.phone
+        p.tap(story["headline"])
+        p.wait(S["secWhat"])
+        p.tap(p.scroll_to(address(story), clickable=True))
+        browser = self.left_the_app("a source")
+        # Chrome begins without a window: the Back button would be the app's.
+        time.sleep(3)
+        return browser
 
     def came_back(self) -> None:
         """Android ended the app while the reader was in the browser."""
@@ -251,9 +272,7 @@ class Tour:
         later: the way back leads to the page the reader was on, not once more
         to what the notice was about."""
         p, story = self.phone, self.newest["stories"][1]
-        p.stop()
-        p.sh(f"am start -n {PACKAGE}/{ACTIVITY} -a SELECT_NOTIFICATION --ei notificationId 1 --es payload today")
-        p.wait_for_app()
+        self.by_a_notice()
         p.tap(p.scroll_to(story["headline"]))
         p.wait(S["secWhat"])
         self.ended_by_android()
@@ -261,6 +280,37 @@ class Tour:
         time.sleep(3)
         check(p.find(S["secWhat"]), "the notice was answered a second time")
         p.shot("back-after-a-notice")
+
+    def by_a_notice(self) -> None:
+        """Opens the closed app as a tap on the morning's notice does."""
+        self.phone.stop()
+        self.tap_on_the_mornings()
+
+    def tap_on_the_mornings(self) -> None:
+        self.phone.sh(f"am start -n {PACKAGE}/{ACTIVITY} -a SELECT_NOTIFICATION --ei notificationId 1 --es payload today")
+        self.phone.wait_for_app()
+
+    def back_by_icon(self) -> None:
+        """A tap on a notice opened the app, and the reader left it at a story's
+        source. The app's icon leads back to the source, and Back from there to
+        the story. To Android the icon is another start than the notice, and by
+        itself it would lay the app over the source a second time."""
+        p, story = self.phone, self.newest["stories"][0]
+        self.by_a_notice()
+        browser = self.to_a_source(story)
+        check(p.task()[0].startswith(f"{browser}/"), "the browser opened apart from the app, not on top of it: with its pages for a first start?")
+        p.home()
+        self.in_front(lambda app: app != browser, "the Home button did nothing")
+        # As the phone's home screen does it.
+        p.sh(f"am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000 -n {PACKAGE}/{ACTIVITY}")
+        self.in_front(lambda app: app == browser, "the icon doesn't lead back to the source")
+        time.sleep(3)
+        p.shot("back-by-the-icon")
+        task = p.task()
+        # First, or the browser would stay in front of the next steps.
+        self.come_back()
+        check(task[0].startswith(f"{browser}/") and task.count(f"{PACKAGE}/{ACTIVITY}") == 1, f"the app's task wasn't the source on top of one copy of the app: {task}")
+        p.wait(address(story), clickable=True)
 
     def ended_by_android(self) -> None:
         """The reader leaves, Android needs the memory, and the reader comes
@@ -297,17 +347,27 @@ class Tour:
         check(norm(S["resRule"]) in said, "the result doesn't explain the marks")
         p.scroll_to(S["resReview"], down=False)
         p.tap(S["resReview"])
-        p.wait(S["quizExplanation"])
+        # The word "explanation" is on the result too, the way to the question
+        # before only on a solved one.
+        p.wait(S["quizPrev"])
+        nodes = p.nodes()
+        asked = next((q for q in questions if p.find(q["question"], nodes)), None)
+        check(asked, "none of the questions to look back at")
+        p.scroll_to(asked["explanation"][:40])
         p.shot("quiz-looking-back")
         p.back()
+
+    def newest_quiz(self) -> Node:
+        """Its row on the practice page: called today's on that very day, and
+        else by the day."""
+        p, day = self.phone, " ".join(self.newest["date_bn"].split()[:2])
+        return p.find(S["quizToday"], clickable=True) or p.scroll_to(day, clickable=True)
 
     def share_result(self) -> None:
         p = self.phone
         self.tab("tabPractice")
         p.shot("practice")
-        day = " ".join(self.newest["date_bn"].split()[:2])
-        # On its own day the edition's row is called today's.
-        p.tap(p.find(S["quizToday"], clickable=True) or p.scroll_to(day, clickable=True))
+        p.tap(self.newest_quiz())
         p.wait(S["resReview"])
         right = max((n for n in p.nodes() if n.clickable and n.middle[1] < p.height * 0.12), key=lambda n: n.middle[0], default=None)
         check(right and right.middle[0] > p.width * 0.7, "no button to share at the top right")
@@ -327,7 +387,7 @@ class Tour:
             p.tap(S[word])
             time.sleep(0.5)
             p.shot(f"practice-{name}")
-        month = p.find("ডিসেম্বর", [n for n in p.nodes() if n.clickable])
+        month = p.find(self.newest["date_bn"].split()[1], [n for n in p.nodes() if n.clickable])
         check(month, "no month to revise")
         p.tap(month)
         p.wait(S["monthlyNote"])
@@ -360,7 +420,7 @@ class Tour:
         check("খবরে পাওয়া" in norm(said) or norm(S["archNone"]) in norm(said), "the search gave no answer")
         # Back leaves the search before it leaves the page.
         p.back()
-        p.wait(f"{S['tabArchive']}, ট্যাব")
+        p.field(S["archHint"])
         p.wait(self.newest["stories"][0]["headline"])
         p.shot("archive-after-search")
         self.top_of("tabArchive")
@@ -392,7 +452,7 @@ class Tour:
         p = self.phone
         self.top_of("tabMe")
         p.tap(p.scroll_to(S["meAbout"], clickable=True))
-        p.wait("Daily News Updates for BCS Preparation")
+        p.wait(S["appName"])
         said = self.through("about", 8)
         check(norm(S["aboutNotGov"]) in said, "the page about the app doesn't say that it isn't the government's")
         p.back()
@@ -477,11 +537,11 @@ class Tour:
             # What else reaches the lower edge: a sheet, and a question's buttons.
             top = sorted((n for n in p.nodes() if n.clickable and n.middle[1] < p.height * 0.12), key=lambda n: n.middle[0])
             p.tap(top[-2])
-            p.wait(S["storyTextSize"])
+            p.wait(S["setTextSample"])
             p.shot("buttons-sheet")
             p.back()
             self.tab("tabPractice")
-            p.tap(p.scroll_to(" ".join(self.newest["date_bn"].split()[:2]), clickable=True))
+            p.tap(self.newest_quiz())
             time.sleep(1.5)
             p.shot("buttons-quiz")
             p.back()
@@ -541,15 +601,14 @@ class Tour:
             p.keyboard_away()
             save = p.wait_exactly("SAVE")
         p.tap(save)
-        end = time.monotonic() + 30
-        while PACKAGE not in p.top():
-            check(time.monotonic() < end, "the phone's file page did not close")
-            time.sleep(1)
+        # The app's word that it is done stays for three seconds only.
+        end = time.monotonic() + 40
+        while not p.find(S["pdfSaved"], nodes := p.nodes()):
+            check(time.monotonic() < end, f"the app doesn't say that the PDF is saved; in front: {p.top()}")
             # On Android 7 the button still moves while the keyboard goes.
-            again = None if PACKAGE in p.top() else next((n for n in p.nodes() if n.label.lower() == "save" and n.enabled), None)
+            again = next((n for n in nodes if n.label.lower() == "save" and n.enabled), None)
             if again and PACKAGE not in p.top():
                 p.tap(again)
-        p.wait(S["pdfSaved"])  # at once: it goes after four seconds
         p.shot("pdf-saved")
         saved = p.sh("find /sdcard/ -name 'BCS-Daily-News-*.pdf' 2>/dev/null", check=False).split()
         check(saved, "the PDF is not among the phone's files")
@@ -593,6 +652,30 @@ class Tour:
         p.start(ACTIVITY)
         p.wait(f"{S['tabToday']}, ট্যাব", 40)
         p.shot("after-update")
+
+    def update_under_a_source(self) -> None:
+        """An update while a source lies open over the app: Android takes the app
+        away from under it. A tap on a notice then lays the app over the source,
+        where it must stay, and not take itself for a second copy."""
+        p, story = self.phone, self.newest["stories"][0]
+        self.top_of("tabToday")
+        browser = self.to_a_source(story)
+        check(p.task()[0].startswith(f"{browser}/"), "the browser opened apart from the app, not on top of it")
+        p.home()
+        self.in_front(lambda app: app != browser, "the Home button did nothing")
+        p.install("-r", str(self.apks / "emulator-2.apk"))
+        time.sleep(3)
+        print(f"      left after the update: {p.task(browser)}")
+        self.tap_on_the_mornings()
+        p.wait(story["headline"], 40)
+        copies = set()
+        for _ in range(4):
+            copies |= p.copies()
+            time.sleep(1.5)
+        check(len(copies) == 1, f"the app starts itself again and again: {len(copies)} copies within six seconds")
+        self.in_front(lambda app: app == PACKAGE, "the app didn't stay")
+        p.shot("updated-under-a-source")
+        p.sh(f"am force-stop {browser}", check=False)
 
     # ---- the morning
     def morning_alarm(self) -> None:
@@ -742,7 +825,9 @@ class Tour:
         p.wait(f"{S['tabToday']}, ট্যাব", 40)
         self.tab("tabMe")
         p.shot("on-a-new-phone")
-        check(norm(S["streakZero"]) not in norm(p.text()), "the days in a row are gone")
+        # Not the days in a row: since its restart the phone has the true date,
+        # and they may have ended by then.
+        check(re.search("[০-৯]টি অনুশীলনী শেষ", norm(p.text())), "the finished quiz is gone")
 
     def real_feed(self) -> None:
         """Over the internet, from GitHub, as on a reader's phone: with this
@@ -761,7 +846,12 @@ class Tour:
         p.network(True)
         self.straight_in()
         self.top_of("tabArchive")
-        p.wait(f"{bn(len(keys))}টি", 60)
+        # One look at the feed brings thirty editions at most.
+        due = min(len(keys), sum(k <= self.newest["key"] for k in self.feed.files) + 30)
+        end = time.monotonic() + 60
+        while not (here := re.search("ফোনে ([০-৯]+)টি", norm(p.text()))) or int(here[1]) < due:
+            check(time.monotonic() < end, f"not {due} editions on the phone; the page says: {here and here[0]}")
+            time.sleep(0.5)
         p.shot("real-archive")
         p.tap(p.scroll_to(oldest["stories"][0]["headline"], most=60))
         # The list has only the first headline of an edition.
@@ -797,8 +887,8 @@ class Tour:
             self.step("straight-in", self.straight_in, needs=True)
         else:
             self.step("first-start", self.first_start, needs=True)
-        for name in ("today", "reader", "links", "came_back", "answered_tap", "quiz", "share_result", "practice", "archive", "me", "developer", "about", "settings", "dark", "large", "buttons", "pdf",
-                     "offline", "update", "morning_alarm", "background_check", "tap_notice", "new_edition", "evening", "forced_stop", "restart", "monkey", "new_phone", "real_feed", "as_handed_out"):  # fmt: skip
+        for name in ("today", "reader", "links", "came_back", "answered_tap", "back_by_icon", "quiz", "share_result", "practice", "archive", "me", "developer", "about", "settings", "dark", "large", "buttons", "pdf",
+                     "offline", "update", "update_under_a_source", "morning_alarm", "background_check", "tap_notice", "new_edition", "evening", "forced_stop", "restart", "monkey", "new_phone", "real_feed", "as_handed_out"):  # fmt: skip
             self.step(name.replace("_", "-"), getattr(self, name))
         print(f"{len(self.failed)} step(s) failed" + (": " + ", ".join(self.failed) if self.failed else ""))
         return 1 if self.failed else 0

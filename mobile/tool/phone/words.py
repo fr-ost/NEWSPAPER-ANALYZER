@@ -7,14 +7,16 @@ import re
 from pathlib import Path
 
 _FILE = Path(__file__).resolve().parents[2] / "lib" / "core" / "strings.dart"
-_CONST = re.compile(r"static const (\w+) =\s*'((?:[^'\\]|\\.)*)'", re.S)
+# To the end of the line: one written in two pieces is better missing than cut.
+_CONST = re.compile(r"static const (\w+) =\s*'((?:[^'\\]|\\.)*)';", re.S)
 
 
 def words() -> dict[str, str]:
     out = {name: _plain(text) for name, text in _CONST.findall(_FILE.read_text(encoding="utf-8"))}
     if len(out) < 100:
         raise SystemExit(f"{_FILE.name} can't be read: only {len(out)} words found")
-    return out
+    # One may have another in it, which may stand below it.
+    return {name: re.sub(r"\$(\w+)", lambda m: out.get(m[1], m[0]), text) for name, text in out.items()}
 
 
 def _plain(text: str) -> str:
