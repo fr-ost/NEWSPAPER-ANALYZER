@@ -415,9 +415,13 @@ class Tour:
     def large(self) -> None:
         """The phone's own largest text, and the phone held sideways."""
         p = self.phone
+        self.top_of("tabToday")
+        lead = self.newest["stories"][0]["headline"]
+        before = p.wait(lead).area
         p.sh("settings put system font_scale 1.3")
         time.sleep(1)
         try:
+            check(p.wait(lead).area > before, "the text grew, but not its place on the page")
             for t in ("tabToday", "tabPractice", "tabArchive", "tabMe"):
                 self.top_of(t)
                 p.shot(f"large-{t[3:].lower()}")

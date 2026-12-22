@@ -35,12 +35,15 @@ CONFIG
 echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
 adb=$ANDROID_HOME/platform-tools/adb
 
-# Starts the phone with one way of drawing its screen ($1). Ready is a phone
-# whose system has been the same for twenty seconds; one whose system has
-# ended twice by then won't get better.
+# Starts the phone, with the emulator's options given. Ready is a phone whose
+# system has been the same for twenty seconds; one whose system has ended twice
+# by then won't get better, and what it wrote down is kept.
+tries=0
 start() {
-  nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -gpu "$1" -noaudio -no-boot-anim \
-    -no-snapshot -wipe-data -camera-back none -camera-front none > "$RUNNER_TEMP/emulator.log" 2>&1 &
+  tries=$((tries + 1))
+  local log=$RUNNER_TEMP/phone/emulator-$tries.log
+  nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim \
+    -no-snapshot -wipe-data -camera-back none -camera-front none "$@" > "$log" 2>&1 &
   local phone=$! steady=0 ended=0 system='' now
   for _ in $(seq 150); do
     now=
@@ -50,29 +53,31 @@ start() {
     if [ -n "$now" ] && [ "$now" = "$system" ]; then steady=$((steady + 1)); else steady=0; fi
     if [ -n "$system" ] && [ "$now" != "$system" ]; then ended=$((ended + 1)); fi
     system=$now
-    if [ "$steady" = 10 ]; then return 0; fi
+    if [ "$steady" = 10 ]; then
+      echo "Android $("$adb" shell getprop ro.build.version.release | tr -d '\r') is ready${*:+ with $*}"
+      exit 0
+    fi
     if [ "$ended" = 2 ] || ! kill -0 "$phone" 2>/dev/null; then break; fi
     sleep 2
   done
-  echo "Drawn by $1 the phone didn't become ready; its system ended $ended times."
-  timeout 20 "$adb" logcat -d -b crash 2>/dev/null | grep -m 3 -i "abort message\|FATAL" || true
-  tail -20 "$RUNNER_TEMP/emulator.log"
+  echo "The phone didn't become ready${*:+ with $*}; its system ended $ended times."
+  timeout 20 "$adb" logcat -d -b crash > "$RUNNER_TEMP/phone/crash-$tries.txt" 2>/dev/null || true
+  grep -m 3 -i "abort message\|FATAL" "$RUNNER_TEMP/phone/crash-$tries.txt" || true
+  tail -20 "$log"
   timeout 20 "$adb" emu kill > /dev/null 2>&1 || true
   sleep 5
   kill -9 "$phone" 2>/dev/null || true
-  return 1
 }
 
-# Android 17's display service ends itself with the usual software drawing: it
-# measures how dark the ground under the bar for gestures is, and that needs
-# something which only some ways of drawing have.
-modes=(swiftshader_indirect)
-if [ "$api" -ge 37 ]; then modes=(lavapipe swangle swiftshader_indirect); fi
-for mode in "${modes[@]}"; do
-  if start "$mode"; then
-    echo "Android $("$adb" shell getprop ro.build.version.release | tr -d '\r'), drawn by $mode"
-    exit 0
-  fi
-done
+mkdir -p "$RUNNER_TEMP/phone"
+if [ "$api" -ge 37 ]; then
+  # Android 17 measures how dark the ground under the bar for gestures is. Its
+  # display service ends itself if the emulator doesn't offer the way it reads
+  # the screen, and without a graphics card the emulator offers that only when
+  # told to. If that doesn't do either, the phone gets no such bar.
+  start -feature GLDirectMem,HasSharedSlotsHostMemoryAllocator
+  sed -i 's/^hw.mainKeys=no$/hw.mainKeys=yes/' "$ANDROID_AVD_HOME/phone.avd/config.ini"
+fi
+start
 echo "::error::The phone did not start."
 exit 1
