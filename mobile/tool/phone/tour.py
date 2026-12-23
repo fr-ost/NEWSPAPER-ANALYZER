@@ -588,13 +588,37 @@ class Tour:
     def pdf(self) -> None:
         p = self.phone
         self.top_of("tabToday")
-        p.tap(p.scroll_to(S["todayPdf"], clickable=True))
-        p.wait(S["pdfSave"], 60, clickable=True)
+        self.pdf_sheet()
         p.shot("pdf-ready")
         made = p.sh(f"ls /data/data/{PACKAGE}/cache/pdf").split()
         check(made, "no PDF in the app's folder")
         (self.out / made[0]).write_bytes(p.file(f"/data/data/{PACKAGE}/cache/pdf/{made[0]}"))
         check((self.out / made[0]).read_bytes().startswith(b"%PDF"), "it is no PDF")
+        for more in (2, 1, 0):
+            if self.save_pdf():
+                break
+            check(more, "the app doesn't say that the PDF is saved")
+            self.pdf_sheet()
+        p.shot("pdf-saved")
+        # A second one has a longer name.
+        saved = min(p.sh("find /sdcard/ -name 'BCS-Daily-News-*.pdf' 2>/dev/null", check=False).splitlines(), key=len, default="")
+        check(saved, "the PDF is not among the phone's files")
+        size = int(p.sh(f"stat -c %s '{saved}'"))
+        check(size == (self.out / made[0]).stat().st_size, f"the saved PDF has {size} bytes")
+        # The sheet has gone by itself.
+        p.wait(f"{S['tabToday']}, ট্যাব")
+
+    def pdf_sheet(self) -> None:
+        p = self.phone
+        p.tap(p.scroll_to(S["todayPdf"], clickable=True))
+        p.wait(S["pdfSave"], 60, clickable=True)
+
+    def save_pdf(self) -> bool:
+        """From the open sheet to the phone's files. The app's word that it is
+        done stays for three seconds, in which the screen can be read twice at
+        best; False if it was not seen (Android 11, 22 December 2026: the first
+        reading had a gap, the second came too late)."""
+        p = self.phone
         p.tap(S["pdfSave"])
         self.left_the_app("saving the PDF")
         time.sleep(1.5)
@@ -610,21 +634,16 @@ class Tour:
             p.keyboard_away()
             save = p.wait_exactly("SAVE")
         p.tap(save)
-        # The app's word that it is done stays for three seconds only.
         end = time.monotonic() + 40
         while not p.find(S["pdfSaved"], nodes := p.nodes()):
-            check(time.monotonic() < end, f"the app doesn't say that the PDF is saved; in front: {p.top()}")
+            if p.find(f"{S['tabToday']}, ট্যাব", nodes) and time.monotonic() > end - 30:
+                return False
+            check(time.monotonic() < end, f"the PDF isn't being saved; in front: {p.top()}")
             # On Android 7 the button still moves while the keyboard goes.
             again = next((n for n in nodes if n.label.lower() == "save" and n.enabled), None)
             if again and PACKAGE not in p.top():
                 p.tap(again)
-        p.shot("pdf-saved")
-        saved = p.sh("find /sdcard/ -name 'BCS-Daily-News-*.pdf' 2>/dev/null", check=False).split()
-        check(saved, "the PDF is not among the phone's files")
-        size = int(p.sh(f"stat -c %s '{saved[0]}'"))
-        check(size == (self.out / made[0]).stat().st_size, f"the saved PDF has {size} bytes")
-        # The sheet has gone by itself.
-        p.wait(f"{S['tabToday']}, ট্যাব")
+        return True
 
     # ---- without the internet, and after an update
     def offline(self) -> None:
