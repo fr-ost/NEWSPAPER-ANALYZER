@@ -30,6 +30,11 @@ on:
 permissions:
   contents: read
 
+env:
+  # Maven Central turns GitHub's machines away when many ask at once (429).
+  # Gradle gives up after three seconds by itself; so it asks for two minutes.
+  GRADLE_OPTS: -Dorg.gradle.internal.repository.max.tentatives=8 -Dorg.gradle.internal.repository.initial.backoff=1000
+
 concurrency:
   # A release waits for the owner, and no push may end it meanwhile.
   group: app-${{ github.ref }}${{ inputs.release && ' release' || '' }}
