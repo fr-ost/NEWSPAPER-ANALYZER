@@ -77,7 +77,7 @@ class Phone:
         self.container = self.sh("getprop ro.hardware") == "redroid"
         size = re.search(r"(\d+)x(\d+)", self.sh("wm size"))
         self.width, self.height = (int(size[1]), int(size[2])) if size else (720, 1600)
-        self._life = self._this_life()
+        self._life = ""
 
     # ---- adb
     def adb(self, *args: str, timeout: float = 60, check: bool = True, binary: bool = False):
@@ -127,6 +127,7 @@ class Phone:
             time.sleep(2)
             self.adb("wait-for-device", timeout=60)
             if self.sh("id -u", check=False) == "0":
+                self._life = self._this_life()
                 return
             if time.monotonic() > end:
                 raise PhoneError("no root on this phone")
@@ -334,7 +335,6 @@ class Phone:
         self.adb("reboot")
         time.sleep(5)
         self._started()
-        self._life = self._this_life()
         # The lock screen, if there is one.
         self.sh("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard", check=False)
         time.sleep(3)
