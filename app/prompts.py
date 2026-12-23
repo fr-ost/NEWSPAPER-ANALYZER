@@ -173,10 +173,10 @@ WHAT TO EXTRACT:
   fact with the same figure, and every number in headline_bn appears in some key fact.
 - A key fact is in the reporter's voice: what happened, or what an official decision, law or dataset says. Never put
   "X বলেছেন/জানান/দাবি করেছে/আশঙ্কা প্রকাশ করেছে", an unnamed সূত্র, "did not comment", or a label such as
-  "রাজনৈতিক জয়" in key_facts. Each fact must make sense alone, read on another day, without the headline and the other
-  facts: name its subject every time (which agreement, project, bank, law, survey or country: "যুক্তরাষ্ট্র-ভারত বাণিজ্য
-  চুক্তি কার্যকর হবে ...", never "চুক্তিটি কার্যকর হবে ..."; "বাংলাদেশ ও মালদ্বীপ", never "দুই দেশ"), and never start
-  with এটি, এই, তিনি, তারা, তাদের or বিষয়টি.
+  "রাজনৈতিক জয়" in key_facts, nor a figure that only an unnamed official or source gives. Each fact must make sense
+  alone, read on another day, without the headline and the other facts: name its subject every time (which agreement,
+  project, bank, law, survey or country: "যুক্তরাষ্ট্র-ভারত বাণিজ্য চুক্তি কার্যকর হবে ...", never "চুক্তিটি কার্যকর
+  হবে ..."; "বাংলাদেশ ও মালদ্বীপ", never "দুই দেশ"), and never start with এটি, এই, তিনি, তারা, তাদের or বিষয়টি.
 - kind of each fact: number | name | date | place | institution | rank | law_policy | other.
 - prelims=true for 0-3 facts a BPSC MCQ could still ask a year from now: who was appointed, elected or won; a summit's
   host city or next host; a first-ever or record; the name, year, number or section of a law, treaty, project or
@@ -249,7 +249,8 @@ access to sensitive US technology" → চীনের জন্য সংবে
 সংস্পর্শে আসা ব্যক্তিদের শনাক্তকরণ; "southern Africa" আফ্রিকার দক্ষিণাঞ্চল, never দক্ষিণ আফ্রিকা; "unfair practices" অন্যায্য চর্চা.
 Keep every word that carries the meaning, in the headline and the facts too: who did it, "not", "proposed", "net", "up to",
 "among the top", "some of", "confirmed" or "suspected". A projection stays a projection; adopted (গৃহীত) is not signed
-(স্বাক্ষরিত); a comparison names what it is compared with. Where the source gives a rounded and an exact figure for one
+(স্বাক্ষরিত); a bill that still needs a vote or a signature is a বিল, never an আইন, and the summary says what it still
+needs; a comparison names what it is compared with. Where the source gives a rounded and an exact figure for one
 thing, use one of them throughout.
 The evidence field stays a verbatim quote in the source's own language.
 The headline states the core fact (who did what) with its key figure, not a topic label, and claims no more than the facts.
