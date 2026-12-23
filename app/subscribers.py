@@ -17,6 +17,7 @@ import logging
 from dataclasses import dataclass, field
 from datetime import datetime
 
+from .render import NAME, NAME_LINE
 from .telegram_delivery import TelegramClient, TelegramError
 from .util import iso
 
@@ -26,8 +27,8 @@ MAX_UPDATE_PAGES = 50  # 100 updates each; a public bot can get many /start a da
 NAME_LIMIT = 40
 
 MSG_WELCOME = (
-    "✅ <b>বিসিএস দৈনিক ব্রিফিং-এ আপনাকে যুক্ত করা হয়েছে।</b>\n"
-    "প্রতিদিন সকাল প্রায় ৮টায় (বাংলাদেশ সময়) ব্রিফিং আসবে।\n"
+    f"✅ <b>{NAME}-এ আপনাকে যুক্ত করা হয়েছে।</b>\n"
+    f"প্রতিদিন সকাল প্রায় ৮টায় (বাংলাদেশ সময়) {NAME_LINE} আসবে।\n"
     "বন্ধ করতে /stop লিখুন।"
 )
 MSG_ALREADY = "আপনি আগে থেকেই যুক্ত আছেন। বন্ধ করতে /stop লিখুন।"

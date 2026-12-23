@@ -50,7 +50,7 @@ from .llm import (
 )
 from .privacy import masked
 from .questions import as_quiz_poll, asked_before, generate_mcqs, generate_mcqs_from_pool, recent_mcqs, record_mcqs
-from .render import PDF_CSS, bn_date, bn_month, esc, feedback_poll, render_edition, render_failure_notice, render_pdf_html
+from .render import NAME, PDF_CSS, bn_date, bn_month, esc, feedback_poll, render_edition, render_failure_notice, render_pdf_html
 from .revision import (
     digest_links,
     digest_story,
@@ -1345,7 +1345,7 @@ class Pipeline:
     def _pdf_filename(self, edition: dict) -> str:
         ed_date = date.fromisoformat(edition.get("edition_date", edition["date"][:10]))
         suffix = f"-extra{edition['date'].rsplit('-m', 1)[-1]}" if edition.get("manual") else ""
-        return f"BCS-Briefing-{ed_date.isoformat()}{suffix}.pdf"
+        return f"Prattohik-{ed_date.isoformat()}{suffix}.pdf"
 
     # ------------------------------------------------------------------ revision
     def _sent(self, first: date, last: date) -> list[tuple[str, dict]]:
@@ -1478,11 +1478,11 @@ class Pipeline:
         day = date.fromisoformat(edition.get("edition_date", edition["date"][:10]))
         pdf = self._pdf_for(edition)
         if pdf:
-            docs.append(("pdf", pdf, self._pdf_filename(edition), f"📄 আজকের ব্রিফিং (PDF) — {bn_date(day)}"))
+            docs.append(("pdf", pdf, self._pdf_filename(edition), f"📄 {NAME} (PDF) — {bn_date(day)}"))
         monthly = self._monthly_pdf_for(edition)
         if monthly:
             month = edition["monthly_pdf"]["month"]
-            docs.append(("monthly", monthly, f"BCS-Monthly-{month}.pdf", f"🗓 মাসিক কারেন্ট অ্যাফেয়ার্স সংকলন — {bn_month(month)}"))
+            docs.append(("monthly", monthly, f"Prattohik-Monthly-{month}.pdf", f"🗓 মাসিক কারেন্ট অ্যাফেয়ার্স সংকলন — {bn_month(month)}"))
         return docs
 
     def _send_item(self, chat_id: str, item: dict):

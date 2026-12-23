@@ -35,7 +35,7 @@ from .config import SUBJECTS
 from .deduplicator import UnionFind, title_signature
 from .enrichment import MAX_PER_STORY, gk_problem
 from .questions import explanation_with_source, quizzable
-from .render import GK_NOTE, OPTION_LABELS, bn_date, bn_month, bn_num, esc, link
+from .render import GK_NOTE, NAME, OPTION_LABELS, bn_date, bn_month, bn_num, esc, link
 from .scoring import SAME_EVENT_SHARED, EventMatcher
 from .util import dhaka_time, fold_number_words, group_figures, normalize_text, tokens
 
@@ -877,7 +877,7 @@ def render_monthly_pdf_html(
         by_subject.setdefault(_subject(s), []).append((day, s))
     body = [
         '<header class="masthead"><div><h1>মাসিক কারেন্ট অ্যাফেয়ার্স সংকলন</h1>'
-        f'<div class="meta">{bn_month(month)} · {bn_num(len(shown))}টি খবর</div></div></header>',
+        f'<div class="meta">{NAME} · {bn_month(month)} · {bn_num(len(shown))}টি খবর</div></div></header>',
         '<div class="notice info">প্রতিদিনের ব্রিফিংয়ে পাঠানো খবরের মনে রাখার তথ্য (প্রতিবেদন থেকে) ও 📚 প্রাসঙ্গিক সাধারণ জ্ঞান '
         f"({esc(GK_NOTE)})। গুরুত্বপূর্ণ তথ্য মূল সূত্রে মিলিয়ে নিন।</div>",
     ]
@@ -898,6 +898,6 @@ def render_monthly_pdf_html(
     return (
         '<!doctype html><html lang="bn"><head><meta charset="utf-8">'
         f'<meta http-equiv="Content-Security-Policy" content="{csp}">'
-        f"<title>মাসিক সংকলন — {bn_month(month)}</title><style>{css}</style></head><body>"
+        f"<title>{NAME}: মাসিক সংকলন — {bn_month(month)}</title><style>{css}</style></head><body>"
         + "\n".join(body) + "</body></html>"
     )

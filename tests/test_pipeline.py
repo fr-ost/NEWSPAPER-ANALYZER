@@ -114,6 +114,7 @@ def test_quota_before_any_story_sends_one_failure_notice_then_recovers(make_pipe
     tg = FakeTelegram()
     r1 = make_pipeline(provider=Programmable(quota_after=0), telegram=tg).run(now=NOW)
     assert r1.outcome == "failure_notified" and len(tg.sent) == 1 and "তৈরি করা যায়নি" in tg.sent[0]
+    assert tg.sent[0].startswith("⚠️ <b>প্রাত্যহিক: ")
     r2 = make_pipeline(provider=Programmable(quota_after=0), telegram=tg).run(now=NOW)
     assert r2.outcome == "failure_notified" and len(tg.sent) == 1  # not notified twice
     r3 = make_pipeline(provider=Programmable(), telegram=tg).run(now=NOW)

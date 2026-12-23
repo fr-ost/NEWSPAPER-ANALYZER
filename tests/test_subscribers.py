@@ -38,6 +38,7 @@ def test_invite_code_required_when_configured():
 def test_open_subscription_without_code():
     state, _, replies = run([start_update(1, 11)], code="")
     assert [s["chat_id"] for s in active_subscribers(state)] == ["11"] and replies["11"] == MSG_WELCOME
+    assert MSG_WELCOME.startswith("✅ <b>প্রাত্যহিক-এ ") and "বিসিএস দৈনিক ব্রিফিং" in MSG_WELCOME
 
 
 def test_group_command_with_bot_suffix():
