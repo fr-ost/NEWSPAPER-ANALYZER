@@ -359,17 +359,21 @@ class Phone:
         page open in the browser ("kernel_panic", Android 14, 23 December 2026):
         nothing on that phone was as the tour had set it any more. What the
         kernel said last is kept."""
-        if self.container or not self._life:
+        before = self._life
+        if self.container or not before:
             return ""
         try:
             self.adb("wait-for-device", timeout=120)
-            if self._this_life() == self._life:
+            if self._this_life() == before:
                 return ""
             self._started()
-            (self.out / "CRASHED-kernel.txt").write_text(self.sh("cat /sys/fs/pstore/console-ramoops*", check=False), encoding="utf-8")
-            return self.sh("getprop sys.boot.reason", check=False) or "it doesn't say why"
         except PhoneError as e:
             return str(e)
+        # It was only out of reach for a moment.
+        if self._life == before:
+            return ""
+        (self.out / "CRASHED-kernel.txt").write_text(self.sh("cat /sys/fs/pstore/console-ramoops*", check=False), encoding="utf-8")
+        return self.sh("getprop sys.boot.reason", check=False) or "it doesn't say why"
 
     def browser_in_use(self) -> None:
         """Chrome's pages for its own first start would open in place of a link,
