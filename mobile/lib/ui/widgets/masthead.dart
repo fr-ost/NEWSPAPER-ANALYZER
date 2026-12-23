@@ -9,24 +9,35 @@ class Masthead extends StatelessWidget {
   const Masthead({super.key});
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: gutter),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          constraints: const BoxConstraints(minHeight: 40),
-          alignment: Alignment.centerLeft,
-          child: Semantics(
-            header: true,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(S.appLine, style: Type.nameplate.copyWith(color: context.palette.green)),
-            ),
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.fromLTRB(gutter, 4, gutter, 0),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Nameplate(), SizedBox(height: 3), DoubleRule()]),
+  );
+}
+
+/// The paper's name and, small at the end of its line, what it is; below it
+/// where the two have no room beside each other.
+class Nameplate extends StatelessWidget {
+  const Nameplate({super.key});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    child: SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.end,
+        spacing: 12,
+        children: [
+          Text(S.appName, style: Type.nameplate.copyWith(color: context.palette.green)),
+          // Its letters stand on the name's line.
+          Padding(
+            padding: const EdgeInsets.only(bottom: 3),
+            child: Text(S.appLine, style: Type.meta.copyWith(color: context.palette.ink3)),
           ),
-        ),
-        const DoubleRule(),
-      ],
+        ],
+      ),
     ),
   );
 }

@@ -1,7 +1,7 @@
 name: bcs_daily_news
-description: "Daily News Updates for BCS Preparation: the morning's news briefing for Bangladesh's civil service exam."
+description: "প্রাত্যহিক (Prattohik): the morning's news briefing for Bangladesh's civil service exam."
 publish_to: 'none'
-version: 1.0.1+3
+version: 1.0.2+4
 
 environment:
   sdk: ^3.14.4

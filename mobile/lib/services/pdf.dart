@@ -30,7 +30,7 @@ class PdfService {
 
   /// Makes the PDF of [edition]. Throws a [PlatformException] if that fails.
   Future<PdfFile> make(Edition edition) async {
-    final name = 'BCS-Daily-News-${edition.key}.pdf';
+    final name = 'Prattohik-${edition.key}.pdf';
     final r = await _channel.invokeMapMethod<String, Object?>('make', {
       'name': name,
       'footer': S.pdfName(bnDate(edition.date), channelHandle),
@@ -57,7 +57,7 @@ List<Block> editionBlocks(Edition e) {
       'day': bnDigits(e.date.day),
       'weekday': bnWeekday(e.date),
       'month': '${bnMonthYear(e.date)} · ${banglaDate(e.date)}',
-      'brand': S.appLine,
+      'brand': S.appName,
       'line': S.counts(e.stories.length, e.mcqs.length),
       'after': 8,
     },

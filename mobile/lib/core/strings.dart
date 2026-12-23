@@ -8,9 +8,10 @@ import 'bn.dart';
 String _n(Object v) => bnDigits(v);
 
 abstract final class S {
-  // The app
+  // The app: its name, and what it is for those who don't know the name
+  static const appName = 'প্রাত্যহিক';
   static const appLine = 'বিসিএস দৈনিক ব্রিফিং';
-  static const appName = 'Daily News Updates for BCS Preparation';
+  static const appFull = '$appName: $appLine';
 
   // The four pages
   static const tabToday = 'আজ';
@@ -323,7 +324,7 @@ abstract final class S {
   static const errClock = 'নিরাপদ সংযোগ পাওয়া যাচ্ছে না। ফোনের তারিখ ও সময় ঠিক আছে কি না দেখুন।';
   static const errNotOnPhone = 'এই সংখ্যাটি ফোনে নেই। ইন্টারনেট চালু করে আবার খুলুন।';
   static const errLink = 'খোলার মতো অ্যাপ পাওয়া যায়নি, তাই ঠিকানাটি কপি করা হয়েছে';
-  static String pdfName(String date, String channel) => '$appLine · $date · টেলিগ্রাম $channel';
+  static String pdfName(String date, String channel) => '$appFull · $date · টেলিগ্রাম $channel';
   static const errPdf = 'পিডিএফ তৈরি করা যায়নি। ফোনে জায়গা আছে কি না দেখে আবার চেষ্টা করুন।';
   static const errPdfOpen = 'পিডিএফ খোলার মতো অ্যাপ এই ফোনে নেই। ফাইলটি ফোনে রাখতে বা শেয়ার করতে পারেন।';
   static const errPdfSave = 'পিডিএফ ফোনে রাখা যায়নি।';
@@ -355,11 +356,11 @@ abstract final class S {
       'খবরগুলো উল্লেখ করা সংবাদমাধ্যমের প্রতিবেদন থেকে সংক্ষেপে লেখা। এআই বিশ্লেষণ, সাধারণ জ্ঞান ও প্রশ্ন এআইয়ের তৈরি, তাই পরীক্ষার আগে মিলিয়ে নিন। এটি সরকারি প্রকাশনা নয়; বাংলাদেশ সরকারী কর্ম কমিশনের (বিপিএসসি) সঙ্গে এর কোনো সম্পর্ক নেই।';
 
   // Shared texts
-  static String shareStory(String headline, String date, String url) => '$headline\nবিসিএস দৈনিক ব্রিফিং, $date\nএআই দিয়ে তৈরি সারাংশ। মূল প্রতিবেদন: $url';
-  static String shareEdition(String date, int n, int q, String shareUrl) => 'বিসিএস দৈনিক ব্রিফিং, $date\n${counts(n, q)}\n$shareUrl';
+  static String shareStory(String headline, String date, String url) => '$headline\n$appFull, $date\nএআই দিয়ে তৈরি সারাংশ। মূল প্রতিবেদন: $url';
+  static String shareEdition(String date, int n, int q, String shareUrl) => '$appFull, $date\n${counts(n, q)}\n$shareUrl';
   static String resultOf(String quiz, int n, int r) => '$quiz: ${resScore(n, r)}';
-  static const shareCardFooter = 'এআই দিয়ে তৈরি অনুশীলনী · বিপিএসসির প্রশ্ন নয় · BCS Daily News';
-  static String shareApp(String shareUrl) => 'বিসিএসের জন্য প্রতিদিনের বাছাই করা খবর, সঙ্গে অনুশীলনী। বিনা মূল্যে, বিজ্ঞাপন ছাড়া।\n$shareUrl';
+  static const shareCardFooter = 'এআই দিয়ে তৈরি অনুশীলনী · বিপিএসসির প্রশ্ন নয়';
+  static String shareApp(String shareUrl) => '$appName: বিসিএসের জন্য প্রতিদিনের বাছাই করা খবর, সঙ্গে অনুশীলনী। বিনা মূল্যে, বিজ্ঞাপন ছাড়া।\n$shareUrl';
 
   // About the app
   static const aboutNotGovTitle = 'সরকারি অ্যাপ নয়';

@@ -30,6 +30,11 @@ on:
 permissions:
   contents: read
 
+env:
+  # Maven Central turns GitHub's machines away when many ask at once (429).
+  # Gradle gives up after three seconds by itself; so it asks for two minutes.
+  GRADLE_OPTS: -Dorg.gradle.internal.repository.max.tentatives=8 -Dorg.gradle.internal.repository.initial.backoff=1000
+
 concurrency:
   # A release waits for the owner, and no push may end it meanwhile.
   group: app-${{ github.ref }}${{ inputs.release && ' release' || '' }}
@@ -214,13 +219,13 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           mkdir -p "$RUNNER_TEMP/release"
           flutter build apk --release --target-platform android-arm,android-arm64 -P compact-libs=true --split-debug-info="$RUNNER_TEMP/symbols/apk"
-          cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/release/BCS-Daily-News-$version.apk"
-          tool/check_release.sh "$RUNNER_TEMP/release/BCS-Daily-News-$version.apk" "$(cat android/certificate.sha256)"
+          cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/release/Prattohik-$version.apk"
+          tool/check_release.sh "$RUNNER_TEMP/release/Prattohik-$version.apk" "$(cat android/certificate.sha256)"
           # Google Play gives each phone only the code for its own processor, so
           # the bundle also has that for x86-64, as in Chromebooks.
           flutter build appbundle --release --split-debug-info="$RUNNER_TEMP/symbols/aab"
-          cp build/app/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/release/BCS-Daily-News-$version.aab"
-          tool/check_release.sh "$RUNNER_TEMP/release/BCS-Daily-News-$version.aab" "$(cat android/certificate.sha256)"
+          cp build/app/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/release/Prattohik-$version.aab"
+          tool/check_release.sh "$RUNNER_TEMP/release/Prattohik-$version.aab" "$(cat android/certificate.sha256)"
       - name: Forget the key
         if: always()
         run: rm -f "$RUNNER_TEMP/app.p12"

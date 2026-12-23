@@ -10,10 +10,13 @@ the icon in [../design/play-icon-512.png](../design/play-icon-512.png).
 
 | Field | Text | Length |
 |---|---|---|
-| App name, English (default) | Daily News for BCS Preparation | 30 of 30 |
-| App name, Bengali (bn-BD) | বিসিএস দৈনিক ব্রিফিং | 20 of 30 |
-| Under the icon | BCS Daily News | 14 |
-| In the app (About) and first line of the description | Daily News Updates for BCS Preparation | 38, too long for the store |
+| App name, English (default) | প্রাত্যহিক: BCS Daily News | 26 of 30 |
+| App name, Bengali (bn-BD) | প্রাত্যহিক: বিসিএস দৈনিক খবর | 28 of 30 |
+| Under the icon and at the top of the app | প্রাত্যহিক | 10 |
+| In Latin letters, in both descriptions and in file names | Prattohik | 9 |
+
+The name alone is allowed in the store too, but doesn't tell a stranger that the
+app is for the BCS exam, and who searches for "BCS" finds it less easily (judgement).
 
 Never in title, icon, developer name, short description or screenshots: official,
 সরকারি, BPSC/বিপিএসসি as if it were the maker, ১০০% কমন, #1, best, free, emoji,
@@ -26,7 +29,7 @@ the national emblem, a red disc on green, the BPSC logo, a newspaper's logo.
 
 ## Full description, Bengali
 
-Daily News Updates for BCS Preparation: বিসিএস পরীক্ষার্থীদের জন্য প্রতিদিন সকালের খবর, বাংলায়, পরীক্ষার কথা ভেবে সাজানো।
+প্রাত্যহিক (Prattohik): বিসিএস পরীক্ষার্থীদের জন্য প্রতিদিন সকালের খবর, বাংলায়, পরীক্ষার কথা ভেবে সাজানো।
 
 সরকারি অ্যাপ নয়। বাংলাদেশ সরকার বা বাংলাদেশ সরকারী কর্ম কমিশনের (বিপিএসসি) সঙ্গে এর কোনো সম্পর্ক নেই। পরীক্ষার বিজ্ঞপ্তি, তারিখ, সিলেবাস ও ফলের জন্য বিপিএসসির ওয়েবসাইট দেখুন: https://bpsc.gov.bd
 
@@ -53,7 +56,7 @@ Daily News Updates for BCS Preparation: বিসিএস পরীক্ষা
 
 ## Full description, English
 
-Daily News Updates for BCS Preparation is a short daily news briefing in Bengali for people preparing for Bangladesh's BCS exam.
+প্রাত্যহিক (Prattohik, "daily") is a short daily news briefing in Bengali for people preparing for Bangladesh's BCS exam.
 
 Not a government app. It is not connected with the Government of Bangladesh or the Bangladesh Public Service Commission (BPSC). For exam notices, dates, the syllabus and results, see BPSC's own website: https://bpsc.gov.bd
 
@@ -93,7 +96,7 @@ opened.
 | Sign-in details | Nothing in the app is restricted | answer/9859455 |
 | Data safety | see data-safety.md | answer/10787469 |
 | Government apps | No: not made by or for a government. The disclaimer and the source addresses above are still needed because the app reports government information | answer/9514050 |
-| News and magazine apps | Yes, complete it: "News" is in the title, and the policy names AI-made and aggregator apps | answer/10523915, answer/16189314 |
+| News and magazine apps | Yes, complete it: "News" (in Bengali "খবর") is in the title, and the policy names AI-made and aggregator apps | answer/10523915, answer/16189314 |
 | – aggregator | Yes: all content comes from third-party publishers | answer/16189314 |
 | – type of entity | Other: "Free exam-study news digest by one independent developer". Change to Commercial/private when paid features come (judgement) | answer/16189314 |
 | – main content | News and current affairs; Education and research | answer/16189314 |

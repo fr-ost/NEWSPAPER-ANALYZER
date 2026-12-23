@@ -16,6 +16,7 @@ import '../../services/outside.dart';
 import '../../services/share.dart';
 import '../theme.dart';
 import 'bubble.dart';
+import 'masthead.dart';
 import 'paper.dart';
 import 'quiz_result.dart';
 import 'story.dart';
@@ -30,7 +31,7 @@ Future<void> shareResult(BuildContext context, Quiz quiz) async {
   if (right.length != score.total || right.where((r) => r).length != score.right) right = [for (var i = 0; i < score.total; i++) i < score.right];
   try {
     final png = await _draw(context, ResultCard(quiz: quiz, score: score, right: right));
-    await sharePicture(png, name: 'bcs-${quiz.id.replaceFirst(':', '-')}.png', text: resultText(quiz, score, info));
+    await sharePicture(png, name: 'Prattohik-${quiz.id.replaceFirst(':', '-')}.png', text: resultText(quiz, score, info));
   } on Object catch (e, stack) {
     FlutterError.reportError(FlutterErrorDetails(exception: e, stack: stack, context: ErrorDescription('while a result was shared')));
     if (context.mounted) say(context, S.errShare);
@@ -109,7 +110,7 @@ class ResultCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(S.appLine, style: Type.title.copyWith(color: p.green)),
+                const Nameplate(),
                 const SizedBox(height: 4),
                 const DoubleRule(),
                 const SizedBox(height: 10),

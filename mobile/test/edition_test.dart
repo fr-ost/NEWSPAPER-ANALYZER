@@ -35,7 +35,7 @@ class FakePdf {
   }
 
   static const _channel = MethodChannel('bcs/pdf');
-  static const file = {'path': '/data/pdf/BCS-Daily-News-2026-12-22.pdf', 'pages': 7};
+  static const file = {'path': '/data/pdf/Prattohik-2026-12-22.pdf', 'pages': 7};
 
   final asked = <String>[];
 
@@ -69,8 +69,8 @@ void main() {
     app.go.edition('2026-12-18');
     await app.settle();
     expect(find.byType(EditionPage), findsOneWidget);
-    expect(find.descendant(of: find.byType(TopBar), matching: find.text(S.appLine)), findsOneWidget);
-    expect(find.bySemanticsLabel('${S.appLine}, ১৮ ডিসেম্বর ২০২৬'), findsOneWidget);
+    expect(find.descendant(of: find.byType(TopBar), matching: find.text(S.appName)), findsOneWidget);
+    expect(find.bySemanticsLabel('${S.appName}, ১৮ ডিসেম্বর ২০২৬'), findsOneWidget);
     expect(find.text('১৮'), findsOneWidget);
     await app.tap(find.byTooltip('ফিরে যান'));
     expect(find.byType(EditionPage), findsNothing);
@@ -176,7 +176,7 @@ void main() {
     app.host.down = true;
     await app.show(day);
     expect(find.text(S.errNotOnPhone), findsOneWidget);
-    expect(find.text(S.appLine), findsOneWidget);
+    expect(find.text(S.appName), findsOneWidget);
     await app.shot('edition_missing');
     app.host.down = false;
     await app.tap(find.text(S.btnRetry));
@@ -284,7 +284,7 @@ void main() {
         await tester.tap(find.text(text).last);
       }
       await app.settle();
-      expect(pdf.asked, ['make BCS-Daily-News-2026-12-22.pdf']);
+      expect(pdf.asked, ['make Prattohik-2026-12-22.pdf']);
       expect(app.shares, isEmpty);
       making.complete(FakePdf.file);
       await app.settle();
@@ -297,7 +297,7 @@ void main() {
       pdf.answers['open'] = () => opening.future;
       await app.press(find.text(S.pdfOpen));
       await app.press(find.text(S.pdfOpen));
-      expect(pdf.asked.skip(1), ['open BCS-Daily-News-2026-12-22.pdf'], reason: 'once for a double tap');
+      expect(pdf.asked.skip(1), ['open Prattohik-2026-12-22.pdf'], reason: 'once for a double tap');
       opening.complete(true);
       await app.settle();
       expect(find.text(S.pdfPages(7)), findsOneWidget);

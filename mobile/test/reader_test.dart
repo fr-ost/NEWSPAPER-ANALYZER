@@ -831,6 +831,7 @@ void main() {
       expect(app.links.last.queryParameters, {'subject': S.reportSubject(today, 's1'), 'body': S.reportBody('শিরোনাম', '1.0.0')});
       await app.tap(find.text(S.btnShare));
       expect(app.shares.single.text, S.shareStory('শিরোনাম', '২২ ডিসেম্বর ২০২৬', 'https://www.thedailystar.net/a'));
+      expect(app.shares.single.text, startsWith('শিরোনাম\nপ্রাত্যহিক: বিসিএস দৈনিক ব্রিফিং, ২২ ডিসেম্বর ২০২৬\n'));
       outside.sharer = (_) async => throw PlatformException(code: 'none');
       await app.tap(find.text(S.btnShare));
       expect(find.text(S.errShare), findsOneWidget);

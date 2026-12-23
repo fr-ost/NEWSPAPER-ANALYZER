@@ -28,12 +28,12 @@ class EditionPage extends StatelessWidget {
           header: true,
           // What TalkBack says when the page opens: which edition it is.
           namesRoute: true,
-          label: '${S.appLine}, ${bnDate(parseDay(edition.substring(0, 10))!)}',
+          label: '${S.appName}, ${bnDate(parseDay(edition.substring(0, 10))!)}',
           excludeSemantics: true,
           child: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(S.appLine, style: Type.nameplate.copyWith(color: context.palette.green)),
+            child: Text(S.appName, style: Type.nameplate.copyWith(color: context.palette.green)),
           ),
         ),
       ),
