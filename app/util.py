@@ -138,7 +138,7 @@ _BN_LAKH_THOUSAND = re.compile(
 )
 _BN_LAKH = re.compile(rf"(?<![\d.,])(\d+)\s*{_LAKH_WORD}(?:\s*(\d+)(?![\d.,]))?", re.I)
 _BN_THOUSAND = re.compile(rf"(?<![\d.,])(\d+)\s*{_THOUSAND_WORD}(?:\s*(\d+)(?![\d.,]))?", re.I)
-_BN_DECIMAL = re.compile(r"(\d+)\s*দশমিক\s*(\d+)")
+_BN_DECIMAL = re.compile(r"(\d+|শূন্য)\s*দশমিক\s*(\d+)")  # papers write 0.3 as "শূন্য দশমিক ৩"
 
 
 def fold_number_words(text: str) -> str:
@@ -146,7 +146,7 @@ def fold_number_words(text: str) -> str:
     হাজার ৩৯৬' -> '134396', '৩৩৯ দশমিক ১' -> '339.1', 'Tk 8 lakh' -> 'Tk
     800000', so the same figure written either way compares equal."""
     text = normalize_digits(text or "")
-    text = _BN_DECIMAL.sub(lambda m: f"{m.group(1)}.{m.group(2)}", text)
+    text = _BN_DECIMAL.sub(lambda m: f"{m.group(1).replace('শূন্য', '0')}.{m.group(2)}", text)
     text = _BN_LAKH_THOUSAND.sub(lambda m: str(int(m.group(1)) * 100_000 + int(m.group(2)) * 1000 + int(m.group(3) or 0)), text)
     text = _BN_LAKH.sub(lambda m: str(int(m.group(1)) * 100_000 + int(m.group(2) or 0)), text)
     text = _BN_THOUSAND.sub(lambda m: str(int(m.group(1)) * 1000 + int(m.group(2) or 0)), text)
@@ -164,6 +164,71 @@ def extract_numbers(text: str) -> set[str]:
         if cleaned:
             found.add(cleaned)
     return found
+
+
+# Small numbers as papers write them, in words: English ones nearly always ("a
+# seven-member committee", "Six more children die"), Bengali ones often ("সাত
+# সদস্যের কমিটি"). A note may give them in digits.
+_EN_ONES = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+_EN_RANKS = (
+    "first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth "
+    "seventeenth eighteenth nineteenth twentieth").split()
+_EN_TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+_EN_VALUE = {w: n for words in (_EN_ONES, _EN_RANKS) for n, w in enumerate(words, 1)} | {w: 10 * n for n, w in enumerate(_EN_TENS, 2)}
+_EN_WORDED = re.compile(
+    rf"(?<![A-Za-z])(?:({'|'.join(_EN_TENS)})[ -]({'|'.join(_EN_ONES[:9] + _EN_RANKS[:9])})|({'|'.join(_EN_VALUE)}))(?![A-Za-z])", re.I)
+_EN_MANY = re.compile(r"(?:(?<![\d.,])(\d{1,2})|(?<![A-Za-z])an?)[ -](hundred|dozen)(?![A-Za-z])", re.I)
+
+_BN_ONES = "এক দুই তিন চার পাঁচ ছয় সাত আট নয় দশ এগারো বারো তেরো চৌদ্দ পনেরো ষোলো সতেরো আঠারো উনিশ".split()
+_BN_RANKS = "প্রথম দ্বিতীয় তৃতীয় চতুর্থ পঞ্চম ষষ্ঠ সপ্তম অষ্টম নবম দশম একাদশ দ্বাদশ ত্রয়োদশ চতুর্দশ পঞ্চদশ ষোড়শ সপ্তদশ অষ্টাদশ".split()
+_BN_TENS = "বিশ ত্রিশ চল্লিশ পঞ্চাশ ষাট সত্তর আশি নব্বই".split()
+_BN_VALUE = {
+    unicodedata.normalize("NFC", w): n for words in (_BN_ONES, _BN_RANKS) for n, w in enumerate(words, 1)
+} | {w: 10 * n for n, w in enumerate(_BN_TENS, 2)} | {"দু": 2}
+# The word alone or with what it counts joined to it ("পাঁচটি", "দুজনের"), not
+# the start of another ("তিনি", "আটক", "একই", "বিশেষ"). "নয়" is also "is not",
+# and "দু" never stands alone.
+_BN_COUNTED = "টি|টা|টো|জন|দিন|মাস|বছর|বার|দফা|দেশ|গুণ|দলীয়"
+_BN_WORDED = re.compile(unicodedata.normalize(
+    "NFC",
+    rf"(?<![\u0980-\u09FF])(?!দু(?!{_BN_COUNTED}))(?!নয়(?!{_BN_COUNTED}|\s(?:{_BN_COUNTED}|সদস্য|ঘণ্টা|শতাংশ|হাজার|লাখ|কোটি)))"
+    rf"({'|'.join(sorted(_BN_VALUE, key=len, reverse=True))})((?:(?:{_BN_COUNTED})(?:র|ের|য়|ে|তে|কে|ই|ও)?)?)(?![\u0980-\u09FF])"))
+
+
+def words_to_digits(text: str) -> str:
+    """The text with its small numbers in digits: 17 for "Seventeenth", 11 for "এগারো"."""
+    text = _EN_WORDED.sub(lambda m: str(sum(_EN_VALUE[w.lower()] for w in m.groups() if w)), unicodedata.normalize("NFC", text))
+    return _BN_WORDED.sub(lambda m: f"{_BN_VALUE[m.group(1)]}{m.group(2)}", text)
+
+
+# Halves: "সাড়ে ৭ হাজার" is 7500, "সাড়ে ৩০০" 350, "সাড়ে ২৭ শতাংশ" 27.5, "দেড় লাখ"
+# 150000. A clock's "সাড়ে ৭টা" stays as it is.
+_SARE, _DER, _ARAI = (unicodedata.normalize("NFC", w) for w in ("সাড়ে", "দেড় ", "আড়াই "))
+_BN_HALF = re.compile(rf"{_SARE}\s*(\d+)(?:\s*(হাজার|লাখ)|(?![\d.,]|\s*টা(?!কা)))")
+
+
+def halves_to_digits(text: str, decimal: bool = False) -> str:
+    """The text with its halves in digits: "সাড়ে ৭ হাজার" as "7 হাজার 500", or
+    as "7.5 হাজার" (``decimal``)."""
+    def digits(m: re.Match) -> str:
+        n, unit = m.groups()
+        if unit and not decimal:
+            return f"{n} {unit} {'500' if unit == 'হাজার' else '50 হাজার'}"
+        if unit:
+            return f"{n}.5 {unit}"
+        return str(int(n) + 50) if re.fullmatch(r"\d00", n) else f"{n}.5"
+
+    text = unicodedata.normalize("NFC", normalize_digits(text or ""))
+    return _BN_HALF.sub(digits, text.replace(_DER, f"{_SARE} 1 ").replace(_ARAI, f"{_SARE} 2 "))
+
+
+def stated_numbers(text: str) -> set[str]:
+    """The numbers a source states, in digits or in words: what a note made
+    from it may state in digits."""
+    worded = words_to_digits(text or "")
+    many = {str(int(n or 1) * (12 if unit.lower() == "dozen" else 100)) for n, unit in _EN_MANY.findall(worded)}
+    halves = extract_numbers(halves_to_digits(worded)) | extract_numbers(halves_to_digits(worded, decimal=True))
+    return extract_numbers(text) | extract_numbers(worded) | halves | many
 
 
 def jaccard(a: set[str], b: set[str]) -> float:
@@ -241,13 +306,18 @@ _TK = r"(?:Tk|Taka|BDT)\.?"
 _USD = r"(?:\bUS\s?\$|(?<![A-Za-z])\$|\bUSD)"  # not 'R$' or 'A$' (other dollars and the real)
 _TAKA = re.compile(rf"\b{_TK}\s*(?P<n>{_NUM}){_MONEY_TAIL}", re.I)
 _DOLLAR = re.compile(rf"{_USD}\s*(?P<n>{_NUM}){_MONEY_TAIL}", re.I)
+_POUND = re.compile(rf"£\s*(?P<n>{_NUM}){_MONEY_TAIL}", re.I)
+_EURO = re.compile(rf"€\s*(?P<n>{_NUM}){_MONEY_TAIL}", re.I)
 # 'Tk 140-Tk 150' is the range 'Tk 140-150'.
 _REPEATED_CURRENCY = [
     re.compile(rf"(\b{_TK}\s*{_ONE}\s?[-–]\s?){_TK}\s*(?=[0-9০-৯])", re.I),
     re.compile(rf"({_USD}\s*{_ONE}\s?[-–]\s?)(?:US\s?\$|\$|USD)\s*(?=[0-9০-৯])", re.I),
 ]
 # The currency word may already follow the amount ('Tk 500 কোটি টাকা').
-_SAYS = {"টাকা": re.compile(r"\s*টাকা"), "ডলার": re.compile(r"\s*(?:মার্কিন\s*)?ডলার")}
+_SAYS = {
+    "টাকা": re.compile(r"\s*টাকা"), "ডলার": re.compile(r"\s*(?:মার্কিন\s*)?ডলার"),
+    "পাউন্ড": re.compile(r"\s*(?:ব্রিটিশ\s*)?পাউন্ড"), "ইউরো": re.compile(r"\s*ইউরো"),
+}
 # A figure never starts inside another (no retrying along a long digit run).
 _INSIDE_NUMBER = r"(?<![0-9০-৯])(?<![0-9০-৯][.,])"
 _BARE_UNIT = re.compile(rf"{_INSIDE_NUMBER}(?P<n>{_NUM})\s*(?P<en>{_EN_UNITS})(?![A-Za-z])", re.I)
@@ -264,12 +334,19 @@ _MEASURES = [
     (re.compile(rf"{_AMOUNT}\s*(?:tonnes?|tons?)(?![A-Za-z]){_MEASURE_TAIL}", re.I), "টন"),
     (re.compile(rf"{_AMOUNT}\s*(?:MW|megawatts?)(?![A-Za-z]){_MEASURE_TAIL}"), "মেগাওয়াট"),
 ]
+# '১.৫°C', '-180 °C', '২°সে'; without the sign ('২C-এর বেশি', as three November
+# and December notes had it) only where the text is about heat, as '৫C' may
+# also name a section or a class.
+_DEGREES = rf"(?:(?<![0-9০-৯A-Za-z\u0980-\u09FF)])(?P<minus>[-−–])\s?)?{_INSIDE_NUMBER}(?P<n>{_NUM})"
+_CELSIUS = re.compile(rf"{_DEGREES}\s*[°º]\s*(?:C(?![A-Za-z])|সে(?![\u0980-\u09FF])\.?){_MEASURE_TAIL}")
+_BARE_CELSIUS = re.compile(rf"{_DEGREES}C(?![A-Za-z0-9]){_MEASURE_TAIL}")
+_HEAT = re.compile(r"তাপমাত্রা|উষ্ণ|শিল্প[ -]?(?:যুগ|বিপ্লব|পূর্ব)")
 # Bangladesh's fiscal year runs July-June: FY26 is 2025-26.
 _FY = re.compile(
     r"\bFY\s?'?(\d{4}|\d{2})(?!\d)(?:\s?[-–/]\s?(\d{4}|\d{2})(?!\d))?"
-    r"(\s*অর্থবছর|[-\s]?(?:এর|এ)(?![\u0980-\u09FF]))?"
+    r"(\s*অর্থবছর|[-\s]?(?:এর|এ|সালের|সালে|সাল)(?![\u0980-\u09FF]))?"
 )
-_FY_SUFFIX = {"এর": " অর্থবছরের", "এ": " অর্থবছরে"}
+_FY_SUFFIX = {"এর": " অর্থবছরের", "এ": " অর্থবছরে", "সালের": " অর্থবছরের", "সালে": " অর্থবছরে", "সাল": " অর্থবছর"}
 _ASCII_RUN = re.compile(r"[0-9]+(?:[.,][0-9]+)*")  # one figure: 'PM2.5' and '3.5G' stay whole
 
 
@@ -291,10 +368,12 @@ def _unit_bn(unit: str) -> str:
     return _UNIT_BN.get(key, unit)
 
 
-# The unit's case ending on the currency word: টাকা ends in a vowel, ডলার doesn't.
+# The unit's case ending on the currency word: টাকা and ইউরো end in a vowel, ডলার and পাউন্ড don't.
 _CASE = {
     "টাকা": {"ের": "র", "েরও": "রও", "ে": "য়", "তে": "য়", "র": "র", "রও": "রও"},
     "ডলার": {"ের": "ের", "েরও": "েরও", "ে": "ে", "তে": "ে", "র": "ের", "রও": "েরও"},
+    "পাউন্ড": {"ের": "ের", "েরও": "েরও", "ে": "ে", "তে": "ে", "র": "ের", "রও": "েরও"},
+    "ইউরো": {"ের": "র", "েরও": "রও", "ে": "তে", "তে": "তে", "র": "র", "রও": "রও"},
 }
 
 
@@ -305,6 +384,11 @@ def _money(m: re.Match, currency: str) -> str:
     if not case and _SAYS[currency].match(m.string, m.end()):
         return amount
     return f"{amount} {currency}{_CASE[currency].get(case, '')}"
+
+
+def _celsius(m: re.Match) -> str:
+    below = "মাইনাস " if m.group("minus") else ""
+    return f"{below}{m.group('n')} ডিগ্রি সেলসিয়াস{_MEASURE_CASE.get(m.group('hgen') or '', '')}"
 
 
 def _latin(c: str) -> bool:
@@ -389,7 +473,12 @@ def bengalify(text: str) -> str:
         text = rx.sub(r"\1", text)
     text = _TAKA.sub(lambda m: _money(m, "টাকা"), text)
     text = _DOLLAR.sub(lambda m: _money(m, "ডলার"), text)
+    text = _POUND.sub(lambda m: _money(m, "পাউন্ড"), text)
+    text = _EURO.sub(lambda m: _money(m, "ইউরো"), text)
     text = _BARE_UNIT.sub(lambda m: f"{m.group('n')} {_unit_bn(m.group('en'))}", text)
     for rx, word in _MEASURES:
         text = rx.sub(lambda m, w=word: f"{m.group('n')} {w}{_MEASURE_CASE.get(m.group('hgen') or '', '')}", text)
+    text = _CELSIUS.sub(_celsius, text)
+    if _HEAT.search(text):
+        text = _BARE_CELSIUS.sub(_celsius, text)
     return group_figures(_bn_digits(text))

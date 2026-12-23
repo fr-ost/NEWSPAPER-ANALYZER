@@ -11,6 +11,7 @@ from __future__ import annotations
 import html
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from .config import SUBJECTS
 from .sources import Source
@@ -24,6 +25,10 @@ WORDS_PER_MINUTE = 150  # conservative for mixed Bengali/English reading on a ph
 # Honest about where the GK comes from: the model's own knowledge, not the
 # article, and not a source anyone can cite.
 GK_NOTE = "AI-র সাধারণ জ্ঞান থেকে, প্রতিবেদনের বাইরে; পরীক্ষার আগে বই মিলিয়ে নিন"
+# The claims are the model's summary of what somebody said: no quotation, and
+# nothing anyone has checked. The app uses the same words.
+CLAIMS_TITLE = "বক্তাদের দাবি"
+CLAIMS_NOTE = "কথার সারমর্ম, হুবহু উদ্ধৃতি বা যাচাই করা তথ্য নয়"
 FOOTER = (
     "AI-সহায়িত নোট। 'প্রতিবেদন থেকে' অংশগুলো মূল লেখার উদ্ধৃতির সঙ্গে মিলিয়ে রাখা হয়েছে; "
     "'AI বিশ্লেষণ' ও 'পটভূমি' ব্যাখ্যামূলক; 'প্রাসঙ্গিক সাধারণ জ্ঞান' প্রতিবেদনের বাইরের। "
@@ -99,7 +104,7 @@ def _story_section(n: int, story: dict, official_refs: list[tuple[str, str]]) ->
         lines.append("<b>আরও তথ্য</b> <i>(প্রতিবেদন থেকে)</i>")
         lines.extend(f"• {esc(f['fact'])}" for f in others)
     if note.get("attributed_claims"):
-        lines.append("<b>উদ্ধৃত দাবি</b> <i>(যাচাইকৃত তথ্য নয়)</i>")
+        lines.append(f"<b>{CLAIMS_TITLE}</b> <i>({CLAIMS_NOTE})</i>")
         lines.extend(f"• {esc(c['attributed_to'])}: {esc(c['claim'])}" for c in note["attributed_claims"])
     if note.get("why_it_matters"):
         lines.append(f"<b>বিসিএস-এ কেন গুরুত্বপূর্ণ:</b> {esc(note['why_it_matters'])}")
@@ -122,20 +127,23 @@ def _story_section(n: int, story: dict, official_refs: list[tuple[str, str]]) ->
     lines.append(f"🔗 {links}")
     if official_refs:
         refs = " | ".join(link(u, name) for name, u in official_refs)
-        lines.append(f"🏛 দাপ্তরিক সূত্রে যাচাই: {refs}")
+        lines.append(f"🏛 সংশ্লিষ্ট দপ্তরের ওয়েবসাইট: {refs}")  # its homepage: nobody has checked the news there
     return lines
 
 
-def official_references(note: dict, sources: list[Source]) -> list[tuple[str, str]]:
-    """Official-source homepages for institutions the article itself mentions."""
-    mentioned = " ".join(note.get("institutions", [])).lower()
+def official_references(story: dict, sources: list[Source]) -> list[tuple[str, str]]:
+    """Official-source homepages for institutions the article itself mentions,
+    each once. Not the site the article is from: its link stands right beside."""
+    mentioned = " ".join(story["analysis"].get("institutions", [])).lower()
+    shown = " ".join(str(url) for _, url in story.get("links") or [])
     refs = []
     for src in sources:
-        if src.type not in ("official", "news_agency", "international_org"):
+        if src.type not in ("official", "news_agency", "international_org") or f"//{urlsplit(src.homepage).hostname}/" in shown:
             continue
         names = [src.name.split(" (")[0].split(" —")[0], *src.aliases]
         if any(n and n.lower() in mentioned for n in names):
             refs.append((src.name, src.homepage))
+            shown += f" {src.homepage}"
     return refs
 
 
@@ -169,7 +177,7 @@ def render_edition(
     edition already went out today).
     """
     story_sections = [
-        "\n".join(_story_section(i, s, official_references(s["analysis"], sources))) for i, s in enumerate(stories, start=1)
+        "\n".join(_story_section(i, s, official_references(s, sources))) for i, s in enumerate(stories, start=1)
     ]
     mcq_sections: list[str] = []
     if mcqs:
@@ -265,7 +273,12 @@ a { color: #00694a; text-decoration: none; }
 .masthead .meta { font-size: 10pt; opacity: .9; }
 .notice { margin: 10px 0 0; padding: 8px 12px; border-radius: 8px; background: #fff4f4; border-left: 4px solid #f42a41; font-size: 9.5pt; }
 .notice.info { background: #eef6f2; border-left-color: #00875f; }
-.story { margin: 14px 0 0; padding: 10px 14px 12px; border: 1px solid #d5e2dc; border-radius: 10px; break-inside: avoid; page-break-inside: avoid; }
+/* A story may go over the page: held together, a long first one left the front page empty. */
+.story { margin: 14px 0 0; padding: 10px 14px 12px; border: 1px solid #d5e2dc; border-radius: 10px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.story h2, .story h3, .tags, .excerpt, .section-title, .section-title + .notice { break-after: avoid; }
+.story h2, .story li, .remember, .gk { break-inside: avoid; }
+.story p { orphans: 2; widows: 2; }
+.story .sources { break-before: avoid; }
 .story h2 { margin: 0 0 4px; font-size: 13pt; line-height: 1.35; color: #00563f; }
 .tags { font-size: 8.8pt; color: #4d6159; margin-bottom: 6px; }
 .chip { display: inline-block; padding: 0 7px; margin-right: 4px; border-radius: 9px; background: #e3efe9; color: #00563f; }
@@ -328,7 +341,7 @@ def _pdf_story(n: int, story: dict, sources: list[Source]) -> str:
     if others:
         parts.append("<h3>আরও তথ্য <small>(প্রতিবেদন থেকে)</small></h3><ul>" + "".join(f"<li>{esc(f['fact'])}</li>" for f in others) + "</ul>")
     if note.get("attributed_claims"):
-        parts.append("<h3>উদ্ধৃত দাবি <small>(যাচাইকৃত তথ্য নয়)</small></h3><ul>"
+        parts.append(f"<h3>{CLAIMS_TITLE} <small>({CLAIMS_NOTE})</small></h3><ul>"
                      + "".join(f"<li>{esc(c['attributed_to'])}: {esc(c['claim'])}</li>" for c in note["attributed_claims"]) + "</ul>")
     if note.get("why_it_matters"):
         parts.append(f"<h3>বিসিএস-এ কেন গুরুত্বপূর্ণ</h3><p>{esc(note['why_it_matters'])}</p>")
@@ -348,8 +361,8 @@ def _pdf_story(n: int, story: dict, sources: list[Source]) -> str:
     if note.get("likely_question"):
         parts.append(f"<h3>📝 সম্ভাব্য লিখিত প্রশ্ন</h3><p>{esc(note['likely_question'])}</p>")
     links = " | ".join(link(u, name) for name, u in story["links"])
-    refs = official_references(note, sources)
-    official = (" &nbsp;🏛 দাপ্তরিক সূত্র: " + " | ".join(link(u, name) for name, u in refs)) if refs else ""
+    refs = official_references(story, sources)
+    official = (" &nbsp;🏛 দপ্তরের ওয়েবসাইট: " + " | ".join(link(u, name) for name, u in refs)) if refs else ""
     parts.append(f'<div class="sources">🔗 {links}{official}</div></section>')
     return "\n".join(parts)
 

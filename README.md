@@ -52,7 +52,7 @@
 | 10 | [Tech stack](#stack) | 23 | [Security and privacy](#security) |
 | 11 | [Scheduled runs and the PDF](#pdf) | 24 | [Configuration reference](#config-reference) |
 | 12 | [Subscribers](#subscribers) | 25 | [Credits](#credits) |
-| 13 | [Cost and free-tier limits](#cost) |  |  |
+| 13 | [Cost and free-tier limits](#cost) | 26 | [The app feed](#app) and the [Android app](#android) |
 
 ---
 
@@ -96,13 +96,13 @@ Expected model cost: roughly **US$2–8 per month (≈ ৳250–1,000)** of prep
 🆕 নতুন কী: … (আগের খবর: …)          ← only for a follow-up of an earlier story
 📌 প্রিলির জন্য মনে রাখুন (প্রতিবেদন থেকে): • … (at most 3)  ← each fact matched to a quote in the article
 আরও তথ্য (প্রতিবেদন থেকে): • …
-উদ্ধৃত দাবি (যাচাইকৃত তথ্য নয়): • X: …
+বক্তাদের দাবি (কথার সারমর্ম, হুবহু উদ্ধৃতি বা যাচাই করা তথ্য নয়): • X: …
 বিসিএস-এ কেন গুরুত্বপূর্ণ: …
 ✍️ লিখিত উত্তরের পয়েন্ট (AI বিশ্লেষণ): • … • …   ← clearly labelled analysis
 📚 প্রাসঙ্গিক সাধারণ জ্ঞান (প্রতিবেদনের বাইরের তথ্য; AI দুইবার আলাদাভাবে মিলিয়ে দেখেছে …): • …
 📝 সম্ভাব্য লিখিত প্রশ্ন: …
 🔗 The Daily Star | প্রথম আলো
-🏛 দাপ্তরিক সূত্রে যাচাই: Bangladesh Bank
+🏛 সংশ্লিষ্ট দপ্তরের ওয়েবসাইট: Bangladesh Bank
 
 … more stories …
 
@@ -176,9 +176,10 @@ Subject mapping follows the BPSC BCS syllabus: preliminary subjects are Banglade
 > The model writes the notes. Deterministic code decides what you see.
 
 - **Every key fact needs a verbatim quote** from the retrieved text. Facts whose quote is not in the article are dropped.
-- **Numbers are checked.** Every number in a fact must appear in its quote. Any sentence in the summary, analysis, or background that contains a number not present in the article is removed. Bengali and English digits are normalised before comparison, and so are লাখ/হাজার and lakh/thousand (৮ লাখ = 8 lakh). A month a fact names must be in the quote, except the publication month and the month before (the source may say "this month" or "last month"); names such as জুলাই সনদ or লং মার্চ are not months. A fact may add a year the source leaves out only where it is certain: the publication year for a fact without a month, and for a month only the publication month and the month before (December is last year's in a January story), or a year the quote gives in words ("this year", "next year"). "From January" in a December story may be next year, so any other month keeps the year from the source or none. Money, units, and fiscal years are written in Bengali (২২,২১৩ কোটি টাকা, ২০২৪-২৫ অর্থবছর); an amount whose form is unclear ("Tk 500 ও 600 কোটি") is left as written, so the figure never changes.
+- **Only the quote is in the paper's words.** For a Bengali source the prompt asks for another sentence than the paper's, with the same names, figures and meaning. A fact that still has eight or more words in a row from its quote (names and figures apart) is counted, never dropped: the log of each edition says how many, and `state/state.json` keeps the count under `runs` (`close_facts` of `bengali_facts`).
+- **Numbers are checked.** Every number in a fact must appear in its quote. Any sentence in the summary, analysis, or background that contains a number not present in the article is removed. Bengali and English digits are normalised before comparison, and so are লাখ/হাজার and lakh/thousand (৮ লাখ = 8 lakh) and halves (সাড়ে ৭ হাজার = 7,500). A month a fact names must be in the quote, except the publication month and the month before (the source may say "this month" or "last month"); names such as জুলাই সনদ or লং মার্চ are not months. A fact may add a year the source leaves out only where it is certain: the publication year for a fact without a month, and for a month only the publication month and the month before (December is last year's in a January story), or a year the quote gives in words ("this year", "next year"). "From January" in a December story may be next year, so any other month keeps the year from the source or none. Last of all the engine itself puts the year or month in place of words such as "this fiscal year", "last year" or "last September", counted from the publication date, so that a note can be learnt months later and asked in a quiz; where the words could mean something else (another country's fiscal year, "last year" in a sentence about the budget) they stay. Money, units, and fiscal years are written in Bengali (২২,২১৩ কোটি টাকা, ২০২৪-২৫ অর্থবছর); an amount whose form is unclear ("Tk 500 ও 600 কোটি") is left as written, so the figure never changes.
 - **📌 Prelims facts must stand alone.** Code removes the prelims mark from facts with relative dates (আজ, গতকাল), weekdays, what someone said, casualty counts, forecasts, or dates without a year. The quiz and the weekly revision skip facts with relative dates (also আগামী সপ্তাহে, আগের বছরে) or that lean on another sentence (a pronoun, or "প্রতিবেদনটি", "আদেশটি" at the start), in the Telegram text and the PDF alike.
-- **Claims are separated from facts.** "X said …" goes under *উদ্ধৃত দাবি (যাচাইকৃত তথ্য নয়)*.
+- **Claims are separated from facts.** "X said …" goes under *বক্তাদের দাবি (কথার সারমর্ম, হুবহু উদ্ধৃতি বা যাচাই করা তথ্য নয়)*: the model's summary of what was said, not a quotation.
 - **Analysis is labelled** *(AI বিশ্লেষণ)*. Background is labelled *(প্রতিবেদনের বাইরের সাধারণ প্রেক্ষাপট)* and may not contain figures.
 - **Related static GK (📚 প্রাসঙ্গিক সাধারণ জ্ঞান) is checked by separate calls.** These are textbook facts that are *not* in the article: which amendment introduced a system, when an organisation was founded, where it is headquartered. The model proposes at most three per story, each with a question and a short answer. A **second, blind call** answers the questions without seeing those answers, and a **third call audits** each surviving sentence word by word. With a Gemini key these check calls go to Gemini, so a second model reviews the first (`llm.check_provider`). Code keeps an item only if the answers agree (numbers exactly, and with them any month or name, so "5 July" is not "5 June"; names by their words) and the checker is sure. Hedged statements, recent years, plans, current office-holders, rankings, changing statistics, trivia, anything restating the article's own figures, and repeats of items sent in the last 30 days are dropped. **Stored GK is checked again** by the current rules whenever it is reused (weekly revision, PDFs), so an item later found wrong is not repeated. The section is labelled as outside the article. An empty section is preferred to a wrong fact.
 - **Excerpt-only stories are marked** ⚠️ and analysed only from the excerpt.
@@ -216,7 +217,7 @@ Tested and not added: Daily Star `/rss.xml` and TBS (stale); BSS, Kaler Kantho, 
 
 **Run `verify-sources` (Step 6) and disable anything that fails.** A failing source never stops the others. Health is tracked in state. After 3 failed reads in a row that span about a day, the edition footer tells readers that the source has been unreachable for more than a day; the owner's weekly report lists failing sources sooner.
 
-**Official sources.** Government sites without feeds are reference entries with `aliases`. When an article names an institution (for example "Bangladesh Bank" / "বাংলাদেশ ব্যাংক"), the story links that institution's homepage under "দাপ্তরিক সূত্রে যাচাই". The app does not scrape government sites.
+**Official sources.** Government sites without feeds are reference entries with `aliases`. When an article names an institution (for example "Bangladesh Bank" / "বাংলাদেশ ব্যাংক"), the story links that institution's homepage under "সংশ্লিষ্ট দপ্তরের ওয়েবসাইট" (the office's website, for the reader to check: nothing has been checked there). The app does not scrape government sites.
 
 **Adding a source.** Find the feed link on the publisher's site (often in the page footer, or an HTML `link` tag with `rel="alternate"` and `type="application/rss+xml"`). Add a `[[source]]` block with `enabled = false`, run `verify-sources`, then enable it if it reports `OK`. Never guess feed URLs.
 
@@ -302,6 +303,7 @@ A normal day is about **20–30 model requests**: up to **4** screening calls (1
 | `app/extractor.py` | Stage D — article text, excerpt-only decision |
 | `app/scoring.py` | Stage E — rubric scoring and ranking |
 | `app/analysis.py`, `app/grounding.py` | Stage F — study notes and evidence checks |
+| `app/named_time.py` | "This fiscal year" and "last month" in a note, named by year and month |
 | `app/enrichment.py` | Related static GK: proposed, checked blind, audited, and checked again when reused |
 | `app/questions.py` | Stage G — MCQ generation and validation |
 | `app/render.py` | Telegram HTML (Bengali). Model text is escaped. |
@@ -318,13 +320,18 @@ A normal day is about **20–30 model requests**: up to **4** screening calls (1
 | `app/prompts.py` | Prompts with untrusted-content guards |
 | `app/llm/` | `openai.py`, `gemini.py`, `ollama.py` (local), `mock.py` (offline and tests), shared client in `base.py` |
 | `app/util.py` | Time, hashing, URL and text helpers |
+| `requirements.txt`, `requirements-dev.txt` | The five packages the engine and its tests use, for a local install |
+| `requirements.lock` | The same and all that they bring along, with hashes: what the workflow installs |
 | `config/` | `settings.toml`, `sources.toml`, `syllabus.toml` |
 | `state/state.json` | Created by the first live run, committed by the workflow |
 | `feed/` | The app feed (`feed/v1`), written after each edition is sent and committed by the workflow: it is also the archive |
+| `mobile/` | The [Android app](#android) (Flutter) |
 | `sample_data/` | Fictional feeds and articles for offline runs and tests |
 | `assets/` | Project logo (SVG and PNG) |
 | `tests/` | Pytest suite. External calls are mocked. |
 | `.github/workflows/daily-briefing.yml` | Schedule, manual modes, state commit, app feed upload and push |
+| `.github/save-state.sh` | Commits and pushes the state and the feed after a run, whatever was pushed meanwhile |
+| `.github/workflows/app.yml` | Tests and builds of the Android app, and its trial on real Android systems |
 
 <a id="stack"></a>
 
@@ -335,6 +342,7 @@ A normal day is about **20–30 model requests**: up to **4** screening calls (1
 | Language | Python **3.11+**. GitHub Actions installs **3.12**. |
 | HTTP and parsing | `requests`, `feedparser`, `beautifulsoup4` (pinned in `requirements.txt`). No provider SDKs: OpenAI and Gemini are plain REST. |
 | Tests | `pytest` (`requirements-dev.txt`). Unit tests mock every external call. |
+| Packages | The workflow installs from `requirements.lock`: every package in one version, by its hash, so nothing new from PyPI runs beside the secrets. Nothing is updated by itself either: after a change in `requirements.txt` or `requirements-dev.txt`, and every few months, make the file again with the command in its first lines (`pip install uv` gets the tool; add `--upgrade` for newer versions of the packages that the five bring along), and run the tests with it. |
 | Models | OpenAI `gpt-5.4-mini` (override with `OPENAI_MODEL`). Fallback `gemini-3.8-flash` (override with `GEMINI_MODEL`). Optional local [Ollama](#local-model). |
 | Delivery | Telegram Bot API. Optional public channel. |
 | PDF | Headless Chrome or Chromium, plus a Bengali font (Noto). `CHROME_PATH` picks the browser. |
@@ -371,19 +379,24 @@ Model ids and the prices in [Cost](#cost) came from third-party trackers and cou
 
 ## The app edition · Feed and push notifications
 
-For the mobile app ("Daily News Updates for BCS Preparation"). Each run that sends an edition then:
+For the [Android app](#android) ("Daily News Updates for BCS Preparation"). Each run that sends an edition then:
 
 1. writes the **feed** (`python -m app feed`): `feed/v1/editions/<date>.json` for each edition (extra editions: `<date>-m1.json` …), `feed/v1/latest.json` (the newest daily edition, which the app opens on) and `feed/v1/index.json` (the archive, newest first, with a few headlines each). They are committed with the state. An edition goes in once its sending has started, so one subscriber whose Telegram send keeps failing doesn't hold it back; an edition built early and held for 08:00 never goes in before then.
-2. uploads `feed/` to **Cloudflare Pages**, once set up: `https://<project>.pages.dev/v1/latest.json`.
-3. sends one **push notification** (`python -m app push`) to the FCM topic every app install subscribes to, once the feed with the edition is online.
+2. asks **jsDelivr**, the app's second address, to forget its old copies of the changed files; it would keep them for up to 12 hours.
+3. uploads `feed/` to **Cloudflare Pages**, once set up: `https://<project>.pages.dev/v1/latest.json`.
+4. sends one **push notification** (`python -m app push`) to the FCM topic every app install subscribes to, once the feed with the edition is online: uploaded in step 3, or committed to this repository.
 
 Until each part is set up, it is skipped and the Telegram edition is unaffected: without the Cloudflare settings the feed is only committed; without the Firebase secret there is no push. A failed upload or push never fails the run.
 
-**What the feed holds.** Exactly what the Telegram edition shows, each part labelled as there: `facts` (from the report, with the `prelims` flag), `claims` (attributed, not verified), `why_it_matters` and `written_points` (AI analysis), `gk` (background knowledge from the model, outside the report), the sources' links, the MCQs (`answer` is the option's index; `basis` `gk` marks a general-knowledge question) and, on Fridays, the weekly revision. `notes` and `labels` carry the Bengali wording to show with each part. The text comes from news articles and an AI model: **the app must show it as plain text, never as HTML or Markdown**. Only http(s) links from the app's own feed records are included.
+**What the feed holds.** Exactly what the Telegram edition shows, each part labelled as there: `facts` (from the report, with the `prelims` flag), `claims` (the model's summary of what somebody said, not verified), `why_it_matters` and `written_points` (AI analysis), `gk` (background knowledge from the model, outside the report), the sources' links, the MCQs (`answer` is the option's index; `basis` `gk` marks a general-knowledge question) and, on Fridays, the weekly revision. `notes` and `labels` carry the Bengali wording to show with each part. The text comes from news articles and an AI model: **the app must show it as plain text, never as HTML or Markdown**. Only http(s) links from the app's own feed records are included.
 
 **What it never holds.** Subscribers, delivery records, runs or anything else from the state: `feed` reads `state/state.json` only (never the encrypted subscriber file) and never writes the state.
 
 **The archive.** The committed `feed/` is the archive: the state keeps an edition's stories for `state.retention_days` (14 days), so the first run writes the last 14 days. A file is updated if its content changes during the 2 days after its date and then stays as written. A file whose content would not change is not touched.
+
+**Correct an edition by hand.** Change its file in `feed/v1/editions/`, set `"rev": 2` in it (`3` the next time), run `python -m app feed` and commit `feed/`. A file whose `rev` is above 1 is never written over, and its new `hash` in the index makes every phone fetch it again. Friday's revision and the month's PDF take the corrected texts too. If the command ends with an error (code 4), a file isn't in the index and the app won't show it: the log names the file and says why (broken JSON, a `key` or `date` that isn't its name's, or a `rev` in quotation marks). Your text stays as it is, the rest is written, and the morning's run doesn't stop for it. If your push is refused because a run has saved its state meanwhile, run `git pull --no-rebase`; when that reports conflicts in `index.json` or `latest.json`, run `python -m app feed` once more, which makes both anew, then commit and push.
+
+**Tell the installed apps something.** An optional file `config/app.json` goes into the index as `app`: another address for the feed (`bases`), the page to share (`share_url`), the newest version and where to get it (`android`), and a short notice for the front page (`notice`). [`app/app_config.py`](app/app_config.py) shows the format. Only the owner's own addresses are accepted, there and in the app. A part that is not valid is left out and named in the run's warnings.
 
 **Set up Cloudflare Pages (free).**
 
@@ -392,14 +405,78 @@ Until each part is set up, it is skipped and the Telegram edition is unaffected:
 3. In GitHub (Step 4): secret `CLOUDFLARE_API_TOKEN`; variables `CLOUDFLARE_ACCOUNT_ID` and `CF_PAGES_PROJECT` (a name such as `bcs-daily-feed`: lowercase letters, digits and dashes; it becomes `bcs-daily-feed.pages.dev`).
 4. The next delivered edition (or a `live` run) creates the project and uploads the feed. The run log prints the address.
 
-**Set up push notifications (Firebase Cloud Messaging, free).**
+**Set up push notifications (Firebase Cloud Messaging, free).** Not needed today: the app sets its own morning notification and contains no Firebase. These steps are for a later version of it that does.
 
 1. [console.firebase.google.com](https://console.firebase.google.com) → *Add project*. Add an Android app with the app's package name (the app build needs its `google-services.json`).
 2. *Project settings → Service accounts → Generate new private key*. Paste the **whole** downloaded JSON into the GitHub secret `FIREBASE_SERVICE_ACCOUNT`, then delete the file. Never commit it.
 3. Optional variable `FCM_TOPIC` (default `daily`): the topic the app subscribes every install to.
 4. Run the workflow in **`test-push`** mode: FCM validates the message for the latest edition and the key (`validate_only`). Nothing reaches any phone.
 
-The push goes out once per edition: from the run whose feed step first adds today's edition (`output/feed-result.json` lists it under `created`), after the upload succeeded. If that upload fails, the next run still uploads the edition, but no notification is sent for it; the app shows it when opened. A send is repeated only when the connection was never made or Google answers busy or a server error (as FCM advises), so a lost reply can't notify anyone twice. On Android it uses the notification channel `daily_briefing`; a new briefing notification replaces the previous one, and FCM keeps it for 12 hours for a phone that is offline.
+The push goes out once per edition: from the run whose feed step first adds today's edition (`output/feed-result.json` lists it under `created`), after the feed was uploaded or committed. If both fail, the next run still publishes the edition, but no notification is sent for it; the app shows it when opened. A send is repeated only when the connection was never made or Google answers busy or a server error (as FCM advises), so a lost reply can't notify anyone twice. On Android it uses the notification channel `daily_briefing`; a new briefing notification replaces the previous one, and FCM keeps it for 12 hours for a phone that is offline.
+
+<a id="android"></a>
+
+## The pocket edition · Android app
+
+**Daily News Updates for BCS Preparation** (under the icon: *BCS Daily News*) is a Flutter app in [`mobile/`](mobile) for Android 7 and later. It has the day's stories, a daily quiz marked by the preliminary test's rule, the weekly and monthly revision, a searchable archive, saved stories and questions, an A4 PDF of any edition, a morning notification and an optional evening reminder. It is free, works offline, and has no account, advertising or analytics.
+
+**Where its news comes from.** Only from the feed above: this repository (`raw.githubusercontent.com`), then jsDelivr's copy of it, then `bcs.shahriarahmed.net` once that is set up. The newest editions are bundled, so there is something to read before the first download.
+
+> **Keep this repository public, under this name.** Its address is built into the app. If the repository is renamed, made private or deleted, installed phones stop getting new editions.
+
+**The morning notification.** The phone keeps an alarm of its own for 08:05 Dhaka time. From 08:06 a background check fetches the edition, and its first headline takes the place of the alarm's text. Neither needs a server. Phones that save battery aggressively can hold both back; the app's help page says what to change.
+
+**Folders**
+
+| Path | Purpose |
+|---|---|
+| `mobile/lib/core/` | Bengali numbers, dates and search, every word the app says (`strings.dart`), the owner's addresses (`links.dart`) |
+| `mobile/lib/data/` | Models, the feed client, the sync, the database, settings |
+| `mobile/lib/domain/` | Rules without a screen: marking, the days in a row, revision |
+| `mobile/lib/services/` | Notifications, background check, PDF, sharing |
+| `mobile/lib/ui/` | Theme, shared pieces, pages |
+| `mobile/android/` | The Android project; `PdfMaker.kt` lays out the PDF |
+| `mobile/legal/` | Privacy policy and contact page. `tool/legal.py` turns them into the app's copy and the web pages. |
+| `mobile/design/` | The icon and, for Google Play, the feature graphic and the captions of the screenshots |
+| `mobile/store/` | For Google Play: the listing's text, the declarations, the data safety form. For the Telegram channel: the post that brings the app. |
+| `mobile/tool/` | `seed.dart` (bundled editions), `check_release.sh` (checks a finished APK or bundle), `phone/` (uses the app on a real Android system) |
+
+**Work on it.** Flutter 3.50.4, then in `mobile/`: `flutter pub get`, `flutter test`, `flutter run`.
+
+**Checks on GitHub.** [`app.yml`](.github/workflows/app.yml) runs on every change to `mobile/`: format, analysis and tests, then a release build, which it uses on emulators with Android 7, 11, 14, 16 and 17 from the first start to the next morning's notification, and on Android 14 with an ARM processor, the kind phones have. The run's artifacts hold a picture of every step. To try only some steps of `mobile/tool/phone/tour.py`, add a line such as `Phone-steps: straight-in morning-alarm` to the commit message.
+
+**The signing key.** Android takes an update only if it is signed with the same key as the installed app, so there is one key for the app's whole life. It is **not** in this repository. Keep it and its password in two safe places; without them the app can never be updated. The build reads `mobile/android/key.properties` (ignored by git) or four environment variables (`BCS_KEYSTORE_FILE`, `BCS_KEYSTORE_PASSWORD`, `BCS_KEY_ALIAS`, `BCS_KEY_PASSWORD`). Without the key it makes a trial app, which installs beside the real one.
+
+**The key on GitHub.** Only needed to build releases there. Whoever can push a branch decides what the workflows do on it, and all of them can read the repository's own secrets. So the key goes into an *environment* instead, which only `main` can use, each time with your approval. Once, in this order:
+
+1. *Settings → Environments → New environment*, with the name `release`. If it is in the list already, open it: GitHub makes a missing one by itself, but without any protection.
+2. Tick *Required reviewers* and enter yourself. Leave *Prevent self-review* off, since it is you who starts a release. *Save protection rules*.
+3. Under *Deployment branches and tags* choose *Selected branches and tags* and add the branch `main`, nothing else.
+4. Only then add the two under *Environment secrets*: `BCS_KEYSTORE_BASE64` (the output of `base64 -w0 bcs-app-signing.p12`) and `BCS_KEYSTORE_PASSWORD`. If they are under *Settings → Secrets and variables → Actions* from before, delete them there.
+
+**Release a new version**
+
+1. Raise `version:` in `mobile/pubspec.yaml`. The number after the `+` must be higher than in every version handed out before.
+2. In `mobile/`, run `dart run tool/seed.dart ../feed/v1` to bundle the newest editions. Commit both. (The tests have editions of their own and stay as they are.)
+3. *Actions → Android app → Run workflow* on the branch `main`, with *release* on. After the checks the run waits for you: *Review deployments*, `release`, *Approve and deploy*. With that, the code that is on `main` gets the key, so first look at what has changed there. The artifact `signed-app` holds the APK to hand out and the bundle for Google Play. On your own computer: `flutter build apk --release --target-platform android-arm,android-arm64 -P compact-libs=true --split-debug-info=build/symbols`, then `tool/check_release.sh APK "$(cat android/certificate.sha256)"`; the bundle is `flutter build appbundle --release --split-debug-info=build/symbols`, checked in the same way.
+4. Post the APK in the Telegram channel (a ready text is in [`channel-post.md`](mobile/store/channel-post.md)), then name the version and the post's address in `config/app.json`. The installed apps offer the update. Once the app is on Google Play, name its page there instead.
+
+**A crash in a phone's log.** To save a megabyte, the app doesn't carry the names of its own code. They are in the artifact `symbols-…` of the run that built it (kept 90 days for a release, so save it with the APK), or in `build/symbols` on your own computer. With the log's stack trace in `trace.txt`: `grep -v isolate_instructions trace.txt | flutter symbolize -d app.android-arm64.symbols`, on a 32-bit phone `app.android-arm.symbols`. The `grep` takes out a line at which Flutter 3.50.4 fails.
+
+**Google Play.** At the first upload Google makes a signing key of its own. Give it ours before anybody gets the app from there, or phones that have the APK can't update from Play, and it can't be changed later. How is told in step 2 of "Order of work for the store" in [`listing-and-declarations.md`](mobile/store/listing-and-declarations.md#order-of-work-for-the-store).
+
+**What only you can do**
+
+| When | What | Why |
+|---|---|---|
+| At once | Keep the signing key and its password in two safe places, neither of them online | Without them no update can ever be made |
+| Before sharing it widely | Use the app for three mornings on a real phone, best a Xiaomi, Realme or Tecno | Some makers' battery savers hold back the 08:05 notification, and only a real phone shows it |
+| Before the first release on GitHub | Make the environment `release` and put the key into it (*The key on GitHub*, above) | Among the repository's own secrets, code from any branch could use the key, and it can't be changed for the app's whole life |
+| Soon | Set up Cloudflare Pages ([above](#app)) with the address `bcs.shahriarahmed.net` | The app already asks there when GitHub and jsDelivr fail. GitHub may turn readers away when many share one internet address, as on mobile data |
+| Before Google Play | Put the pages from `mobile/legal/` online, for example at `shahriarahmed.net/bcs-daily-news/privacy` and `/contact` | Google wants a public privacy policy and a contact page |
+| Before Google Play | Ask Prothom Alo and The Daily Star for permission in writing, and switch off the two BBC feeds in `config/sources.toml` | Their terms of use ask for it. A publisher's complaint can take down the whole app |
+| Google Play | Follow "Order of work for the store" in [`listing-and-declarations.md`](mobile/store/listing-and-declarations.md): the account, then 12 testers for 14 days | Google's rules for new personal accounts |
+| By 1 March 2027 | Register as a verified Android developer, with the app's package name and key | From 2027 on Android installs apps of unregistered developers only after a warning and a day's wait |
 
 ---
 
@@ -805,7 +882,7 @@ Do not run `python -m app run`, `subscribers`, or `test-telegram` locally *and* 
 | `python -m app push` | Push notification for today's edition that the last `feed` added (needs `FIREBASE_SERVICE_ACCOUNT`). `--validate-only`: FCM checks the latest edition's message; nothing is sent. |
 | `python -m app -v` before a command | Verbose logs. |
 
-Exit codes: `0` success, dry run, or already delivered; `1` failed; `2` failed but a failure notice was already sent to Telegram; `3` configuration error.
+Exit codes: `0` success, dry run, or already delivered; `1` failed; `2` failed but a failure notice was already sent to Telegram; `3` configuration error; `4` (`feed` only) all is written, but a broken file of the archive isn't in the index.
 
 Workflow modes (`workflow_dispatch` on **Daily BCS briefing**): `offline`, `dry-run`, `preview`, `live`, `deliver`, `subscribers`, `test-telegram`, `collect`, `verify-sources`, `check-model`, `status`, `test-relay`, `test-push`, and `relay` (started by the workflow itself). `dry-run` and `preview` never send. `deliver` is the on-demand path used by the external 07:15 trigger (`python -m app run --hold`). `test-push` checks the app's push setup without sending (see [the app edition](#app)). Only `offline`, `dry-run`, `preview`, `verify-sources`, `check-model`, `status`, `test-relay`, and `test-push` run on a branch other than the default one.
 
@@ -821,8 +898,8 @@ Workflow modes (`workflow_dispatch` on **Daily BCS briefing**): `offline`, `dry-
 - **Subscribers:** chat id, first name, type (private/group), active/inactive, join/leave time, plus the last processed Telegram `update_id` so no `/start` is handled twice. In the workflow the subscriber list and the per-edition delivery records (keyed by chat id) are stored encrypted in `state/state.private.enc` and committed together with `state.json`, which keeps a stub with counts and the file's SHA-256. If the encrypted file is missing or can't be decrypted, the run stops without writing anything. Local runs keep one plain file unless `BCS_ENCRYPT_PRIVATE=1` is set.
 - **Idempotent delivery:** an edition is rendered once and its chunks saved *before* sending. For each subscriber, each chunk's Telegram message id is saved as soon as Telegram confirms it. An edition is marked `delivered` only when **every active subscriber** has **all** chunks. The PDF counts as the last item. A retry sends each person only what they are missing. The scheduled edition for a date is never sent twice. Manual extra editions are stored as `<date>-m1`, `-m2`, … and never repeat a story.
   - Residual risk: if the runner dies in the instant between Telegram accepting a message and the state write, that one chunk could be sent twice on retry. Telegram has no idempotency key to prevent this.
-- **Git:** the workflow commits `state/state.json` and `state/state.private.enc` in one commit with the workflow token (`contents: write` only). On a rejected push it rebases and retries. If the state file itself conflicts, it **stops without overwriting** newer state and keeps this run's state in the workflow artifact. It never force-pushes. A `concurrency` group (`bcs-briefing-state`) ensures only one run touches state at a time.
-- **If a state commit fails,** the edition was still delivered (or saved in the artifact), the job turns red, and you get a Telegram notice. Download the artifact to recover the state if needed.
+- **Git:** the workflow commits `state/state.json` and `state/state.private.enc` in one commit with the workflow token (`contents: write` only). If something was pushed while the run was working (a merge, an edition corrected by hand), it puts the state on top of that, writes the feed again and tries for about five minutes (`.github/save-state.sh`). If `state/` itself was changed there too, it **stops without overwriting** newer state and keeps this run's state in the workflow artifact. It never force-pushes. A `concurrency` group (`bcs-briefing-state`) ensures only one run touches state at a time.
+- **If a state commit fails,** the edition was still delivered (or saved in the artifact), the job turns red, and GitHub emails you. The next run can't know that the edition is out and would send it again: [disable the workflow](#schedule-off), commit the state files from the artifact, and enable it again.
 - Old records are pruned after `retention_days` (14). Editions are pruned after 30 days. Compact per-edition digests used by the weekly and monthly revisions are kept for `revision.keep_days` (40), so those revisions never depend on pruned article text and never contain anything that was not already checked and sent.
 
 To **reset** everything: delete `state/state.json` and `state/state.private.enc` and commit. The next run starts fresh (with no subscribers until people press Start again), so it may re-send stories it had already shown you.
@@ -856,7 +933,7 @@ To **reset** everything: delete `state/state.json` and `state/state.private.enc`
 | `Source X failed: Malformed feed` | Feed URL is wrong or has moved. Re-verify. |
 | Many stories ⚠️ excerpt-only | The site blocks article pages or renders with JavaScript. Acceptable, or set `fetch_articles = false`. |
 | No briefing at 08:00 | Scheduled run delayed or skipped by GitHub, workflow not on the default branch, or Actions disabled. Check the Actions tab and run `live`. |
-| `state/state.json changed on the remote too` | Someone edited state while a run was going. Resolve by hand. Never force-push. |
+| `state/ changed on the remote too` | Someone edited the state while a run was going. Disable the workflow, then put the run's state (in its artifact) in place by hand. Never force-push. |
 | Exit code 3 / "Configuration error" | Typo in `config/*.toml`. The message names the key. |
 
 <a id="schedule-off"></a>
@@ -928,7 +1005,7 @@ RUN_INTEGRATION=1 GEMINI_API_KEY=… TELE_BOT_TOKEN=… python -m pytest -m inte
 - **No secrets in logs.** The OpenAI and Gemini keys travel in headers, never URLs. A logging filter redacts credentials from every log line. urllib3 debug logging (which would print Telegram's token-bearing URL) is suppressed. The bot token is part of Telegram's request URL by their design, so it is never logged.
 - **Web content is untrusted.** Article text is wrapped in delimiters the article cannot forge. The model is told to treat it as data, and the model has no tools. Its output is parsed as JSON and validated. URLs are stripped from model text, all text is HTML-escaped, and links only ever come from our own feed records. A hostile article can at worst get itself rejected.
 - **Network hygiene.** Timeouts on every request, size caps (3 MB) on feeds and pages, `robots.txt` respected, honest user agent, no paywall or anti-bot bypass.
-- **Least privilege.** The briefing job's token has `contents: write`, used solely to commit the state files and the app feed. The overnight wait job has `actions: write` only to start the next run of this workflow, and read access to the code. No force-push. The optional cron-job.org token is scoped to Actions on this one repository.
+- **Least privilege.** The briefing job's token has `contents: write`, used solely to commit the state files and the app feed. The overnight wait job has `actions: write` only to start the next run of this workflow, and read access to the code. No force-push. The optional cron-job.org token is scoped to Actions on this one repository. The app's signing key belongs in the environment `release`, which only `main` can use and only with the owner's approval.
 - **Data use.** OpenAI states API data is not used for training by default. On Gemini's free tier, Google may use prompts and responses to improve its products. Only public news text is sent to either.
 - **PDF.** Article and model text is escaped. The document's Content-Security-Policy blocks scripts and external loads.
 - **App feed and push.** The feed is public by design and holds only what the Telegram edition shows; it is written from `state/state.json` alone and never from the encrypted subscriber file. `CLOUDFLARE_API_TOKEN` reaches only the upload step and `FIREBASE_SERVICE_ACCOUNT` only the push step; neither is logged. The push signs a short-lived token request with the service-account key (RS256) and sends to Google's endpoints only, with timeouts and a response size cap.

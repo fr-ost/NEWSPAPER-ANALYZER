@@ -1,0 +1,238 @@
+name: Android app
+
+# Checks every change to the app: format, analysis and tests; a release build;
+# and that build on real Android systems (emulators), used the way a reader
+# would (mobile/tool/phone). It never publishes anything.
+#
+# A line "Phone-steps: today reader pdf" in the last commit's message runs only
+# those steps on the emulators, for work on one of them.
+#
+# Started by hand on main with "release" on, it also builds the app signed with
+# its own key, for the owner to download and hand out. The key's two secrets are
+# in the environment "release" (README: The key on GitHub), which only main can
+# use, and only after the owner's approval. Among the repository's own secrets
+# any branch could read them, with its own version of this file.
+
+on:
+  push:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/app.yml"
+      - ".github/actions/flutter/**"
+      - "app/push.py"
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Also build the signed app (only from main, needs the environment release)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  # A release waits for the owner, and no push may end it meanwhile.
+  group: app-${{ github.ref }}${{ inputs.release && ' release' || '' }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Format, analysis, tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: A release only from main
+        # The environment would refuse it too, but an hour later.
+        if: inputs.release && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::The signed app is built from the branch main only, not from $GITHUB_REF_NAME. Run the workflow again and choose main, or leave release off."
+          exit 1
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/flutter
+      - name: Format
+        working-directory: mobile
+        run: dart format --output none --set-exit-if-changed -l 200 lib test tool
+      - name: Analyse
+        working-directory: mobile
+        run: flutter analyze
+      - name: Test
+        working-directory: mobile
+        run: flutter test
+
+  build:
+    name: Build for ${{ matrix.for }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        for: [phones, emulators]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/flutter
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('mobile/android/**/*.gradle.kts', 'mobile/android/gradle.properties', 'mobile/android/gradle/wrapper/gradle-wrapper.properties', 'mobile/pubspec.lock') }}
+      - name: Android SDK parts
+        run: |
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-37.0" "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.22.1" > /dev/null
+          df -h / | tail -1
+      - name: As it is handed out (32 and 64 bit phones)
+        if: matrix.for == 'phones'
+        # Without the app's own key: signed with a debug key made on this
+        # runner, under the name ....trial, so it can't pass for the real app.
+        working-directory: mobile
+        run: |
+          export JAVA_HOME=$JAVA_HOME_21_X64
+          mkdir -p "$RUNNER_TEMP/apk"
+          flutter build apk --release --target-platform android-arm,android-arm64 -P compact-libs=true --split-debug-info="$RUNNER_TEMP/symbols/phone"
+          cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/apk/phone.apk"
+          tool/check_release.sh "$RUNNER_TEMP/apk/phone.apk" trial
+      - name: For the emulators
+        if: matrix.for == 'emulators'
+        # The same code for x86-64 and, for Android on ARM, 64 bit phones,
+        # twice: the second with a higher number, to try an update over the
+        # first. And once more with this branch's own feed on GitHub, to try
+        # the way over the internet.
+        working-directory: mobile
+        run: |
+          export JAVA_HOME=$JAVA_HOME_21_X64
+          mkdir -p "$RUNNER_TEMP/apk"
+          build() {
+            flutter build apk --release --target-platform android-x64,android-arm64 -P compact-libs=true --split-debug-info="$RUNNER_TEMP/symbols/$1" --build-number "$2" --dart-define=FEED="$3"
+            cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/apk/$1.apk"
+          }
+          build emulator-1 1 http://10.0.2.2:8787/v1/
+          build emulator-2 2 http://10.0.2.2:8787/v1/
+          build emulator-real 1 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_REF/feed/v1/"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: apk-${{ matrix.for }}
+          path: ${{ runner.temp }}/apk
+          retention-days: 7
+      # The names for a stack trace, which only make the app larger (README).
+      - uses: actions/upload-artifact@v6
+        with:
+          name: symbols-${{ matrix.for }}
+          path: ${{ runner.temp }}/symbols
+          if-no-files-found: error
+          retention-days: 7
+
+  phone:
+    name: Android ${{ matrix.android }}
+    needs: build
+    runs-on: ${{ matrix.machine || 'ubuntu-24.04' }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - android: "7"
+            image: system-images;android-24;default;x86_64
+          - android: "11"
+            image: system-images;android-30;google_apis;x86_64
+          - android: "14"
+            image: system-images;android-34;google_apis;x86_64
+          # With memory pages of 16 KB, as newer phones have them.
+          - android: "16"
+            image: system-images;android-36;google_apis_ps16k;x86_64
+          - android: "17"
+            image: system-images;android-37.0;google_apis;x86_64
+          # On an ARM processor, as phones have it: Android in a container.
+          - android: 14-arm
+            image: redroid/redroid:14.0.0_64only-latest@sha256:0a611199ba2e0b5d60af39b3327a517f6407231f4352114ed3bd3cbfe2be69aa
+            machine: ubuntu-24.04-arm
+            start: start-arm.sh
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: apk-*
+          merge-multiple: true
+          path: apk
+      - name: Start the phone
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: mobile/tool/phone/${{ matrix.start || 'start.sh' }} "$IMAGE"
+      - name: Use the app
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          read -ra steps <<< "$(sed -n 's/^Phone-steps: *//p' <<< "$MESSAGE" | head -1)" || true
+          python3 mobile/tool/phone/tour.py apk "$RUNNER_TEMP/phone" "${steps[@]}"
+      - name: What the phone wrote down
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/phone"
+          # Without a phone, adb would wait for one.
+          timeout 60 adb logcat -d -b all > "$RUNNER_TEMP/phone/logcat.txt" 2>/dev/null || true
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: phone-android-${{ matrix.android }}
+          path: ${{ runner.temp }}/phone
+          retention-days: 7
+
+  release:
+    name: Signed release
+    if: github.event_name == 'workflow_dispatch' && inputs.release
+    needs: [check, phone]
+    environment: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: The app's key
+        # Written outside the checkout, gone with the runner.
+        env:
+          KEYSTORE: ${{ secrets.BCS_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.BCS_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$PASSWORD" ]; then
+            echo "::error::The environment release has no secrets BCS_KEYSTORE_BASE64 and BCS_KEYSTORE_PASSWORD (README: The key on GitHub)."
+            exit 1
+          fi
+          base64 -d <<< "$KEYSTORE" > "$RUNNER_TEMP/app.p12"
+      - uses: ./.github/actions/flutter
+      - name: Android SDK parts
+        run: |
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-37.0" "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.22.1" > /dev/null
+      - name: APK to hand out, bundle for Google Play
+        id: app
+        working-directory: mobile
+        env:
+          BCS_KEYSTORE_PASSWORD: ${{ secrets.BCS_KEYSTORE_PASSWORD }}
+          BCS_KEY_PASSWORD: ${{ secrets.BCS_KEYSTORE_PASSWORD }}
+          BCS_KEY_ALIAS: bcs
+        run: |
+          export JAVA_HOME=$JAVA_HOME_21_X64 BCS_KEYSTORE_FILE=$RUNNER_TEMP/app.p12
+          version=$(sed -n 's/^version: *\([0-9.]*\)+.*/\1/p' pubspec.yaml)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/release"
+          flutter build apk --release --target-platform android-arm,android-arm64 -P compact-libs=true --split-debug-info="$RUNNER_TEMP/symbols/apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/release/BCS-Daily-News-$version.apk"
+          tool/check_release.sh "$RUNNER_TEMP/release/BCS-Daily-News-$version.apk" "$(cat android/certificate.sha256)"
+          # Google Play gives each phone only the code for its own processor, so
+          # the bundle also has that for x86-64, as in Chromebooks.
+          flutter build appbundle --release --split-debug-info="$RUNNER_TEMP/symbols/aab"
+          cp build/app/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/release/BCS-Daily-News-$version.aab"
+          tool/check_release.sh "$RUNNER_TEMP/release/BCS-Daily-News-$version.aab" "$(cat android/certificate.sha256)"
+      - name: Forget the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/app.p12"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: signed-app
+          path: ${{ runner.temp }}/release
+          retention-days: 14
+      # A trace may come from a phone long after the release.
+      - uses: actions/upload-artifact@v6
+        with:
+          name: symbols-${{ steps.app.outputs.version }}
+          path: ${{ runner.temp }}/symbols
+          if-no-files-found: error
+          retention-days: 90

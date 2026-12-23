@@ -1,0 +1,26 @@
+name: Flutter
+description: The Flutter version the app is built with, from its official archive, checked against its fingerprint.
+
+runs:
+  using: composite
+  steps:
+    - name: Install Flutter
+      shell: bash
+      env:
+        VERSION: 3.50.4
+        SHA256: 42e2c5ae1fb14b1653570b17d5f7b30d11cc3fb412d03e695ef8150bb8abf468
+      run: |
+        curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/flutter.tar.xz" \
+          "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${VERSION}-stable.tar.xz"
+        echo "$SHA256  $RUNNER_TEMP/flutter.tar.xz" | sha256sum -c -
+        tar -xf "$RUNNER_TEMP/flutter.tar.xz" -C "$RUNNER_TEMP"
+        rm "$RUNNER_TEMP/flutter.tar.xz"
+        git config --global --add safe.directory "$RUNNER_TEMP/flutter"
+        echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+    - name: Fetch the packages
+      shell: bash
+      working-directory: mobile
+      run: |
+        flutter config --no-analytics > /dev/null
+        flutter --version
+        flutter pub get --enforce-lockfile

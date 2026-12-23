@@ -43,6 +43,7 @@ from urllib.parse import urlsplit
 from .collector import parse_feed
 from .config import PROJECT_ROOT, ConfigError, Settings, load_settings
 from .extractor import Extraction, clean_article_html, extract_article
+from .app_config import load as load_app_config
 from .feed import FEED_DIR, KEY_RX, edition_order, load_public_state, write_feed
 from .http import FetchError, Fetcher, RobotsDisallowed
 from .llm import LLMError, build_llm, build_provider
@@ -60,6 +61,7 @@ SAMPLE_DIR = PROJECT_ROOT / "sample_data"
 RESULT_FILE = "run-result.json"
 FEED_RESULT_FILE = "feed-result.json"  # what the last `feed` wrote; `push` announces its new edition
 EXIT_OK, EXIT_FAILED, EXIT_REPORTED_FAILURE, EXIT_CONFIG = 0, 1, 2, 3
+EXIT_LEFT_OUT = 4  # `feed`: all is written but a broken file of the archive; the workflow goes on with it
 
 log = logging.getLogger("app")
 _sleep = time.sleep  # replaced in tests
@@ -259,6 +261,7 @@ def cmd_run(settings: Settings, args) -> int:
             dry_run=dry_run,
             offline_feed_dir=feed_dir,
             pdf_builder=pdf_builder,
+            app_feed=None if offline else PROJECT_ROOT / "feed",
         )
 
     pipeline = make_pipeline(llm)
@@ -421,7 +424,9 @@ def cmd_collect(settings: Settings, args) -> int:
 def cmd_feed(settings: Settings, args) -> int:
     """Write the public app feed (feed/v1, app/feed.py) from the saved state,
     and its report to output/feed-result.json for ``push``. Read only: the
-    state is never saved, and its private part is never read."""
+    state is never saved, and its private part is never read. Ends with
+    EXIT_LEFT_OUT if a file of the archive isn't in the index, so that whoever
+    has corrected one by hand notices."""
     report_path = settings.output_dir / FEED_RESULT_FILE
     report_path.unlink(missing_ok=True)  # push never acts on a stale report
     sources = load_sources(settings.config_dir)
@@ -435,11 +440,22 @@ def cmd_feed(settings: Settings, args) -> int:
     pipeline = Pipeline(settings, sources, None, None, None)  # no store, model or Telegram: reads only
     pipeline.state = state
     root = Path(args.dir) if args.dir else PROJECT_ROOT / "feed"
-    today = utcnow().astimezone(get_tz(settings.edition.timezone)).date()
-    report = write_feed(state, root, sources, pipeline._story_for_event, pipeline._articles_of, today=today)
+    now = utcnow()
+    today = now.astimezone(get_tz(settings.edition.timezone)).date()
+    try:
+        previous = json.loads((root / FEED_DIR / "index.json").read_text(encoding="utf-8")).get("app")
+    except (OSError, ValueError, AttributeError):
+        previous = None
+    app, warnings = load_app_config(settings.config_dir / "app.json", today, previous)
+    for w in warnings:
+        print(f"::warning title=config/app.json::{w}", file=sys.stderr)
+    report = write_feed(state, root, sources, pipeline._story_for_event, pipeline._articles_of, today=today, now=now, app=app)
     settings.output_dir.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=1))
+    if report["left_out"]:
+        print(f"::warning title=App feed::Not in the archive's index: {', '.join(report['left_out'])}. The log says why.", file=sys.stderr)
+        return EXIT_LEFT_OUT
     return EXIT_OK
 
 

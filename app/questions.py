@@ -24,11 +24,11 @@ from datetime import date, timedelta
 from .analysis import JULY, MARCH, QUARTER, implied_years, months_named, standalone
 from .config import SUBJECTS
 from .enrichment import answer_key, same_subject
-from .grounding import clean_model_text
+from .grounding import clean_model_text, mixed_words
 from .llm import InvalidResponseError, LLMClient, LLMError, LLMRequest, calls_fit
 from .prompts import MCQ_SYSTEM, MCQ_VERIFY_SYSTEM, mcq_prompt, mcq_verify_prompt
 from .util import (
-    bengalify, dhaka_time, extract_numbers, fold_number_words, group_figures, normalize_digits, normalize_text, one_of, tokens,
+    bengalify, dhaka_time, extract_numbers, fold_number_words, group_figures, normalize_digits, normalize_text, one_of, stated_numbers, tokens,
     unify_digits,
 )
 
@@ -343,16 +343,60 @@ def option_problem(options: list[str], idx: int, question: str = "") -> str | No
     return None
 
 
+def _year_window(question: str, answer: str, basis: str) -> int:
+    """How far from a year answer another year could still be defended (signing
+    vs entry into force, order vs effective date): two years for GK, one for a
+    founding in the news, else none."""
+    if not _years(answer) or _is_date(answer):  # dates differ by day and month, often in one year
+        return 0
+    return 2 if basis == "gk" else 1 if _FOUNDING.search(_nfc(f"{question} {answer}")) else 0
+
+
 def _year_problem(question: str, options: list[str], idx: int, basis: str) -> str | None:
-    """A year with a distractor a year or two away is ambiguous (signing vs
-    entry into force, order vs effective date): GK years need more than two
-    years' distance, news founding years more than one."""
-    answer_years = _years(options[idx])
-    if not answer_years or _is_date(options[idx]):  # dates differ by day and month, often in one year
-        return None
-    window = 2 if basis == "gk" else 1 if _FOUNDING.search(_nfc(f"{question} {options[idx]}")) else 0
-    near = [y for j, o in enumerate(options) if j != idx for y in _years(o) if any(abs(y - a) <= window for a in answer_years)]
+    window = _year_window(question, options[idx], basis)
+    near = any(abs(y - a) <= window for j, o in enumerate(options) if j != idx for y in _years(o) for a in _years(options[idx]))
     return f"a distractor year within {window} of the answer" if window and near else None
+
+
+def _years_further_off(question: str, options: list[str], idx: int, basis: str, published: str) -> list[str]:
+    """Wrong years for a year answer, in its form, on both sides of it: as far
+    away as the rule wants, by steps that differ from question to question,
+    none still to come, and none before 1971 beside one since, which would
+    give itself away for anything of Bangladesh's."""
+    window = _year_window(question, options[idx], basis)
+    form = normalize_digits(_nfc(options[idx]))
+    if not window or not _BARE_YEAR.fullmatch(form):
+        return []
+    (year,), seed = _years(form), _seed(question)
+    first, step = window + 1 + seed // 4 % 3, 2 + seed // 12 % 2
+    latest = int(published[:4]) if published[:4].isdigit() else max(y for o in options for y in _years(o))
+    years = [y for n in range(3) for y in (year - first - n * step, year + first + n * step)]
+    return [bengalify(_YEAR.sub(str(y), form)) for y in years if (1971 if year >= 1971 else 1600) <= y <= latest]
+
+
+def _mended(
+    question: str, options: list[str], idx: int, basis: str, spare: list[str], published: str
+) -> tuple[list[str], list[str]]:
+    """The options and the spare ones left. A wrong figure that breaks a rule
+    gives way to a spare one, or beside a year to one further off: models
+    forget these rules every few days, and it cost a question each time."""
+    answer = options[idx]
+    if not _has_digit(answer) or _is_date(answer):
+        return options, spare
+    label = _is_label(question, answer)
+    bad = [j for j, o in enumerate(options) if j != idx
+           and (_distractor_problem(answer, o, label) or _year_problem(question, [answer, o], 0, basis))]
+    if not bad:
+        return options, spare
+    taken = {frozenset(extract_numbers(o)) for o in [*spare, *(o for j, o in enumerate(options) if j not in bad)]}
+    years = _years_further_off(question, options, idx, basis, published)
+    left = [*spare, *(y for y in years if frozenset(extract_numbers(y)) not in taken)]
+    if len(left) < len(bad):
+        return options, spare
+    out = list(options)
+    for j in bad:
+        out[j] = left.pop(0)
+    return out, left
 
 
 def _published(fact: dict) -> str:
@@ -368,7 +412,7 @@ def _support(fact: dict, question: str = "") -> set[str]:
     publication month or the month before; December figures come out in
     January). No year is implied for any other month ("from January" in a
     December story may be next year), nor for a quarter."""
-    found = extract_numbers(fact["fact"]) | extract_numbers(fact["evidence"]) | extract_numbers(fact.get("story", ""))
+    found = stated_numbers(fact["fact"]) | stated_numbers(fact["evidence"]) | extract_numbers(fact.get("story", ""))
     text = f"{fact['fact']} {question}"
     if _QUARTER.search(_nfc(text)):
         return found
@@ -430,7 +474,8 @@ def _explanation(item: dict, fact: dict) -> str:
     """The model's one-line explanation if it is grounded in the fact, else the
     fact itself. A GK item always shows the verified statement."""
     text = unify_digits(clean_model_text(item.get("explanation"), 300))
-    if fact.get("basis") == "gk" or not text or not extract_numbers(text) <= _support(fact, text) or _RELATIVE.search(_nfc(text)):
+    if (fact.get("basis") == "gk" or not text or not extract_numbers(text) <= _support(fact, text) or _RELATIVE.search(_nfc(text))
+            or mixed_words(text)):
         return group_figures(fact["fact"])
     return group_figures(text)
 
@@ -493,6 +538,8 @@ def _check_candidate(item: object, by_id: dict[str, dict]) -> tuple[dict | None,
         return None, "answer_index out of range"
     if fact is None:
         return None, "unknown fact_id"
+    if any(mixed_words(t) for t in [question, *options]):
+        return None, "a word mixes Bengali and English letters"
     basis = fact.get("basis", "article")
     answer = options[idx]
     if _BANNED_QUESTION.search(question):
@@ -508,10 +555,12 @@ def _check_candidate(item: object, by_id: dict[str, dict]) -> tuple[dict | None,
         words = {t for t in tokens(answer) if t not in _FILLER and len(t) > 1}
         if words and words <= set(tokens(question)):
             return None, "answer is already in the question's wording"
+    spare = _extra_distractors(item.get("extra_distractors"), question, options, idx, basis)
+    options, spare = _mended(question, options, idx, basis, spare, _published(fact))
     problem = option_problem(options, idx, question) or _year_problem(question, options, idx, basis)
     if problem:
         return None, problem
-    if not extract_numbers(answer) <= extract_numbers(fact["fact"]) | extract_numbers(fact["evidence"]):
+    if not extract_numbers(answer) <= stated_numbers(fact["fact"]) | stated_numbers(fact["evidence"]):
         return None, "correct answer contains numbers not in the supporting fact"
     if basis == "gk" and not _matches_verified(answer, fact.get("gk_answers") or []):
         return None, "GK answer differs from the verified answer"
@@ -520,10 +569,7 @@ def _check_candidate(item: object, by_id: dict[str, dict]) -> tuple[dict | None,
         return None, "a figure that is not a headline indicator"
     if basis == "article" and _over_precise(answer):
         return None, "over-precise figure"
-    arranged = arrange_options(
-        {"question": question, "options": options, "answer_index": idx},
-        _extra_distractors(item.get("extra_distractors"), question, options, idx, basis),
-    )
+    arranged = arrange_options({"question": question, "options": options, "answer_index": idx}, spare)
     return {
         **arranged,
         "explanation": _explanation(item, fact),
@@ -531,6 +577,8 @@ def _check_candidate(item: object, by_id: dict[str, dict]) -> tuple[dict | None,
         "fact_id": fact["fact_id"],
         "basis": basis,
         "source_event_id": fact["event_id"],
+        # In the weekly revision the id above is a whole storyline's.
+        **({"source_story_id": fact["story_id"]} if fact.get("story_id") else {}),
         "source_url": fact["url"],
         "source_name": fact["source_name"],
         "source_story": fact["story"],
@@ -936,6 +984,10 @@ def generate_mcqs_from_pool(
     return outcome
 
 
+def _seed(question: str) -> int:
+    return int(hashlib.sha256(question.encode("utf-8")).hexdigest(), 16)
+
+
 def arrange_options(q: dict, extra: list[str] | tuple = ()) -> dict:
     """Models put the right answer first, and sorted figures put it in the
     middle. Numeric options go in ascending order, as in printed papers, with
@@ -945,7 +997,7 @@ def arrange_options(q: dict, extra: list[str] | tuple = ()) -> dict:
     moves the answer."""
     options, idx = q["options"], q["answer_index"]
     correct = options[idx]
-    seed = int(hashlib.sha256(q["question"].encode("utf-8")).hexdigest(), 16)
+    seed = _seed(q["question"])
     if all(_has_digit(o) for o in options) and not _is_date(correct):
         original = [o for j, o in enumerate(options) if j != idx]
         value = _first_number(correct)

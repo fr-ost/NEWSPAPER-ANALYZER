@@ -4,10 +4,32 @@
 !.env.example
 *.pem
 *.key
+# Not a secret: the public root certificate the app brings for old phones
+!mobile/assets/ca/isrg_root_x1.pem
 # Firebase / Google service-account key files (paste into a secret instead)
 *firebase-adminsdk*.json
 *service-account*.json
 *service_account*.json
+
+# Signing keys of the app, their passwords, and copies of either
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pepk
+key.properties
+keystore.properties
+*keystore*.b64
+*keystore*.txt
+bcs-app-signing*
+# Firebase configuration of the app: it belongs to a build, not to a public repository
+google-services.json
+GoogleService-Info.plist
+# Built apps
+*.apk
+*.aab
+*.apks
+*.idsig
 
 # Generated output (uploaded as workflow artifacts instead)
 output/

@@ -5,6 +5,7 @@ extra check calls."""
 
 import hashlib
 import json
+import re
 import shutil
 from dataclasses import replace
 from datetime import date, timedelta
@@ -42,6 +43,7 @@ from app.questions import (
 )
 from app.render import render_pdf_html
 from app.revision import checked_gk, digest_story, render_monthly_pdf_html, render_weekly, sent_gk, weekly_fact_pool
+from app.util import normalize_digits
 
 from .conftest import NOW, FakeTelegram, no_sleep
 from .test_openai_fallback import client, named
@@ -345,27 +347,65 @@ def test_a_date_answer_needs_no_month_in_its_stem():
     assert validate_mcqs({"questions": [q]}, [f], 3).questions
 
 
-@pytest.mark.parametrize("options, idx, ok", [
+def _founded(answer, name="সংস্থাটি", **kw):
+    return fact("f1", f"{name} {answer} সালে প্রতিষ্ঠিত হয়।", "gk", gk_question=f"{name} কোন সালে প্রতিষ্ঠিত হয়?", gk_answers=[answer, ""], **kw)
+
+
+def _asked_years(q):
+    return [int(re.search(r"\d{4}", normalize_digits(o))[0]) for o in q["options"]], int(normalize_digits(q["options"][q["answer_index"]])[:4])
+
+
+@pytest.mark.parametrize("options, idx, kept", [
     (["১৯৪৪", "১৯৪৫", "১৯৪৬", "১৯৪৮"], 0, False),  # World Bank, 11-23
     (["১৯৭১", "১৯৭২", "১৯৭৩", "১৯৭৪"], 1, False),  # Bangladesh Bank, weekly 11-27
     (["১৯৪৫", "১৯৪৯", "১৯৫০", "১৯৬১"], 2, False),  # UNHCR, 12-03
-    (["১৯৫২", "১৯৬২", "১৯৭২", "১৯৮২"], 2, True),   # Bangladesh Bank, 11-24: kept
+    (["১৯৭২ সালে", "১৯৭৪ সালে", "১৯৭৬ সালে", "১৯৭৮ সালে"], 1, False),  # JICA, a preview of 12-23
+    (["২০২৩", "২০২৪", "২০২৫", "২০২৬"], 1, False),  # no year still to come
+    (["১৯৫২", "১৯৬২", "১৯৭২", "১৯৮২"], 2, True),   # Bangladesh Bank, 11-24
 ])
-def test_gk_year_distractors_within_two_years_are_rejected(options, idx, ok):
+def test_gk_year_distractors_within_two_years_give_way_to_years_further_off(options, idx, kept):
     answer = options[idx]
-    gk = fact("f1", f"সংস্থাটি {answer} সালে প্রতিষ্ঠিত হয়।", "gk", gk_question="সংস্থাটি কোন সালে প্রতিষ্ঠিত হয়?", gk_answers=[answer, ""])
-    out = validate_mcqs({"questions": [mcq("f1", "যেকোনো প্রশ্ন?", options, idx)]}, [gk], 3)
-    assert bool(out.questions) is ok
-    if not ok:
-        assert out.reasons == ["a distractor year within 2 of the answer"]
+    raw = {"questions": [mcq("f1", "যেকোনো প্রশ্ন?", options, idx)]}
+    out = validate_mcqs(raw, [_founded(answer, published="2026-12-22")], 3)
+    (q,), (years, right) = out.questions, _asked_years(out.questions[0])
+    assert q["options"][q["answer_index"]] == answer and (q["options"] == options) is kept
+    assert years == sorted(set(years)) and all(y == right or abs(y - right) > 2 for y in years)
+    assert max(years) <= 2026 and (kept or right < 1971 or min(years) >= 1971)
+    assert {re.sub(r"\d", "", normalize_digits(o)) for o in q["options"]} == {re.sub(r"\d", "", normalize_digits(answer))}
+    assert validate_mcqs(raw, [_founded(answer, published="2026-12-22")], 3).questions == out.questions  # the same at every try
 
 
-def test_news_founding_year_distractors_one_year_away_are_rejected():
+def test_the_answer_is_not_always_at_the_same_place_among_such_years():
+    ranks, steps = set(), set()
+    for i in range(40):
+        gk = _founded("১৯৯৫", f"সংস্থা {'কখগঘঙচছজঝট'[i % 10]}{'কখগঘ'[i // 10]}", published="2026-12-22")
+        years, right = _asked_years(validate_mcqs({"questions": [mcq("f1", "?", ["১৯৯৪", "১৯৯৫", "১৯৯৬", "১৯৯৭"], 1)]}, [gk], 3).questions[0])
+        ranks.add(years.index(right))
+        steps.add(min(abs(y - right) for y in years if y != right))
+    assert ranks == {0, 1, 2, 3} and len(steps) > 1
+
+
+def test_a_year_in_words_of_its_own_still_costs_the_question():
+    options = ["১৯৪৪ খ্রিষ্টাব্দ", "১৯৪৫ খ্রিষ্টাব্দ", "১৯৪৮ খ্রিষ্টাব্দ", "১৯৫০ খ্রিষ্টাব্দ"]
+    out = validate_mcqs({"questions": [mcq("f1", "?", options, 0)]}, [_founded("১৯৪৪")], 3)
+    assert not out.questions and out.reasons == ["a distractor year within 2 of the answer"]
+
+
+def test_news_founding_year_distractors_one_year_away_give_way_too():
     f = fact("f1", "বাংলাদেশ সেতু কর্তৃপক্ষ ১৯৮৫ সালে প্রতিষ্ঠিত হয়।")
     q = "বাংলাদেশ সেতু কর্তৃপক্ষ কোন সালে প্রতিষ্ঠিত হয়?"
-    near = validate_mcqs({"questions": [mcq("f1", q, ["১৯৮৪", "১৯৮৫", "১৯৯০", "১৯৯৫"], 1)]}, [f], 3)
-    assert near.reasons == ["a distractor year within 1 of the answer"]
-    assert validate_mcqs({"questions": [mcq("f1", q, ["১৯৮২", "১৯৮৫", "১৯৮৮", "১৯৯১"], 1)]}, [f], 3).questions
+    years, right = _asked_years(validate_mcqs({"questions": [mcq("f1", q, ["১৯৮৪", "১৯৮৫", "১৯৯০", "১৯৯৫"], 1)]}, [f], 3).questions[0])
+    assert right == 1985 and 1984 not in years and all(abs(y - right) > 1 for y in years if y != right)
+    good = ["১৯৮২", "১৯৮৫", "১৯৮৮", "১৯৯১"]
+    assert validate_mcqs({"questions": [mcq("f1", q, good, 1)]}, [f], 3).questions[0]["options"] == good
+
+
+def test_a_figure_that_gives_itself_away_makes_room_for_the_models_spare_one():
+    f = fact("f1", "২০২৬ সালের অক্টোবরে খেলাপি ঋণের হার ১৩.৫ শতাংশ।")
+    item = mcq("f1", "২০২৬ সালের অক্টোবরে খেলাপি ঋণের হার কত?", ["১৩.৫ শতাংশ", "১২.৫ শতাংশ", "১৪.৫ শতাংশ", "৪৫.৮৫ শতাংশ"], 0)
+    assert validate_mcqs({"questions": [item]}, [f], 3).reasons == ["a distractor is far outside the answer's range"]
+    (q,) = validate_mcqs({"questions": [{**item, "extra_distractors": ["১১.৫ শতাংশ", "৭০ শতাংশ"]}]}, [f], 3).questions
+    assert q["options"] == ["১১.৫ শতাংশ", "১২.৫ শতাংশ", "১৩.৫ শতাংশ", "১৪.৫ শতাংশ"] and q["answer_index"] == 2
 
 
 @pytest.mark.parametrize("text, ordinal", [

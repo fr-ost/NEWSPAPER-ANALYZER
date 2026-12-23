@@ -1,0 +1,75 @@
+name: bcs_daily_news
+description: "Daily News Updates for BCS Preparation: the morning's news briefing for Bangladesh's civil service exam."
+publish_to: 'none'
+version: 1.0.1+3
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  clock: ^1.1.3
+  crypto: ^3.0.7
+  flutter:
+    sdk: flutter
+  flutter_local_notifications: ^23.2.0
+  flutter_localizations:
+    sdk: flutter
+  http: ^1.7.0
+  intl: ^0.20.2
+  material_ui: ^1.1.0
+  package_info_plus: ^10.2.2
+  path: ^1.9.1
+  path_provider: ^2.1.7
+  provider: ^6.1.6
+  share_plus: ^13.3.1
+  shared_preferences: ^2.5.6
+  sqflite: ^2.4.8
+  timezone: ^0.11.2
+  url_launcher: ^6.3.3
+  workmanager: ^0.10.10
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  sqflite_common_ffi: ^2.4.8
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/seed/
+    - assets/img/
+    - assets/licenses/
+    - assets/legal.json
+    - assets/ca/
+  fonts:
+    # Labels, numerals and buttons.
+    - family: Anek
+      fonts:
+        - asset: assets/fonts/AnekBangla-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/AnekBangla-SemiBold.ttf
+          weight: 600
+    # Headlines: a narrower cut, so that long Bengali headlines take fewer lines.
+    - family: AnekHead
+      fonts:
+        - asset: assets/fonts/AnekBangla_SemiCondensed-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/AnekBangla_SemiCondensed-Bold.ttf
+          weight: 700
+    # Running text.
+    - family: NotoSerifBengali
+      fonts:
+        - asset: assets/fonts/NotoSerifBengali-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSerifBengali-Medium.ttf
+          weight: 500
+    # The date on the front page. A family of its own: in the one above, a
+    # phone set to bold text would show everything in this cut. The file holds
+    # nothing but the digits and what may stand beside them, made with
+    # pyftsubset (fonttools) from the whole one, which is 40 times larger:
+    # U+20,25,2C-2F,30-39,A0,9E6-9EF,2212 (see NumeralBox).
+    - family: NotoDate
+      fonts:
+        - asset: assets/fonts/NotoSerifBengali-Black-digits.ttf
+          weight: 900

@@ -59,6 +59,7 @@ PHARMA = fact("নভেম্বরে ওষুধ রপ্তানি প�
     ("১৮ লাখ ৫৬ হাজার ১৬৯", {"1856169"}),
     ("৪১ হাজার ৮৭৯", {"41879"}),
     ("৩৩৯ দশমিক ১ লাখ", {"339.1"}),
+    ("শূন্য দশমিক ৩০ শতাংশ", {"0.30"}),
 ])
 def test_bengali_place_value_words_keep_decimals(text, expected):
     assert extract_numbers(text) == expected
@@ -283,6 +284,8 @@ def test_no_meta_text_or_topic_ids_reach_readers(profile):
     ("FY25 বাজেট", "২০২৪-২৫ অর্থবছর বাজেট"),
     ("FY2025-26 অর্থবছরে", "২০২৫-২৬ অর্থবছরে"),
     ("FY26-এর লক্ষ্য", "২০২৫-২৬ অর্থবছরের লক্ষ্য"),
+    ("FY2025-26 সালে ১৩৮ মিলিয়ন টন", "২০২৫-২৬ অর্থবছরে ১৩৮ মিলিয়ন টন"),
+    ("FY26 সালের বাজেট", "২০২৫-২৬ অর্থবছরের বাজেট"),
     ("Tk ২২,২১৩ কোটির প্রকল্প", "২২,২১৩ কোটি টাকার প্রকল্প"),
     ("১৫০ yards এর মধ্যে", "১৫০ গজ এর মধ্যে"),
     ("১৭,000 জন", "১৭,০০০ জন"),
@@ -382,6 +385,17 @@ def test_no_meta_text_or_topic_ids_reach_readers(profile):
     ("সংবিধানের ১০২,১০৩ অনুচ্ছেদ", "সংবিধানের ১০২,১০৩ অনুচ্ছেদ"),
     ("৩০২,৩০৪ নং ধারা", "৩০২,৩০৪ নং ধারা"),
     ("২৩০,০০০ জনের বিরুদ্ধে ধারা অনুযায়ী মামলা", "২,৩০,০০০ জনের বিরুদ্ধে ধারা অনুযায়ী মামলা"),
+    # Pounds, euros and degrees, as notes of 11-23, 11-26 and 12-04 had them.
+    ("অতিরিক্ত £৫m নতুন অর্থায়ন", "অতিরিক্ত ৫ মিলিয়ন পাউন্ড নতুন অর্থায়ন"),
+    ("£1.2 billion-এর তহবিল", "১.২ বিলিয়ন পাউন্ডের তহবিল"),
+    ("€20 billion ও €500", "২০ বিলিয়ন ইউরো ও ৫০০ ইউরো"),
+    ("€750 billion-এর তহবিলে", "৭৫০ বিলিয়ন ইউরোর তহবিলে"),
+    ("১.৫°C উষ্ণায়ন সীমা", "১.৫ ডিগ্রি সেলসিয়াস উষ্ণায়ন সীমা"),
+    ("১.৫°সে লক্ষ্য", "১.৫ ডিগ্রি সেলসিয়াস লক্ষ্য"),
+    ("তাপমাত্রা প্রায় -180C থেকে 450C পর্যন্ত", "তাপমাত্রা প্রায় মাইনাস ১৮০ ডিগ্রি সেলসিয়াস থেকে ৪৫০ ডিগ্রি সেলসিয়াস পর্যন্ত"),
+    ("প্রাক-শিল্প যুগের তুলনায় ২C-এর বেশি", "প্রাক-শিল্প যুগের তুলনায় ২ ডিগ্রি সেলসিয়াসের বেশি"),
+    ("উষ্ণতা ১.৫-২°C বেশি", "উষ্ণতা ১.৫-২ ডিগ্রি সেলসিয়াস বেশি"),
+    ("বিধি ৫C অনুযায়ী", "বিধি ৫C অনুযায়ী"),  # a section, not a temperature
 ])
 def test_bengalify(text, expected):
     assert bengalify(text) == expected
@@ -456,6 +470,15 @@ def test_story_dates_are_bangladesh_dates():
     }
     (entry,) = build_fact_pool([story])
     assert (entry["year"], entry["published"]) == ("2027", "2027-01-01")
+
+
+@pytest.mark.parametrize("quote", ["Remittances rose 22 percent to $3.2 billion in December from the same month last year", "ডিসেম্বরে এসেছে ৩.২ বিলিয়ন ডলার, গত বছরের একই মাসের চেয়ে ২২ শতাংশ বেশি"])
+def test_a_january_story_on_december_compares_with_the_year_before(quote):
+    from app.analysis import quoted_years
+
+    assert quoted_years(quote, "2027-01-03T04:00:00+00:00") == {"2026", "2025"}
+    assert quoted_years(quote, "2026-12-03T04:00:00+00:00") == {"2025"}
+    assert quoted_years("Remittances rose 22 percent last year", "2027-01-03T04:00:00+00:00") == {"2026"}
 
 
 @pytest.mark.parametrize("text, expected", [
@@ -605,3 +628,38 @@ def test_a_threads_facts_are_dated_by_their_own_stories_in_the_weekly_quiz():
     assert top[1]["p"] == "2026-12-31" and len(top[1]["f"]) == 2
     pool = weekly_fact_pool([top], today=date(2027, 1, 1))
     assert {("৩২" in e["fact"], e["published"], e["year"]) for e in pool} == {(True, "2026-12-31", "2026"), (False, "2026-12-28", "2026")}
+
+
+# ------------------------------------------------------------------ sentences that lean on a cut one
+def test_a_sentence_that_leaned_on_a_cut_one_goes_with_it(profile):
+    """The summary of 12-08 opened with "এতে ৪.৫৯ কোটি সক্রিয় সংযোগ ...": the
+    sentence before it had a figure the source doesn't have."""
+    raw = raw_note([EXPORTS, LOANS], what_happened="রপ্তানি ৪ বিলিয়ন ডলারে পৌঁছেছে। আমদানি ৯ বিলিয়ন ডলার। এতে ঘাটতি বেড়েছে। ঋণ ১৮.৫৬ লাখ কোটি টাকা।")
+    assert validate(raw, profile)["what_happened"] == "রপ্তানি ৪ বিলিয়ন ডলারে পৌঁছেছে। ঋণ ১৮.৫৬ লাখ কোটি টাকা।"
+    # The letter with a dot below has two spellings, and "এ নিয়ে" holds one.
+    for opening in ("এ নি\u09af\u09bcে", "এ নি\u09dfে", "তবে", "তাদের"):
+        raw["what_happened"] = f"আমদানি ৯ বিলিয়ন ডলার। {opening} উদ্বেগ আছে। রপ্তানি ৪ বিলিয়ন ডলার।"
+        assert validate(raw, profile)["what_happened"] == "রপ্তানি ৪ বিলিয়ন ডলার।", opening
+    # Nothing was cut before it: it stays. Nor does a word that only begins like one count.
+    raw["what_happened"] = "রপ্তানি ৪ বিলিয়ন ডলার। এতে আয় বেড়েছে।"
+    assert validate(raw, profile)["what_happened"] == raw["what_happened"]
+    raw["what_happened"] = "আমদানি ৯ বিলিয়ন ডলার। তারাপুর বন্দরে রপ্তানি বেড়েছে।"
+    assert validate(raw, profile)["what_happened"] == "তারাপুর বন্দরে রপ্তানি বেড়েছে।"
+    # In the exam angle "this" means the story itself.
+    raw["why_it_matters"] = "আমদানি ৯ বিলিয়ন ডলার। এটি বাণিজ্য ভারসাম্যের প্রশ্ন।"
+    assert validate(raw, profile)["why_it_matters"] == "এটি বাণিজ্য ভারসাম্যের প্রশ্ন।"
+
+
+def test_two_proven_facts_stand_in_for_a_summary_that_was_cut_away(profile):
+    lost = "আমদানি ৯ বিলিয়ন ডলার। এতে ঘাটতি বেড়েছে।"
+    note = validate(raw_note([EXPORTS, LOANS, PHARMA], what_happened=lost), profile)
+    assert note["what_happened"] == " ".join(f"{f['fact'].rstrip('। ')}।" for f in note["key_facts"][:2])
+    with pytest.raises(AnalysisRejected, match="Summary"):  # one fact is no story
+        validate(raw_note([EXPORTS], what_happened=lost), profile)
+
+
+def test_a_long_post_of_a_speaker_is_not_cut_in_the_middle(profile):
+    who = "তানজিম আলমগীর, ইউসিবি ইনভেস্টমেন্ট লিমিটেডের ব্যবস্থাপনা পরিচালক, প্রধান নির্বাহী কর্মকর্তা ও সমিতির সভাপতি"
+    assert 100 < len(who) < 140
+    claim = {"claim": "রপ্তানি আয় আরও বাড়বে", "attributed_to": who, "evidence": "merchandise exports rose to $4 billion"}
+    assert validate(raw_note([EXPORTS, LOANS], attributed_claims=[claim]), profile)["attributed_claims"][0]["attributed_to"] == who

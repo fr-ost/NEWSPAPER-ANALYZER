@@ -3,7 +3,7 @@ daytime collection, topic balance and the second static-GK round."""
 
 import json
 from dataclasses import replace
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
@@ -12,7 +12,7 @@ from app.enrichment import enrich_static_gk
 from app.llm import build_client
 from app.llm.mock import MockProvider, ScriptedProvider
 from app.pipeline import Pipeline, health_report, poll_results
-from app.revision import record_digest
+from app.revision import entries_between, record_digest
 from app.schedule_gate import decide
 from app.scoring import rank_stories
 from app.sources import load_sources
@@ -30,12 +30,12 @@ def full(full_settings):
     return replace(full_settings, telegram=replace(full_settings.telegram, owner_chat_id=OWNER, channel_id=""))
 
 
-def make(settings, telegram=None, provider=None, pdf=None):
+def make(settings, telegram=None, provider=None, pdf=None, app_feed=None):
     store = StateStore(settings.state_path, settings.state.retention_days, settings.state.max_run_history)
     return Pipeline(
         settings, load_sources(settings.config_dir), store, build_client(settings, provider or MockProvider(), sleep=no_sleep),
         offline_article_fetcher(settings, SAMPLE_DIR / "articles"), telegram=telegram,
-        offline_feed_dir=SAMPLE_DIR / "feeds", pdf_builder=pdf,
+        offline_feed_dir=SAMPLE_DIR / "feeds", pdf_builder=pdf, app_feed=app_feed,
     )
 
 
@@ -165,6 +165,56 @@ def test_first_of_month_brings_last_months_pdf(full):
     assert "BCS-Monthly-2026-11.pdf" in names
     monthly_html = next(h for h in built if "মাসিক কারেন্ট অ্যাফেয়ার্স" in h)
     assert "পুরোনো খবর 0" in monthly_html and "পুরোনো খবর 1" in monthly_html and "পুরোনো খবর 2" not in monthly_html
+
+
+def app_file(root, day, story_id, headline, facts, gk, **more):
+    """The app feed's file of an edition with one story, as far as the revisions read it."""
+    story = {"id": story_id, "headline": headline, "facts": [{"text": f, "prelims": p} for f, p in facts], "gk": gk, "sources": []}
+    path = root / "v1" / "editions" / f"{day}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"key": day, "date": day, "stories": [story], **more}, ensure_ascii=False), encoding="utf-8")
+
+
+def test_what_a_person_has_corrected_goes_out_corrected_on_friday_and_in_the_months_pdf(full, tmp_path):
+    """The notes of the first month were held against their articles and corrected in the
+    app's feed: a wrong figure must not come back in the revision or in the month's PDF."""
+    seed_digest(full, ["2026-10-19", "2026-10-21"])
+    root = tmp_path / "feed"
+    right = [("ঘাটতি ৪,০৭৩ কোটি টাকা", True), ("তিনি এ কথা বলেন", True), ("বাজেটের আকার ৭ লাখ কোটি টাকা", False)]
+    app_file(root, "2026-10-19", "old0", "ঠিক করা খবর: বাজেট ঘাটতি বাড়ল", right, ["জাতীয় রাজস্ব বোর্ড ১৯৭২ সালে গঠিত হয়"], rev=2)
+    app_file(root, "2026-10-21", "old1", "কেউ ঠিক করেনি", [("x", True)], [])  # as the engine wrote it: no rev
+    tg = FakeTelegram()
+    make(full, tg, app_feed=root).run(now=NOW)  # a Friday
+    text = "\n".join(t for c, t in tg.sent_to if c == "101")
+    assert "ঠিক করা খবর: বাজেট ঘাটতি বাড়ল" in text and "৪,০৭৩" in text and "৪,০৩৭" not in text
+    assert "পুরোনো খবর 0" not in text and "পুরোনো খবর 1" in text and "কেউ ঠিক করেনি" not in text
+    built = []
+    nov1 = datetime(2026, 11, 1, 2, 0, tzinfo=timezone.utc)
+    make(full, FakeTelegram(), pdf=lambda html: built.append(html) or FAKE_PDF, app_feed=root).run(now=nov1)
+    month = next(h for h in built if "মাসিক কারেন্ট অ্যাফেয়ার্স" in h)
+    assert "৪,০৭৩" in month and "৪,০৩৭" not in month and "পুরোনো খবর 1" in month
+    assert "৪,০৩৭" in json.dumps(state_of(full)["digest"], ensure_ascii=False), "the engine's own store stays as it was sent"
+
+
+def test_a_digest_as_corrected():
+    asked = ["জাতীয় রাজস্ব বোর্ড কবে গঠিত হয়?", "১৯৭২", "1972"]
+    sent = {"eid": "a", "h": "আগের শিরোনাম", "f": ["ভুল"], "g": ["বোর্ড ১৯৭২ সালে গঠিত হয়", "ভুল জ্ঞান"], "gq": [asked, ["?", "ভুল", "x"]], "u": "https://x.test/1"}
+    gone, older = {"eid": "b", "h": "বাদ দেওয়া খবর", "f": []}, {"h": "পুরোনো", "f": [], "u": "https://x.test/2"}
+    state = {"digest": {"2026-10-19": {"date": "2026-10-19", "stories": [sent, gone, older]}}}
+    facts = [{"text": t, "prelims": p} for t, p in (("এ বছর বেড়েছে", True), ("২০২৬ সালে বেড়েছে", False), ("২০২৫ সালে কমেছে", False), ("২০২৪ সালে কমেছে", False))]
+    story = {"id": "a", "headline": "ঠিক শিরোনাম", "facts": facts, "gk": ["বোর্ড ১৯৭২ সালে গঠিত হয়", "ঠিক জ্ঞান"], "sources": []}
+    link = {"name": "X", "url": "https://x.test/2"}
+    edition = {"stories": [story, {**story, "id": "c", "headline": "পুরোনো, ঠিক করা", "facts": [], "gk": [], "sources": [link]}]}
+
+    def read(doc):
+        return [s for _day, s in entries_between(state, date(2026, 10, 1), date(2026, 10, 31), {"2026-10-19": doc}.get)]
+
+    first, second = read(edition)  # the story that was taken out of the file is out here too
+    assert first == {**sent, "h": "ঠিক শিরোনাম", "f": ["২০২৬ সালে বেড়েছে", "২০২৫ সালে কমেছে"], "g": story["gk"], "gq": [asked, ["", "", ""]]}
+    assert second["h"] == "পুরোনো, ঠিক করা", "without an event's id its report's link tells"
+    for damaged in ({"stories": None}, {}, {"stories": [{"id": "a"}]}, {"stories": ["x"]}):
+        assert read(damaged) == [sent, gone, older], "as sent"
+    assert read(None) == [sent, gone, older]
 
 
 def test_owner_gets_the_weekly_report_once(full):

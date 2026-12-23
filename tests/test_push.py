@@ -109,15 +109,23 @@ def test_send_gets_a_token_then_posts_the_message():
 def test_the_message_announces_the_edition():
     m = build_message({**EDITION, "weekly": {"items": []}}, "daily")
     assert m["topic"] == "daily"
-    assert m["notification"]["title"] == "📰 বিসিএস দৈনিক ব্রিফিং — ২২ ডিসেম্বর ২০২৬"
-    assert m["notification"]["body"] == "৫টি খবর · ৩টি MCQ · সাপ্তাহিক রিভিশন — প্রথম খবরের শিরোনাম"
+    assert m["notification"]["title"] == "বিসিএস দৈনিক ব্রিফিং · ২২ ডিসেম্বর"
+    assert m["notification"]["body"] == "প্রথম খবরের শিরোনাম · ৫টি খবর · ৩টি প্রশ্ন, সঙ্গে সাপ্তাহিক রিভিশন"
     assert m["data"] == {"edition": "2026-12-22", "date": "2026-12-22", "kind": "daily"}
     assert all(isinstance(v, str) for v in m["data"].values())  # FCM data values are strings
     assert m["android"]["priority"] == "HIGH" and m["android"]["ttl"] == "43200s"
     assert m["android"]["notification"]["tag"] == m["android"]["collapse_key"]  # a newer briefing replaces the last
     long = build_message({**EDITION, "kind": "extra", "stories": [{"headline": "শব্দ " * 200}]}, "daily")
-    assert long["notification"]["title"].startswith("🔄 অতিরিক্ত আপডেট")
-    assert len(long["notification"]["body"]) <= push_mod.BODY_CHARS and long["notification"]["body"].endswith("…")
+    assert long["notification"]["title"] == "অতিরিক্ত আপডেট · ২২ ডিসেম্বর"
+    # The headline is cut, the counts stay.
+    assert len(long["notification"]["body"]) <= push_mod.BODY_CHARS and long["notification"]["body"].endswith("… · ১টি খবর · ৩টি প্রশ্ন")
+
+
+def test_the_message_without_questions_leaves_them_out():
+    m = build_message({**EDITION, "mcqs": []}, "daily")["notification"]
+    assert m["body"] == "প্রথম খবরের শিরোনাম · ৫টি খবর"
+    # An edition without a readable date still gets its title.
+    assert build_message({**EDITION, "date": None}, "daily")["notification"]["title"] == "বিসিএস দৈনিক ব্রিফিং · ২২ ডিসেম্বর ২০২৬"
 
 
 def test_no_message_for_an_empty_edition_or_a_bad_topic():

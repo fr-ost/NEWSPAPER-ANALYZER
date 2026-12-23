@@ -38,10 +38,10 @@ from datetime import date
 
 from .analysis import months_named
 from .deduplicator import distinctive_numbers
-from .grounding import clean_model_text
+from .grounding import clean_model_text, mixed_words
 from .llm import CallsKeptError, InvalidResponseError, LLMClient, LLMError, LLMRequest, calls_fit
 from .prompts import GK_AUDIT_SYSTEM, GK_SYSTEM, GK_VERIFY_SYSTEM, gk_audit_prompt, gk_prompt, gk_verify_prompt
-from .util import extract_numbers, jaccard, normalize_digits, normalize_text, one_of, tokens
+from .util import extract_numbers, jaccard, normalize_digits, normalize_text, one_of, stated_numbers, tokens, words_to_digits
 
 log = logging.getLogger(__name__)
 
@@ -261,11 +261,14 @@ def validate_gk(
         if not (statement and question and answer and answer_en):
             reasons.append("incomplete item")
             continue
+        if any(mixed_words(t) for t in (statement, question, answer)):
+            reasons.append("a word mixes Bengali and English letters")
+            continue
         problem = "retracted after an audit" if retracted(statement) else static_problem(statement, question, answer_en, today, recent)
         if problem:
             reasons.append(problem)
             continue
-        if not (_states(statement, answer) or (extract_numbers(answer) and extract_numbers(answer) <= extract_numbers(statement))):
+        if not (_states(statement, answer) or (extract_numbers(answer) and extract_numbers(answer) <= stated_numbers(statement))):
             reasons.append("statement does not state the answer")
             continue
         if _contains(question, answer) and len(normalize_text(answer)) >= 3:
@@ -320,7 +323,9 @@ def answers_agree(claimed_en: str, claimed_bn: str, independent: str) -> bool:
     """Do two short answers state the same fact? Numbers must match exactly
     (as a set, Bengali digits normalised), and with them any month or name
     ("5 July" is not "5 June", nor the Registration Act, 1908 the Code of
-    Civil Procedure, 1908); names must share most words."""
+    Civil Procedure, 1908); names must share most words. A number may come in
+    words ("Seventeenth" is "17th Amendment")."""
+    claimed_en, independent = words_to_digits(claimed_en), words_to_digits(independent)
     claimed_numbers = extract_numbers(claimed_en) | extract_numbers(claimed_bn)
     got_numbers = extract_numbers(independent)
     if claimed_numbers or got_numbers:

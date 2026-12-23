@@ -3,12 +3,23 @@ how the archive keeps editions whose stories have left the state."""
 
 import copy
 import json
+from dataclasses import replace
 
-from app.__main__ import main
-from app.feed import GK_NOTE, HEADERS_FILE, edition_order, feed_story, load_public_state, write_feed
+import pytest
+
+from app.__main__ import EXIT_LEFT_OUT, main
+from app.feed import HEADERS_FILE, edition_order, feed_story, load_public_state, write_feed
+from app.render import CLAIMS_NOTE, GK_NOTE
 from app.util import group_figures
 
 from .conftest import NOW, FakeTelegram
+
+
+@pytest.fixture(autouse=True)
+def no_app_settings(monkeypatch):
+    """The real config/app.json is the owner's to change: no test may hang on
+    it, as the tests run right before the morning's edition."""
+    monkeypatch.setattr("app.__main__.load_app_config", lambda path, today, previous=None: (None, []))
 
 
 def delivered(make_pipeline, settings, tg=None):
@@ -47,7 +58,7 @@ def test_feed_writes_each_delivered_edition_with_an_index_and_latest(make_pipeli
         assert [c["text"] for c in story["claims"]] == [c["claim"] for c in note.get("attributed_claims") or []]
         assert story["sources"] and all(link["url"].startswith(("https://", "http://")) for link in story["sources"])
     # The wording that marks each part's provenance travels with the edition.
-    assert edition["notes"]["gk"] == GK_NOTE and edition["notes"]["claims"] == "যাচাইকৃত তথ্য নয়"
+    assert edition["notes"]["gk"] == GK_NOTE and edition["notes"]["claims"] == CLAIMS_NOTE
 
 
 def test_feed_holds_nothing_about_subscribers_or_deliveries(make_pipeline, settings, sources, tmp_path):
@@ -174,6 +185,26 @@ def test_only_http_links_reach_the_feed_and_text_stays_plain(sources):
     assert undated["published"] is None
 
 
+def test_a_bodys_website_is_named_once_and_never_beside_its_own_article(sources):
+    def body(name, homepage, kind="official"):
+        return replace(sources[0], name=name, homepage=homepage, type=kind, aliases=())
+
+    bodies = [
+        body("UN News — Asia", "https://news.un.org/en/", "international_org"),
+        body("UN News — All", "https://news.un.org/en/", "international_org"),
+        body("Bangladesh Bank", "https://www.bb.org.bd/"),
+        body("Some Paper", "https://paper.example/", "newspaper"),
+    ]
+    note = {"headline_bn": "শিরোনাম", "institutions": ["UN News", "Bangladesh Bank", "Some Paper"]}
+
+    def websites(url):
+        story = {"event_id": "ev_1", "analysis": note, "links": [("Paper", url)]}
+        return [link["url"] for link in feed_story(1, story, bodies)["official"]]
+
+    assert websites("https://paper.example/a") == ["https://news.un.org/en/", "https://www.bb.org.bd/"]
+    assert websites("https://news.un.org/feed/view/en/story/2026/12/1") == ["https://www.bb.org.bd/"]
+
+
 def test_cli_feed_reads_only_the_public_state(make_pipeline, settings, monkeypatch, tmp_path, capsys):
     delivered(make_pipeline, settings)
     # As in the workflow: a private stub and an encrypted file this command never opens.
@@ -194,6 +225,25 @@ def test_cli_feed_reads_only_the_public_state(make_pipeline, settings, monkeypat
     assert read(tmp_path / "out" / "feed-result.json")["created"] == ["2026-10-23"]
     assert main(["feed", "--dir", str(tmp_path / "feed")]) == 0
     assert read(tmp_path / "out" / "feed-result.json")["created"] == []
+
+
+def test_cli_feed_ends_with_an_error_when_a_file_was_left_out(make_pipeline, settings, monkeypatch, tmp_path, capsys):
+    """Whoever corrects an edition by hand must notice that it isn't in the
+    archive; the workflow knows the code and publishes the rest."""
+    delivered(make_pipeline, settings)
+    monkeypatch.setenv("BCS_STATE_PATH", str(settings.state_path))
+    monkeypatch.setenv("BCS_OUTPUT_DIR", str(tmp_path / "out"))
+    folder = tmp_path / "feed" / "v1" / "editions"
+    folder.mkdir(parents=True)
+    (folder / "2026-10-20.json").write_text('{"key": "2026-10-20", "rev": 2,', encoding="utf-8")
+    assert main(["feed", "--dir", str(tmp_path / "feed")]) == EXIT_LEFT_OUT not in (0, 1, 2, 3)
+    out = capsys.readouterr()
+    assert "::warning title=App feed::Not in the archive's index: 2026-10-20.json." in out.err
+    report = read(tmp_path / "out" / "feed-result.json")  # the push still finds the new edition
+    assert report == json.loads(out.out) and report["left_out"] == ["2026-10-20.json"] and report["created"] == ["2026-10-23"]
+    assert [e["key"] for e in read(folder.parent / "index.json")["editions"]] == ["2026-10-23"]
+    (folder / "2026-10-20.json").unlink()
+    assert main(["feed", "--dir", str(tmp_path / "feed")]) == 0
 
 
 def test_cli_feed_fails_cleanly_on_an_unreadable_state(monkeypatch, tmp_path):

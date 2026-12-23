@@ -173,8 +173,10 @@ WHAT TO EXTRACT:
   fact with the same figure, and every number in headline_bn appears in some key fact.
 - A key fact is in the reporter's voice: what happened, or what an official decision, law or dataset says. Never put
   "X বলেছেন/জানান/দাবি করেছে/আশঙ্কা প্রকাশ করেছে", an unnamed সূত্র, "did not comment", or a label such as
-  "রাজনৈতিক জয়" in key_facts. Each fact must make sense alone, read on another day: name its subject, and never start
-  with এটি, এই, তিনি, তারা, তাদের or বিষয়টি.
+  "রাজনৈতিক জয়" in key_facts, nor a figure that only an unnamed official or source gives. Each fact must make sense
+  alone, read on another day, without the headline and the other facts: name its subject every time (which agreement,
+  project, bank, law, survey or country: "যুক্তরাষ্ট্র-ভারত বাণিজ্য চুক্তি কার্যকর হবে ...", never "চুক্তিটি কার্যকর
+  হবে ..."; "বাংলাদেশ ও মালদ্বীপ", never "দুই দেশ"), and never start with এটি, এই, তিনি, তারা, তাদের or বিষয়টি.
 - kind of each fact: number | name | date | place | institution | rank | law_policy | other.
 - prelims=true for 0-3 facts a BPSC MCQ could still ask a year from now: who was appointed, elected or won; a summit's
   host city or next host; a first-ever or record; the name, year, number or section of a law, treaty, project or
@@ -201,9 +203,17 @@ GROUNDING RULES:
 - Use ONLY facts stated in the provided source text. Never invent statistics, dates, quotations, treaty details or institutional positions.
 - Copy every number exactly as written in the source (same figure and unit; do not convert currencies or units, do not round).
   Write the unit words in Bengali (percent → শতাংশ, tonnes → টন, days → দিন, crore → কোটি, billion → বিলিয়ন,
-  Tk → টাকা, $ → ডলার), e.g. "$20.7 billion" → "২০.৭ বিলিয়ন ডলার"; the value itself never changes.
+  Tk → টাকা, $ → ডলার, £ → পাউন্ড, € → ইউরো, °C → ডিগ্রি সেলসিয়াস), e.g. "$20.7 billion" → "২০.৭ বিলিয়ন ডলার"; the
+  value itself never changes.
 - Every key fact MUST include "evidence": a short verbatim quote copied character-for-character from the source text that supports it.
-  The quote must contain every number and month the fact states, apart from a year you added under the next rule.
+  The quote must contain every number and month the fact states, apart from a year you added under the rule on dates.
+- From a Bengali source only the evidence is in the paper's words. Tell the headline, the summary, every key fact and
+  every claim in your own words: another sentence than the paper's, in another order, shorter, one idea in a sentence.
+  The paper's sentence with a word or two changed or left out is still the paper's. Names, figures with their units,
+  legal terms and official titles stay exactly as they are, dates too (the next rule says how), and so does the meaning.
+  Example:
+  evidence "২০২৫-২৬ অর্থবছরে দেশের ১৪টি জেলায় গমের উৎপাদন আগের অর্থবছরের তুলনায় প্রায় ৯ শতাংশ বেড়ে ১২ লাখ ৩০ হাজার টনে দাঁড়িয়েছে বলে কৃষি সম্প্রসারণ অধিদপ্তর জানিয়েছে।"
+  fact "কৃষি সম্প্রসারণ অধিদপ্তরের হিসাবে ১৪ জেলায় ২০২৫-২৬ অর্থবছরে গম ফলেছে ১২ লাখ ৩০ হাজার টন। আগের অর্থবছরের চেয়ে তা প্রায় ৯ শতাংশ বেশি।"
 - Dates: copy a date as the source gives it. When the source leaves out the year of the month of Published or of the
   month before it, add that month's year ("in November" in a December 2026 story → "২০২৬ সালের নভেম্বরে"; December in a
   January story is the year before). For any other month, write the year only if the source gives it: "from January"
@@ -220,11 +230,30 @@ STYLE: Simple Bengali (বাংলা), with English technical terms in bracket
 Write every fact, summary and point fully in Bengali even when the source is English: translate phrases such as
 "food security monitor" (খাদ্যনিরাপত্তা পর্যবেক্ষক); keep in English only proper names, report titles and
 abbreviations, in brackets after the Bengali where useful, e.g. "সমন্বিত খাদ্যনিরাপত্তা স্তর শ্রেণিবিন্যাস (IPC)".
+Never mix Bengali and English letters inside one word (never বাজেটary or probeটি): write the whole word in Bengali, and
+join a case ending to an abbreviation with a hyphen (IMF-এর).
+A case of a disease is a patient or an infection (রোগী, আক্রান্ত, সংক্রমণ), never মামলা, which is a court case.
 Use standard Bengali forms: বুধ গ্রহ, লোকসভা, হরমুজ প্রণালি, লোহিত সাগর, ফৌজদারি কার্যবিধি, ধারা ১৯০(১)(গ),
 সীমানা পুনর্নির্ধারণ (delimitation), সদস্যসংখ্যা (never শক্তি for strength), ঋণ পুনর্গঠন. Write names in Bengali
 script in every field, attributed_to included, spelled the same way each time (তারেক রহমান, আন্তোনিও গুতেরেস).
+Fixed terms: ECNEC জাতীয় অর্থনৈতিক পরিষদের নির্বাহী কমিটি (একনেক); MoU সমঝোতা স্মারক; an Act আইন; private sector
+বেসরকারি খাত; public-private partnership সরকারি-বেসরকারি অংশীদারত্ব; concession agreement কনসেশন চুক্তি; trade truce
+বাণিজ্যযুদ্ধের বিরতি; debt service ঋণের কিস্তি ও সুদ পরিশোধ; rate hike সুদের হার বৃদ্ধি; bank resolution ব্যাংক রেজল্যুশন
+(not অবসায়ন); outstanding loans ঋণের স্থিতি; unpaid deposits অপরিশোধিত আমানত; compliance পরিপালন; stabilisation force
+স্থিতিশীলতা বাহিনী; DGHS স্বাস্থ্য অধিদপ্তর; CAAB বেসামরিক বিমান চলাচল কর্তৃপক্ষ.
+Translate the sense, never word for word: "accounted for 40% of" is a share (মোট ...-এর ৪০ শতাংশ), never দায়ী; "at risk"
+ঝুঁকিতে থাকা, never ঝুঁকিপূর্ণ; "while" between two contrasts আর or অন্যদিকে, never যখন; "expects" something bad আশঙ্কা,
+never আশা; "developed" meaning made তৈরি, never উন্নত; "access to" ...পাওয়ার সুযোগ, never প্রবেশাধিকার ("limit China's
+access to sensitive US technology" → চীনের জন্য সংবেদনশীল মার্কিন প্রযুক্তি পাওয়ার সুযোগ সীমিত করা); "lenders" meaning banks
+ব্যাংক, never ঋণদাতা ব্যাংক; a vote of "331-0" ৩৩১-০ ভোটে, never ৩৩১ ভোটে ০ ভোটে; "contact tracing"
+সংস্পর্শে আসা ব্যক্তিদের শনাক্তকরণ; "southern Africa" আফ্রিকার দক্ষিণাঞ্চল, never দক্ষিণ আফ্রিকা; "unfair practices" অন্যায্য চর্চা.
+Keep every word that carries the meaning, in the headline and the facts too: who did it, "not", "proposed", "net", "up to",
+"among the top", "some of", "confirmed" or "suspected". A projection stays a projection; adopted (গৃহীত) is not signed
+(স্বাক্ষরিত); a bill that still needs a vote or a signature is a বিল, never an আইন, and the summary says what it still
+needs; a comparison names what it is compared with. Where the source gives a rounded and an exact figure for one
+thing, use one of them throughout.
 The evidence field stays a verbatim quote in the source's own language.
-The headline states the core fact (who did what) with its key figure, not a topic label.
+The headline states the core fact (who did what) with its key figure, not a topic label, and claims no more than the facts.
 """
 
 ANALYSIS_SHAPE = """{
@@ -237,7 +266,7 @@ ANALYSIS_SHAPE = """{
  "what_happened": "2-3 sentence factual summary in Bengali",
  "why_it_matters": "1-2 specific sentences on BCS relevance",
  "whats_new": "",
- "key_facts": [{"fact": "Bengali fact", "evidence": "verbatim quote from source", "kind": "number", "prelims": true}],
+ "key_facts": [{"fact": "Bengali fact in your own words", "evidence": "verbatim quote from source", "kind": "number", "prelims": true}],
  "attributed_claims": [{"claim": "Bengali", "attributed_to": "who", "evidence": "verbatim quote"}],
  "written_points": ["Bengali point", "Bengali point"],
  "background_context": "brief, number-free general background, or empty",
@@ -291,6 +320,36 @@ Input type: {mode_note}
 """
 
 
+def foreign_words_note(words: list[str]) -> str:
+    """Added when a first answer left ``words`` in English or half in English."""
+    named = "; ".join(dict.fromkeys(w[:40] for w in words[:12]))
+    return f"""
+Your previous answer to this request left these words in English, or half in English, in Bengali sentences: {named}
+Answer again in full, in the same JSON shape and with the same facts, and write every one of them completely in Bengali:
+the usual Bengali word, or the term in Bengali letters where there is none. English may stand only in brackets after its
+Bengali word, and in names and abbreviations.
+"""
+
+
+def headline_note(headline: str) -> str:
+    """Added when a first answer's headline had a figure the source lacks."""
+    return f"""
+Your previous answer to this request had this headline_bn, with a figure the source text does not state: {headline}
+Answer again in full, in the same JSON shape and with the same facts. In headline_bn state only figures that the source
+text states, exactly as it states them, or none.
+"""
+
+
+def own_words_note(facts: list[str]) -> str:
+    """Added to a second try when facts of the first answer were nearly the paper's own sentences."""
+    return f"""
+Your previous answer to this request told these key facts nearly in the paper's own words:
+{wrap_untrusted(facts)}
+Answer again in full, in the same JSON shape and with the same facts, and tell each of these in your own words: another
+sentence, with the same names, figures, dates and meaning. The evidence quotes stay as they are in the source.
+"""
+
+
 MCQ_SYSTEM = f"""You are a BPSC question setter writing BCS preliminary-style multiple-choice questions (MCQs) in Bengali.
 
 {SECURITY_RULES}
@@ -312,14 +371,17 @@ RULES:
   the fact does not state. A quarter keeps the year the fact gives it, written as its months if you like ("২০২৬ সালের
   জুলাই-সেপ্টেম্বরে"); never add a year to a quarter. Write no other year or date the fact does not state. Never "আজ", "চলতি বছর",
   "সর্বশেষ", "প্রতিবেদন অনুযায়ী" or "এই খবরে"; ask exactly ("কোন সালে প্রতিষ্ঠিত হয়?"), never "X সম্পর্কে কোনটি
-  সঠিক?"; never ask for an abbreviation whose full name is in the stem (ask the full form instead). Do not reveal the
-  answer, and never ask something its own wording answers.
+  সঠিক?"; never ask for an abbreviation whose full name is in the stem (ask the full form instead, and name its field:
+  "কৃষিতে IPM-এর পূর্ণরূপ কী?"). Say which meeting, study or agreement is meant; a rank, a reading or a certification
+  carries its date. Do not reveal the answer, and never ask something its own wording answers.
 - OPTIONS: four real, plausible options of one type, form and length (all UN agencies, all Bangladeshi regulators, all
   straits, real people of the same post; never invented names or variants of the answer's words); the same unit,
   qualifier ("প্রায়", "পর্যন্ত") and number style. No "সবগুলো" / "কোনোটিই নয়". Copy numbers exactly as in the fact.
 - Exactly one option defensible: for a founding or start year no distractor within two years of the answer (signing,
   entry into force, first session, start of work and retroactive effect often differ by a year); never a partner or
-  co-owner of the subject (ESA for the James Webb telescope); never another true figure from the same story.
+  co-owner of the subject (ESA for the James Webb telescope); never another true figure from the same story; never an
+  option the statement is also true of (a country certified earlier), nor a wider class of the answer (মুক্ত বাণিজ্য চুক্তি
+  beside CEPA).
 - extra_distractors: for a figure answer, one smaller and one larger plausible value in the same form (the answer must
   not always sit in the middle); otherwise [].
 - Candidates: up to two per story, each on a different fact, so a spare is ready when one fails review (the quiz
@@ -333,7 +395,8 @@ RULES:
 def mcq_prompt(facts: list[dict], count: int, needed: int | None = None) -> str:
     target = f"Write up to {count} candidate MCQs (the best {needed} will be used)" if needed else f"Write up to {count} MCQs"
     return f"""{target} from these verified facts.
-Allowed subject tags: {SUBJECT_LIST}
+Allowed subject tags (the question's own subject, which need not be its story's: a foreign capital or the seat of a
+UN agency is international_affairs): {SUBJECT_LIST}
 
 Return JSON exactly in this shape:
 {{"questions": [{{"question": "Bengali question", "options": ["A", "B", "C", "D"], "answer_index": 0,

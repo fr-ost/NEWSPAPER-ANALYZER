@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- Google Play's phone pictures, 1080 x 1920 each: a line of the paper's own
+     type over a picture the app made of itself (test/store_pictures_test.dart).
+     design/store-pictures.js turns this page into the files; #n shows one. -->
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Head; font-weight: 700; src: url(../assets/fonts/AnekBangla_SemiCondensed-Bold.ttf); }
+  @font-face { font-family: Anek; font-weight: 600; src: url(../assets/fonts/AnekBangla-SemiBold.ttf); }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1080px; height: 1920px; overflow: hidden; background: #E8EFEB; color: #12201A; }
+  header { height: 338px; padding: 0 72px; display: flex; flex-direction: column; justify-content: center; }
+  h1 { font: 700 76px/1.32 Head; word-spacing: 4px; text-wrap: balance; }
+  h1 b { color: #00694A; }
+  .screen { position: absolute; left: 72px; top: 338px; width: 936px; height: 1600px; border: 5px solid #12201A; border-bottom: 0; border-radius: 34px 34px 0 0; background-size: 100% auto; background-repeat: no-repeat; background-color: #FBFDFB; }
+  body.night { background: #0B1411; color: #EAF2EE; }
+  body.night h1 b { color: #57C79B; }
+  body.night .screen { border-color: #41564D; background-color: #0B1411; }
+</style>
+</head>
+<body>
+  <header><h1 id="line"></h1></header>
+  <div class="screen" id="screen"></div>
+  <script>
+    const [n, folder] = decodeURIComponent(location.hash.slice(1)).split('|')
+    const lines = {
+      '1-today': 'প্রতিদিন <b>সকাল ৮টায়</b> বিসিএসের জন্য বাছাই করা খবর',
+      '2-story': '<b>প্রিলির জন্য</b> যা মনে রাখবেন, আলাদা করে সাজানো',
+      '3-question': 'পড়া শেষে ছোট <b>অনুশীলনী</b>, ব্যাখ্যাসহ',
+      '4-result': 'নম্বর হিসাব হয় <b>প্রিলির নিয়মে</b>',
+      '5-days': 'টানা <b>কত দিন</b> পড়লেন, এক নজরে',
+      '6-search': 'পুরোনো খবর খুঁজুন, <b>ইন্টারনেট ছাড়াও</b>',
+      '7-week': 'শুক্রবারে পুরো <b>সপ্তাহের রিভিশন</b>',
+      '8-night': 'রাতে পড়ার জন্য <b>গাঢ় রং</b>',
+    }
+    document.getElementById('line').innerHTML = lines[n]
+    document.getElementById('screen').style.backgroundImage = `url("${folder}/${n}.png")`
+    if (n === '8-night') document.body.classList.add('night')
+  </script>
+</body>
+</html>

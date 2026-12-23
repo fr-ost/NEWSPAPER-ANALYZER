@@ -7,13 +7,19 @@
 * ``latest.json``: a copy of the newest daily edition, which the app opens on;
 * ``index.json``: the archive, newest first, with a few headlines each.
 
+The index carries ``updated_at`` (UTC; it moves only when something else in
+it changes) and each edition's ``hash`` (of its file's bytes), so that a
+phone can tell a stale mirror from a current one, and fetches an edition
+again when, and only when, its file has changed: also one corrected by hand
+long after its date.
+
 Public data only: what the Telegram edition already shows. Nothing about
 subscribers, deliveries or runs goes in, and the private (encrypted) state is
 never read. The text comes from news articles and an AI model, so the app
 must show it as plain text, never as HTML or Markdown.
 
 Each part keeps its provenance, as the Telegram edition marks it: ``facts``
-are from the report, ``claims`` are attributed and not verified,
+are from the report, ``claims`` sum up what somebody said and are not verified,
 ``why_it_matters`` and ``written_points`` are AI analysis, and ``gk`` is
 background knowledge from the model, outside the report (``notes`` carries
 the wording to show with each).
@@ -29,22 +35,33 @@ for REWRITE_DAYS after its date; after that it stays as written, as the
 state's pruning of old articles could only take parts away (a source link,
 the publication date). Writing is idempotent: a file whose content would not
 change is not touched.
+
+To correct a published edition by hand, change its file and set ``"rev": 2``
+in it (3 the next time), then run ``python -m app feed`` and commit
+``feed/``: a file whose ``rev`` is above 1 is never written over, and the new
+hash in the index makes every phone fetch it again. Friday's revision and the
+month's PDF take its texts too (revision.entries_between). A file with a slip
+in it (broken JSON; a ``key`` or a ``date`` that isn't its name's; ``"2"`` for
+2) stays as it is too, but out of the index, and the command then ends with an
+error code.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import re
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Callable
 
 from .config import SUBJECTS
-from .render import FOCUS_LABELS, FOOTER, GK_NOTE, bn_date, official_references
+from .enrichment import retracted
+from .render import CLAIMS_NOTE, CLAIMS_TITLE, FOCUS_LABELS, FOOTER, GK_NOTE, bn_date, official_references
 from .revision import gk_lookup, weekly_items
 from .sources import Source
-from .util import dhaka_time, group_figures, is_valid_http_url
+from .util import dhaka_time, group_figures, is_valid_http_url, normalize_text
 
 log = logging.getLogger(__name__)
 
@@ -56,10 +73,11 @@ KEY_RX = re.compile(r"\d{4}-\d{2}-\d{2}(?:-m(\d{1,3}))?")
 INDEX_HEADLINES = 3
 RELEASED = ("delivering", "delivered")  # edition statuses the feed carries
 REWRITE_DAYS = 2
+REVISION = "rev"  # in an edition's file: above 1, a person corrected it
 # Wording the app shows with each part (the same as the Telegram edition).
 NOTES = {
     "facts": "প্রতিবেদন থেকে",
-    "claims": "যাচাইকৃত তথ্য নয়",
+    "claims": CLAIMS_NOTE,
     "analysis": "AI বিশ্লেষণ",
     "gk": GK_NOTE,
     "gk_mcq": "সাধারণ জ্ঞান, প্রতিবেদনের বাইরে",
@@ -73,13 +91,13 @@ LABELS = {
     "whats_new": "নতুন কী",
     "prelims_facts": "প্রিলির জন্য মনে রাখুন",
     "other_facts": "আরও তথ্য",
-    "claims": "উদ্ধৃত দাবি",
+    "claims": CLAIMS_TITLE,
     "why_it_matters": "বিসিএস-এ কেন গুরুত্বপূর্ণ",
     "written_points": "লিখিত উত্তরের পয়েন্ট",
     "gk": "প্রাসঙ্গিক সাধারণ জ্ঞান",
     "background": "পটভূমি",
     "likely_question": "সম্ভাব্য লিখিত প্রশ্ন",
-    "official": "দাপ্তরিক সূত্রে যাচাই",
+    "official": "সংশ্লিষ্ট দপ্তরের ওয়েবসাইট",  # the body's own site, not the source of the news: nothing was checked there
     "syllabus": "সিলেবাস",
     "weekly": "সাপ্তাহিক রিভিশন",
     "mcqs": "আজকের অনুশীলনী",
@@ -122,9 +140,11 @@ def feed_story(n: int, story: dict, sources: list[Source]) -> dict:
     written = _texts(note.get("written_points"))
     if not written:  # notes written before written_points existed
         written = _texts([note.get("written_angle"), note.get("causes_effects")])
-    gk = [group_figures(_text(g.get("statement"))) for g in note.get("static_gk") or [] if isinstance(g, dict) and _text(g.get("statement"))]
+    # A statement retracted since (enrichment.RETRACTED) goes out in no revision; the app builds its own from these.
+    gk = [group_figures(_text(g.get("statement"))) for g in note.get("static_gk") or []
+          if isinstance(g, dict) and _text(g.get("statement")) and not retracted(g["statement"])]
     links = [lk for lk in (_link(name, url) for name, url in story.get("links") or []) if lk]
-    official = [lk for lk in (_link(name, url) for name, url in official_references(note, sources)) if lk]
+    official = [lk for lk in (_link(name, url) for name, url in official_references(story, sources)) if lk]
     focus = note.get("exam_focus") if note.get("exam_focus") in FOCUS_LABELS else "prelims"
     return {
         "id": story["event_id"],
@@ -152,6 +172,11 @@ def feed_story(n: int, story: dict, sources: list[Source]) -> dict:
     }
 
 
+def _event_id(value: object) -> str | None:
+    """An event's id; None for the made-up id ("w...") of a weekly entry without one."""
+    return value if isinstance(value, str) and value.startswith("ev_") else None
+
+
 def feed_mcq(n: int, q: dict) -> dict:
     basis = "gk" if q.get("basis") == "gk" else "article"
     return {
@@ -163,7 +188,7 @@ def feed_mcq(n: int, q: dict) -> dict:
         "subject": _subject(q.get("subject")),
         "basis": basis,
         "source": _link(q.get("source_name"), q.get("source_url")),
-        "story_id": q.get("source_event_id") if isinstance(q.get("source_event_id"), str) else None,
+        "story_id": _event_id(q.get("source_story_id")) or _event_id(q.get("source_event_id")),
     }
 
 
@@ -172,8 +197,11 @@ def _valid_mcq(q: object) -> bool:
         return False
     options = q.get("options")
     idx = q.get("answer_index")
-    return (isinstance(options, list) and len(options) >= 2 and all(_text(o) for o in options)
-            and isinstance(idx, int) and not isinstance(idx, bool) and 0 <= idx < len(options))
+    if not (isinstance(options, list) and len(options) == 4 and len({normalize_text(_text(o)) for o in options} - {""}) == 4
+            and isinstance(idx, int) and not isinstance(idx, bool) and 0 <= idx < 4):
+        return False
+    # A question on a statement retracted since: "In which year was Bangladesh Bank founded?"
+    return not (q.get("basis") == "gk" and retracted(" ".join([_text(q["question"]), _text(options[idx]), _text(q.get("explanation"))])))
 
 
 def feed_weekly(weekly: dict, ed_date: date, lookup: dict) -> dict | None:
@@ -193,6 +221,7 @@ def feed_weekly(weekly: dict, ed_date: date, lookup: dict) -> dict | None:
             "facts": facts,
             "gk": gk,
             "source": _link(s.get("src"), s.get("u")),
+            "story_id": _event_id(s.get("eid")) or _event_id(s.get("thread")),
         })
     mcqs = [q for q in weekly.get("mcqs") or [] if _valid_mcq(q)]
     return {"from": first, "to": ed_date.isoformat(), "items": items, "mcqs": [feed_mcq(i, q) for i, q in enumerate(mcqs, start=1)]}
@@ -253,6 +282,48 @@ def _write_if_changed(path: Path, text: str) -> bool:
     return True
 
 
+def _edition_file(root: Path, key: str) -> Path:
+    return root / FEED_DIR / "editions" / f"{key}.json"
+
+
+def _edition_in(path: Path) -> tuple[bytes, dict]:
+    """A file of the archive and what it holds. A ValueError says why it isn't
+    the edition it is named after: somebody's slip in correcting it, since this
+    module writes whole files only."""
+    if not KEY_RX.fullmatch(path.stem):
+        raise ValueError("its name is no edition's key")
+    raw = path.read_bytes()
+    data = json.loads(raw.decode("utf-8"))
+    if not isinstance(data, dict) or data.get("key") != path.stem:
+        raise ValueError("its key isn't its name")
+    # The app keeps the editions by day: one that names another's would stand in its place.
+    if data.get("date") != path.stem[:10]:
+        raise ValueError(f"its date isn't its key's day but {data.get('date')!r}")
+    rev = data.get(REVISION, 1)
+    if not isinstance(rev, int) or isinstance(rev, bool):
+        raise ValueError(f"its {REVISION} is no whole number but {rev!r}")
+    return raw, data
+
+
+def corrected_file(root: Path, key: str) -> dict | None:
+    """The edition's file under ``root`` (feed/), if a person has corrected it
+    (see the module's note)."""
+    try:
+        data = _edition_in(_edition_file(root, key))[1] if KEY_RX.fullmatch(key) else {}
+    except (OSError, ValueError):
+        return None
+    return data if data.get(REVISION, 1) > 1 else None
+
+
+def _changed_by_hand(path: Path) -> bool:
+    """Also with a slip in it: the index leaves such a file out and the command
+    ends with an error, instead of the correction being lost."""
+    try:
+        return _edition_in(path)[1].get(REVISION, 1) > 1
+    except (OSError, ValueError):
+        return True
+
+
 def edition_order(key: str) -> tuple[str, int]:
     """Oldest first: by date, then the day's extra editions in turn."""
     m = KEY_RX.fullmatch(key)
@@ -304,6 +375,24 @@ HEADERS_FILE = """/*
 """
 
 
+# Without a 404 page Cloudflare Pages answers a missing path with 200 and the
+# site's first page (its single-page-app fallback).
+NOT_FOUND_FILE = "404\n"
+
+
+def _dated(path: Path, doc: dict, now: datetime) -> dict:
+    """``doc`` with ``updated_at``: now if anything else in it changed, else
+    the time already in the file."""
+    try:
+        old = json.loads(path.read_text(encoding="utf-8"))
+        kept = old.pop("updated_at")
+        if isinstance(kept, str) and old == doc:
+            return {"schema": doc["schema"], "updated_at": kept, **doc}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass
+    return {"schema": doc["schema"], "updated_at": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), **doc}
+
+
 def write_feed(
     state: dict,
     root: Path,
@@ -311,12 +400,16 @@ def write_feed(
     story_for_event: Callable[[dict], dict],
     articles_of: Callable[[dict], list],
     today: date | None = None,
+    now: datetime | None = None,
+    app: dict | None = None,
 ) -> dict:
     """Write the feed under ``root`` (feed/) and return what changed:
     ``created`` lists the editions whose file is new (what the app's push
-    announces), ``written`` those created or rewritten. ``today``
+    announces), ``written`` those created or rewritten, ``left_out`` the files
+    of the archive that couldn't go into the index. ``today``
     (Bangladesh date) keeps files older than REWRITE_DAYS as they are;
-    without it every edition that can be built is rewritten."""
+    without it every edition that can be built is rewritten. ``app``: what
+    config/app.json tells the installed apps (app/app_config.py)."""
     base = root / FEED_DIR
     written, created, unavailable = [], [], 0
     for key in sorted(state.get("editions") or {}, key=edition_order):
@@ -325,9 +418,12 @@ def write_feed(
             continue
         if not ed.get("story_event_ids"):
             continue  # a day without relevant news: nothing to read
-        path = base / "editions" / f"{key}.json"
+        path = _edition_file(root, key)
         if today is not None and path.exists() and (today - date.fromisoformat(key[:10])).days > REWRITE_DAYS:
             continue  # kept as written
+        if path.exists() and _changed_by_hand(path):
+            log.info("Feed: edition %s was corrected by hand; kept as it is", key)
+            continue
         try:
             data = edition_feed(state, key, sources, story_for_event, articles_of)
         except Exception as exc:  # one damaged edition never stops the others
@@ -343,17 +439,15 @@ def write_feed(
                 created.append(key)
     # The archive: every edition file, also those whose stories have left the state.
     summaries: list[dict] = []
+    left_out: list[str] = []
     folder = base / "editions"
     for path in sorted(folder.glob("*.json")) if folder.is_dir() else []:
-        if not KEY_RX.fullmatch(path.stem):
-            continue
         try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-            if not isinstance(data, dict) or data.get("key") != path.stem:
-                raise ValueError("not an edition file")
-            summaries.append(_summary(path.stem, data))
+            raw, data = _edition_in(path)
+            summaries.append({**_summary(path.stem, data), "hash": hashlib.sha256(raw).hexdigest()[:16], "bytes": len(raw)})
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
-            log.warning("Feed: %s left out of the index (%s)", path.name, type(exc).__name__)
+            log.warning("Feed: %s left out of the index (%s: %s)", path.name, type(exc).__name__, exc)
+            left_out.append(path.name)
     summaries.sort(key=lambda s: edition_order(s["key"]), reverse=True)
     changed = list(written)
     # The app opens on the newest daily edition; an extra one is in the index.
@@ -362,11 +456,14 @@ def write_feed(
         text = (folder / f"{latest}.json").read_text(encoding="utf-8")
         if _write_if_changed(base / "latest.json", text):
             changed.append("latest")
-        if _write_if_changed(base / "index.json", _dump({"schema": SCHEMA, "latest": latest, "editions": summaries})):
+        index = {"schema": SCHEMA, "latest": latest, **({"app": app} if app else {}), "editions": summaries}
+        if _write_if_changed(base / "index.json", _dump(_dated(base / "index.json", index, now or datetime.now(timezone.utc)))):
             changed.append("index")
         if _write_if_changed(root / "_headers", HEADERS_FILE):
             changed.append("_headers")
+        if _write_if_changed(root / "404.html", NOT_FOUND_FILE):
+            changed.append("404")
     return {
-        "written": written, "created": created, "unavailable": unavailable, "changed": changed,
+        "written": written, "created": created, "unavailable": unavailable, "left_out": left_out, "changed": changed,
         "editions": len(summaries), "latest": latest, "today": today.isoformat() if today else None,
     }

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- res/xml/data_extraction_rules.xml, Android 12 and newer.
+     Only what the reader made goes along: user.db (reads, answers, saved
+     copies, study days) and the settings. The downloaded editions live in
+     content.db and are fetched again; two years of them would pass the 25 MB
+     limit, above which Android backs up nothing at all. The alarm list and the
+     background-task handles of the plugins must not reach another phone. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="database" path="user.db" />
+        <include domain="database" path="user.db-journal" />
+        <include domain="database" path="user.db-wal" />
+        <include domain="sharedpref" path="FlutterSharedPreferences.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="database" path="user.db" />
+        <include domain="database" path="user.db-journal" />
+        <include domain="database" path="user.db-wal" />
+        <include domain="sharedpref" path="FlutterSharedPreferences.xml" />
+    </device-transfer>
+</data-extraction-rules>

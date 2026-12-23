@@ -5,15 +5,16 @@ from __future__ import annotations
 import logging
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from .config import SUBJECTS
 from .deduplicator import distinctive_numbers
-from .grounding import clean_model_text, filter_unsupported_sentences, numbers_supported, verify_fact
+from .grounding import clean_model_text, close_to_quote, filter_unsupported_sentences, foreign_words, numbers_supported, verify_fact
 from .llm import InvalidResponseError, LLMClient, LLMRequest
-from .prompts import ANALYSIS_SYSTEM, analysis_prompt
+from .named_time import JULY, MARCH, name_time
+from .prompts import ANALYSIS_SYSTEM, analysis_prompt, foreign_words_note, headline_note, own_words_note
 from .scoring import ScoreError, validate_criteria, weighted_score
-from .util import bengalify, dhaka_time, extract_numbers, jaccard, normalize_digits, one_of, tokens
+from .util import bengalify, dhaka_time, extract_numbers, jaccard, normalize_digits, one_of, stated_numbers, tokens
 
 log = logging.getLogger(__name__)
 
@@ -24,6 +25,11 @@ MAX_WRITTEN_POINTS = 3
 FACT_KINDS = {"number", "name", "date", "place", "institution", "rank", "law_policy", "other"}
 SAME_FACT_JACCARD = 0.6  # token overlap at which two facts (or a fact and a claim) say the same thing
 MIN_FOLLOWUP_FACTS = 2
+MAX_HEADLINE_FACT = 130  # a longer fact makes no headline while there is a shorter one
+# A note with English left in its Bengali, or with a figure in its headline
+# that the source doesn't state, is asked for once more, unless that would eat
+# into the calls the run still needs (other stories, the quiz).
+KEEP_CALLS = 14
 
 
 def _nfc(text: str) -> str:
@@ -82,14 +88,6 @@ _META = _rx(
 _ARTICLE_LENS = _rx(r"(?<!\s)(?:\s*[—,])?\s*(?:সংবাদটির|প্রতিবেদনটির|খবরটির|লেখাটির)\s*আলোকে(?:\s*[,—])?")
 _OUTLET = _rx(r"বিবিসি|\bbbc\b|প্রথম আলো|ডেইলি স্টার|daily star|রয়টার্স|reuters|এএফপি|\bafp\b|আল জাজিরা|সংবাদটি|প্রতিবেদনটি|খবরটি")
 
-# Names that are not months: the Long March rockets, "মার্চ টু ঢাকা", and the
-# 2024 July uprising's charter, declaration and movement.
-MARCH = r"(?<!লং )(?<!লং-)মার্চ(?!েন্ট)(?!\s*টু(?![\u0980-\u09FF]))"
-# After a day number it is the month again ("১৬ জুলাই শহীদ হন").
-JULY = (
-    r"(?:(?<=[০-৯\d]\s)|(?<=[০-৯\d]ই\s)|(?<=[০-৯\d](?:লা|রা|ঠা)\s))জুলাই"
-    r"|জুলাই(?!\s*(?:জাতীয়\s*)?সনদ|\s*ঘোষণাপত্র|\s*চার্টার|\s*(?:গণ)?-?অভ্যুত্থান|\s*আন্দোলন|\s*বিপ্লব|\s*যোদ্ধা|\s*শহীদ|\s*স্মৃতি)"
-)
 # Gregorian months as written in Bengali, with the English forms an evidence quote may use.
 _MONTHS = [
     (1, r"জানুয়ার[িী]", ("january", "jan")),
@@ -193,7 +191,11 @@ def quoted_years(evidence: str, published_at: str | None) -> frozenset[str]:
     if not known:
         return frozenset()
     text = _nfc(evidence)
-    return frozenset(str(known[0] + shift) for shift, rx in _QUOTED_YEAR if rx.search(text))
+    years = {known[0] + shift for shift, rx in _QUOTED_YEAR if rx.search(text)}
+    # In January "in December … the same month last year" means the December before.
+    if known[0] - 1 in years and any(known[1].get(month) == known[0] - 1 for month in months_named(text)):
+        years.add(known[0] - 2)
+    return frozenset(map(str, years))
 
 
 def standalone(fact: str) -> bool:
@@ -283,7 +285,7 @@ def allowed_numbers_for(source_text: str, headline: str, published_at: str | Non
     """Numbers the notes may use: the source's, and the publication day and
     month. The publication year is added per sentence (implied_years), so
     "২০২৬ সালের ১ জানুয়ারি" in a December 2026 story is not let through."""
-    allowed = extract_numbers(source_text) | extract_numbers(headline)
+    allowed = stated_numbers(source_text) | stated_numbers(headline)
     dt = dhaka_time(published_at)
     if dt:
         allowed |= {str(dt.day), f"{dt.day:02d}", str(dt.month)}
@@ -328,6 +330,9 @@ def validate_analysis(
     def years_for(sentence: str) -> frozenset[str]:
         return implied_years(sentence, published_at)
 
+    def dated(text: str, quote: str = "") -> str:
+        return name_time(text, published_at, (topic or "").startswith("bd_"), quote)
+
     dropped = 0
     earlier_facts = [f for f in (followup or {}).get("facts") or [] if isinstance(f, str)]
 
@@ -337,7 +342,7 @@ def validate_analysis(
         if not isinstance(item, dict):
             continue
         claim = clean_model_text(item.get("claim"), 300)
-        who = clean_model_text(item.get("attributed_to"), 100)
+        who = clean_model_text(item.get("attributed_to"), 140)
         # "X: X said ..." reads badly (the speaker is shown separately), but only a whole
         # word is the speaker: 'পোল্যান্ড' must not be cut from 'পোল্যান্ডের'.
         if who and claim.startswith(who) and (len(claim) == len(who) or claim[len(who)] in " :,-—"):
@@ -375,7 +380,7 @@ def validate_analysis(
             dropped += 1
             continue
         fact = _reader_text(fact)
-        if earlier_facts and _restates(fact, earlier_facts):
+        if earlier_facts and _restates(dated(fact, evidence), earlier_facts):
             restated += 1
             continue
         if _same_as(fact, claim_texts) or _same_as(fact, [f["fact"] for f in facts]):
@@ -383,7 +388,7 @@ def validate_analysis(
             continue
         kind = item.get("kind") if one_of(item.get("kind"), FACT_KINDS) else "other"
         # Only the first few durable facts make the "memorise for prelims" list.
-        prelims = item.get("prelims") is True and prelims_ok(fact, kind) and sum(f["prelims"] for f in facts) < MAX_PRELIMS
+        prelims = item.get("prelims") is True and prelims_ok(dated(fact, evidence), kind) and sum(f["prelims"] for f in facts) < MAX_PRELIMS
         facts.append({"fact": fact, "evidence": evidence, "kind": kind, "prelims": prelims})
         if len(facts) >= MAX_FACTS:
             break
@@ -392,7 +397,9 @@ def validate_analysis(
     for key, limit in (("what_happened", 700), ("why_it_matters", 500), ("whats_new", 300), ("background_context", 400)):
         # The summary is factual reporting; meta text is policed in the analysis fields.
         banned = None if key == "what_happened" else _META
-        text, n = filter_unsupported_sentences(_TOPIC_ID.sub("", clean_model_text(raw.get(key), limit)), allowed, banned, years_for)
+        text, n = filter_unsupported_sentences(
+            _TOPIC_ID.sub("", clean_model_text(raw.get(key), limit)), allowed, banned, years_for, whole=key != "why_it_matters",
+        )
         sections[key] = bengalify(text)
         dropped += n
     if not followup:
@@ -410,7 +417,10 @@ def validate_analysis(
     if not facts:
         raise AnalysisRejected("No key fact could be verified against the source text")
     if not sections["what_happened"]:
-        raise AnalysisRejected("Summary could not be grounded in the source text")
+        # No sentence of the summary could stay. The facts are each proven by a quote: two of them tell the story.
+        if len(facts) < 2:
+            raise AnalysisRejected("Summary could not be grounded in the source text")
+        sections["what_happened"] = " ".join(f"{f['fact'].rstrip('। ')}।" for f in facts[:2])
 
     categories = [c for c in raw.get("categories") or [] if isinstance(c, str) and c in SUBJECTS]
     if topic is not None:
@@ -426,29 +436,38 @@ def validate_analysis(
     # The headline's figure must be grounded: an invented number there is the most visible
     # error of all. A grounded figure missing from the facts is only logged (prompt issue).
     headline_bn = _TOPIC_ID.sub("", clean_model_text(raw.get("headline_bn"), 200)).strip()
+    unproven = ""
     if headline_bn and not numbers_supported(headline_bn, allowed | implied_years(headline_bn, published_at)):
-        log.info("Headline figure not in the source, using the first fact: %s", headline_bn[:80])
-        headline_bn = clean_model_text(facts[0]["fact"].rstrip("। "), 200)  # already cleaned up
+        log.info("Headline figure not in the source, using a fact: %s", headline_bn[:80])
+        unproven, texts = headline_bn, [f["fact"].rstrip("। ") for f in facts]  # already cleaned up
+        headline_bn = clean_model_text(next((t for t in texts if len(t) <= MAX_HEADLINE_FACT), texts[0]), 200)
     elif headline_bn:
         if distinctive_numbers([headline_bn]) - extract_numbers(" ".join(f["fact"] for f in facts)):
             log.info("headline_fact_missing: %s", headline_bn[:80])
         headline_bn = bengalify(headline_bn)
 
+    # Last: up to here the note's own words were compared with each other and with the source.
+    for f in facts:
+        f["fact"] = dated(f["fact"], f["evidence"])
+    for c in claims:
+        c["claim"] = dated(c["claim"], c["evidence"])
+
     return {
-        "headline_bn": headline_bn or headline,
+        "headline_bn": dated(headline_bn) or headline,
+        "unproven_headline": unproven,  # for a second try; not kept (see analyse)
         "categories": categories,
         "syllabus_topic": topic,
-        "likely_question": _likely_question(raw.get("likely_question")),
+        "likely_question": dated(_likely_question(raw.get("likely_question"))),
         "exam_focus": focus,
         "key_facts": facts,
         "attributed_claims": claims,
-        "written_points": points,
+        "written_points": [dated(p) for p in points],
         "institutions": [i for i in institutions if i],
         "criteria": criteria,
         "score": weighted_score(criteria, weights),
         "unsupported_dropped": dropped,
         "restated_dropped": restated,
-        **sections,
+        **{key: dated(text) for key, text in sections.items()},
     }
 
 
@@ -459,6 +478,19 @@ def _likely_question(value: object) -> str:
     if not question or _OUTLET.search(_nfc(question)) or _LATIN_WORD.search(_BRACKETS.sub(" ", question)):
         return ""
     return bengalify(question)
+
+
+def _foreign_words(note: dict) -> list[str]:
+    """What is left in English, or half in English, in what readers see of a note."""
+    texts = [note[k] for k in ("headline_bn", "what_happened", "why_it_matters", "whats_new", "background_context", "likely_question")]
+    texts += [f["fact"] for f in note["key_facts"]] + [t for c in note["attributed_claims"] for t in (c["claim"], c["attributed_to"])]
+    return [w for t in [*texts, *note["written_points"]] for w in foreign_words(t)]
+
+
+def close_facts(note: dict) -> list[str]:
+    """The key facts that are nearly their Bengali source's own sentence."""
+    names = [*(note.get("institutions") or []), *(c["attributed_to"] for c in note.get("attributed_claims") or [])]
+    return [f["fact"] for f in note["key_facts"] if close_to_quote(f["fact"], f["evidence"], names)]
 
 
 def analyse(
@@ -480,8 +512,29 @@ def analyse(
         prompt=analysis_prompt(headline, source_name, _shown_time(published_at), inp.mode, inp.text, profile, followup),
         payload={"headline": headline, "source": source_name, "mode": inp.mode, "text": inp.text, "published": published_at},
     )
-    raw = client.generate_json(request)
-    note = validate_analysis(raw, inp.text, headline, published_at, weights, profile, min_syllabus_relevance, followup)
+
+    def ask(req: LLMRequest) -> tuple[dict, list[str], str]:
+        note = validate_analysis(
+            client.generate_json(req), inp.text, headline, published_at, weights, profile, min_syllabus_relevance, followup)
+        return note, _foreign_words(note), note.pop("unproven_headline")
+
+    note, left, unproven = ask(request)
+    if (left or unproven) and getattr(client, "spare_calls", 0) > KEEP_CALLS:
+        log.info(
+            "%d word(s) left in English%s in the note on %s: asking once more",
+            len(left), " and an unproven headline" if unproven else "", headline[:80])
+        try:
+            wanted = (foreign_words_note(left) if left else "") + (headline_note(unproven) if unproven else "")
+            close = close_facts(note)  # no reason to ask again, but one more thing to say
+            wanted += own_words_note(close) if close else ""
+            again, still, wrong = ask(replace(request, prompt=request.prompt + wanted))
+            # Not at the price of the facts the note is there for: one at most, and none for the sake of its wording.
+            if len(still) + bool(wrong) < len(left) + bool(unproven) and len(again["key_facts"]) + (not close) >= len(note["key_facts"]):
+                note, left = again, still
+        except Exception as exc:  # whatever happened, the first note is still good
+            log.info("The second try gave no note (%s); keeping the first", type(exc).__name__)
+    if left:
+        log.warning("english_left: %d in the note on %s: %s", len(left), headline[:80], "; ".join(left)[:200])
     note["mode"] = inp.mode
     note["analysed_article_id"] = inp.article_id
     if followup:
