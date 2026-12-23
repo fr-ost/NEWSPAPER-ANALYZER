@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import 'support/app.dart';
 
@@ -27,6 +28,22 @@ class _SlowPhone extends FakeNotices {
   Future<void> allow() {
     asked.add('allow');
     return allowAnswer.future;
+  }
+}
+
+/// The settings' file on a phone that is slow to read it: what it says then may
+/// be older than what the reader has chosen meanwhile.
+class _SlowFile extends InMemorySharedPreferencesStore {
+  _SlowFile(super.data) : super.withData();
+
+  final answers = <Completer<void>>[];
+
+  @override
+  Future<Map<String, Object>> getAll() async {
+    final now = await super.getAll();
+    answers.add(Completer());
+    await answers.last.future;
+    return now;
   }
 }
 
@@ -109,6 +126,64 @@ void main() {
     expect((await Settings.load()).welcomed, isTrue);
     await app.show(null);
     expect(find.byType(WelcomePage), findsNothing);
+  });
+
+  // When the phone's question closes, the app comes to the front, where it reads
+  // its settings again, and the answer arrives. On a slow phone the welcome came
+  // back that way (Android 14, 23 December 2026).
+  testWidgets('it doesn\'t come back when the app reads its settings at the same moment', (tester) async {
+    final app = await firstStart(tester);
+    await app.show(null);
+    final file = _SlowFile({'flutter.welcomed': false, 'flutter.notified': '2026-12-22'});
+    SharedPreferencesStorePlatform.instance = file;
+    unawaited(app.settings.reload());
+    await app.tap(find.text(S.onbAllow));
+    expect(find.byType(Shell), findsOneWidget);
+    file.answers.single.complete();
+    await app.settle();
+    expect(find.byType(WelcomePage), findsNothing);
+    expect(find.byType(Shell), findsOneWidget);
+    // What the check in the background has noted is known, too.
+    expect(app.settings.notified, '2026-12-22');
+  });
+
+  testWidgets('nothing chosen while the settings are read again is lost, nor what was noted there', (tester) async {
+    final app = await firstStart(tester);
+    final s = app.settings;
+    final file = _SlowFile({'flutter.notified': '2026-12-21', 'flutter.proxy': 'old:80', 'flutter.textSize': 0.9, 'flutter.closedNotice': 'one'});
+    SharedPreferencesStorePlatform.instance = file;
+    void choose() {
+      s
+        ..themeMode = ThemeMode.dark
+        ..textSize = 1.3
+        ..eveningNotice = true
+        ..eveningHour = 19
+        ..closedNotice = null;
+      unawaited(s.setNoticeAsked());
+      unawaited(s.setProxy('new:80'));
+    }
+
+    // One choice before the second look, the others after it; the second
+    // answer comes first.
+    unawaited(s.reload());
+    await tester.pump();
+    s.dailyNotice = false;
+    unawaited(s.reload());
+    await tester.pump();
+    choose();
+    for (final answer in file.answers.reversed) {
+      answer.complete();
+      await tester.pump();
+      expect((s.dailyNotice, s.themeMode, s.textSize, s.eveningNotice, s.eveningHour), (false, ThemeMode.dark, 1.3, true, 19));
+      expect((s.closedNotice, s.noticeAsked, s.proxy, s.notified), (null, true, 'new:80', '2026-12-21'));
+    }
+    // Nothing is left over that would undo a later change from outside.
+    await file.setValue('Bool', 'flutter.dailyNotice', true);
+    unawaited(s.reload());
+    await tester.pump();
+    file.answers.last.complete();
+    await tester.pump();
+    expect((s.dailyNotice, s.themeMode), (true, ThemeMode.dark));
   });
 
   testWidgets('"not now" leads there without a question', (tester) async {
