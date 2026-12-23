@@ -80,6 +80,9 @@ jobs:
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper
           key: gradle-${{ hashFiles('mobile/android/**/*.gradle.kts', 'mobile/android/gradle.properties', 'mobile/android/gradle/wrapper/gradle-wrapper.properties', 'mobile/pubspec.lock') }}
+          # After a change to any of these, the newest one there is: fetching
+          # everything anew is what Maven Central turns a machine away for.
+          restore-keys: gradle-
       - name: Android SDK parts
         run: |
           (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
