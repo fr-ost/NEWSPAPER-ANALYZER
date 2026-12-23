@@ -77,16 +77,30 @@ class Phone:
         self.container = self.sh("getprop ro.hardware") == "redroid"
         size = re.search(r"(\d+)x(\d+)", self.sh("wm size"))
         self.width, self.height = (int(size[1]), int(size[2])) if size else (720, 1600)
+        self._life = ""
 
     # ---- adb
     def adb(self, *args: str, timeout: float = 60, check: bool = True, binary: bool = False):
+        done = self._adb(args, timeout)
+        # The line can close before the end of an answer has come: adb ends with
+        # 255 then and gives no reason (Android 7, 23 December 2026: twice after
+        # "date +%s", once with the time, once without). A tap was made by then
+        # and isn't made again; nothing else does harm a second time.
+        if args[0] == "shell" and done.returncode == 255 and not done.stderr:
+            if args[1].startswith("input "):
+                check = False
+            else:
+                done = self._adb(args, timeout)
+        if check and done.returncode:
+            raise PhoneError(f"adb {' '.join(args)[:80]} ({done.returncode}): {(done.stderr or done.stdout).decode(errors='replace').strip()[:300]}")
+        return done.stdout if binary else done.stdout.decode("utf-8", "replace").replace("\r\n", "\n").strip()
+
+    @staticmethod
+    def _adb(args: tuple[str, ...], timeout: float) -> subprocess.CompletedProcess[bytes]:
         try:
-            done = subprocess.run(["adb", *args], capture_output=True, timeout=timeout)
+            return subprocess.run(["adb", *args], capture_output=True, timeout=timeout)
         except subprocess.TimeoutExpired:
             raise PhoneError(f"adb {' '.join(args)[:80]}: no answer in {timeout:.0f} s") from None
-        if check and done.returncode:
-            raise PhoneError(f"adb {' '.join(args)[:80]}: {(done.stderr or done.stdout).decode(errors='replace').strip()[:300]}")
-        return done.stdout if binary else done.stdout.decode("utf-8", "replace").replace("\r\n", "\n").strip()
 
     def sh(self, command: str, **kw) -> str:
         return self.adb("shell", command, **kw)
@@ -113,6 +127,7 @@ class Phone:
             time.sleep(2)
             self.adb("wait-for-device", timeout=60)
             if self.sh("id -u", check=False) == "0":
+                self._life = self._this_life()
                 return
             if time.monotonic() > end:
                 raise PhoneError("no root on this phone")
@@ -319,6 +334,13 @@ class Phone:
         self.sh("cmd appops write-settings", check=False)
         self.adb("reboot")
         time.sleep(5)
+        self._started()
+        # The lock screen, if there is one.
+        self.sh("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard", check=False)
+        time.sleep(3)
+
+    def _started(self) -> None:
+        """Waits until the phone is on again after a restart."""
         self.adb("wait-for-device", timeout=240)
         end = time.monotonic() + 240
         while self.sh("getprop sys.boot_completed", check=False) != "1":
@@ -326,9 +348,32 @@ class Phone:
                 raise PhoneError("the phone did not start again")
             time.sleep(2)
         self.root()
-        # The lock screen, if there is one.
-        self.sh("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard", check=False)
-        time.sleep(3)
+
+    def _this_life(self) -> str:
+        """Another word after each start of the phone's kernel."""
+        return self.sh("cat /proc/sys/kernel/random/boot_id", check=False)
+
+    def crashed(self) -> str:
+        """How the phone's own system has ended by itself, or nothing if it is
+        still the same. An emulated phone's kernel once did with a newspaper's
+        page open in the browser ("kernel_panic", Android 14, 23 December 2026):
+        nothing on that phone was as the tour had set it any more. What the
+        kernel said last is kept."""
+        before = self._life
+        if self.container or not before:
+            return ""
+        try:
+            self.adb("wait-for-device", timeout=120)
+            if self._this_life() == before:
+                return ""
+            self._started()
+        except PhoneError as e:
+            return str(e)
+        # It was only out of reach for a moment.
+        if self._life == before:
+            return ""
+        (self.out / "CRASHED-kernel.txt").write_text(self.sh("cat /sys/fs/pstore/console-ramoops*", check=False), encoding="utf-8")
+        return self.sh("getprop sys.boot.reason", check=False) or "it doesn't say why"
 
     def browser_in_use(self) -> None:
         """Chrome's pages for its own first start would open in place of a link,

@@ -5,6 +5,8 @@
 # it, and whatever is on the screen gets ended.
 #
 #   start.sh "system-images;android-36;google_apis;x86_64"
+#
+# Called again, it ends the phone that is running and starts a new one.
 set -euo pipefail
 
 image=${1:?usage: start.sh IMAGE}
@@ -18,6 +20,14 @@ mkdir -p "$ANDROID_AVD_HOME"
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
 sudo udevadm control --reload-rules
 sudo udevadm trigger --name-match=kvm
+
+adb=$ANDROID_HOME/platform-tools/adb
+stop() {
+  timeout 20 "$adb" emu kill > /dev/null 2>&1 || true
+  sleep 5
+  pkill -9 -f -- '-avd phone' || true
+}
+if pgrep -f -- '-avd phone' > /dev/null; then stop; fi
 
 (yes || true) | "$bin/sdkmanager" emulator platform-tools "$image" > /dev/null
 echo no | "$bin/avdmanager" create avd --force -n phone -k "$image" > /dev/null
@@ -33,12 +43,14 @@ disk.dataPartition.size=4G
 CONFIG
 
 echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-adb=$ANDROID_HOME/platform-tools/adb
 
 # Starts the phone, with the emulator's options given. Ready is a phone whose
 # system has been the same for twenty seconds; one whose system has ended twice
 # by then won't get better, and what it wrote down is kept.
-tries=0
+mkdir -p "$RUNNER_TEMP/phone"
+shopt -s nullglob
+logs=("$RUNNER_TEMP"/phone/emulator-*.log)
+tries=${#logs[@]}
 start() {
   tries=$((tries + 1))
   local log=$RUNNER_TEMP/phone/emulator-$tries.log
@@ -64,12 +76,9 @@ start() {
   timeout 20 "$adb" logcat -d -b crash > "$RUNNER_TEMP/phone/crash-$tries.txt" 2>/dev/null || true
   grep -m 3 -i "abort message\|FATAL" "$RUNNER_TEMP/phone/crash-$tries.txt" || true
   tail -20 "$log"
-  timeout 20 "$adb" emu kill > /dev/null 2>&1 || true
-  sleep 5
-  kill -9 "$phone" 2>/dev/null || true
+  stop
 }
 
-mkdir -p "$RUNNER_TEMP/phone"
 if [ "$api" -ge 37 ]; then
   # Android 17 measures how dark the ground under the bar for gestures is. Its
   # display service ends itself if the emulator doesn't offer the way it reads

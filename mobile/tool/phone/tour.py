@@ -7,7 +7,8 @@ APK_FOLDER has emulator-1.apk and emulator-2.apk (the same app, the second
 with a higher number), both reading the feed this script serves, and phone.apk
 as it is handed out. OUT_FOLDER gets a picture of every step. With STEPs, only
 those run after the first start; straight-in among them leaves the welcome out.
-Ends with an error if a step failed.
+Ends with an error if a step failed: with 3 if that was because the phone's own
+system had crashed, which says nothing about the app, else with 1.
 """
 
 from __future__ import annotations
@@ -81,6 +82,11 @@ class Tour:
         if not wrong:
             print(f"ok    {took}", flush=True)
             return
+        # Nor may a second try on another phone hide what failed before that.
+        if not self.failed and (how := self.phone.crashed()):
+            print(f"CRASH {took}", *wrong, sep="\n      ")
+            print(f"::warning::In the step {name} the test phone's own system crashed, not the app: {how}", flush=True)
+            raise SystemExit(3)
         self.failed.append(name)
         print(f"FAIL  {took}", *wrong, sep="\n      ", flush=True)
         try:

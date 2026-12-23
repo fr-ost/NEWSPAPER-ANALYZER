@@ -25,7 +25,7 @@ Attach the APK to the post and use the text as its caption (Telegram allows
 
 ## A new version
 
-> **প্রাত্যহিক: নতুন সংস্করণ 1.0.2**
+> **প্রাত্যহিক: নতুন সংস্করণ 1.0.3**
 >
 > কী বদলেছে:
 > • …

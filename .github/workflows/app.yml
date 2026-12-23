@@ -80,6 +80,9 @@ jobs:
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper
           key: gradle-${{ hashFiles('mobile/android/**/*.gradle.kts', 'mobile/android/gradle.properties', 'mobile/android/gradle/wrapper/gradle-wrapper.properties', 'mobile/pubspec.lock') }}
+          # After a change to any of these, the newest one there is: fetching
+          # everything anew is what Maven Central turns a machine away for.
+          restore-keys: gradle-
       - name: Android SDK parts
         run: |
           (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
@@ -130,7 +133,7 @@ jobs:
     name: Android ${{ matrix.android }}
     needs: build
     runs-on: ${{ matrix.machine || 'ubuntu-24.04' }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -164,10 +167,20 @@ jobs:
         run: mobile/tool/phone/${{ matrix.start || 'start.sh' }} "$IMAGE"
       - name: Use the app
         env:
+          IMAGE: ${{ matrix.image }}
           MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           read -ra steps <<< "$(sed -n 's/^Phone-steps: *//p' <<< "$MESSAGE" | head -1)" || true
-          python3 mobile/tool/phone/tour.py apk "$RUNNER_TEMP/phone" "${steps[@]}"
+          tour() { python3 mobile/tool/phone/tour.py apk "$1" "${steps[@]}"; }
+          ended=0
+          tour "$RUNNER_TEMP/phone" || ended=$?
+          # The phone's own system has crashed, not the app: once more, on a new phone.
+          if [ $ended = 3 ]; then
+            mobile/tool/phone/start.sh "$IMAGE"
+            tour "$RUNNER_TEMP/phone/again"
+          else
+            exit $ended
+          fi
       - name: What the phone wrote down
         if: always()
         run: |
