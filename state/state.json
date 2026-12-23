@@ -98954,18 +98954,30 @@
    "n": 0
   },
   "6150168841730132228": {
-   "c": [],
+   "c": [
+    0,
+    1,
+    0,
+    0
+   ],
    "e": "2026-12-23",
    "i": 7,
    "k": "quiz",
-   "n": 0
+   "n": 1
   },
   "6150168841730132229": {
-   "c": [],
+   "c": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
    "e": "2026-12-23",
    "i": 8,
    "k": "poll",
-   "n": 0
+   "n": 1
   },
   "6152181746872878175": {
    "c": [],
@@ -99116,41 +99128,6 @@
   "v": 1
  },
  "runs": [
-  {
-   "dry_run": false,
-   "edition_date": "2026-12-12",
-   "errors": [],
-   "estimated_cost_usd": 0.0,
-   "finished_at": "2026-12-12T02:00:13+00:00",
-   "llm_calls": 0,
-   "llm_usage": {
-    "gemini": {
-     "cached_input_tokens": 0,
-     "calls_incl_retries": 0,
-     "input_tokens": 0,
-     "output_tokens": 0,
-     "requests": 0,
-     "tasks": {}
-    },
-    "openai": {
-     "cached_input_tokens": 0,
-     "calls_incl_retries": 0,
-     "input_tokens": 0,
-     "output_tokens": 0,
-     "requests": 0,
-     "tasks": {}
-    }
-   },
-   "manual": false,
-   "mcqs": 0,
-   "outcome": "delivered",
-   "partial": false,
-   "prefiltered": 0,
-   "providers_disabled": {},
-   "run_id": "4beb744eec",
-   "started_at": "2026-12-12T02:00:01+00:00",
-   "stories": 1
-  },
   {
    "dry_run": false,
    "edition_date": "2026-12-12",
@@ -100263,6 +100240,41 @@
    "run_id": "893b23f17c",
    "started_at": "2026-12-23T02:00:01+00:00",
    "stories": 5
+  },
+  {
+   "dry_run": false,
+   "edition_date": "2026-12-23",
+   "errors": [],
+   "estimated_cost_usd": 0.0,
+   "finished_at": "2026-12-23T02:01:57+00:00",
+   "llm_calls": 0,
+   "llm_usage": {
+    "gemini": {
+     "cached_input_tokens": 0,
+     "calls_incl_retries": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "requests": 0,
+     "tasks": {}
+    },
+    "openai": {
+     "cached_input_tokens": 0,
+     "calls_incl_retries": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "requests": 0,
+     "tasks": {}
+    }
+   },
+   "manual": false,
+   "mcqs": 0,
+   "outcome": "already_delivered",
+   "partial": false,
+   "prefiltered": 0,
+   "providers_disabled": {},
+   "run_id": "3d7bdc942a",
+   "started_at": "2026-12-23T02:01:56+00:00",
+   "stories": 5
   }
  ],
  "schedule": {
@@ -100339,11 +100351,12 @@
    },
    "2026-12-23": {
     "lag_minutes": [
-     340
+     340,
+     243
     ],
     "last_job_status": "success",
-    "last_run_at": "2026-12-23T02:00:51+00:00",
-    "runs": 1
+    "last_run_at": "2026-12-23T02:01:57+00:00",
+    "runs": 2
    }
   }
  },
@@ -100415,7 +100428,7 @@
  },
  "subscribers": {},
  "telegram": {
-  "last_update_id": 894171948
+  "last_update_id": 894171950
  },
- "updated_at": "2026-12-23T02:00:51+00:00"
+ "updated_at": "2026-12-23T02:01:57+00:00"
 }
