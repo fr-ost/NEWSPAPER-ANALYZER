@@ -856,7 +856,7 @@ void main() {
       await tester.pump();
       expect(tester.takeException(), isNull);
       expect(onCard(tester).where((b) => b.mark == Mark.filled), hasLength(score.right));
-      final band = tester.getRect(find.descendant(of: card, matching: find.byType(Wrap))), page = tester.getRect(card);
+      final band = tester.getRect(find.descendant(of: card, matching: find.byType(Wrap)).last), page = tester.getRect(card);
       expect(band.bottom, lessThan(page.bottom - 40));
       await sent(app, 'shared_month');
     });
@@ -890,7 +890,7 @@ void main() {
         await tester.pump();
         expect(tester.getRect(card).right, lessThan(0), reason: 'the reader sees nothing of it');
         final words = [for (final t in tester.widgetList<Text>(find.descendant(of: card, matching: find.byType(Text)))) t.data];
-        expect(words, [S.appLine, '২২ ডিসেম্বর ২০২৬', 'দৈনিক অনুশীলনী', '১', '২টির মধ্যে\n১টি সঠিক', S.shareCardFooter]);
+        expect(words, [S.appName, S.appLine, '২২ ডিসেম্বর ২০২৬', 'দৈনিক অনুশীলনী', '১', '২টির মধ্যে\n১টি সঠিক', S.shareCardFooter]);
         expect([for (final b in onCard(tester)) (b.label, b.mark)], [('১', Mark.empty), ('২', Mark.filled)]);
         await app.waitFor(() => app.shares.length == pictures.length + 1);
         expect(card, findsNothing);
@@ -915,7 +915,7 @@ void main() {
       final share = app.shares.last;
       expect(share.text, startsWith('${S.quizOfDate('২২ ডিসেম্বরের')}: ${S.resScore(2, 1)}\nhttps://'));
       expect(share.files!.single.mimeType, 'image/png');
-      expect(share.files!.single.path, endsWith('/bcs-daily-2026-12-22.png'));
+      expect(share.files!.single.path, endsWith('/Prattohik-daily-2026-12-22.png'));
     });
 
     testWidgets('has room for any number of questions', (tester) async {
@@ -933,7 +933,7 @@ void main() {
           size: ResultCard.size,
         );
         expect(tester.takeException(), isNull, reason: '$n');
-        expect(tester.getRect(find.byType(Wrap)).bottom, lessThan(ResultCard.size.height - 40), reason: '$n');
+        expect(tester.getRect(find.byType(Wrap).last).bottom, lessThan(ResultCard.size.height - 40), reason: '$n');
         expect(tester.getRect(find.byType(NumeralBox)).top, greaterThan(tester.getRect(find.text('ডিসেম্বর ২০২৬')).bottom + 5), reason: '$n');
         // None hangs alone in a row of its own.
         final tops = [for (var i = 0; i < n; i++) tester.getTopLeft(find.byType(Bubble).at(i)).dy];

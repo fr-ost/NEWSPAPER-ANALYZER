@@ -6,8 +6,7 @@ Attach the APK to the post and use the text as its caption (Telegram allows
 
 ## First post
 
-> **বিসিএস দৈনিক ব্রিফিং এখন অ্যাপে**
-> Daily News Updates for BCS Preparation
+> **বিসিএস দৈনিক ব্রিফিং এখন অ্যাপে: প্রাত্যহিক**
 >
 > প্রতিদিন সকাল ৮টায় বিসিএসের জন্য বাছাই করা খবর, এখন আপনার ফোনে।
 >
@@ -26,7 +25,7 @@ Attach the APK to the post and use the text as its caption (Telegram allows
 
 ## A new version
 
-> **নতুন সংস্করণ 1.0.1**
+> **প্রাত্যহিক: নতুন সংস্করণ 1.0.2**
 >
 > কী বদলেছে:
 > • …

@@ -88,8 +88,8 @@ void main() {
       await app.show(const AboutPage(), size: whole);
       final all = texts(tester);
       for (final text in [
+        'প্রাত্যহিক',
         'বিসিএস দৈনিক ব্রিফিং',
-        'Daily News Updates for BCS Preparation',
         'সংস্করণ ১.০.০',
         S.aboutNotGovTitle,
         S.aboutNotGov,
@@ -102,7 +102,9 @@ void main() {
         expect(all, contains(text));
       }
       expect(all.join(' '), allOf(contains(S.onb1), contains(S.onb3)));
-      expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).title, 'Daily News Updates for BCS Preparation');
+      // The same name in the phone's list of open apps and under the icon.
+      expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).title, 'প্রাত্যহিক');
+      expect(File('android/app/src/main/res/values/strings.xml').readAsStringSync(), contains('<string name="app_name" translatable="false">প্রাত্যহিক</string>'));
     });
 
     testWidgets('its links open the right places', (tester) async {
@@ -158,7 +160,7 @@ void main() {
       final app = await open(tester);
       await app.show(const AboutPage(), size: whole);
       await app.tap(find.text(S.setShareApp));
-      expect(app.shares.single.text, contains('https://t.me/BCSDailyNews'));
+      expect(app.shares.single.text, allOf(startsWith('প্রাত্যহিক: '), contains('https://t.me/BCSDailyNews')));
       outside.sharer = (_) async => throw PlatformException(code: 'no');
       await app.tap(find.text(S.setShareApp));
       expect(find.text(S.errShare), findsOneWidget);

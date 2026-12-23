@@ -1,6 +1,6 @@
 # যোগাযোগ ও খবরের সূত্র
 
-**Daily News Updates for BCS Preparation** (ফোনে নাম: BCS Daily News) তৈরি ও পরিচালনা করেন একজন স্বাধীন ডেভেলপার, Shahriar Ahmed, বাংলাদেশ।
+**প্রাত্যহিক** (Prattohik) তৈরি ও পরিচালনা করেন একজন স্বাধীন ডেভেলপার, Shahriar Ahmed, বাংলাদেশ।
 
 - **ইমেইল:** shahriar.bmb@gmail.com
 - **ওয়েবসাইট:** [shahriarahmed.net](https://shahriarahmed.net)
@@ -27,7 +27,7 @@
 
 # Contact and news sources
 
-**Daily News Updates for BCS Preparation** (on the phone: BCS Daily News) is made and run by one independent developer, Shahriar Ahmed, Bangladesh.
+**প্রাত্যহিক** (Prattohik) is made and run by one independent developer, Shahriar Ahmed, Bangladesh.
 
 - **Email:** shahriar.bmb@gmail.com
 - **Website:** [shahriarahmed.net](https://shahriarahmed.net)

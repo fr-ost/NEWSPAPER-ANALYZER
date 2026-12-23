@@ -601,7 +601,7 @@ class Tour:
             self.pdf_sheet()
         p.shot("pdf-saved")
         # A second one has a longer name.
-        saved = min(p.sh("find /sdcard/ -name 'BCS-Daily-News-*.pdf' 2>/dev/null", check=False).splitlines(), key=len, default="")
+        saved = min(p.sh("find /sdcard/ -name 'Prattohik-*.pdf' 2>/dev/null", check=False).splitlines(), key=len, default="")
         check(saved, "the PDF is not among the phone's files")
         size = int(p.sh(f"stat -c %s '{saved}'"))
         check(size == (self.out / made[0]).stat().st_size, f"the saved PDF has {size} bytes")

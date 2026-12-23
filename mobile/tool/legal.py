@@ -95,11 +95,11 @@ def page(title, bn, en):
 
 read = lambda n: (D / n).read_text(encoding="utf-8")
 bn, en = blocks(read("privacy-policy.bn.md")), blocks(read("privacy-policy.en.md"))
-(D / "privacy-policy.html").write_text(page("Privacy policy – Daily News for BCS Preparation", bn, en), encoding="utf-8")
+(D / "privacy-policy.html").write_text(page("Privacy policy – প্রাত্যহিক (Prattohik)", bn, en), encoding="utf-8")
 contact = read("contact-and-sources.md")
 cut = contact.index("# Contact and news sources")
 cbn, cen = blocks(contact[:cut]), blocks(contact[cut:])
-(D / "contact-and-sources.html").write_text(page("Contact and news sources – Daily News for BCS Preparation", cbn, cen), encoding="utf-8")
+(D / "contact-and-sources.html").write_text(page("Contact and news sources – প্রাত্যহিক (Prattohik)", cbn, cen), encoding="utf-8")
 (D.parent / "assets" / "legal.json").write_text(json.dumps({
     "privacy": {"version": "1.0", "date": "2026-12-22", "bn": bn, "en": en},
     "contact": {"bn": cbn, "en": cen},

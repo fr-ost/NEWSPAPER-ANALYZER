@@ -375,11 +375,11 @@ class PdfMaker(assets: AssetManager, assetPath: (String) -> String) {
         val x = LEFT + figure.measureText(day) + 14f
         val name = Style(headline, 19f, INK, 1.3f, 0.21f)
         val small = Style(medium, 11f, INK2, 1.4f, 0.23f)
-        val brand = Style(semiBold, 11.5f, GREEN, 1.4f, 0.22f)
+        val brand = Style(headline, 19f, GREEN, 1.3f, 0.21f)
         val half = 200f
         put(block["weekday"] as? String ?: "", name, x, y + 8f, half)
         put(block["month"] as? String ?: "", small, x, y + 34f, half + 30f)
-        put(block["brand"] as? String ?: "", brand, PAGE_W - RIGHT - half, y + 14f, half, Layout.Alignment.ALIGN_OPPOSITE)
+        put(block["brand"] as? String ?: "", brand, PAGE_W - RIGHT - half, y + 8f, half, Layout.Alignment.ALIGN_OPPOSITE)
         put(block["line"] as? String ?: "", small, PAGE_W - RIGHT - half, y + 34f, half, Layout.Alignment.ALIGN_OPPOSITE)
         y = base + 14f
         rule(double = true)

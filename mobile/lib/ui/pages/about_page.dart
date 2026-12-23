@@ -47,12 +47,6 @@ class AboutPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Semantics(
-                  container: true,
-                  header: true,
-                  child: Text(S.appName, style: Type.heading.copyWith(color: p.ink)),
-                ),
-                const SizedBox(height: 4),
                 Text('${S.onb1} ${S.onb3}', style: Type.excerpt.copyWith(color: p.ink2)),
                 const SizedBox(height: 6),
                 Text(S.setVersion(bnDigits(context.read<Boot>().version)), style: Type.meta.copyWith(color: p.ink3)),

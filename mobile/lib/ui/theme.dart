@@ -153,7 +153,7 @@ abstract final class Type {
   static const numeral = TextStyle(fontFamily: 'NotoDate', fontWeight: FontWeight.w900, fontSize: 72, height: 1, leadingDistribution: _even);
 
   /// The paper's name over the front page.
-  static const nameplate = TextStyle(fontFamily: _head, fontWeight: FontWeight.w700, fontSize: 18, height: 1.42, wordSpacing: 1.2, leadingDistribution: _even);
+  static const nameplate = TextStyle(fontFamily: _head, fontWeight: FontWeight.w700, fontSize: 24, height: 1.36, leadingDistribution: _even);
 
   /// A story's headline in the reader and at the top of the front page, and a
   /// page's own title; [titleLong] for a headline over 90 letters.

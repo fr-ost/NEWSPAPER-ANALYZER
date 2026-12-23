@@ -1,6 +1,6 @@
 # Privacy policy
 
-- **App:** Daily News Updates for BCS Preparation (on the phone: BCS Daily News; on Google Play: Daily News for BCS Preparation)
+- **App:** প্রাত্যহিক (Prattohik), a daily news briefing for the BCS exam
 - **Package:** net.shahriarahmed.bcsdailynews
 - **Developer:** Shahriar Ahmed, Bangladesh
 - **Contact for privacy:** shahriar.bmb@gmail.com
@@ -67,7 +67,7 @@ All downloads use encrypted connections (HTTPS). The app contains no advertising
 
 ## 9. How long data is kept, and how to delete it
 
-- **On your phone:** until you delete it. To delete everything, clear the app's storage in your phone's settings (Apps, BCS Daily News, Storage), or uninstall the app.
+- **On your phone:** until you delete it. To delete everything, clear the app's storage in your phone's settings (Apps, প্রাত্যহিক, Storage), or uninstall the app.
 - **In your Google backup:** until you delete the backup, or Google removes it by its own rules.
 - **Emails you sent me:** until your question is settled; earlier if you ask.
 

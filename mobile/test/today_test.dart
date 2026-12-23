@@ -345,7 +345,7 @@ void main() {
     await tester.tap(find.text(S.btnShare));
     await tester.tap(find.text(S.btnShare));
     expect(asked, 1);
-    expect(app.shares.single.text, allOf(contains('২২ ডিসেম্বর ২০২৬'), contains(S.counts(4, 2)), contains('https://t.me/BCSDailyNews')));
+    expect(app.shares.single.text, allOf(startsWith('প্রাত্যহিক: বিসিএস দৈনিক ব্রিফিং, ২২ ডিসেম্বর ২০২৬\n'), contains(S.counts(4, 2)), contains('https://t.me/BCSDailyNews')));
     phone.complete();
     await app.settle();
     outside.sharer = (_) => throw PlatformException(code: 'Share failed');
@@ -842,7 +842,7 @@ void main() {
       // All of it is there when the reader goes back up.
       await tester.drag(page, const Offset(0, 900));
       await app.settle();
-      expect(tester.getRect(find.text(S.appLine)).top, inInclusiveRange(24, 40));
+      expect(tester.getRect(find.text(S.appName)).top, inInclusiveRange(24, 40));
       expect(tester.takeException(), isNull);
     });
 

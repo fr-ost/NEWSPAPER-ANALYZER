@@ -327,7 +327,7 @@ void main() {
         await t.dragFrom(const Offset(180, 600), const Offset(0, -400));
         await w.app.settle();
       }
-      expect(find.text(S.appLine).hitTestable(), findsNothing);
+      expect(find.text(S.appName).hitTestable(), findsNothing);
       Future<void> comes() async {
         w.app.now = DateTime.utc(2026, 12, 22, 3);
         await w.boot.store.putEdition(Edition.fromJson(seedEditions.first), seedTexts.first);
@@ -335,7 +335,7 @@ void main() {
 
       killed ? await w.killAndReturn(meanwhile: comes) : await w.away(comes);
       expect(w.library.latest!.key, '2026-12-22');
-      expect(find.text(S.appLine).hitTestable(), findsOneWidget);
+      expect(find.text(S.appName).hitTestable(), findsOneWidget);
     });
   }
 

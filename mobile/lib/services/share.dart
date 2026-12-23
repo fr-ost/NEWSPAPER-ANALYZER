@@ -18,9 +18,9 @@ String shareUrl(RemoteInfo info) => '${info.shareUrl ?? channelUrl}';
 Future<void> shareStory(Story story, DateTime date, RemoteInfo info) =>
     shareText(S.shareStory(story.headline, bnDate(date), '${story.sources.firstOrNull?.uri ?? shareUrl(info)}'), subject: story.headline);
 
-Future<void> shareEdition(Edition e, RemoteInfo info) => shareText(S.shareEdition(bnDate(e.date), e.stories.length, e.mcqs.length, shareUrl(info)), subject: S.appLine);
+Future<void> shareEdition(Edition e, RemoteInfo info) => shareText(S.shareEdition(bnDate(e.date), e.stories.length, e.mcqs.length, shareUrl(info)), subject: S.appFull);
 
-Future<void> shareApp(RemoteInfo info) => shareText(S.shareApp(shareUrl(info)), subject: S.appLine);
+Future<void> shareApp(RemoteInfo info) => shareText(S.shareApp(shareUrl(info)), subject: S.appFull);
 
 /// The line that goes with a result's picture.
 String resultText(Quiz quiz, Score score, RemoteInfo info) => '${S.resultOf(quiz.title, score.total, score.right)}\n${shareUrl(info)}';
