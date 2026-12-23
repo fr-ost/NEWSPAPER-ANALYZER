@@ -1,0 +1,9 @@
+/*
+  Access-Control-Allow-Origin: *
+  X-Content-Type-Options: nosniff
+/v1/latest.json
+  Cache-Control: public, max-age=0, must-revalidate
+/v1/index.json
+  Cache-Control: public, max-age=0, must-revalidate
+/v1/editions/*
+  Cache-Control: public, max-age=3600
