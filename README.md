@@ -83,7 +83,8 @@ Expected model cost: roughly **US$2–8 per month (≈ ৳250–1,000)** of prep
 ## The front page · What a briefing looks like
 
 ```
-📰 বিসিএস দৈনিক ব্রিফিং — ২৩ অক্টোবর ২০২৬
+📰 প্রাত্যহিক — ২৩ অক্টোবর ২০২৬
+বিসিএস দৈনিক ব্রিফিং
 📚 ৬টি খবর · ⏱ পড়তে প্রায় ১০ মিনিট
 আজকের শিরোনাম                     ← index of the day's headlines
 ১. … ২. … ৩. …
@@ -117,7 +118,7 @@ Expected model cost: roughly **US$2–8 per month (≈ ৳250–1,000)** of prep
 
 A question too long for Telegram's quiz limits (300 characters, options 100) is sent as text with the answer in a spoiler instead. Turn quizzes or the feedback poll off with `telegram.mcq_as_quiz` / `telegram.feedback_poll`.
 
-After the messages and polls, each subscriber also receives `BCS-Briefing-<date>.pdf`. On Fridays that PDF includes the weekly revision pages. On the 1st it is joined by `BCS-Monthly-<YYYY-MM>.pdf`, the previous month's facts and GK grouped by subject. The edition is laid out for A4 (good for printing or saving), with the must-remember facts and related GK highlighted, the MCQ answers on a separate page, and a one-page **revision sheet** (every 📌 fact and 📚 GK item of the day) at the end.
+After the messages and polls, each subscriber also receives `Prattohik-<date>.pdf`. On Fridays that PDF includes the weekly revision pages. On the 1st it is joined by `Prattohik-Monthly-<YYYY-MM>.pdf`, the previous month's facts and GK grouped by subject. The edition is laid out for A4 (good for printing or saving), with the must-remember facts and related GK highlighted, the MCQ answers on a separate page, and a one-page **revision sheet** (every 📌 fact and 📚 GK item of the day) at the end.
 
 <a id="features"></a>
 
@@ -476,6 +477,7 @@ The push goes out once per edition: from the run whose feed step first adds toda
 | Before Google Play | Put the pages from `mobile/legal/` online, for example at `shahriarahmed.net/prattohik/privacy` and `/contact` | Google wants a public privacy policy and a contact page |
 | Before Google Play | Ask Prothom Alo and The Daily Star for permission in writing, and switch off the two BBC feeds in `config/sources.toml` | Their terms of use ask for it. A publisher's complaint can take down the whole app |
 | Google Play | Follow "Order of work for the store" in [`listing-and-declarations.md`](mobile/store/listing-and-declarations.md): the account, then 12 testers for 14 days | Google's rules for new personal accounts |
+| When you like | Give the channel and the bot the name প্রাত্যহিক in Telegram ([how](#subscribers)) | The app, the daily message and its PDF already carry it |
 | By 1 March 2027 | Register as a verified Android developer, with the app's package name and key | From 2027 on Android installs apps of unregistered developers only after a warning and a day's wait |
 
 ---
@@ -511,11 +513,13 @@ The bot is public and sends the same edition to every subscriber. There is no fi
 
 **A public Telegram channel (recommended for a large audience).** A channel post reaches any number of readers at once, with no rate limits. People join instantly, and the channel keeps a searchable archive.
 
-1. In Telegram: **New Channel** → name it (for example "বিসিএস দৈনিক ব্রিফিং") → **Public** → pick a link, for example `t.me/bcs_daily_brief`.
+1. In Telegram: **New Channel** → name it (for example "প্রাত্যহিক: বিসিএস দৈনিক ব্রিফিং") → **Public** → pick a link, for example `t.me/bcs_daily_brief`.
 2. Channel → **Administrators** → **Add Admin** → search your bot (`@BCSNWZ_bot`) → allow **Post Messages**.
 3. GitHub → Settings → Secrets and variables → Actions → **Variables** → `TELE_CHANNEL_ID` = `@bcs_daily_brief`.
 
 From the next edition, every message, quiz, and PDF also goes to the channel, and the welcome message links to it. Private-chat delivery continues (`telegram.dm_subscribers = true`). Set that to `false` to post only to the channel. If posting fails (the bot is not an admin), subscribers still get their editions. The error is in the run log and the owner's report.
+
+**Another name for the channel or the bot.** Change only the name people see: the channel's under **Edit**, the bot's in **@BotFather** with `/setname`. Keep the addresses `t.me/BCSDailyNews` and `@BCSNWZ_bot`: the app's links, its update notices and `TELE_CHANNEL_ID` all use them. The name on the message and the PDF is `NAME` in [`app/render.py`](app/render.py).
 
 **The owner.** Technical failure notices ("a run crashed") and a **weekly health report** (Fridays) go only to `telegram.owner_chat_id` (your chat; better, the `TELE_OWNER_CHAT_ID` secret, which overrides it and keeps your id out of the public files and logs), never to subscribers. The report lists the week's delivery times, GitHub's start delays, failed runs, estimated OpenAI cost, subscriber changes, failing sources, the last collection, static-GK coverage, the stories readers voted most useful, and quiz accuracy. If a whole edition cannot be built (all sources down, both AI providers out), subscribers still get the short "couldn't make today's briefing" notice.
 

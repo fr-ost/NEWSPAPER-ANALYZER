@@ -162,9 +162,10 @@ def test_first_of_month_brings_last_months_pdf(full):
     dec1 = datetime(2026, 12, 1, 2, 0, tzinfo=timezone.utc)
     make(full, tg, pdf=builder).run(now=dec1)
     names = [d[1] for d in tg.documents]
-    assert "BCS-Monthly-2026-11.pdf" in names
+    assert "Prattohik-Monthly-2026-11.pdf" in names
     monthly_html = next(h for h in built if "মাসিক কারেন্ট অ্যাফেয়ার্স" in h)
     assert "পুরোনো খবর 0" in monthly_html and "পুরোনো খবর 1" in monthly_html and "পুরোনো খবর 2" not in monthly_html
+    assert '<div class="meta">প্রাত্যহিক · নভেম্বর ২০২৬ · ' in monthly_html
 
 
 def app_file(root, day, story_id, headline, facts, gk, **more):

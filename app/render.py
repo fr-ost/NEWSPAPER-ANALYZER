@@ -17,6 +17,10 @@ from .config import SUBJECTS
 from .sources import Source
 from .util import dhaka_time, group_figures, is_valid_http_url, tokens
 
+# The name on the message and the PDF, and what it is: the same words as in the
+# app (mobile/lib/core/strings.dart: appName, appLine).
+NAME = "প্রাত্যহিক"
+NAME_LINE = "বিসিএস দৈনিক ব্রিফিং"
 BN_DIGITS = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
 BN_MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"]
 OPTION_LABELS = ["ক", "খ", "গ", "ঘ"]
@@ -198,8 +202,8 @@ def render_edition(
         mcq_sections.append("\n".join(a_lines))
 
     minutes = estimate_minutes(story_sections + mcq_sections)
-    title = "🔄 <b>বিসিএস ব্রিফিং: অতিরিক্ত আপডেট</b>" if extra else "📰 <b>বিসিএস দৈনিক ব্রিফিং</b>"
-    header = [f"{title} — {bn_date(edition_date)}"]
+    title = f"🔄 <b>{NAME}: অতিরিক্ত আপডেট</b>" if extra else f"📰 <b>{NAME}</b>"
+    header = [f"{title} — {bn_date(edition_date)}", NAME_LINE]
     if stories:
         header.append(f"📚 {bn_num(len(stories))}টি খবর · ⏱ পড়তে প্রায় {bn_num(minutes)} মিনিট")
         header.append("")
@@ -247,7 +251,7 @@ def feedback_poll(stories: list[dict]) -> dict | None:
 
 def render_failure_notice(edition_date: date, reason: str, unprocessed: int) -> str:
     lines = [
-        f"⚠️ <b>বিসিএস ব্রিফিং তৈরি করা যায়নি</b> — {bn_date(edition_date)}",
+        f"⚠️ <b>{NAME}: বিসিএস ব্রিফিং তৈরি করা যায়নি</b> — {bn_date(edition_date)}",
         f"কারণ: {esc(reason)}",
     ]
     if unprocessed:
@@ -423,12 +427,12 @@ def render_pdf_html(
     All article/model text is escaped and the page allows no scripts or
     external loads (Content-Security-Policy), so content can't run code.
     """
-    title = "বিসিএস ব্রিফিং: অতিরিক্ত আপডেট" if extra else "বিসিএস দৈনিক ব্রিফিং"
+    title = f"{NAME}: অতিরিক্ত আপডেট" if extra else NAME
     logo = _logo_data_uri()
     body = [
         '<header class="masthead">',
         f'<img src="{logo}" alt="">' if logo else "",
-        f'<div><h1>{title}</h1><div class="meta">{bn_date(edition_date)} · {bn_num(len(stories))}টি খবর'
+        f'<div><h1>{title}</h1><div class="meta">{NAME_LINE} · {bn_date(edition_date)} · {bn_num(len(stories))}টি খবর'
         + (f" · {bn_num(len(mcqs))}টি MCQ" if mcqs else "") + "</div></div></header>",
     ]
     if partial_reasons:

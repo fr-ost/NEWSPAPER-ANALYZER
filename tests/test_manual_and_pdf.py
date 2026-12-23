@@ -79,8 +79,8 @@ def test_pdf_sent_to_each_subscriber_after_all_messages(make_pipeline, settings)
     r = make_pipeline(telegram=tg, pdf_builder=pdf_builder).run(now=NOW)
     assert r.outcome == "delivered"
     assert [(c, f, b) for c, f, b, _ in tg.documents] == [
-        ("101", "BCS-Briefing-2026-10-23.pdf", FAKE_PDF),
-        ("102", "BCS-Briefing-2026-10-23.pdf", FAKE_PDF),
+        ("101", "Prattohik-2026-10-23.pdf", FAKE_PDF),
+        ("102", "Prattohik-2026-10-23.pdf", FAKE_PDF),
     ]
     assert "PDF" in tg.documents[0][3]
     edition = load_state(settings)["editions"]["2026-10-23"]
@@ -90,10 +90,28 @@ def test_pdf_sent_to_each_subscriber_after_all_messages(make_pipeline, settings)
     assert (settings.output_dir / "edition-2026-10-23.pdf").read_bytes() == FAKE_PDF
 
 
+def test_message_and_pdf_carry_the_name(make_pipeline):
+    """The app's name comes first, then what it is: many readers know the
+    briefing only by the older words."""
+    tg, built = FakeTelegram(), []
+    make_pipeline(telegram=tg, pdf_builder=lambda html: built.append(html) or FAKE_PDF).run(now=NOW)
+    assert tg.sent[0].startswith("📰 <b>প্রাত্যহিক</b> — ২৩ অক্টোবর ২০২৬\nবিসিএস দৈনিক ব্রিফিং\n")
+    assert "<h1>প্রাত্যহিক</h1>" in built[0] and "<title>প্রাত্যহিক — ২৩ অক্টোবর ২০২৬</title>" in built[0]
+    assert '<div class="meta">বিসিএস দৈনিক ব্রিফিং · ২৩ অক্টোবর ২০২৬ · ' in built[0]
+    assert tg.documents[0][3] == "📄 প্রাত্যহিক (PDF) — ২৩ অক্টোবর ২০২৬"
+
+
+def test_an_extra_edition_says_so_beside_the_name(make_pipeline):
+    tg, built = FakeTelegram(), []
+    make_pipeline(telegram=tg, pdf_builder=lambda html: built.append(html) or FAKE_PDF).run(now=NOW, manual=True)
+    assert tg.sent[0].startswith("🔄 <b>প্রাত্যহিক: অতিরিক্ত আপডেট</b> — ২৩ অক্টোবর ২০২৬\nবিসিএস দৈনিক ব্রিফিং\n")
+    assert "<h1>প্রাত্যহিক: অতিরিক্ত আপডেট</h1>" in built[0]
+
+
 def test_manual_edition_pdf_name(make_pipeline):
     tg = FakeTelegram()
     make_pipeline(telegram=tg, pdf_builder=pdf_builder).run(now=NOW, manual=True)
-    assert tg.documents[0][1] == "BCS-Briefing-2026-10-23-extra1.pdf"
+    assert tg.documents[0][1] == "Prattohik-2026-10-23-extra1.pdf"
 
 
 def test_pdf_failure_never_blocks_text_edition(make_pipeline, settings):
