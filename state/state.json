@@ -4508,6 +4508,22 @@
    "title": "Escalating violence in Sudan’s Blue Nile displaces thousands",
    "url": "https://news.un.org/feed/view/en/story/2026/12/1168997"
   },
+  "a_2d7acb4dda818c8d": {
+   "canonical_url": "https://bbc.com/bengali/articles/cmvgg6z4wq15o?at_campaign=rss&at_medium=RSS",
+   "content_hash": "cc2c6b71b145fa67",
+   "date_status": "ok",
+   "event_id": "ev_7d2b27756e9d",
+   "excerpt": "সোমবার দেশে ফেরার ঘোষণা দিয়েছেন শেখ হাসিনা। শেষ পর্যন্ত আদৌ ঘটবে কি না তা নিয়ে গুরুতর প্রশ্ন থেকেই যাচ্ছে।",
+   "extraction": null,
+   "id": "a_2d7acb4dda818c8d",
+   "language": "bn",
+   "published_at": "2026-12-27T01:48:18+00:00",
+   "retrieved_at": "2026-12-27T01:52:25+00:00",
+   "source_id": "bbc_bangla",
+   "source_name": "BBC News বাংলা",
+   "title": "শেখ হাসিনার দেশে ফেরা নিয়ে এখনো কেন এত বিভ্রান্তি ও অস্পষ্টতা",
+   "url": "https://www.bbc.com/bengali/articles/cmvgg6z4wq15o?at_medium=RSS&at_campaign=rss"
+  },
   "a_2d87ad49ce217639": {
    "canonical_url": "https://thedailystar.net/business/organisation-news/news/brac-bank-partners-electro-mart-provide-distributor-financing-4362796",
    "content_hash": "3a97337efa53921d",
@@ -27169,7 +27185,7 @@
    "sources_failed": [],
    "sources_ok": 9
   },
-  "last_at": "2026-12-27T01:22:29+00:00"
+  "last_at": "2026-12-27T01:52:25+00:00"
  },
  "created_at": "2026-10-24T11:17:30+00:00",
  "digest": {
@@ -39635,8 +39651,8 @@
    "unprocessed_candidates": 0
   },
   "2026-12-27": {
-   "attempts": 2,
-   "created_at": "2026-12-27T01:22:29+00:00",
+   "attempts": 3,
+   "created_at": "2026-12-27T01:52:25+00:00",
    "date": "2026-12-27",
    "dry_run": false,
    "edition_date": "2026-12-27",
@@ -64862,6 +64878,21 @@
    "screening_attempts": 0,
    "status": "analysis_rejected",
    "updated_at": "2026-12-16T01:16:02+00:00"
+  },
+  "ev_7d2b27756e9d": {
+   "analysis": null,
+   "article_ids": [
+    "a_2d7acb4dda818c8d"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-27T01:52:25+00:00",
+   "event_id": "ev_7d2b27756e9d",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-27T01:52:25+00:00"
   },
   "ev_7d4681174f8c": {
    "analysed_at": "2026-12-25T01:16:31+00:00",
@@ -94863,41 +94894,6 @@
  "runs": [
   {
    "dry_run": false,
-   "edition_date": "2026-12-17",
-   "errors": [],
-   "estimated_cost_usd": 0.0,
-   "finished_at": "2026-12-17T02:01:08+00:00",
-   "llm_calls": 0,
-   "llm_usage": {
-    "gemini": {
-     "cached_input_tokens": 0,
-     "calls_incl_retries": 0,
-     "input_tokens": 0,
-     "output_tokens": 0,
-     "requests": 0,
-     "tasks": {}
-    },
-    "openai": {
-     "cached_input_tokens": 0,
-     "calls_incl_retries": 0,
-     "input_tokens": 0,
-     "output_tokens": 0,
-     "requests": 0,
-     "tasks": {}
-    }
-   },
-   "manual": false,
-   "mcqs": 0,
-   "outcome": "already_delivered",
-   "partial": false,
-   "prefiltered": 0,
-   "providers_disabled": {},
-   "run_id": "1a3da58ad9",
-   "started_at": "2026-12-17T02:01:08+00:00",
-   "stories": 4
-  },
-  {
-   "dry_run": false,
    "edition_date": "2026-12-18",
    "errors": [],
    "estimated_cost_usd": 0.1464,
@@ -96020,6 +96016,48 @@
    "run_id": "eb767fe9e1",
    "started_at": "2026-12-27T01:22:29+00:00",
    "stories": 0
+  },
+  {
+   "bengali_facts": 0,
+   "close_facts": 0,
+   "dry_run": false,
+   "edition_date": "2026-12-27",
+   "errors": [
+    "Screening stopped: All providers are out of quota/credit: QuotaExhaustedError: OpenAI credit exhausted: You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.; TransientLLMError: Gemini temporary error (503): This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+   ],
+   "estimated_cost_usd": 0.0,
+   "finished_at": "2026-12-27T01:55:03+00:00",
+   "llm_calls": 5,
+   "llm_usage": {
+    "gemini": {
+     "cached_input_tokens": 0,
+     "calls_incl_retries": 4,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "requests": 0,
+     "tasks": {}
+    },
+    "openai": {
+     "cached_input_tokens": 0,
+     "calls_incl_retries": 1,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "requests": 0,
+     "tasks": {}
+    }
+   },
+   "manual": false,
+   "mcqs": 0,
+   "outcome": "failure_notified",
+   "partial": true,
+   "prefiltered": 5,
+   "providers_disabled": {
+    "gemini": "TransientLLMError: Gemini temporary error (503): This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "openai": "QuotaExhaustedError: OpenAI credit exhausted: You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/."
+   },
+   "run_id": "ecc5e08dab",
+   "started_at": "2026-12-27T01:52:25+00:00",
+   "stories": 0
   }
  ],
  "schedule": {
@@ -96109,13 +96147,14 @@
    },
    "2026-12-27": {
     "crash_notified": true,
-    "failed_runs": 2,
+    "failed_runs": 3,
     "lag_minutes": [
+     194,
      194
     ],
     "last_job_status": "failure",
-    "last_run_at": "2026-12-27T01:25:14+00:00",
-    "runs": 2
+    "last_run_at": "2026-12-27T01:55:03+00:00",
+    "runs": 3
    }
   }
  },
@@ -96123,65 +96162,65 @@
  "source_health": {
   "bbc_bangla": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:22:29+00:00",
+   "last_attempt": "2026-12-27T01:52:25+00:00",
    "last_item_count": 13,
-   "last_success": "2026-12-27T01:22:29+00:00",
+   "last_success": "2026-12-27T01:52:25+00:00",
    "last_warnings": []
   },
   "bbc_science": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:22:29+00:00",
+   "last_attempt": "2026-12-27T01:52:25+00:00",
    "last_item_count": 35,
-   "last_success": "2026-12-27T01:22:29+00:00",
+   "last_success": "2026-12-27T01:52:25+00:00",
    "last_warnings": []
   },
   "dailystar_bangladesh": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:22:29+00:00",
+   "last_attempt": "2026-12-27T01:52:25+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-27T01:22:29+00:00",
+   "last_success": "2026-12-27T01:52:25+00:00",
    "last_warnings": []
   },
   "dailystar_business": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:22:29+00:00",
+   "last_attempt": "2026-12-27T01:52:25+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-27T01:22:29+00:00",
+   "last_success": "2026-12-27T01:52:25+00:00",
    "last_warnings": []
   },
   "dailystar_environment": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:22:29+00:00",
+   "last_attempt": "2026-12-27T01:52:25+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-27T01:22:29+00:00",
+   "last_success": "2026-12-27T01:52:25+00:00",
    "last_warnings": []
   },
   "dailystar_world": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:22:29+00:00",
+   "last_attempt": "2026-12-27T01:52:25+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-27T01:22:29+00:00",
+   "last_success": "2026-12-27T01:52:25+00:00",
    "last_warnings": []
   },
   "prothomalo": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:22:29+00:00",
+   "last_attempt": "2026-12-27T01:52:25+00:00",
    "last_item_count": 7,
-   "last_success": "2026-12-27T01:22:29+00:00",
+   "last_success": "2026-12-27T01:52:25+00:00",
    "last_warnings": []
   },
   "sciencedaily": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:22:29+00:00",
+   "last_attempt": "2026-12-27T01:52:25+00:00",
    "last_item_count": 40,
-   "last_success": "2026-12-27T01:22:29+00:00",
+   "last_success": "2026-12-27T01:52:25+00:00",
    "last_warnings": []
   },
   "un_news_all": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:22:29+00:00",
+   "last_attempt": "2026-12-27T01:52:25+00:00",
    "last_item_count": 30,
-   "last_success": "2026-12-27T01:22:29+00:00",
+   "last_success": "2026-12-27T01:52:25+00:00",
    "last_warnings": []
   }
  },
@@ -96189,5 +96228,5 @@
  "telegram": {
   "last_update_id": 894172009
  },
- "updated_at": "2026-12-27T01:25:14+00:00"
+ "updated_at": "2026-12-27T01:55:03+00:00"
 }
