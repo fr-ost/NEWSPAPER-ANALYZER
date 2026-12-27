@@ -27169,7 +27169,7 @@
    "sources_failed": [],
    "sources_ok": 9
   },
-  "last_at": "2026-12-27T01:16:06+00:00"
+  "last_at": "2026-12-27T01:22:29+00:00"
  },
  "created_at": "2026-10-24T11:17:30+00:00",
  "digest": {
@@ -39635,8 +39635,8 @@
    "unprocessed_candidates": 0
   },
   "2026-12-27": {
-   "attempts": 1,
-   "created_at": "2026-12-27T01:16:06+00:00",
+   "attempts": 2,
+   "created_at": "2026-12-27T01:22:29+00:00",
    "date": "2026-12-27",
    "dry_run": false,
    "edition_date": "2026-12-27",
@@ -87816,184 +87816,6 @@
   "2026-12-25": "2026-12-25T02:00:21+00:00"
  },
  "polls": {
-  "6068673971887277704": {
-   "c": [],
-   "e": "2026-11-26",
-   "i": 8,
-   "k": "quiz",
-   "n": 0
-  },
-  "6068673971887277705": {
-   "c": [],
-   "e": "2026-11-26",
-   "i": 9,
-   "k": "quiz",
-   "n": 0
-  },
-  "6068673971887277706": {
-   "c": [],
-   "e": "2026-11-26",
-   "i": 10,
-   "k": "quiz",
-   "n": 0
-  },
-  "6068673971887277707": {
-   "c": [],
-   "e": "2026-11-26",
-   "i": 11,
-   "k": "poll",
-   "n": 0
-  },
-  "6068676540277720334": {
-   "c": [],
-   "e": "2026-11-26",
-   "i": 8,
-   "k": "quiz",
-   "n": 0
-  },
-  "6068676540277720335": {
-   "c": [],
-   "e": "2026-11-26",
-   "i": 9,
-   "k": "quiz",
-   "n": 0
-  },
-  "6068676540277720336": {
-   "c": [],
-   "e": "2026-11-26",
-   "i": 10,
-   "k": "quiz",
-   "n": 0
-  },
-  "6068676540277720337": {
-   "c": [],
-   "e": "2026-11-26",
-   "i": 11,
-   "k": "poll",
-   "n": 0
-  },
-  "6068680268309333234": {
-   "c": [],
-   "e": "2026-11-26",
-   "i": 8,
-   "k": "quiz",
-   "n": 0
-  },
-  "6068680268309333235": {
-   "c": [],
-   "e": "2026-11-26",
-   "i": 9,
-   "k": "quiz",
-   "n": 0
-  },
-  "6068680268309333236": {
-   "c": [],
-   "e": "2026-11-26",
-   "i": 10,
-   "k": "quiz",
-   "n": 0
-  },
-  "6068680268309333237": {
-   "c": [],
-   "e": "2026-11-26",
-   "i": 11,
-   "k": "poll",
-   "n": 0
-  },
-  "6068756534043608244": {
-   "c": [],
-   "e": "2026-11-26",
-   "i": 8,
-   "k": "quiz",
-   "n": 0
-  },
-  "6068756534043608245": {
-   "c": [],
-   "e": "2026-11-26",
-   "i": 9,
-   "k": "quiz",
-   "n": 0
-  },
-  "6068756534043608246": {
-   "c": [],
-   "e": "2026-11-26",
-   "i": 10,
-   "k": "quiz",
-   "n": 0
-  },
-  "6068756534043608247": {
-   "c": [
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    0
-   ],
-   "e": "2026-11-26",
-   "i": 11,
-   "k": "poll",
-   "n": 1
-  },
-  "6071012779148445327": {
-   "c": [],
-   "e": "2026-11-26",
-   "i": 8,
-   "k": "quiz",
-   "n": 0
-  },
-  "6071012779148445328": {
-   "c": [],
-   "e": "2026-11-26",
-   "i": 9,
-   "k": "quiz",
-   "n": 0
-  },
-  "6071012779148445329": {
-   "c": [],
-   "e": "2026-11-26",
-   "i": 10,
-   "k": "quiz",
-   "n": 0
-  },
-  "6071012779148445330": {
-   "c": [],
-   "e": "2026-11-26",
-   "i": 11,
-   "k": "poll",
-   "n": 0
-  },
-  "6071313160571192969": {
-   "c": [],
-   "e": "2026-11-26",
-   "i": 8,
-   "k": "quiz",
-   "n": 0
-  },
-  "6071313160571192970": {
-   "c": [],
-   "e": "2026-11-26",
-   "i": 9,
-   "k": "quiz",
-   "n": 0
-  },
-  "6071313160571192971": {
-   "c": [],
-   "e": "2026-11-26",
-   "i": 10,
-   "k": "quiz",
-   "n": 0
-  },
-  "6071313160571192972": {
-   "c": [],
-   "e": "2026-11-26",
-   "i": 11,
-   "k": "poll",
-   "n": 0
-  },
   "6073518106586645178": {
    "c": [],
    "e": "2026-11-27",
@@ -95044,41 +94866,6 @@
    "edition_date": "2026-12-17",
    "errors": [],
    "estimated_cost_usd": 0.0,
-   "finished_at": "2026-12-17T02:00:14+00:00",
-   "llm_calls": 0,
-   "llm_usage": {
-    "gemini": {
-     "cached_input_tokens": 0,
-     "calls_incl_retries": 0,
-     "input_tokens": 0,
-     "output_tokens": 0,
-     "requests": 0,
-     "tasks": {}
-    },
-    "openai": {
-     "cached_input_tokens": 0,
-     "calls_incl_retries": 0,
-     "input_tokens": 0,
-     "output_tokens": 0,
-     "requests": 0,
-     "tasks": {}
-    }
-   },
-   "manual": false,
-   "mcqs": 2,
-   "outcome": "delivered",
-   "partial": false,
-   "prefiltered": 0,
-   "providers_disabled": {},
-   "run_id": "6f463cff5a",
-   "started_at": "2026-12-17T02:00:01+00:00",
-   "stories": 4
-  },
-  {
-   "dry_run": false,
-   "edition_date": "2026-12-17",
-   "errors": [],
-   "estimated_cost_usd": 0.0,
    "finished_at": "2026-12-17T02:01:08+00:00",
    "llm_calls": 0,
    "llm_usage": {
@@ -96191,6 +95978,48 @@
    "run_id": "bd0cfdfc50",
    "started_at": "2026-12-27T01:16:06+00:00",
    "stories": 0
+  },
+  {
+   "bengali_facts": 0,
+   "close_facts": 0,
+   "dry_run": false,
+   "edition_date": "2026-12-27",
+   "errors": [
+    "Screening stopped: All providers are out of quota/credit: QuotaExhaustedError: OpenAI credit exhausted: You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.; TransientLLMError: Gemini temporary error (503): This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+   ],
+   "estimated_cost_usd": 0.0,
+   "finished_at": "2026-12-27T01:25:14+00:00",
+   "llm_calls": 5,
+   "llm_usage": {
+    "gemini": {
+     "cached_input_tokens": 0,
+     "calls_incl_retries": 4,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "requests": 0,
+     "tasks": {}
+    },
+    "openai": {
+     "cached_input_tokens": 0,
+     "calls_incl_retries": 1,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "requests": 0,
+     "tasks": {}
+    }
+   },
+   "manual": false,
+   "mcqs": 0,
+   "outcome": "failure_notified",
+   "partial": true,
+   "prefiltered": 5,
+   "providers_disabled": {
+    "gemini": "TransientLLMError: Gemini temporary error (503): This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "openai": "QuotaExhaustedError: OpenAI credit exhausted: You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/."
+   },
+   "run_id": "eb767fe9e1",
+   "started_at": "2026-12-27T01:22:29+00:00",
+   "stories": 0
   }
  ],
  "schedule": {
@@ -96280,10 +96109,13 @@
    },
    "2026-12-27": {
     "crash_notified": true,
-    "failed_runs": 1,
+    "failed_runs": 2,
+    "lag_minutes": [
+     194
+    ],
     "last_job_status": "failure",
-    "last_run_at": "2026-12-27T01:21:29+00:00",
-    "runs": 1
+    "last_run_at": "2026-12-27T01:25:14+00:00",
+    "runs": 2
    }
   }
  },
@@ -96291,65 +96123,65 @@
  "source_health": {
   "bbc_bangla": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:16:06+00:00",
+   "last_attempt": "2026-12-27T01:22:29+00:00",
    "last_item_count": 13,
-   "last_success": "2026-12-27T01:16:06+00:00",
+   "last_success": "2026-12-27T01:22:29+00:00",
    "last_warnings": []
   },
   "bbc_science": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:16:06+00:00",
+   "last_attempt": "2026-12-27T01:22:29+00:00",
    "last_item_count": 35,
-   "last_success": "2026-12-27T01:16:06+00:00",
+   "last_success": "2026-12-27T01:22:29+00:00",
    "last_warnings": []
   },
   "dailystar_bangladesh": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:16:06+00:00",
+   "last_attempt": "2026-12-27T01:22:29+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-27T01:16:06+00:00",
+   "last_success": "2026-12-27T01:22:29+00:00",
    "last_warnings": []
   },
   "dailystar_business": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:16:06+00:00",
+   "last_attempt": "2026-12-27T01:22:29+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-27T01:16:06+00:00",
+   "last_success": "2026-12-27T01:22:29+00:00",
    "last_warnings": []
   },
   "dailystar_environment": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:16:06+00:00",
+   "last_attempt": "2026-12-27T01:22:29+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-27T01:16:06+00:00",
+   "last_success": "2026-12-27T01:22:29+00:00",
    "last_warnings": []
   },
   "dailystar_world": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:16:06+00:00",
+   "last_attempt": "2026-12-27T01:22:29+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-27T01:16:06+00:00",
+   "last_success": "2026-12-27T01:22:29+00:00",
    "last_warnings": []
   },
   "prothomalo": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:16:06+00:00",
+   "last_attempt": "2026-12-27T01:22:29+00:00",
    "last_item_count": 7,
-   "last_success": "2026-12-27T01:16:06+00:00",
+   "last_success": "2026-12-27T01:22:29+00:00",
    "last_warnings": []
   },
   "sciencedaily": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:16:06+00:00",
+   "last_attempt": "2026-12-27T01:22:29+00:00",
    "last_item_count": 40,
-   "last_success": "2026-12-27T01:16:06+00:00",
+   "last_success": "2026-12-27T01:22:29+00:00",
    "last_warnings": []
   },
   "un_news_all": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:16:06+00:00",
+   "last_attempt": "2026-12-27T01:22:29+00:00",
    "last_item_count": 30,
-   "last_success": "2026-12-27T01:16:06+00:00",
+   "last_success": "2026-12-27T01:22:29+00:00",
    "last_warnings": []
   }
  },
@@ -96357,5 +96189,5 @@
  "telegram": {
   "last_update_id": 894172009
  },
- "updated_at": "2026-12-27T01:21:28+00:00"
+ "updated_at": "2026-12-27T01:25:14+00:00"
 }
