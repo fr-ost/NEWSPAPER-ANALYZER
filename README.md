@@ -361,7 +361,7 @@ Model ids and the prices in [Cost](#cost) came from third-party trackers and cou
 | Scheduled (08:00) | Once per day. Re-runs never duplicate. | The daily edition |
 | Manual `live` (Run workflow) | **Unlimited** | An **extra edition** ("🔄 অতিরিক্ত আপডেট") with stories that are **new since the last edition** |
 
-- A story is never sent twice. If nothing new has turned up, a manual run sends a short "সর্বশেষ ব্রিফিংয়ের পর নতুন কোনো প্রাসঙ্গিক খবর পাওয়া যায়নি" note, so you can see it worked.
+- A story is never sent twice. If nothing new has turned up, a manual run sends nothing; its log says "Nothing new for an extra edition".
 - A manual run before 08:00 does not stop the scheduled edition. That one then carries only what is new.
 - If an earlier edition today was interrupted, a manual run finishes delivering it first.
 - **Cost.** A manual run only analyses *new* articles. Each one is still a few OpenAI calls (about **$0.01–0.10**, depending on how much is new).
@@ -372,7 +372,7 @@ Model ids and the prices in [Cost](#cost) came from third-party trackers and cou
 - Headless Chrome or Chromium renders the same notes. GitHub-hosted runners have Google Chrome. The workflow installs `fonts-noto-core` so Bengali renders.
 - It is sent **after** all text messages, per subscriber, and tracked like a message. A retry sends only what is missing. If the file is gone on a later run, it is rebuilt from saved state.
 - Best effort. If it cannot be made (no browser, font problem), the text edition is still sent and the run log and state record `pdf_error`.
-- No PDF is sent for an empty "nothing new" edition or a failure notice.
+- No PDF is sent with a failure notice.
 - Turn it off with `python -m app run --no-pdf`. Point at a browser with `CHROME_PATH`.
 - The PDF HTML escapes all article and model text. A Content-Security-Policy blocks scripts and external loads.
 
@@ -521,7 +521,7 @@ From the next edition, every message, quiz, and PDF also goes to the channel, an
 
 **Another name for the channel or the bot.** Change only the name people see: the channel's under **Edit**, the bot's in **@BotFather** with `/setname`. Keep the addresses `t.me/BCSDailyNews` and `@BCSNWZ_bot`: the app's links, its update notices and `TELE_CHANNEL_ID` all use them. The name on the message and the PDF is `NAME` in [`app/render.py`](app/render.py).
 
-**The owner.** Technical failure notices ("a run crashed") and a **weekly health report** (Fridays) go only to `telegram.owner_chat_id` (your chat; better, the `TELE_OWNER_CHAT_ID` secret, which overrides it and keeps your id out of the public files and logs), never to subscribers. The report lists the week's delivery times, GitHub's start delays, failed runs, estimated OpenAI cost, subscriber changes, failing sources, the last collection, static-GK coverage, the stories readers voted most useful, and quiz accuracy. If a whole edition cannot be built (all sources down, both AI providers out), subscribers still get the short "couldn't make today's briefing" notice.
+**The owner.** Technical failure notices ("a run crashed") and a **weekly health report** (Fridays) go only to `telegram.owner_chat_id` (your chat; better, the `TELE_OWNER_CHAT_ID` secret, which overrides it and keeps your id out of the public files and logs), never to subscribers. The report lists the week's delivery times, GitHub's start delays, failed runs, estimated OpenAI cost, subscriber changes, failing sources, the last collection, static-GK coverage, the stories readers voted most useful, and quiz accuracy. If a whole edition cannot be built (all sources down, both AI providers out, or no story passed), subscribers get the short "couldn't make today's briefing" notice, once a day. **An edition without a story is never sent and never counts as delivered**: the day stays open, and later runs try again (up to `schedule.max_runs_per_day` failed runs, until `schedule.deliver_until`). An extra edition (`live`) with nothing new sends nothing.
 
 **Delivery is tracked per subscriber.** If sending fails for one person, the others are unaffected. The next run sends that person only the messages they are missing. The edition is marked delivered once every active subscriber has it.
 

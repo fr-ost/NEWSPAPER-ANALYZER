@@ -10,7 +10,7 @@ from app.llm.mock import MockProvider
 from app.pipeline import Pipeline
 from app.state import StateStore
 
-from .conftest import NOW, FakeTelegram, no_sleep, start_update
+from .conftest import NOW, FakeTelegram, forget_sent, no_sleep, start_update
 
 
 class Programmable(MockProvider):
@@ -150,8 +150,32 @@ def test_interrupted_delivery_resumes_without_resending(make_pipeline, settings,
 def test_low_relevance_day_is_not_padded(make_pipeline):
     tg = FakeTelegram()
     result = make_pipeline(provider=Programmable(reject_all=True), telegram=tg).run(now=NOW)
-    assert result.outcome == "delivered" and result.stories == 0
-    assert len(tg.sent) == 1 and "পূরণ করা হয়নি" in tg.sent[0]
+    assert result.outcome == "failure_notified" and result.stories == 0
+    assert len(tg.sent) == 1 and "তৈরি করা যায়নি" in tg.sent[0] and "খবর এখনো পাওয়া যায়নি" in tg.sent[0]
+
+
+def test_failed_screening_sends_no_empty_edition_and_a_later_run_delivers(make_pipeline, settings):
+    """27 December 2026: OpenAI had no credit and Gemini's screening reply was
+    cut off; an edition without a story went out and closed the day."""
+    tg = FakeTelegram()
+    for _ in range(4):  # more tries than an article has: an outage must not use them up
+        result = make_pipeline(provider=Programmable(invalid_tasks={"screening"}), telegram=tg).run(now=NOW)
+        assert result.outcome == "failure_notified" and result.stories == 0
+        edition = load_state(settings)["editions"]["2026-10-23"]
+        assert edition["status"] == "failed" and not edition.get("chunks") and not edition.get("delivered_at")
+    assert len(tg.sent) == 1 and "তৈরি করা যায়নি" in tg.sent[0]  # one notice, not one per run
+    assert load_state(settings)["last_successful_edition"] is None
+
+    tg2 = FakeTelegram()
+    result = make_pipeline(telegram=tg2).run(now=NOW)
+    assert result.outcome == "delivered" and result.stories == 3 and "Cabinet approves" in "\n".join(tg2.sent)
+
+
+def test_empty_edition_is_not_held_for_the_morning(make_pipeline, settings):
+    tg = FakeTelegram()
+    result = make_pipeline(provider=Programmable(invalid_tasks={"screening"}), telegram=tg).run(now=NOW, hold_until=NOW + timedelta(minutes=40))
+    assert result.outcome == "failure_notified"
+    assert load_state(settings)["editions"]["2026-10-23"]["status"] == "failed"
 
 
 def test_all_sources_failing_sends_failure_notice(settings, sources):
@@ -256,9 +280,10 @@ def test_new_subscriber_after_delivery_gets_next_edition(make_pipeline, settings
     late = FakeTelegram(updates=[start_update(1, 101), start_update(2, 202)])
     assert make_pipeline(telegram=late).run(now=NOW).outcome == "already_delivered"
     assert late.sent == [] and ("202", late.replies[0][1]) in late.replies
+    forget_sent(settings, "2026-10-23")
     nxt = FakeTelegram(updates=[start_update(1, 101), start_update(2, 202)])
-    make_pipeline(telegram=nxt).run(now=NOW, edition_date=date(2026, 10, 24))
-    assert {c for c, _ in nxt.sent_to} <= {"101", "202"}
+    assert make_pipeline(telegram=nxt).run(now=NOW, edition_date=date(2026, 10, 24)).stories > 0
+    assert {c for c, _ in nxt.sent_to} == {"101", "202"}
     assert "202" in load_state(settings)["editions"]["2026-10-24"]["deliveries"]
 
 

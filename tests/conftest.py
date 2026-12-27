@@ -3,6 +3,7 @@ Gemini quota or a real Telegram chat (except tests marked ``integration``)."""
 
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
@@ -173,3 +174,12 @@ def make_pipeline(settings, sources):
         )
 
     return factory
+
+
+def forget_sent(settings, key: str) -> None:
+    """Make the sample feeds news again after edition ``key``: an edition needs a story to go out."""
+    state = json.loads(settings.state_path.read_text(encoding="utf-8"))
+    state.update(events={}, articles={})
+    del state["editions"][key]
+    state.get("digest", {}).pop(key, None)
+    settings.state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
