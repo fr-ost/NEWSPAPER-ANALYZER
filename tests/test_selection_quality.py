@@ -166,4 +166,4 @@ def test_old_rule_items_are_rescreened_and_old_analyses_ignored(make_pipeline, s
     assert "screening" in prov.tasks  # the old 'maybe' was screened again under the new rules
     after = json.loads(settings.state_path.read_text())["events"]
     assert "story_type" in (after[old_screen["event_id"]].get("screening") or {})
-    assert old_analysis["event_id"] not in json.loads(settings.state_path.read_text())["editions"][r.edition_date]["story_event_ids"]
+    assert old_analysis["event_id"] not in json.loads(settings.state_path.read_text())["editions"][r.edition_date].get("story_event_ids", [])

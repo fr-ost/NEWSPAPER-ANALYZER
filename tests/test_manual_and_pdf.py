@@ -34,17 +34,24 @@ def test_manual_run_after_daily_edition_sends_an_extra_edition(make_pipeline, se
 
     tg2 = FakeTelegram()
     r = make_pipeline(provider=Programmable(), telegram=tg2).run(now=NOW, manual=True)
-    assert r.outcome == "delivered" and r.edition_date == "2026-10-23-m1"
-    text = "\n".join(tg2.sent)
-    assert "অতিরিক্ত আপডেট" in text and "নতুন কোনো প্রাসঙ্গিক" in text
-    assert "Cabinet approves" in daily_text and "Cabinet approves" not in text  # nothing repeated
+    assert r.outcome == "nothing_new" and r.ok and r.edition_date == "2026-10-23-m1"
+    assert "Cabinet approves" in daily_text and tg2.sent == []  # nothing repeated, and no empty edition
+    assert load_state(settings)["editions"]["2026-10-23-m1"]["status"] == "failed"
 
     tg3 = FakeTelegram()
     assert make_pipeline(telegram=tg3).run(now=NOW, manual=True).edition_date == "2026-10-23-m2"
-    assert tg3.sent  # unlimited manual runs
     # The scheduled run is still limited to once a day.
     tg4 = FakeTelegram()
     assert make_pipeline(telegram=tg4).run(now=NOW).outcome == "already_delivered" and tg4.sent == []
+
+
+def test_an_empty_manual_run_does_not_close_the_day(make_pipeline, settings):
+    tg = FakeTelegram()
+    r = make_pipeline(provider=Programmable(reject_all=True), telegram=tg).run(now=NOW, manual=True)
+    assert r.outcome == "nothing_new" and tg.sent == []
+    tg2 = FakeTelegram()
+    r2 = make_pipeline(provider=Programmable(reject_all=True), telegram=tg2).run(now=NOW)
+    assert r2.outcome == "failure_notified" and load_state(settings)["editions"]["2026-10-23"]["status"] == "failed"
 
 
 def test_manual_run_first_does_not_block_scheduled_run(make_pipeline, settings):
@@ -155,7 +162,7 @@ def test_failed_pdf_send_is_retried_alone_next_run(make_pipeline, settings):
 def test_no_pdf_for_empty_edition(make_pipeline):
     tg = FakeTelegram()
     make_pipeline(provider=Programmable(reject_all=True), telegram=tg, pdf_builder=pdf_builder).run(now=NOW)
-    assert tg.sent and tg.documents == []
+    assert tg.documents == []
 
 
 def test_blocked_user_on_pdf_is_deactivated(make_pipeline, settings):

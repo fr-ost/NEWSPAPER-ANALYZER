@@ -19,7 +19,7 @@ from app.sources import load_sources
 from app.state import StateStore
 from app.subscribers import process_updates
 
-from .conftest import NOW, FakeTelegram, no_sleep
+from .conftest import NOW, FakeTelegram, forget_sent, no_sleep
 
 OWNER = "999000"
 FAKE_PDF = b"%PDF-1.4 fake"
@@ -159,8 +159,7 @@ def test_first_of_month_brings_last_months_pdf(full):
         return FAKE_PDF
 
     tg = FakeTelegram()
-    dec1 = datetime(2026, 12, 1, 2, 0, tzinfo=timezone.utc)
-    make(full, tg, pdf=builder).run(now=dec1)
+    make(full, tg, pdf=builder).run(now=NOW, edition_date=date(2026, 12, 1))
     names = [d[1] for d in tg.documents]
     assert "Prattohik-Monthly-2026-11.pdf" in names
     monthly_html = next(h for h in built if "মাসিক কারেন্ট অ্যাফেয়ার্স" in h)
@@ -190,8 +189,8 @@ def test_what_a_person_has_corrected_goes_out_corrected_on_friday_and_in_the_mon
     assert "ঠিক করা খবর: বাজেট ঘাটতি বাড়ল" in text and "৪,০৭৩" in text and "৪,০৩৭" not in text
     assert "পুরোনো খবর 0" not in text and "পুরোনো খবর 1" in text and "কেউ ঠিক করেনি" not in text
     built = []
-    nov1 = datetime(2026, 11, 1, 2, 0, tzinfo=timezone.utc)
-    make(full, FakeTelegram(), pdf=lambda html: built.append(html) or FAKE_PDF, app_feed=root).run(now=nov1)
+    forget_sent(full, "2026-10-23")
+    make(full, FakeTelegram(), pdf=lambda html: built.append(html) or FAKE_PDF, app_feed=root).run(now=NOW, edition_date=date(2026, 11, 1))
     month = next(h for h in built if "মাসিক কারেন্ট অ্যাফেয়ার্স" in h)
     assert "৪,০৭৩" in month and "৪,০৩৭" not in month and "পুরোনো খবর 1" in month
     assert "৪,০৩৭" in json.dumps(state_of(full)["digest"], ensure_ascii=False), "the engine's own store stays as it was sent"

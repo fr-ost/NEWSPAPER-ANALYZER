@@ -168,7 +168,7 @@ class RunResult:
 
     @property
     def ok(self) -> bool:
-        return self.outcome in {"delivered", "already_delivered", "dry_run", "failure_notified", "no_subscribers", "prepared"}
+        return self.outcome in {"delivered", "already_delivered", "dry_run", "failure_notified", "no_subscribers", "prepared", "nothing_new"}
 
 
 class Pipeline:
@@ -430,21 +430,32 @@ class Pipeline:
 
         collectable = [src for src in self.sources if src.collectable]
         all_sources_failed = bool(collectable) and reports and all(not r.ok for r in reports)
-        if not stories and (self.llm_stop_reason or all_sources_failed or not collectable):
+        broken = bool(self.llm_stop_reason or self.screening_incomplete or all_sources_failed or not collectable)
+        earlier_today = any(
+            e.get("edition_date") == ed_date.isoformat() and e["status"] == "delivered" and e.get("story_event_ids")
+            for e in self.state["editions"].values()
+        )
+        # An edition without a story is never sent and never counts as
+        # delivered: the day stays open, and a later run tries again.
+        if not stories and manual and not broken:
+            log.info("Nothing new for an extra edition; nothing sent")
+            edition.update(status="failed", failure_reason="no new stories for an extra edition")
+            self._save()
+            return RunResult(outcome="nothing_new", edition_date=key)
+        if not stories and (broken or partial_reasons or not earlier_today):
             if not collectable:
                 reason = "কোনো সংবাদ উৎস চালু (enabled) নেই।"
             elif all_sources_failed:
                 reason = "কোনো সংবাদ উৎস থেকে খবর আনা যায়নি।"
             elif self.llm_stop_reason == "quota":
                 reason = "AI মডেলের ফ্রি কোটা শেষ, তাই আজ বিশ্লেষণ করা যায়নি।"
-            else:
+            elif broken:
                 reason = "AI মডেলে ত্রুটি, তাই আজ বিশ্লেষণ করা যায়নি।"
+            else:
+                reason = "বিসিএস-এর জন্য যথেষ্ট প্রাসঙ্গিক ও যাচাইযোগ্য কোনো খবর এখনো পাওয়া যায়নি।"
             return self._fail(edition, ed_date, reason, unprocessed)
 
-        earlier_today = any(
-            e.get("edition_date") == ed_date.isoformat() and e["status"] == "delivered" for e in self.state["editions"].values()
-        )
-        if not stories and not manual and earlier_today and not partial_reasons:
+        if not stories:
             # A manual edition already went out today and nothing new turned up:
             # don't message everyone just to say so.
             edition.update(status="delivered", delivered_at=iso(utcnow()), recipients=0, story_event_ids=[], mcqs=[], chunks=[], skipped="nothing new since an earlier edition today")
@@ -669,13 +680,16 @@ class Pipeline:
         decided = outcome.decisions if outcome else {}
         if outcome and outcome.merges:
             self._apply_merges(outcome.merges, decided)
+        # Out of quota, or no answer at all: the model's failure, not the
+        # articles', so a later run may still try them.
+        outage = self.llm_stop_reason == "quota" or not decided
         for ev in events:
             eid = ev["event_id"]
             if eid not in self.state["events"]:
                 continue  # merged into another event
             dec = decided.get(eid)
             if dec is None:
-                ev["screening_attempts"] = ev.get("screening_attempts", 0) + (0 if self.llm_stop_reason == "quota" else 1)
+                ev["screening_attempts"] = ev.get("screening_attempts", 0) + (0 if outage else 1)
                 self.screening_incomplete = True
                 if ev["screening_attempts"] >= MAX_SCREENING_ATTEMPTS:
                     ev["status"] = "failed"
