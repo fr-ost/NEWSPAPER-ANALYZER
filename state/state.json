@@ -5284,6 +5284,22 @@
    "title": "Extradition or no entry for Hasina",
    "url": "https://www.thedailystar.net/news/bangladesh/news/extradition-or-no-entry-hasina-4370556"
   },
+  "a_32580aa89ddc7c2e": {
+   "canonical_url": "https://prothomalo.com/world/pakistan/oo4caxxf35",
+   "content_hash": "b84e24937d8a8634",
+   "date_status": "ok",
+   "event_id": "ev_53a36457bdd3",
+   "excerpt": "",
+   "extraction": null,
+   "id": "a_32580aa89ddc7c2e",
+   "language": "bn",
+   "published_at": "2026-12-27T02:00:00+00:00",
+   "retrieved_at": "2026-12-27T02:30:23+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "গাড়িতে দাঁড়িয়ে হাত নাড়ছিলেন বেনজির, গুলির পর মুহূর্তেই আত্মঘাতী বিস্ফোরণ",
+   "url": "https://www.prothomalo.com/world/pakistan/oo4caxxf35"
+  },
   "a_326826afac919df3": {
    "canonical_url": "https://thedailystar.net/news/bangladesh/news/protect-liberation-war-heritage-uphold-history-4363751",
    "content_hash": "86ea62550f580177",
@@ -9123,6 +9139,22 @@
    "source_name": "The Daily Star — World",
    "title": "Border killing: India, Pakistan summon each other’s envoys",
    "url": "https://www.thedailystar.net/news/world/news/border-killing-india-pakistan-summon-each-others-envoys-4365711"
+  },
+  "a_57f9d2f59fdcb9ed": {
+   "canonical_url": "https://prothomalo.com/technology/science/g0q4n8dlxr",
+   "content_hash": "ac9bd75599dd33b0",
+   "date_status": "ok",
+   "event_id": "ev_cbf0443ba4aa",
+   "excerpt": "",
+   "extraction": null,
+   "id": "a_57f9d2f59fdcb9ed",
+   "language": "bn",
+   "published_at": "2026-12-27T02:00:00+00:00",
+   "retrieved_at": "2026-12-27T02:30:23+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "ভিনগ্রহ থেকে প্রথম বেতারসংকেত শনাক্ত করলেন বিজ্ঞানীরা",
+   "url": "https://www.prothomalo.com/technology/science/g0q4n8dlxr"
   },
   "a_583f16f0b55b3930": {
    "canonical_url": "https://prothomalo.com/bangladesh/exvmmk0nls",
@@ -14811,6 +14843,22 @@
    "source_name": "The Daily Star — Bangladesh",
    "title": "KNF Ambush: ‘Video clip’ of abducted BGB man surfaces",
    "url": "https://www.thedailystar.net/news/crime-justice/news/knf-ambush-video-clip-abducted-bgb-man-surfaces-4362921"
+  },
+  "a_8e11d68eacaf675b": {
+   "canonical_url": "https://prothomalo.com/business/market/wle6itzde8",
+   "content_hash": "767a287e808e0259",
+   "date_status": "ok",
+   "event_id": "ev_bfe73b072cc2",
+   "excerpt": "",
+   "extraction": null,
+   "id": "a_8e11d68eacaf675b",
+   "language": "bn",
+   "published_at": "2026-12-27T02:00:00+00:00",
+   "retrieved_at": "2026-12-27T02:30:23+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "আজ থেকে ৩০ কোম্পানির শেয়ারে স্ক্রিপ নেটিং, কী সুবিধা, কার লাভ তাতে",
+   "url": "https://www.prothomalo.com/business/market/wle6itzde8"
   },
   "a_8e1d0d6266e5ac87": {
    "canonical_url": "https://thedailystar.net/business/economy/news/farmers-exempt-source-tax-direct-paddy-sales-4368216",
@@ -27185,7 +27233,7 @@
    "sources_failed": [],
    "sources_ok": 9
   },
-  "last_at": "2026-12-27T01:52:25+00:00"
+  "last_at": "2026-12-27T02:30:23+00:00"
  },
  "created_at": "2026-10-24T11:17:30+00:00",
  "digest": {
@@ -39651,15 +39699,30 @@
    "unprocessed_candidates": 0
   },
   "2026-12-27": {
-   "attempts": 3,
-   "created_at": "2026-12-27T01:52:25+00:00",
+   "attempts": 4,
+   "channel_posted": true,
+   "chunks": [
+    {
+     "index": 0,
+     "kind": "text",
+     "sha": "50e2e3dea024d06d"
+    }
+   ],
+   "created_at": "2026-12-27T02:30:23+00:00",
    "date": "2026-12-27",
+   "delivered_at": "2026-12-27T02:36:58+00:00",
    "dry_run": false,
    "edition_date": "2026-12-27",
    "failure_notified": true,
-   "failure_reason": "AI মডেলের ফ্রি কোটা শেষ, তাই আজ বিশ্লেষণ করা যায়নি।",
    "manual": false,
-   "status": "failed",
+   "mcqs": [],
+   "partial": true,
+   "partial_reasons": [
+    "প্রাথমিক বাছাই (screening) সম্পূর্ণ হয়নি।"
+   ],
+   "recipients": 17,
+   "status": "delivered",
+   "story_event_ids": [],
    "unprocessed_candidates": 0
   }
  },
@@ -40828,7 +40891,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T05:43:24+00:00"
   },
@@ -41142,7 +41205,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T14:05:16+00:00"
   },
@@ -41758,7 +41821,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T14:05:16+00:00"
   },
@@ -41855,7 +41918,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T23:09:22+00:00"
   },
@@ -41897,7 +41960,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T14:05:16+00:00"
   },
@@ -42561,7 +42624,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -42767,7 +42830,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T05:43:24+00:00"
   },
@@ -42890,7 +42953,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T05:43:24+00:00"
   },
@@ -44414,7 +44477,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T14:05:16+00:00"
   },
@@ -45629,7 +45692,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -46547,7 +46610,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T14:05:16+00:00"
   },
@@ -46776,7 +46839,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -47081,7 +47144,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T05:43:24+00:00"
   },
@@ -47150,7 +47213,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T05:43:24+00:00"
   },
@@ -47715,7 +47778,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T14:05:16+00:00"
   },
@@ -48106,7 +48169,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -48148,7 +48211,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T05:43:24+00:00"
   },
@@ -48217,7 +48280,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T05:43:24+00:00"
   },
@@ -48504,7 +48567,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -48534,7 +48597,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T23:09:22+00:00"
   },
@@ -49154,7 +49217,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -49467,7 +49530,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -49823,7 +49886,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -50119,7 +50182,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -50215,7 +50278,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T14:05:16+00:00"
   },
@@ -50423,7 +50486,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T05:43:24+00:00"
   },
@@ -50628,7 +50691,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T05:43:24+00:00"
   },
@@ -50643,7 +50706,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -51178,7 +51241,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T23:09:22+00:00"
   },
@@ -51247,7 +51310,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T05:43:24+00:00"
   },
@@ -51753,7 +51816,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T14:05:16+00:00"
   },
@@ -52148,7 +52211,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T05:43:24+00:00"
   },
@@ -52484,7 +52547,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -52554,7 +52617,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-27T01:16:06+00:00"
   },
@@ -52786,7 +52849,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -53234,7 +53297,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -54377,7 +54440,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -56237,7 +56300,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -56930,7 +56993,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T14:05:16+00:00"
   },
@@ -57289,7 +57352,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -57602,7 +57665,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-27T01:16:06+00:00"
   },
@@ -57687,6 +57750,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-22T01:16:00+00:00"
+  },
+  "ev_53a36457bdd3": {
+   "analysis": null,
+   "article_ids": [
+    "a_32580aa89ddc7c2e"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-27T02:30:23+00:00",
+   "event_id": "ev_53a36457bdd3",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 1,
+   "status": "new",
+   "updated_at": "2026-12-27T02:30:23+00:00"
   },
   "ev_5403cae1e6f6": {
    "analysis": null,
@@ -57782,7 +57860,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -57960,7 +58038,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -58432,7 +58510,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-27T01:16:06+00:00"
   },
@@ -60162,7 +60240,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T14:05:16+00:00"
   },
@@ -60285,7 +60363,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-27T01:16:06+00:00"
   },
@@ -60438,7 +60516,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-27T01:16:06+00:00"
   },
@@ -60646,7 +60724,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -60688,7 +60766,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T14:05:16+00:00"
   },
@@ -61534,7 +61612,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -61949,7 +62027,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -61991,7 +62069,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -62414,7 +62492,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T23:09:22+00:00"
   },
@@ -62565,7 +62643,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -62909,7 +62987,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T14:05:16+00:00"
   },
@@ -63113,7 +63191,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T05:43:24+00:00"
   },
@@ -63683,7 +63761,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T23:09:22+00:00"
   },
@@ -64551,7 +64629,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T21:02:53+00:00"
   },
@@ -64890,7 +64968,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-27T01:52:25+00:00"
   },
@@ -65172,7 +65250,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T05:43:24+00:00"
   },
@@ -65241,7 +65319,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -65364,7 +65442,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -65976,7 +66054,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T21:02:53+00:00"
   },
@@ -66018,7 +66096,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T14:05:16+00:00"
   },
@@ -66392,7 +66470,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T21:02:53+00:00"
   },
@@ -67184,7 +67262,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -67199,7 +67277,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T14:05:16+00:00"
   },
@@ -67241,7 +67319,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -67256,7 +67334,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -68324,7 +68402,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -68366,7 +68444,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T23:09:22+00:00"
   },
@@ -68494,7 +68572,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -69133,7 +69211,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T14:05:16+00:00"
   },
@@ -69202,7 +69280,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -69709,7 +69787,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T05:43:24+00:00"
   },
@@ -69920,7 +69998,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T14:05:16+00:00"
   },
@@ -70100,7 +70178,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T05:43:24+00:00"
   },
@@ -70361,7 +70439,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -71449,7 +71527,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -71737,7 +71815,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T14:05:16+00:00"
   },
@@ -72083,7 +72161,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T14:05:16+00:00"
   },
@@ -72098,7 +72176,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -72168,7 +72246,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T23:09:22+00:00"
   },
@@ -73922,7 +74000,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -75071,7 +75149,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -75463,7 +75541,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T05:43:24+00:00"
   },
@@ -75860,7 +75938,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -76380,6 +76458,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-15T01:15:50+00:00"
+  },
+  "ev_bfe73b072cc2": {
+   "analysis": null,
+   "article_ids": [
+    "a_8e11d68eacaf675b"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-27T02:30:23+00:00",
+   "event_id": "ev_bfe73b072cc2",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 1,
+   "status": "new",
+   "updated_at": "2026-12-27T02:30:23+00:00"
   },
   "ev_c07ec4667ea5": {
    "analysis": null,
@@ -77115,7 +77208,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T05:43:24+00:00"
   },
@@ -77238,7 +77331,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -77360,7 +77453,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T23:09:22+00:00"
   },
@@ -77375,7 +77468,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T05:43:24+00:00"
   },
@@ -77877,7 +77970,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -78246,7 +78339,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T05:43:24+00:00"
   },
@@ -78478,7 +78571,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T14:05:16+00:00"
   },
@@ -78562,6 +78655,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-17T01:16:36+00:00"
+  },
+  "ev_cbf0443ba4aa": {
+   "analysis": null,
+   "article_ids": [
+    "a_57f9d2f59fdcb9ed"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-27T02:30:23+00:00",
+   "event_id": "ev_cbf0443ba4aa",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 1,
+   "status": "new",
+   "updated_at": "2026-12-27T02:30:23+00:00"
   },
   "ev_cbfa9fb74819": {
    "analysis": null,
@@ -79153,7 +79261,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T05:43:24+00:00"
   },
@@ -79600,7 +79708,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T05:43:24+00:00"
   },
@@ -80271,7 +80379,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -80935,7 +81043,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -80978,7 +81086,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-27T01:16:06+00:00"
   },
@@ -81319,7 +81427,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T05:43:24+00:00"
   },
@@ -83637,7 +83745,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T05:43:24+00:00"
   },
@@ -83823,7 +83931,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -84069,7 +84177,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T23:09:22+00:00"
   },
@@ -84392,7 +84500,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -84801,7 +84909,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -85248,7 +85356,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -85305,7 +85413,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -85810,7 +85918,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -86696,7 +86804,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T21:02:53+00:00"
   },
@@ -86878,7 +86986,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -87167,7 +87275,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T21:02:53+00:00"
   },
@@ -87400,7 +87508,7 @@
    "included_in": null,
    "last_error": null,
    "screening": null,
-   "screening_attempts": 0,
+   "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
@@ -87587,7 +87695,7 @@
    "updated_at": "2026-12-21T01:16:01+00:00"
   }
  },
- "last_successful_edition": "2026-12-26",
+ "last_successful_edition": "2026-12-27",
  "mcq_history": [
   {
    "date": "2026-12-05",
@@ -94887,55 +94995,11 @@
  "private": {
   "active": 17,
   "file": "state.private.enc",
-  "sha256": "9d262406bd3888563b826da19be90e54e421a973b585075476c0ee22ee5097d5",
+  "sha256": "4a1179ba4a1c72f5b3b7fd828e294522db5f1f19e83cddcbe51b7259881d6605",
   "subscribers": 19,
   "v": 1
  },
  "runs": [
-  {
-   "dry_run": false,
-   "edition_date": "2026-12-18",
-   "errors": [],
-   "estimated_cost_usd": 0.1464,
-   "finished_at": "2026-12-18T01:21:23+00:00",
-   "llm_calls": 21,
-   "llm_usage": {
-    "gemini": {
-     "cached_input_tokens": 0,
-     "calls_incl_retries": 7,
-     "input_tokens": 4490,
-     "output_tokens": 2961,
-     "requests": 6,
-     "tasks": {
-      "mcq_check": 2,
-      "static_gk_audit": 2,
-      "static_gk_check": 2
-     }
-    },
-    "openai": {
-     "cached_input_tokens": 29696,
-     "calls_incl_retries": 14,
-     "input_tokens": 87923,
-     "output_tokens": 22343,
-     "requests": 14,
-     "tasks": {
-      "analysis": 7,
-      "mcq": 2,
-      "screening": 3,
-      "static_gk": 2
-     }
-    }
-   },
-   "manual": false,
-   "mcqs": 1,
-   "outcome": "prepared",
-   "partial": false,
-   "prefiltered": 5,
-   "providers_disabled": {},
-   "run_id": "3d1ebb606e",
-   "started_at": "2026-12-18T01:16:46+00:00",
-   "stories": 4
-  },
   {
    "dry_run": false,
    "edition_date": "2026-12-18",
@@ -96058,6 +96122,47 @@
    "run_id": "ecc5e08dab",
    "started_at": "2026-12-27T01:52:25+00:00",
    "stories": 0
+  },
+  {
+   "bengali_facts": 0,
+   "close_facts": 0,
+   "dry_run": false,
+   "edition_date": "2026-12-27",
+   "errors": [
+    "Screening failed: Gemini output truncated (MAX_TOKENS)"
+   ],
+   "estimated_cost_usd": 0.0,
+   "finished_at": "2026-12-27T02:36:58+00:00",
+   "llm_calls": 5,
+   "llm_usage": {
+    "gemini": {
+     "cached_input_tokens": 0,
+     "calls_incl_retries": 4,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "requests": 0,
+     "tasks": {}
+    },
+    "openai": {
+     "cached_input_tokens": 0,
+     "calls_incl_retries": 1,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "requests": 0,
+     "tasks": {}
+    }
+   },
+   "manual": false,
+   "mcqs": 0,
+   "outcome": "delivered",
+   "partial": true,
+   "prefiltered": 16,
+   "providers_disabled": {
+    "openai": "QuotaExhaustedError: OpenAI credit exhausted: You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/."
+   },
+   "run_id": "ec6253e336",
+   "started_at": "2026-12-27T02:30:23+00:00",
+   "stories": 0
   }
  ],
  "schedule": {
@@ -96150,11 +96255,12 @@
     "failed_runs": 3,
     "lag_minutes": [
      194,
-     194
+     194,
+     201
     ],
-    "last_job_status": "failure",
-    "last_run_at": "2026-12-27T01:55:03+00:00",
-    "runs": 3
+    "last_job_status": "success",
+    "last_run_at": "2026-12-27T02:36:58+00:00",
+    "runs": 4
    }
   }
  },
@@ -96162,65 +96268,65 @@
  "source_health": {
   "bbc_bangla": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:52:25+00:00",
+   "last_attempt": "2026-12-27T02:30:23+00:00",
    "last_item_count": 13,
-   "last_success": "2026-12-27T01:52:25+00:00",
+   "last_success": "2026-12-27T02:30:23+00:00",
    "last_warnings": []
   },
   "bbc_science": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:52:25+00:00",
+   "last_attempt": "2026-12-27T02:30:23+00:00",
    "last_item_count": 35,
-   "last_success": "2026-12-27T01:52:25+00:00",
+   "last_success": "2026-12-27T02:30:23+00:00",
    "last_warnings": []
   },
   "dailystar_bangladesh": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:52:25+00:00",
+   "last_attempt": "2026-12-27T02:30:23+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-27T01:52:25+00:00",
+   "last_success": "2026-12-27T02:30:23+00:00",
    "last_warnings": []
   },
   "dailystar_business": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:52:25+00:00",
+   "last_attempt": "2026-12-27T02:30:23+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-27T01:52:25+00:00",
+   "last_success": "2026-12-27T02:30:23+00:00",
    "last_warnings": []
   },
   "dailystar_environment": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:52:25+00:00",
+   "last_attempt": "2026-12-27T02:30:23+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-27T01:52:25+00:00",
+   "last_success": "2026-12-27T02:30:23+00:00",
    "last_warnings": []
   },
   "dailystar_world": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:52:25+00:00",
+   "last_attempt": "2026-12-27T02:30:23+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-27T01:52:25+00:00",
+   "last_success": "2026-12-27T02:30:23+00:00",
    "last_warnings": []
   },
   "prothomalo": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:52:25+00:00",
-   "last_item_count": 7,
-   "last_success": "2026-12-27T01:52:25+00:00",
+   "last_attempt": "2026-12-27T02:30:23+00:00",
+   "last_item_count": 21,
+   "last_success": "2026-12-27T02:30:23+00:00",
    "last_warnings": []
   },
   "sciencedaily": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:52:25+00:00",
+   "last_attempt": "2026-12-27T02:30:23+00:00",
    "last_item_count": 40,
-   "last_success": "2026-12-27T01:52:25+00:00",
+   "last_success": "2026-12-27T02:30:23+00:00",
    "last_warnings": []
   },
   "un_news_all": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-27T01:52:25+00:00",
+   "last_attempt": "2026-12-27T02:30:23+00:00",
    "last_item_count": 30,
-   "last_success": "2026-12-27T01:52:25+00:00",
+   "last_success": "2026-12-27T02:30:23+00:00",
    "last_warnings": []
   }
  },
@@ -96228,5 +96334,5 @@
  "telegram": {
   "last_update_id": 894172009
  },
- "updated_at": "2026-12-27T01:55:03+00:00"
+ "updated_at": "2026-12-27T02:36:58+00:00"
 }
