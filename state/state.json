@@ -93469,50 +93469,6 @@
    "dry_run": false,
    "edition_date": "2026-12-20",
    "errors": [],
-   "estimated_cost_usd": 0.0896,
-   "finished_at": "2026-12-20T01:25:24+00:00",
-   "llm_calls": 15,
-   "llm_usage": {
-    "gemini": {
-     "cached_input_tokens": 0,
-     "calls_incl_retries": 6,
-     "input_tokens": 1762,
-     "output_tokens": 1347,
-     "requests": 3,
-     "tasks": {
-      "mcq_check": 1,
-      "static_gk_audit": 1,
-      "static_gk_check": 1
-     }
-    },
-    "openai": {
-     "cached_input_tokens": 21632,
-     "calls_incl_retries": 9,
-     "input_tokens": 61021,
-     "output_tokens": 12996,
-     "requests": 9,
-     "tasks": {
-      "analysis": 4,
-      "mcq": 1,
-      "screening": 3,
-      "static_gk": 1
-     }
-    }
-   },
-   "manual": false,
-   "mcqs": 2,
-   "outcome": "prepared",
-   "partial": false,
-   "prefiltered": 5,
-   "providers_disabled": {},
-   "run_id": "092f73e02a",
-   "started_at": "2026-12-20T01:16:12+00:00",
-   "stories": 1
-  },
-  {
-   "dry_run": false,
-   "edition_date": "2026-12-20",
-   "errors": [],
    "estimated_cost_usd": 0.0,
    "finished_at": "2026-12-20T02:00:09+00:00",
    "llm_calls": 0,
@@ -94645,6 +94601,43 @@
    "run_id": "106acf7969",
    "started_at": "2026-12-29T02:00:01+00:00",
    "stories": 6
+  },
+  {
+   "bengali_facts": 0,
+   "close_facts": 0,
+   "dry_run": false,
+   "edition_date": "2026-12-29",
+   "errors": [],
+   "estimated_cost_usd": 0.0,
+   "finished_at": "2026-12-29T02:04:14+00:00",
+   "llm_calls": 0,
+   "llm_usage": {
+    "gemini": {
+     "cached_input_tokens": 0,
+     "calls_incl_retries": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "requests": 0,
+     "tasks": {}
+    },
+    "openai": {
+     "cached_input_tokens": 0,
+     "calls_incl_retries": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "requests": 0,
+     "tasks": {}
+    }
+   },
+   "manual": false,
+   "mcqs": 0,
+   "outcome": "already_delivered",
+   "partial": false,
+   "prefiltered": 0,
+   "providers_disabled": {},
+   "run_id": "a57fc7e00a",
+   "started_at": "2026-12-29T02:04:14+00:00",
+   "stories": 6
   }
  ],
  "schedule": {
@@ -94738,9 +94731,12 @@
     "runs": 2
    },
    "2026-12-29": {
+    "lag_minutes": [
+     458
+    ],
     "last_job_status": "success",
-    "last_run_at": "2026-12-29T02:00:18+00:00",
-    "runs": 1
+    "last_run_at": "2026-12-29T02:04:15+00:00",
+    "runs": 2
    }
   }
  },
@@ -94814,5 +94810,5 @@
  "telegram": {
   "last_update_id": 894172025
  },
- "updated_at": "2026-12-29T02:00:18+00:00"
+ "updated_at": "2026-12-29T02:04:14+00:00"
 }
