@@ -264,6 +264,22 @@
    "title": "Ziauddin Ahmed passes away",
    "url": "https://www.thedailystar.net/news/bangladesh/obituary/news/ziauddin-ahmed-passes-away-4368951"
   },
+  "a_02c4f200062e0dc3": {
+   "canonical_url": "https://prothomalo.com/world/south-america/w8km76rnuw",
+   "content_hash": "238ac9fadeb1f962",
+   "date_status": "ok",
+   "event_id": "ev_06fed7523898",
+   "excerpt": "কিউবার প্রেসিডেন্ট বলেছেন, ‘আগ্রাসনের পর কিউবা যুক্তরাষ্ট্রের সঙ্গে সংলাপ চেয়েছে—এ কথা মিথ্যা। চাপ বা ভয়ভীতির মুখে কিউবা কখনো সংলাপে বসে না।’",
+   "extraction": null,
+   "id": "a_02c4f200062e0dc3",
+   "language": "bn",
+   "published_at": "2026-12-29T04:20:00+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "সম্পর্ক ছিন্নের পর কিউবার প্রেসিডেন্ট বললেন, যুক্তরাষ্ট্র তাঁর দেশকে ‘নিশ্চিহ্ন’ করতে চায়",
+   "url": "https://www.prothomalo.com/world/south-america/w8km76rnuw"
+  },
   "a_02dca4cb6d352701": {
    "canonical_url": "https://thedailystar.net/business/global-economy/news/samsung-hikes-investment-us-chipmaking-133-bn-4363551",
    "content_hash": "531d479cee9d75f8",
@@ -511,6 +527,22 @@
    "source_name": "ScienceDaily — Top Science",
    "title": "Scientists discover a surprising reason why your heart can’t heal itself",
    "url": "https://www.sciencedaily.com/releases/2026/12/261214215231.htm"
+  },
+  "a_04c8fd9062f72348": {
+   "canonical_url": "https://prothomalo.com/bangladesh/7co9tmcsjc",
+   "content_hash": "0073d64520c67cd1",
+   "date_status": "ok",
+   "event_id": "ev_de7f97a20ad6",
+   "excerpt": "প্রতিযোগিতায় বিচারকের দায়িত্ব পালন করেন আবৃত্তিশিল্পী ও সংবাদ উপস্থাপক লিজা চৌধুরী এবং ব্র্যাক বিশ্ববিদ্যালয়ের প্রভাষক শাহনেওয়াজ হোসেন জয়।",
+   "extraction": null,
+   "id": "a_04c8fd9062f72348",
+   "language": "bn",
+   "published_at": "2026-12-29T04:30:35+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "গল্প-কবিতা-আবৃত্তিসহ সৃজনশীল আয়োজনে শেষ হলো ‘কল্পতরু ২০২৬’",
+   "url": "https://www.prothomalo.com/bangladesh/7co9tmcsjc"
   },
   "a_04d3325a63cf0f62": {
    "canonical_url": "https://bbc.co.uk/news/articles/cx62pm6d8ppgo?at_campaign=rss&at_medium=RSS",
@@ -1348,6 +1380,22 @@
    "title": "একজন যাত্রী পরিবহন করে উড়োজাহাজ কোম্পানির কত মুনাফা হয়",
    "url": "https://www.prothomalo.com/business/world-business/89qai2csix"
   },
+  "a_0bd5edfd5b9f848f": {
+   "canonical_url": "https://bbc.co.uk/bengali/live/c60qq112gww9t?at_campaign=rss&at_medium=RSS",
+   "content_hash": "33f6f5a4acd39080",
+   "date_status": "missing",
+   "event_id": "ev_5c28fa9e7c61",
+   "excerpt": "মঙ্গলবার সকালে ঢাকায় নিযুক্ত ভারতের হাইকমিশনার দীনেশ ত্রিবেদীকে তলব করে বাংলাদেশের পররাষ্ট্র মন্ত্রণালয় ক্ষমতাচ্যুত প্রধানমন্ত্রী শেখ হাসিনা ও কার্যক্রম নিষিদ্ধ আওয়ামী লীগের নেতাকর্মীদের ভারত-বাংলাদেশ সীমান্তে উপস্থিতির ব্যাখ্যা চেয়েছে। চোখ রাখুন বিবিসি বাংলার লাইভ পাতায়...",
+   "extraction": null,
+   "id": "a_0bd5edfd5b9f848f",
+   "language": "bn",
+   "published_at": null,
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "bbc_bangla",
+   "source_name": "BBC News বাংলা",
+   "title": "ভারতীয় হাইকমিশনারকে তলব করে সীমান্তে শেখ হাসিনার উপস্থিতির ব্যাখ্যা দাবি ঢাকার",
+   "url": "https://www.bbc.co.uk/bengali/live/c60qq112gww9t?at_medium=RSS&at_campaign=rss"
+  },
   "a_0c18ea5ddba74791": {
    "canonical_url": "https://thedailystar.net/business/economy/news/modhumoti-bank-celebrates-tk-200cr-milestone-agent-banking-4361976",
    "content_hash": "47cabe10560a2122",
@@ -1667,6 +1715,22 @@
    "source_name": "The Daily Star — World",
    "title": "Hundreds of US flights delayed amid winter storm",
    "url": "https://www.thedailystar.net/news/world/news/hundreds-us-flights-delayed-amid-winter-storm-4367426"
+  },
+  "a_0fc28a9ff5713160": {
+   "canonical_url": "https://thedailystar.net/news/world/news/top-us-diplomat-rubio-central-figure-cuba-strikes-4372421",
+   "content_hash": "2b0ee449cd641d8c",
+   "date_status": "ok",
+   "event_id": "ev_a17818d44a61",
+   "excerpt": "As US President Donald Trump addressed reporters Monday after overnight strikes in Cuba, all eyes were also on a key architect of his policy towards the communist-ruled island: his top diplomat Marco Rubio.",
+   "extraction": null,
+   "id": "a_0fc28a9ff5713160",
+   "language": "en",
+   "published_at": "2026-12-29T02:24:40+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "dailystar_world",
+   "source_name": "The Daily Star — World",
+   "title": "Top US diplomat Rubio a central figure in Cuba strikes",
+   "url": "https://www.thedailystar.net/news/world/news/top-us-diplomat-rubio-central-figure-cuba-strikes-4372421"
   },
   "a_0fdb82e8aa67a93f": {
    "canonical_url": "https://prothomalo.com/bangladesh/rzysh1js2z",
@@ -4527,6 +4591,22 @@
    "source_name": "The Daily Star — Business",
    "title": "Africa offers untapped opportunities for Bangladesh’s exporters",
    "url": "https://www.thedailystar.net/business/economy/news/africa-offers-untapped-opportunities-bangladeshs-exporters-4362016"
+  },
+  "a_2d18da5b9043be93": {
+   "canonical_url": "https://prothomalo.com/business/economics/x75e44xfp5",
+   "content_hash": "3aee93fac272a484",
+   "date_status": "ok",
+   "event_id": "ev_82f0b1083476",
+   "excerpt": "",
+   "extraction": null,
+   "id": "a_2d18da5b9043be93",
+   "language": "bn",
+   "published_at": "2026-12-29T05:00:00+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "দেশে ৬৫% পুরুষের আছে জমির মালিকানা, নারীর ক্ষেত্র এ হার ১৪ শতাংশ",
+   "url": "https://www.prothomalo.com/business/economics/x75e44xfp5"
   },
   "a_2d20cbd90791e06e": {
    "canonical_url": "https://thedailystar.net/news/bangladesh/news/memorial-event-honour-khaleda-zia-tomorrow-4370596",
@@ -7592,6 +7672,22 @@
    "title": "At least 31 dead in new Peru mudslide linked to El Nino",
    "url": "https://www.thedailystar.net/news/world/news/least-31-dead-new-peru-mudslide-linked-el-nino-4367571"
   },
+  "a_4bda57163a165844": {
+   "canonical_url": "https://prothomalo.com/bangladesh/ru9n0w5wr5",
+   "content_hash": "9d5c456b61dcaf26",
+   "date_status": "ok",
+   "event_id": "ev_31599eaf54aa",
+   "excerpt": "ক্ষমতাচ্যুত ও মানবতাবিরোধী অপরাধে মৃত্যদণ্ডপ্রাপ্ত শেখ হাসিনাকে প্রত্যর্পণের জন্য ভারতকে দ্রুত পদক্ষেপ নিতে বলেছে বাংলাদেশ।",
+   "extraction": null,
+   "id": "a_4bda57163a165844",
+   "language": "bn",
+   "published_at": "2026-12-29T05:55:03+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "শেখ হাসিনাকে প্রত্যর্পণের বিষয়ে দ্রুত পদক্ষেপ চায় বাংলাদেশ",
+   "url": "https://www.prothomalo.com/bangladesh/ru9n0w5wr5"
+  },
   "a_4be3e5712258a70d": {
    "canonical_url": "https://prothomalo.com/world/pakistan/j784ozoixb",
    "content_hash": "a49046fcde99e338",
@@ -8624,6 +8720,22 @@
    "title": "ড্রোন দিয়ে বোমা বিস্ফোরণের চেষ্টার পেছনে বিদেশি এজেন্টরা জড়িত: রিজভী",
    "url": "https://www.prothomalo.com/politics/ow8vuiqva2"
   },
+  "a_54b1e02c70ff3758": {
+   "canonical_url": "https://bondhushava.com/publications/fnyk8jqzmx",
+   "content_hash": "39c4e20859b2af40",
+   "date_status": "ok",
+   "event_id": "ev_b1b9c7b9af98",
+   "excerpt": "‘প্রতিবিম্ব’ বন্ধুদের চিন্তা, সৃজনশীলতা, অভিজ্ঞতা, স্বপ্ন ও ভালো কাজের প্রতিচ্ছবি। এতে স্থান পেয়েছে তাঁদের লেখা গল্প, কবিতা, স্মৃতিচারণা, সমসাময়িক ভাবনা, সামাজিক দায়বদ্ধতা, মানবিক উদ্যোগ, প্রযুক্তি, সম্ভাবনাসহ নানা বিষয়ের প্রবন্ধ ও অভিজ্ঞতার কথা। প্রতিটি লেখায় উঠে এসেছে বিভিন্ন কার্যক্রম, বন্ধুদের নিজস্ব ভাবনা, সমাজের প্রতি দায়িত্ববোধ এবং ইতিবাচক পরিবর্তনের প্রত্যয়।",
+   "extraction": null,
+   "id": "a_54b1e02c70ff3758",
+   "language": "bn",
+   "published_at": "2026-12-29T05:00:00+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "খুলনা বন্ধুসভার প্রকাশনা ‘প্রতিবিম্ব’র মোড়ক উন্মোচন",
+   "url": "https://www.bondhushava.com/publications/fnyk8jqzmx"
+  },
   "a_54e950453a7437d0": {
    "canonical_url": "https://thedailystar.net/business/organisation-news/news/prime-bank-signs-payroll-banking-deal-creative-business-group-4363596",
    "content_hash": "2d49985e97c2d0e1",
@@ -9244,6 +9356,22 @@
    "title": "একে একে চারটি ফ্লাইট এলেও বুকিং দিয়ে ঢাকায় এলেন না কার্যক্রম নিষিদ্ধ আ.লীগের নেতারা",
    "url": "https://www.prothomalo.com/bangladesh/gabsqr1wv6"
   },
+  "a_5ba7dc3ea1d73b0d": {
+   "canonical_url": "https://haal.fashion/fashion/review/p46jh0vylu",
+   "content_hash": "ffd332638ff6cfed",
+   "date_status": "ok",
+   "event_id": "ev_aa0f3e5c2fee",
+   "excerpt": "শীতের কুয়াশা, পাকা ধানের সোনালি আভা আর বাংলার মাটির উষ্ণতা—প্রকৃতির এই নিভৃত সৌন্দর্যই এবার ফ্যাশনের ভাষায় তুলে ধরেছেন ইমাম হাসান। তাঁর দি কোয়ায়েট হারভেস্ট যেন ঐতিহ্যের আধুনিক পুনর্নির্মাণ।",
+   "extraction": null,
+   "id": "a_5ba7dc3ea1d73b0d",
+   "language": "bn",
+   "published_at": "2026-12-29T06:00:00+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "দি কোয়ায়েট হারভেস্ট: কুয়াশার ক্যানভাসে পৌষের আভিজাত্য",
+   "url": "https://www.haal.fashion/fashion/review/p46jh0vylu"
+  },
   "a_5bb8b870e7210550": {
    "canonical_url": "https://bondhushava.com/writings/ids2qk0ppj",
    "content_hash": "580992b3f3cfe14a",
@@ -9787,6 +9915,22 @@
    "source_name": "The Daily Star — Business",
    "title": "Dhaka to host international poultry show in March",
    "url": "https://www.thedailystar.net/business/economy/news/dhaka-host-international-poultry-show-march-4371451"
+  },
+  "a_60f085220bf4bd39": {
+   "canonical_url": "https://thedailystar.net/business/organisation-news/press-releases/news/united-insurance-holds-insurance-literacy-seminar-uiu-4372521",
+   "content_hash": "0e55433d2dc34204",
+   "date_status": "ok",
+   "event_id": "ev_d5f481c359df",
+   "excerpt": "United Insurance organised a seminar at United International University to improve students' understanding of insurance coverage, financial risks and claims procedures.",
+   "extraction": null,
+   "id": "a_60f085220bf4bd39",
+   "language": "en",
+   "published_at": "2026-12-29T06:16:57+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "dailystar_business",
+   "source_name": "The Daily Star — Business",
+   "title": "United Insurance holds insurance literacy seminar at UIU",
+   "url": "https://www.thedailystar.net/business/organisation-news/press-releases/news/united-insurance-holds-insurance-literacy-seminar-uiu-4372521"
   },
   "a_614813a31e747ab9": {
    "canonical_url": "https://nagorik.prothomalo.com/reader/g3tvkiw3dh",
@@ -11067,6 +11211,38 @@
    "source_name": "The Daily Star — Business",
    "title": "DSE targets $200b market capitalisation by 2031",
    "url": "https://www.thedailystar.net/business/economy/news/dse-targets-200b-market-capitalisation-2031-4367356"
+  },
+  "a_6cfe5b2256c59bde": {
+   "canonical_url": "https://prothomalo.com/business/corporate/8iu7l4018n",
+   "content_hash": "ea9f1637349302f1",
+   "date_status": "ok",
+   "event_id": "ev_24bbc22a92ca",
+   "excerpt": "দেশের উত্তরাঞ্চলের দুর্গম চরাঞ্চলে স্বাস্থ্যসেবা পৌঁছে দিতে ফ্রেন্ডশিপের সঙ্গে অংশীদারত্ব করেছে সিটি ব্যাংক।",
+   "extraction": null,
+   "id": "a_6cfe5b2256c59bde",
+   "language": "bn",
+   "published_at": "2026-12-29T06:02:46+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "চরাঞ্চলে স্বাস্থ্যসেবা দিতে সিটি ব্যাংক- ফ্রেন্ডশিপ চুক্তি",
+   "url": "https://www.prothomalo.com/business/corporate/8iu7l4018n"
+  },
+  "a_6d281c16670d6e96": {
+   "canonical_url": "https://prothomalo.com/business/corporate/oe9vam0n7t",
+   "content_hash": "ab6a564e8e2089a9",
+   "date_status": "ok",
+   "event_id": "ev_02e4fc5d174b",
+   "excerpt": "দেশের শীর্ষস্থানীয় শিল্পগোষ্ঠী অ্যাডভান্সড কেমিক্যাল ইন্ডাস্ট্রিজের (এসিআই) ৫৩তম বার্ষিক সাধারণ সভা বা এজিএম গতকাল সোমবার সকালে ডিজিটাল প্ল্যাটফর্মে অনুষ্ঠিত হয়েছে।",
+   "extraction": null,
+   "id": "a_6d281c16670d6e96",
+   "language": "bn",
+   "published_at": "2026-12-29T06:22:59+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "এসিআইয়ের এজিএমে ২০% লভ্যাংশ অনুমোদন",
+   "url": "https://www.prothomalo.com/business/corporate/oe9vam0n7t"
   },
   "a_6d4ac9748943cb35": {
    "canonical_url": "https://thedailystar.net/business/organisation-news/news/al-arafah-islami-bank-becomes-exclusive-banking-partner-bcbs-domestic-cricket-tournament-4366501",
@@ -12475,6 +12651,22 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "মার্কিন প্রতিনিধি পরিষদে আবার আটকে গেল প্রতিরক্ষা বিল",
    "url": "https://www.prothomalo.com/world/usa/fnjxtuvzru"
+  },
+  "a_7bbae8bdc0c3a043": {
+   "canonical_url": "https://thedailystar.net/news/bangladesh/news/govt-plans-separate-pay-scale-armed-forces-personnel-4372406",
+   "content_hash": "7cc93d324939bcfe",
+   "date_status": "ok",
+   "event_id": "ev_a33d7f83e184",
+   "excerpt": "The government has decided in principle to introduce a “vertical pay scale” for armed forces personnel to address longstanding pay disparities between senior and junior members.",
+   "extraction": null,
+   "id": "a_7bbae8bdc0c3a043",
+   "language": "en",
+   "published_at": "2026-12-28T18:00:00+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "Govt plans separate pay scale for armed forces personnel",
+   "url": "https://www.thedailystar.net/news/bangladesh/news/govt-plans-separate-pay-scale-armed-forces-personnel-4372406"
   },
   "a_7c0d8f448b56f371": {
    "canonical_url": "https://prothomalo.com/bangladesh/4evjdndtxs",
@@ -15472,6 +15664,22 @@
    "title": "বিদেশে বাংলাদেশি মিশনে কর্মরতদের জরুরি দেশে ফেরার সুবিধা নিয়ে নতুন নির্দেশনা",
    "url": "https://www.prothomalo.com/business/economics/jtj0p9vo9b"
   },
+  "a_96be8a1438e4f9b9": {
+   "canonical_url": "https://prothomalo.com/world/india/i0dcj5y4a5",
+   "content_hash": "4957b4991ab37049",
+   "date_status": "ok",
+   "event_id": "ev_450d4efdd6d7",
+   "excerpt": "টিএনএল জানায়, নিহত ব্যক্তিদের মধ্যে নাগা নাগরিক সংগঠনের চার নেতা, একজন শিক্ষাকর্মী এবং দুজন নাগা গ্রামরক্ষী রয়েছেন। নয়জনের দলটি দুটি গাড়িতে কামজং-চ্যাট্রিক সড়ক দিয়ে যাচ্ছিল।",
+   "extraction": null,
+   "id": "a_96be8a1438e4f9b9",
+   "language": "bn",
+   "published_at": "2026-12-29T04:01:58+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "মণিপুরে নাগা নেতাদের গাড়িবহরে হামলা, নিহত ৭",
+   "url": "https://www.prothomalo.com/world/india/i0dcj5y4a5"
+  },
   "a_96de224dc44371de": {
    "canonical_url": "https://prothomalo.com/world/middle-east/34xohy8q4e",
    "content_hash": "f94db2d2258faf6f",
@@ -15487,6 +15695,22 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "আইজেনকট সরকারের বিরুদ্ধে সহিংস বিক্ষোভে পুলিশসহ আহত ৬৪, আরও বিক্ষোভের ঘোষণা নেতানিয়াহুর",
    "url": "https://www.prothomalo.com/world/middle-east/34xohy8q4e"
+  },
+  "a_97070c22e8b389a8": {
+   "canonical_url": "https://thedailystar.net/news/world/news/cuban-leaders-vow-no-surrender-after-us-bombing-4372441",
+   "content_hash": "26e1eebd3fd698e5",
+   "date_status": "ok",
+   "event_id": "ev_cb96e3e08683",
+   "excerpt": "While Trump made clear he wanted Cuba to bend to US will, the impoverished Caribbean island's leadership presented a united front by joining a demonstration outside the US embassy.",
+   "extraction": null,
+   "id": "a_97070c22e8b389a8",
+   "language": "en",
+   "published_at": "2026-12-29T03:02:44+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "dailystar_world",
+   "source_name": "The Daily Star — World",
+   "title": "Cuban leaders vow no surrender after US bombing",
+   "url": "https://www.thedailystar.net/news/world/news/cuban-leaders-vow-no-surrender-after-us-bombing-4372441"
   },
   "a_973b7fbc89c7a823": {
    "canonical_url": "https://prothomalo.com/world/india/y0q3t0a6tt",
@@ -16672,6 +16896,22 @@
    "title": "কোহিনূর কেমিক্যালের বার্ষিক সাধারণ সভায় নগদ লভ্যাংশ অনুমোদন",
    "url": "https://www.prothomalo.com/bangladesh/qygsh0q4o0"
   },
+  "a_a27874f6106d8cb7": {
+   "canonical_url": "https://bbc.com/bengali/articles/cr0qq1dx11n0o?at_campaign=rss&at_medium=RSS",
+   "content_hash": "51976bf0c31e1881",
+   "date_status": "ok",
+   "event_id": "ev_84a9402a847a",
+   "excerpt": "ক্ষমতাচ্যুত প্রধানমন্ত্রী শেখ হাসিনা ভারতের পেট্রাপোল সীমান্ত থেকে দিল্লি ফেরত গেছেন, তার দেশে ফেরার চেষ্টাকে ঘিরে দেশের বিভিন্ন স্থানে সহিংসতা, শেখ হাসিনা ও আওয়ামী লীগকে প্রতিহত করতে সর্বদলীয় ঐক্যের ডাক - এসব খবর প্রাধান্য পেয়েছে আজকের সংবাদপত্রগুলোতে।",
+   "extraction": null,
+   "id": "a_a27874f6106d8cb7",
+   "language": "bn",
+   "published_at": "2026-12-29T02:43:15+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "bbc_bangla",
+   "source_name": "BBC News বাংলা",
+   "title": "পত্রিকা: 'সর্বদলীয় বৈঠকে আওয়ামী লীগকে প্রতিরোধের ডাক'",
+   "url": "https://www.bbc.com/bengali/articles/cr0qq1dx11n0o?at_medium=RSS&at_campaign=rss"
+  },
   "a_a286b017b2ba1c92": {
    "canonical_url": "https://thedailystar.net/news/world/news/russia-using-schools-erase-ukrainian-identity-un-report-4362066",
    "content_hash": "89289d21df46dbd0",
@@ -16767,6 +17007,22 @@
    "source_name": "BBC News বাংলা",
    "title": "এআই চিপ নিয়ে চীন কেন যুক্তরাষ্ট্রের ওপর ক্ষুদ্ধ?",
    "url": "https://www.bbc.com/bengali/articles/cwddd63p9v0ro?at_medium=RSS&at_campaign=rss"
+  },
+  "a_a2f329c58ea55382": {
+   "canonical_url": "https://prothomalo.com/bangladesh/jp0svxgib1",
+   "content_hash": "9b6d7772ac822cfe",
+   "date_status": "ok",
+   "event_id": "ev_25bc89c64952",
+   "excerpt": "কুড়িগ্রামের ভূরুঙ্গামারী থেকে রংপুরের নারী উদ্যোক্তা সমাবেশে যোগ দেন উদ্যোক্তা সুলতানা আফরোজা।",
+   "extraction": null,
+   "id": "a_a2f329c58ea55382",
+   "language": "bn",
+   "published_at": "2026-12-29T04:21:23+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "সংগ্রাম–সাফল্যের গল্পে রংপুরে এক মঞ্চে নারী উদ্যোক্তারা",
+   "url": "https://www.prothomalo.com/bangladesh/jp0svxgib1"
   },
   "a_a30c9bc6c1203ab4": {
    "canonical_url": "https://prothomalo.com/business/world-business/betner-kryykssmtaayy-ddhaakaar-ceyye-egiyye-cttttgraam",
@@ -17443,6 +17699,22 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "নারী ও শিশু সুরক্ষায় আইনে ফাঁকফোকর রয়ে গেছে",
    "url": "https://www.prothomalo.com/bangladesh/oucrlo58kp"
+  },
+  "a_a958a2631fb43a2d": {
+   "canonical_url": "https://thedailystar.net/news/world/news/the-us-attack-cuba-legal-4372511",
+   "content_hash": "18dd54afe4cea183",
+   "date_status": "ok",
+   "event_id": "ev_f94ce87201ef",
+   "excerpt": "A look at the legal questions raised by the attack.",
+   "extraction": null,
+   "id": "a_a958a2631fb43a2d",
+   "language": "en",
+   "published_at": "2026-12-29T06:15:05+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "dailystar_world",
+   "source_name": "The Daily Star — World",
+   "title": "Is the US attack on Cuba legal?",
+   "url": "https://www.thedailystar.net/news/world/news/the-us-attack-cuba-legal-4372511"
   },
   "a_a95fd882c80c6369": {
    "canonical_url": "https://prothomalo.com/world/pakistan/2g9wsvqsgj",
@@ -18508,6 +18780,22 @@
    "title": "আমাদের স্কুলে আছে হাফ এলিয়েন, হাফ হিউম্যান",
    "url": "https://www.kishoralo.com/other/88n9uvevpb"
   },
+  "a_b31db5f94de7b330": {
+   "canonical_url": "https://prothomalo.com/world/usa/p4wvko2x4e",
+   "content_hash": "bbcac1642e8616ca",
+   "date_status": "ok",
+   "event_id": "ev_f1a3447192c9",
+   "excerpt": "নিউইয়র্ক মেয়র বলেন, কিউবার জনগণ ইতিমধ্যে যথেষ্ট ভোগান্তির শিকার হয়েছেন। যুক্তরাষ্ট্রের নাগরিকেরা নতুন করে আর কোনো যুদ্ধ চান না।",
+   "extraction": null,
+   "id": "a_b31db5f94de7b330",
+   "language": "bn",
+   "published_at": "2026-12-29T04:40:23+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "কিউবায় মার্কিন হামলার তীব্র নিন্দা, অবিলম্বে অভিযান বন্ধের আহ্বান জানালেন নিউইয়র্কের মেয়র মামদানি",
+   "url": "https://www.prothomalo.com/world/usa/p4wvko2x4e"
+  },
   "a_b33816011caf5f6a": {
    "canonical_url": "https://prothomalo.com/bangladesh/thaquw4vho",
    "content_hash": "5fc3c00731446cc8",
@@ -18995,6 +19283,22 @@
    "source_name": "The Daily Star — Business",
    "title": "Ctg port remains secure, operational amid cyber risks, CPA official says",
    "url": "https://www.thedailystar.net/business/economy/news/ctg-port-remains-secure-operational-amid-cyber-risks-cpa-official-says-4370396"
+  },
+  "a_b7eefdbbba9e9c8b": {
+   "canonical_url": "https://prothomalo.com/bangladesh/7h9z6zul8w",
+   "content_hash": "26b403fac7dc2608",
+   "date_status": "ok",
+   "event_id": "ev_b7f1a61b11c1",
+   "excerpt": "ঢাকায় নিযুক্ত ভারতের হাইকমিশনার দীনেশ ত্রিবেদীকে রাষ্ট্রীয় অতিথি ভবন পদ্মায় ডেকে প্রতিবাদ জানিয়েছে বাংলাদেশ।",
+   "extraction": null,
+   "id": "a_b7eefdbbba9e9c8b",
+   "language": "bn",
+   "published_at": "2026-12-29T05:14:48+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "দীনেশ ত্রিবেদীকে তলব করে প্রতিবাদ জানাল বাংলাদেশ",
+   "url": "https://www.prothomalo.com/bangladesh/7h9z6zul8w"
   },
   "a_b80d64551291ef84": {
    "canonical_url": "https://prothomalo.com/world/asia/6tv2ls3nrv",
@@ -20424,6 +20728,22 @@
    "title": "DSE postpones launch of same-day share trading system",
    "url": "https://www.thedailystar.net/business/economy/news/dse-postpones-launch-same-day-share-trading-system-4362001"
   },
+  "a_c589166c0ecdb683": {
+   "canonical_url": "https://thedailystar.net/news/bangladesh/diplomacy/news/bangladesh-seeks-swift-action-hasinas-extradition-4372531",
+   "content_hash": "21477d875e53835b",
+   "date_status": "ok",
+   "event_id": "ev_f3124560a0d3",
+   "excerpt": "Condemns Hasina’s ‘carefully staged’ border event",
+   "extraction": null,
+   "id": "a_c589166c0ecdb683",
+   "language": "en",
+   "published_at": "2026-12-29T06:21:22+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "Bangladesh seeks swift action on Hasina’s extradition",
+   "url": "https://www.thedailystar.net/news/bangladesh/diplomacy/news/bangladesh-seeks-swift-action-hasinas-extradition-4372531"
+  },
   "a_c5aa0d00c5bc5abb": {
    "canonical_url": "https://prothomalo.com/bangladesh/3nghq8yu5z",
    "content_hash": "86a4153fe7d9aeba",
@@ -20900,6 +21220,22 @@
    "title": "Severe weather threatens busy US holiday travel",
    "url": "https://www.bbc.co.uk/news/articles/crn88j3z3w00o?at_medium=RSS&at_campaign=rss"
   },
+  "a_c9be0af9b44f27e8": {
+   "canonical_url": "https://thedailystar.net/news/world/news/gaza-war-death-toll-reaches-75000-health-ministry-4372426",
+   "content_hash": "bd687220a3fb2fc5",
+   "date_status": "ok",
+   "event_id": "ev_ca16fa9d67c2",
+   "excerpt": "Gaza's health ministry announced yesterday that 75,000 people have been killed in the Palestinian territory since October 7, 2023.",
+   "extraction": null,
+   "id": "a_c9be0af9b44f27e8",
+   "language": "en",
+   "published_at": "2026-12-29T02:41:48+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "dailystar_world",
+   "source_name": "The Daily Star — World",
+   "title": "Gaza war death toll reaches 75,000: health ministry",
+   "url": "https://www.thedailystar.net/news/world/news/gaza-war-death-toll-reaches-75000-health-ministry-4372426"
+  },
   "a_ca063a9fabed504f": {
    "canonical_url": "https://prothomalo.com/bangladesh/mie2flvcu3",
    "content_hash": "aeac8aea5982a0f1",
@@ -21095,6 +21431,22 @@
    "source_name": "BBC News বাংলা",
    "title": "হাতিছড়া পাড়া সীমান্তে কেএনএফের সঙ্গে গুলিবিনিময়, বিজিবি সদস্য আহত",
    "url": "https://www.bbc.co.uk/bengali/live/c6x29wldx19pt?at_medium=RSS&at_campaign=rss"
+  },
+  "a_cbc0a641725086b8": {
+   "canonical_url": "https://prothomalo.com/technology/artificial-intelligence/pfgsjl9plu",
+   "content_hash": "00d67b42f0c5ed45",
+   "date_status": "ok",
+   "event_id": "ev_2c19325e4a04",
+   "excerpt": "ট্রেডমার্ক নিবন্ধনের জন্য জমা দেওয়া আবেদনপত্রের তথ্য অনুযায়ী, ‘আর্লি ওয়ান্ডার’ নামের অ্যাপটি শিশুদের শেখার ক্ষেত্রে কোনো সমস্যা থাকলে তা শনাক্ত করতেও মা-বাবাকে সহায়তা করবে।",
+   "extraction": null,
+   "id": "a_cbc0a641725086b8",
+   "language": "bn",
+   "published_at": "2026-12-29T05:00:00+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "সন্তান লালনপালনের পরামর্শ দিতে এআই অ্যাপ তৈরি করছে বেজোস একাডেমি",
+   "url": "https://www.prothomalo.com/technology/artificial-intelligence/pfgsjl9plu"
   },
   "a_cc23bdc95cb3d418": {
    "canonical_url": "https://prothomalo.com/world/zmc2vwtywc",
@@ -21648,6 +22000,22 @@
    "title": "Turkey wants to dispose of Russian S-400s",
    "url": "https://www.thedailystar.net/news/world/news/turkey-wants-dispose-russian-s-400s-4364986"
   },
+  "a_d1fa547e5529e56e": {
+   "canonical_url": "https://thedailystar.net/news/bangladesh/obituary/news/mohammad-moattars-death-anniv-today-4372391",
+   "content_hash": "296d3d93ea4a52fe",
+   "date_status": "ok",
+   "event_id": "ev_c1c5103712a8",
+   "excerpt": "Today is the first death anniversary of Mohammad Moattar, former director of the Public Relations Directorate at the Bangladesh Water Development Board, Dhaka, said a press release.",
+   "extraction": null,
+   "id": "a_d1fa547e5529e56e",
+   "language": "en",
+   "published_at": "2026-12-28T18:00:00+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "Mohammad Moattar’s death anniv today",
+   "url": "https://www.thedailystar.net/news/bangladesh/obituary/news/mohammad-moattars-death-anniv-today-4372391"
+  },
   "a_d231013926475292": {
    "canonical_url": "https://prothomalo.com/bangladesh/c5l9olgzje",
    "content_hash": "d5185e921c64472f",
@@ -21879,6 +22247,22 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "নতুন পণ্য বাজারে এনেছে প্রিমিটেক গ্রুপ, ব্র্যান্ডের লোগো উন্মোচন",
    "url": "https://www.prothomalo.com/bangladesh/3j3srz8s0u"
+  },
+  "a_d467338fb4f78bb1": {
+   "canonical_url": "https://haal.fashion/arrangement/event/0ejp7cxi6z",
+   "content_hash": "72955c9b1b4c6e6a",
+   "date_status": "ok",
+   "event_id": "ev_0edb1e387459",
+   "excerpt": "শোলার পাখি, নকশি কাঁথা, মাটির ঘোড়া আর বায়োস্কোপ—লোকজ শিল্প ও হারিয়ে যাওয়া গ্রামীণ মেলার অনুষঙ্গে চারুকলা প্রাঙ্গণে বসেছে শিল্পাচার্য জয়নুল আবেদিনের জন্মবার্ষিকীর তিন দিনের উৎসব।",
+   "extraction": null,
+   "id": "a_d467338fb4f78bb1",
+   "language": "bn",
+   "published_at": "2026-12-29T05:00:00+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "চারুকলায় জয়নুল উৎসব: লোকজ শিল্পের রঙে ফিরল গ্রামীণ মেলার আমেজ",
+   "url": "https://www.haal.fashion/arrangement/event/0ejp7cxi6z"
   },
   "a_d46a862012805077": {
    "canonical_url": "https://prothomalo.com/business/market/6s24jd79cd",
@@ -23020,6 +23404,22 @@
    "title": "পত্রিকা: 'আওয়ামী লীগের অবরোধে ১৯ জেলার যোগাযোগে বিঘ্ন'",
    "url": "https://www.bbc.com/bengali/articles/c6m22ndlg0rno?at_medium=RSS&at_campaign=rss"
   },
+  "a_e007a8743d97038a": {
+   "canonical_url": "https://bbc.com/bengali/articles/c9zrrnle8zn8o?at_campaign=rss&at_medium=RSS",
+   "content_hash": "fcfb30c5b7861a8e",
+   "date_status": "ok",
+   "event_id": "ev_1eef3f957754",
+   "excerpt": "ক্যারিবীয় অঞ্চলের দ্বীপরাষ্ট্র কিউবার সামরিক স্থাপনার ওপর যুক্তরাষ্ট্রের হামলার প্রতিবাদে ইউরোপের বিভিন্ন শহরসহ বিশ্বের অনেক দেশে বিক্ষোভ হতে দেখা যাচ্ছে। এর মধ্যেই কিউবায় ফের হামলার হুমকি দিয়েছেন মার্কিন প্রেসিডেন্ট ডোনাল্ড ট্রাম্প।",
+   "extraction": null,
+   "id": "a_e007a8743d97038a",
+   "language": "bn",
+   "published_at": "2026-12-29T06:02:01+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "bbc_bangla",
+   "source_name": "BBC News বাংলা",
+   "title": "কিউবায় মার্কিন হামলার প্রতিবাদে বিশ্বজুড়ে বিক্ষোভ, জরুরি বৈঠক ডেকেছে জাতিসংঘ",
+   "url": "https://www.bbc.com/bengali/articles/c9zrrnle8zn8o?at_medium=RSS&at_campaign=rss"
+  },
   "a_e00da85c0f217819": {
    "canonical_url": "https://prothomalo.com/bangladesh/3fr7aqzmdw",
    "content_hash": "ca276a6380819536",
@@ -23167,6 +23567,22 @@
    "source_name": "The Daily Star — Business",
    "title": "Dhaka airport restricts visitor entry amid heightened security",
    "url": "https://www.thedailystar.net/business/economy/aviation/news/dhaka-airport-restricts-visitor-entry-amid-heightened-security-4370176"
+  },
+  "a_e141cea2df6c4b74": {
+   "canonical_url": "https://thedailystar.net/news/world/news/seven-naga-civilians-killed-suspected-kuki-militant-ambush-indias-manipur-4372416",
+   "content_hash": "84a9ff386dc83bf8",
+   "date_status": "ok",
+   "event_id": "ev_9a1ca902dbd4",
+   "excerpt": "At least seven Naga civilians were killed in a suspected Kuki militant ambush along the Kamjong-Chatric road in Manipur’s Kamjong district on Monday, Manipur’s Ukhrul Tangkhul Naga Long (TNL) said.",
+   "extraction": null,
+   "id": "a_e141cea2df6c4b74",
+   "language": "en",
+   "published_at": "2026-12-29T02:14:05+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "dailystar_world",
+   "source_name": "The Daily Star — World",
+   "title": "Seven Naga civilians killed in suspected Kuki militant ambush in India's Manipur",
+   "url": "https://www.thedailystar.net/news/world/news/seven-naga-civilians-killed-suspected-kuki-militant-ambush-indias-manipur-4372416"
   },
   "a_e1c5041881f2e3ce": {
    "canonical_url": "https://prothomalo.com/roundtable/n1gx73hz3m",
@@ -23463,6 +23879,22 @@
    "source_name": "The Daily Star — Bangladesh",
    "title": "Army steps up security at Padma, Jamuna bridges",
    "url": "https://www.thedailystar.net/news/bangladesh/armed-forces/news/army-steps-security-padma-jamuna-bridges-4370916"
+  },
+  "a_e3b1330117e21350": {
+   "canonical_url": "https://prothomalo.com/world/middle-east/fmso6wl7zy",
+   "content_hash": "d17ec2b376e4b293",
+   "date_status": "ok",
+   "event_id": "ev_211a6034ad31",
+   "excerpt": "নিহত ব্যক্তিদের সবাই যুদ্ধে ইসরায়েলের সামরিক অভিযানে প্রাণ হারিয়েছেন। শীত, অপুষ্টি, রোগ, দুর্যোগপূর্ণ আবহাওয়া কিংবা ভবন ধসে যাঁরা মারা গেছেন, তাঁদের এই হিসাবে অন্তর্ভুক্ত করা হয়নি।",
+   "extraction": null,
+   "id": "a_e3b1330117e21350",
+   "language": "bn",
+   "published_at": "2026-12-29T05:00:00+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "গাজায় ইসরায়েলি হামলায় নিহতের সংখ্যা ৭৫ হাজার ছাড়াল",
+   "url": "https://www.prothomalo.com/world/middle-east/fmso6wl7zy"
   },
   "a_e3b8e07062a10230": {
    "canonical_url": "https://bbc.com/bengali/articles/c52ee70791xjo?at_campaign=rss&at_medium=RSS",
@@ -25084,6 +25516,22 @@
    "title": "Measles shoots up among children 5+",
    "url": "https://www.thedailystar.net/news/healthcare/news/measles-shoots-among-children-5-4361261"
   },
+  "a_f1659c60547faa5c": {
+   "canonical_url": "https://thedailystar.net/news/bangladesh/news/celebrating-the-legacy-shilpacharya-4372386",
+   "content_hash": "79f0654567f8f717",
+   "date_status": "ok",
+   "event_id": "ev_9a9664452802",
+   "excerpt": "A three-day art exhibition featuring works by 57 artists from across the country is being held in Mymensingh to mark the 112th birth anniversary of Shilpacharya Zainul Abedin, a pioneer of modern art in Bangladesh and a leading figure in the country’s art education movement.",
+   "extraction": null,
+   "id": "a_f1659c60547faa5c",
+   "language": "en",
+   "published_at": "2026-12-28T18:00:00+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "Celebrating the legacy of Shilpacharya",
+   "url": "https://www.thedailystar.net/news/bangladesh/news/celebrating-the-legacy-shilpacharya-4372386"
+  },
   "a_f1892b5f6135a71f": {
    "canonical_url": "https://prothomalo.com/business/world-business/w8x2wanglv",
    "content_hash": "6410f0158a4496d6",
@@ -25572,6 +26020,22 @@
    "title": "বিভিন্ন জেলা থেকে নেতা–কর্মীরা জড়ো হচ্ছেন গোপালগঞ্জে, হামলায় অংশ নিচ্ছেন আশেপাশের জেলাতেও",
    "url": "https://www.prothomalo.com/bangladesh/2isc9isysi"
   },
+  "a_f6765d5879a460e8": {
+   "canonical_url": "https://prothomalo.com/politics/selimaa-rhmaan-aar-nei",
+   "content_hash": "76aaa56bc8e7ec6e",
+   "date_status": "ok",
+   "event_id": "ev_eeb01c237021",
+   "excerpt": "",
+   "extraction": null,
+   "id": "a_f6765d5879a460e8",
+   "language": "bn",
+   "published_at": "2026-12-29T04:15:26+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "সেলিমা রহমান আর নেই",
+   "url": "https://www.prothomalo.com/politics/selimaa-rhmaan-aar-nei"
+  },
   "a_f6790153c5002201": {
    "canonical_url": "https://thedailystar.net/business/organisation-news/press-releases/news/asset-showcases-housing-projects-services-rehab-fair-2026-4370976",
    "content_hash": "650173737e7e4187",
@@ -25651,6 +26115,22 @@
    "source_name": "BBC News — Science & Environment",
    "title": "Ursid meteor shower to light up the night sky this week",
    "url": "https://www.bbc.co.uk/weather/articles/cq99ed887zpro?at_medium=RSS&at_campaign=rss"
+  },
+  "a_f6ca7e5349ecd8ba": {
+   "canonical_url": "https://thedailystar.net/news/bangladesh/obituary/news/rabiul-islam-robi-passes-away-4372396",
+   "content_hash": "40358e6b9054d57c",
+   "date_status": "ok",
+   "event_id": "ev_184abedb82b6",
+   "excerpt": "Rabiul Islam, a journalist, freedom fighter and former president of Pabna Press Club, died at Pabna Community Hospital on Sunday night. He was 78.",
+   "extraction": null,
+   "id": "a_f6ca7e5349ecd8ba",
+   "language": "en",
+   "published_at": "2026-12-28T18:00:00+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "Rabiul Islam Robi passes away",
+   "url": "https://www.thedailystar.net/news/bangladesh/obituary/news/rabiul-islam-robi-passes-away-4372396"
   },
   "a_f6ceeaee55288a59": {
    "canonical_url": "https://prothomalo.com/bangladesh/xnb2b5bbw0",
@@ -25831,6 +26311,22 @@
    "source_name": "The Daily Star — Business",
    "title": "China enters 2027 with upper hand as US trade tensions rumble on",
    "url": "https://www.thedailystar.net/business/news/china-enters-2027-upper-hand-us-trade-tensions-rumble-4362326"
+  },
+  "a_f9af5ea61c783b43": {
+   "canonical_url": "https://thedailystar.net/news/bangladesh/diplomacy/news/dhaka-summons-indian-envoy-over-hasinas-border-move-4372491",
+   "content_hash": "75a36acb908ba287",
+   "date_status": "ok",
+   "event_id": "ev_37e9b5da9c10",
+   "excerpt": "Foreign ministry summons Indian High Commissioner Dinesh Trivedi amid heightened tensions over ousted prime minister Sheikh Hasina’s move towards the Benapole border",
+   "extraction": null,
+   "id": "a_f9af5ea61c783b43",
+   "language": "en",
+   "published_at": "2026-12-29T05:35:27+00:00",
+   "retrieved_at": "2026-12-29T06:58:05+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "Dhaka summons Indian envoy over Hasina's border move",
+   "url": "https://www.thedailystar.net/news/bangladesh/diplomacy/news/dhaka-summons-indian-envoy-over-hasinas-border-move-4372491"
   },
   "a_f9d65dfd947b62d9": {
    "canonical_url": "https://prothomalo.com/world/vj1smbeyj0",
@@ -26511,13 +27007,13 @@
  },
  "collection": {
   "last": {
-   "at": "2026-12-28T23:21:49+00:00",
-   "new_articles": 12,
-   "prefiltered": 2,
+   "at": "2026-12-29T06:58:05+00:00",
+   "new_articles": 31,
+   "prefiltered": 24,
    "sources_failed": [],
    "sources_ok": 9
   },
-  "last_at": "2026-12-29T01:16:17+00:00"
+  "last_at": "2026-12-29T06:58:05+00:00"
  },
  "created_at": "2026-10-24T11:17:30+00:00",
  "digest": {
@@ -38830,6 +39326,21 @@
    "status": "rejected",
    "updated_at": "2026-12-20T01:16:12+00:00"
   },
+  "ev_02e4fc5d174b": {
+   "analysis": null,
+   "article_ids": [
+    "a_6d281c16670d6e96"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_02e4fc5d174b",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
+  },
   "ev_030ba0464c1c": {
    "analysis": null,
    "article_ids": [
@@ -39900,6 +40411,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-18T01:16:46+00:00"
+  },
+  "ev_06fed7523898": {
+   "analysis": null,
+   "article_ids": [
+    "a_02c4f200062e0dc3"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_06fed7523898",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
   },
   "ev_0714a18b1040": {
    "analysis": null,
@@ -41814,6 +42340,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-29T01:16:17+00:00"
+  },
+  "ev_0edb1e387459": {
+   "analysis": null,
+   "article_ids": [
+    "a_d467338fb4f78bb1"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_0edb1e387459",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
   },
   "ev_0ede17a94e35": {
    "analysis": null,
@@ -43820,6 +44361,21 @@
    "status": "included",
    "updated_at": "2026-12-23T01:16:10+00:00"
   },
+  "ev_184abedb82b6": {
+   "analysis": null,
+   "article_ids": [
+    "a_f6ca7e5349ecd8ba"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_184abedb82b6",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
+  },
   "ev_1856fe684be2": {
    "analysis": null,
    "article_ids": [
@@ -44926,6 +45482,21 @@
    "status": "rejected",
    "updated_at": "2026-12-23T01:16:10+00:00"
   },
+  "ev_1eef3f957754": {
+   "analysis": null,
+   "article_ids": [
+    "a_e007a8743d97038a"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_1eef3f957754",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
+  },
   "ev_1f2bdabaa6e5": {
    "analysis": null,
    "article_ids": [
@@ -45523,6 +46094,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-20T01:16:12+00:00"
+  },
+  "ev_211a6034ad31": {
+   "analysis": null,
+   "article_ids": [
+    "a_e3b1330117e21350"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_211a6034ad31",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
   },
   "ev_213cd3affb56": {
    "analysis": null,
@@ -46255,6 +46841,21 @@
    "status": "rejected",
    "updated_at": "2026-12-16T01:16:02+00:00"
   },
+  "ev_24bbc22a92ca": {
+   "analysis": null,
+   "article_ids": [
+    "a_6cfe5b2256c59bde"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_24bbc22a92ca",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
+  },
   "ev_24ca72321c8a": {
    "analysis": null,
    "article_ids": [
@@ -46524,6 +47125,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-21T01:16:01+00:00"
+  },
+  "ev_25bc89c64952": {
+   "analysis": null,
+   "article_ids": [
+    "a_a2f329c58ea55382"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_25bc89c64952",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
   },
   "ev_263198b7088f": {
    "analysis": null,
@@ -47866,6 +48482,21 @@
    "status": "rejected",
    "updated_at": "2026-12-26T01:16:00+00:00"
   },
+  "ev_2c19325e4a04": {
+   "analysis": null,
+   "article_ids": [
+    "a_cbc0a641725086b8"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_2c19325e4a04",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
+  },
   "ev_2c25b7bcf227": {
    "analysis": null,
    "article_ids": [
@@ -48888,6 +49519,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-21T01:16:01+00:00"
+  },
+  "ev_31599eaf54aa": {
+   "analysis": null,
+   "article_ids": [
+    "a_4bda57163a165844"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_31599eaf54aa",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
   },
   "ev_316a886a94b3": {
    "analysis": null,
@@ -50371,6 +51017,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-28T01:15:53+00:00"
+  },
+  "ev_37e9b5da9c10": {
+   "analysis": null,
+   "article_ids": [
+    "a_f9af5ea61c783b43"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_37e9b5da9c10",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
   },
   "ev_3860364df320": {
    "analysis": null,
@@ -52809,6 +53470,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-19T01:20:54+00:00"
+  },
+  "ev_450d4efdd6d7": {
+   "analysis": null,
+   "article_ids": [
+    "a_96be8a1438e4f9b9"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_450d4efdd6d7",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
   },
   "ev_454e927e98b7": {
    "analysis": null,
@@ -57294,6 +57970,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-18T01:16:46+00:00"
+  },
+  "ev_5c28fa9e7c61": {
+   "analysis": null,
+   "article_ids": [
+    "a_0bd5edfd5b9f848f"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_5c28fa9e7c61",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
   },
   "ev_5c65d261d068": {
    "analysis": null,
@@ -63755,6 +64446,21 @@
    "status": "rejected",
    "updated_at": "2026-12-28T01:15:53+00:00"
   },
+  "ev_82f0b1083476": {
+   "analysis": null,
+   "article_ids": [
+    "a_2d18da5b9043be93"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_82f0b1083476",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
+  },
   "ev_830b5ff970c0": {
    "analysis": null,
    "article_ids": [
@@ -63909,6 +64615,21 @@
    "screening_attempts": 0,
    "status": "analysis_rejected",
    "updated_at": "2026-12-17T01:16:36+00:00"
+  },
+  "ev_84a9402a847a": {
+   "analysis": null,
+   "article_ids": [
+    "a_a27874f6106d8cb7"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_84a9402a847a",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
   },
   "ev_84aa40e58f4b": {
    "analysis": null,
@@ -67497,6 +68218,21 @@
    "status": "new",
    "updated_at": "2026-12-26T14:05:16+00:00"
   },
+  "ev_9a1ca902dbd4": {
+   "analysis": null,
+   "article_ids": [
+    "a_e141cea2df6c4b74"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_9a1ca902dbd4",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
+  },
   "ev_9a594bbf19fd": {
    "analysis": null,
    "article_ids": [
@@ -67578,6 +68314,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-16T01:16:02+00:00"
+  },
+  "ev_9a9664452802": {
+   "analysis": null,
+   "article_ids": [
+    "a_f1659c60547faa5c"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_9a9664452802",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
   },
   "ev_9b04f0a58bcd": {
    "analysis": null,
@@ -68659,6 +69410,21 @@
    "status": "rejected",
    "updated_at": "2026-12-22T01:16:00+00:00"
   },
+  "ev_a17818d44a61": {
+   "analysis": null,
+   "article_ids": [
+    "a_0fc28a9ff5713160"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_a17818d44a61",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
+  },
   "ev_a1a63a565293": {
    "analysis": null,
    "article_ids": [
@@ -68973,6 +69739,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-17T01:16:36+00:00"
+  },
+  "ev_a33d7f83e184": {
+   "analysis": null,
+   "article_ids": [
+    "a_7bbae8bdc0c3a043"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_a33d7f83e184",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
   },
   "ev_a38b41e1a743": {
    "analysis": null,
@@ -70218,6 +70999,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-29T01:16:17+00:00"
+  },
+  "ev_aa0f3e5c2fee": {
+   "analysis": null,
+   "article_ids": [
+    "a_5ba7dc3ea1d73b0d"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_aa0f3e5c2fee",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
   },
   "ev_aa25d1ee026a": {
    "analysis": null,
@@ -71522,6 +72318,21 @@
    "status": "rejected",
    "updated_at": "2026-12-22T01:16:00+00:00"
   },
+  "ev_b1b9c7b9af98": {
+   "analysis": null,
+   "article_ids": [
+    "a_54b1e02c70ff3758"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_b1b9c7b9af98",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
+  },
   "ev_b1c5977341a2": {
    "analysis": null,
    "article_ids": [
@@ -72647,6 +73458,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-23T01:16:10+00:00"
+  },
+  "ev_b7f1a61b11c1": {
+   "analysis": null,
+   "article_ids": [
+    "a_b7eefdbbba9e9c8b"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_b7f1a61b11c1",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
   },
   "ev_b80e45a8e001": {
    "analysed_at": "2026-12-29T01:16:17+00:00",
@@ -74207,6 +75033,21 @@
    "status": "rejected",
    "updated_at": "2026-12-25T01:16:31+00:00"
   },
+  "ev_c1c5103712a8": {
+   "analysis": null,
+   "article_ids": [
+    "a_d1fa547e5529e56e"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_c1c5103712a8",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
+  },
   "ev_c1f4b810b54a": {
    "analysis": null,
    "article_ids": [
@@ -75554,6 +76395,21 @@
    "status": "new",
    "updated_at": "2026-12-26T05:43:24+00:00"
   },
+  "ev_ca16fa9d67c2": {
+   "analysis": null,
+   "article_ids": [
+    "a_c9be0af9b44f27e8"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_ca16fa9d67c2",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
+  },
   "ev_ca2c15e3d4c3": {
    "analysis": null,
    "article_ids": [
@@ -75867,6 +76723,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-28T01:15:53+00:00"
+  },
+  "ev_cb96e3e08683": {
+   "analysis": null,
+   "article_ids": [
+    "a_97070c22e8b389a8"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_cb96e3e08683",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
   },
   "ev_cbc6dea44e82": {
    "analysis": null,
@@ -77947,6 +78818,21 @@
    "status": "rejected",
    "updated_at": "2026-12-19T01:20:54+00:00"
   },
+  "ev_d5f481c359df": {
+   "analysis": null,
+   "article_ids": [
+    "a_60f085220bf4bd39"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_d5f481c359df",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
+  },
   "ev_d5f95be957e7": {
    "analysis": null,
    "article_ids": [
@@ -79347,6 +80233,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-28T01:15:53+00:00"
+  },
+  "ev_de7f97a20ad6": {
+   "analysis": null,
+   "article_ids": [
+    "a_04c8fd9062f72348"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_de7f97a20ad6",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
   },
   "ev_de8b372eee87": {
    "analysis": null,
@@ -82290,6 +83191,21 @@
    "status": "rejected",
    "updated_at": "2026-12-28T01:15:53+00:00"
   },
+  "ev_eeb01c237021": {
+   "analysis": null,
+   "article_ids": [
+    "a_f6765d5879a460e8"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_eeb01c237021",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
+  },
   "ev_eee9b4a55e30": {
    "analysis": null,
    "article_ids": [
@@ -82668,6 +83584,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-19T01:20:54+00:00"
+  },
+  "ev_f1a3447192c9": {
+   "analysis": null,
+   "article_ids": [
+    "a_b31db5f94de7b330"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_f1a3447192c9",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
   },
   "ev_f1cdd029761f": {
    "analysed_at": "2026-12-16T01:16:02+00:00",
@@ -83278,6 +84209,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-20T01:16:12+00:00"
+  },
+  "ev_f3124560a0d3": {
+   "analysis": null,
+   "article_ids": [
+    "a_c589166c0ecdb683"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_f3124560a0d3",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
   },
   "ev_f31484b9cb1d": {
    "analysis": null,
@@ -84333,6 +85279,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-16T01:16:02+00:00"
+  },
+  "ev_f94ce87201ef": {
+   "analysis": null,
+   "article_ids": [
+    "a_a958a2631fb43a2d"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-29T06:58:05+00:00",
+   "event_id": "ev_f94ce87201ef",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-29T06:58:05+00:00"
   },
   "ev_f9d92a9c5445": {
    "analysis": null,
@@ -93331,25 +94292,43 @@
    "n": 0
   },
   "6168009865294775083": {
-   "c": [],
+   "c": [
+    1,
+    0,
+    0,
+    0
+   ],
    "e": "2026-12-29",
    "i": 7,
    "k": "quiz",
-   "n": 0
+   "n": 1
   },
   "6168009865294775084": {
-   "c": [],
+   "c": [
+    0,
+    1,
+    0,
+    0
+   ],
    "e": "2026-12-29",
    "i": 8,
    "k": "quiz",
-   "n": 0
+   "n": 1
   },
   "6168009865294775085": {
-   "c": [],
+   "c": [
+    0,
+    1,
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
    "e": "2026-12-29",
    "i": 9,
    "k": "poll",
-   "n": 0
+   "n": 1
   },
   "6168029716633617647": {
    "c": [],
@@ -94744,71 +95723,71 @@
  "source_health": {
   "bbc_bangla": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-29T01:16:17+00:00",
+   "last_attempt": "2026-12-29T06:58:05+00:00",
    "last_item_count": 13,
-   "last_success": "2026-12-29T01:16:17+00:00",
+   "last_success": "2026-12-29T06:58:05+00:00",
    "last_warnings": []
   },
   "bbc_science": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-29T01:16:17+00:00",
+   "last_attempt": "2026-12-29T06:58:05+00:00",
    "last_item_count": 37,
-   "last_success": "2026-12-29T01:16:17+00:00",
+   "last_success": "2026-12-29T06:58:05+00:00",
    "last_warnings": []
   },
   "dailystar_bangladesh": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-29T01:16:17+00:00",
+   "last_attempt": "2026-12-29T06:58:05+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-29T01:16:17+00:00",
+   "last_success": "2026-12-29T06:58:05+00:00",
    "last_warnings": []
   },
   "dailystar_business": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-29T01:16:17+00:00",
+   "last_attempt": "2026-12-29T06:58:05+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-29T01:16:17+00:00",
+   "last_success": "2026-12-29T06:58:05+00:00",
    "last_warnings": []
   },
   "dailystar_environment": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-29T01:16:17+00:00",
+   "last_attempt": "2026-12-29T06:58:05+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-29T01:16:17+00:00",
+   "last_success": "2026-12-29T06:58:05+00:00",
    "last_warnings": []
   },
   "dailystar_world": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-29T01:16:17+00:00",
+   "last_attempt": "2026-12-29T06:58:05+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-29T01:16:17+00:00",
+   "last_success": "2026-12-29T06:58:05+00:00",
    "last_warnings": []
   },
   "prothomalo": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-29T01:16:17+00:00",
-   "last_item_count": 4,
-   "last_success": "2026-12-29T01:16:17+00:00",
+   "last_attempt": "2026-12-29T06:58:05+00:00",
+   "last_item_count": 40,
+   "last_success": "2026-12-29T06:58:05+00:00",
    "last_warnings": []
   },
   "sciencedaily": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-29T01:16:17+00:00",
+   "last_attempt": "2026-12-29T06:58:05+00:00",
    "last_item_count": 40,
-   "last_success": "2026-12-29T01:16:17+00:00",
+   "last_success": "2026-12-29T06:58:05+00:00",
    "last_warnings": []
   },
   "un_news_all": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-29T01:16:17+00:00",
+   "last_attempt": "2026-12-29T06:58:05+00:00",
    "last_item_count": 30,
-   "last_success": "2026-12-29T01:16:17+00:00",
+   "last_success": "2026-12-29T06:58:05+00:00",
    "last_warnings": []
   }
  },
  "subscribers": {},
  "telegram": {
-  "last_update_id": 894172025
+  "last_update_id": 894172028
  },
- "updated_at": "2026-12-29T02:04:14+00:00"
+ "updated_at": "2026-12-29T06:58:09+00:00"
 }
