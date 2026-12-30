@@ -1988,22 +1988,6 @@
    "title": "Iran: Repression intensifies a year after protest crackdown",
    "url": "https://news.un.org/feed/view/en/story/2026/12/1169062"
   },
-  "a_12de5ba227ca628f": {
-   "canonical_url": "https://thedailystar.net/news/bangladesh/news/nation-marks-55th-victory-day-solemn-tributes-joyous-festivities-4362916",
-   "content_hash": "366c5669f36a9c21",
-   "date_status": "ok",
-   "event_id": "ev_d2cffaa66776",
-   "excerpt": "With flowers in their hands, patriotic songs on their lips, and the streets decked in red and green, people across Bangladesh celebrated 55th Victory Day yesterday.",
-   "extraction": null,
-   "id": "a_12de5ba227ca628f",
-   "language": "en",
-   "published_at": "2026-12-16T18:00:00+00:00",
-   "retrieved_at": "2026-12-16T22:48:20+00:00",
-   "source_id": "dailystar_bangladesh",
-   "source_name": "The Daily Star — Bangladesh",
-   "title": "Nation marks 55th Victory Day: In solemn tributes, joyous festivities",
-   "url": "https://www.thedailystar.net/news/bangladesh/news/nation-marks-55th-victory-day-solemn-tributes-joyous-festivities-4362916"
-  },
   "a_12f5faa44821e75d": {
    "canonical_url": "https://thedailystar.net/news/world/middle-east/news/tanker-ablaze-after-hitting-mine-hormuz-4363641",
    "content_hash": "c6dc026482e6ec7b",
@@ -3519,6 +3503,22 @@
    "source_name": "The Daily Star — Bangladesh",
    "title": "Bangladesh has until 2055 to tap youth potential",
    "url": "https://www.thedailystar.net/news/bangladesh/news/bangladesh-has-until-2055-tap-youth-potential-4373311"
+  },
+  "a_2178e6b4f2c1f032": {
+   "canonical_url": "https://bbc.co.uk/news/videos/c8wyy7er7zxdo?at_campaign=rss&at_medium=RSS",
+   "content_hash": "9b5e8f7777551229",
+   "date_status": "ok",
+   "event_id": "ev_56c952cf4594",
+   "excerpt": "Forecasters warn that heavy rain, strong winds and mountain snow could continue into the new year, disrupting travel and celebrations.",
+   "extraction": null,
+   "id": "a_2178e6b4f2c1f032",
+   "language": "en",
+   "published_at": "2026-12-30T21:31:57+00:00",
+   "retrieved_at": "2026-12-30T22:57:59+00:00",
+   "source_id": "bbc_science",
+   "source_name": "BBC News — Science & Environment",
+   "title": "Powerful storm pummels California, flooding streets and submerging vehicles",
+   "url": "https://www.bbc.co.uk/news/videos/c8wyy7er7zxdo?at_medium=RSS&at_campaign=rss"
   },
   "a_21912f646d17223e": {
    "canonical_url": "https://thedailystar.net/news/world/news/one-year-new-york-mayor-mamdani-fights-affordability-4371596",
@@ -5448,26 +5448,6 @@
    "title": "‎নিষিদ্ধ বালাইনাশক এখনো বাজারে, ঝুঁকিতে স্বাস্থ্য ও পরিবেশ",
    "url": "https://www.prothomalo.com/bangladesh/k264d5yjfv"
   },
-  "a_32acadc060cbea68": {
-   "canonical_url": "https://thedailystar.net/news/world/news/ukraine-war-divides-g20-leaders-miami-4362946",
-   "content_hash": "106829e7af2aacb6",
-   "date_status": "ok",
-   "event_id": "ev_aad39e1ea864",
-   "excerpt": "US President Donald Trump on Tuesday accused Ukraine’s Volodymyr Zelensky of scorning a peace deal and defended his relationship with Russia’s Vladimir Putin at a G20 summit in Miami that deepened fears of a split with Europe.",
-   "extraction": {
-    "chars": 3853,
-    "reason": "",
-    "status": "ok"
-   },
-   "id": "a_32acadc060cbea68",
-   "language": "en",
-   "published_at": "2026-12-16T18:00:00+00:00",
-   "retrieved_at": "2026-12-16T22:48:20+00:00",
-   "source_id": "dailystar_world",
-   "source_name": "The Daily Star — World",
-   "title": "Ukraine war divides G20 leaders in Miami",
-   "url": "https://www.thedailystar.net/news/world/news/ukraine-war-divides-g20-leaders-miami-4362946"
-  },
   "a_32c229905daca0d5": {
    "canonical_url": "https://prothomalo.com/bangladesh/ddekw4zqvy",
    "content_hash": "5d09d34dd095b5e2",
@@ -7384,22 +7364,6 @@
    "title": "‘অনেক কষ্টের মধ্য দিয়ে যাচ্ছি, তবু আমরা এখানে আছি, শক্তভাবেই আছি’",
    "url": "https://www.prothomalo.com/world/middle-east/zer9xzeqp9"
   },
-  "a_4a1e1abe240ddef5": {
-   "canonical_url": "https://thedailystar.net/news/politics/news/jamaats-1971-role-monumental-mistake-4362926",
-   "content_hash": "9cf7b2fa2575397c",
-   "date_status": "ok",
-   "event_id": "ev_36ca186cc279",
-   "excerpt": "Jamaat-e-Islami’s support for Pakistan during the 1971 Liberation War was a “monumental mistake” for which it will continue to pay a heavy price, according to a posthumously published memoir by its former assistant secretary general Abdur Razzaq.",
-   "extraction": null,
-   "id": "a_4a1e1abe240ddef5",
-   "language": "en",
-   "published_at": "2026-12-16T18:00:00+00:00",
-   "retrieved_at": "2026-12-16T22:48:20+00:00",
-   "source_id": "dailystar_bangladesh",
-   "source_name": "The Daily Star — Bangladesh",
-   "title": "Jamaat’s 1971 role a ‘monumental mistake’",
-   "url": "https://www.thedailystar.net/news/politics/news/jamaats-1971-role-monumental-mistake-4362926"
-  },
   "a_4a36e3aa18dbf601": {
    "canonical_url": "https://sciencedaily.com/releases/2026/12/261230080907.htm",
    "content_hash": "85150d18f2202bf5",
@@ -7576,22 +7540,6 @@
    "title": "পাকিস্তানে কার্যালয় বন্ধ করে দেওয়ার নিন্দা জানিয়েছে আল-জাজিরা",
    "url": "https://www.prothomalo.com/world/pakistan/j784ozoixb"
   },
-  "a_4c2376f5f2762503": {
-   "canonical_url": "https://news.un.org/feed/view/en/story/2026/12/1169018",
-   "content_hash": "82c66575dccd17f9",
-   "date_status": "ok",
-   "event_id": "ev_861d47d3c535",
-   "excerpt": "More than 30,000 people have fled violence by gangs and security forces in the Port-au-Prince area since 30 November, according to preliminary UN figures, while thousands more remain stranded in neighbouring Carrefour, where an anti-gang operation has killed nearly 300 people in nine days.",
-   "extraction": null,
-   "id": "a_4c2376f5f2762503",
-   "language": "en",
-   "published_at": "2026-12-16T12:00:00+00:00",
-   "retrieved_at": "2026-12-16T22:48:20+00:00",
-   "source_id": "un_news_all",
-   "source_name": "UN News — All",
-   "title": "Haiti: Over 30,000 displaced in two weeks as violence grips the capital",
-   "url": "https://news.un.org/feed/view/en/story/2026/12/1169018"
-  },
   "a_4c4c33f649eedc0c": {
    "canonical_url": "https://bbc.co.uk/news/videos/cm0ee191835lo?at_campaign=rss&at_medium=RSS",
    "content_hash": "7355807e0f834a9f",
@@ -7655,22 +7603,6 @@
    "source_name": "The Daily Star — Business",
    "title": "S&P downgrades Nvidia credit rating over Huang scandal",
    "url": "https://www.thedailystar.net/business/global-economy/news/sp-downgrades-nvidia-credit-rating-over-huang-scandal-4368231"
-  },
-  "a_4cc2ad887f2bdab5": {
-   "canonical_url": "https://thedailystar.net/news/bangladesh/news/equip-yourselves-knowledge-tech-4362906",
-   "content_hash": "ab1d2f3f05ebb492",
-   "date_status": "ok",
-   "event_id": "ev_97eeabcbd0fe",
-   "excerpt": "Prime Minister Tarique Rahman yesterday urged the younger generation to equip themselves with knowledge, science, technology, and innovation to protect Bangladesh’s independence and sovereignty, saying a country’s strength in the modern world depends more on intellectual and technological capabilities than military might alone.",
-   "extraction": null,
-   "id": "a_4cc2ad887f2bdab5",
-   "language": "en",
-   "published_at": "2026-12-16T18:00:00+00:00",
-   "retrieved_at": "2026-12-16T22:48:20+00:00",
-   "source_id": "dailystar_bangladesh",
-   "source_name": "The Daily Star — Bangladesh",
-   "title": "Equip yourselves with knowledge, tech",
-   "url": "https://www.thedailystar.net/news/bangladesh/news/equip-yourselves-knowledge-tech-4362906"
   },
   "a_4ce1489044b4696b": {
    "canonical_url": "https://prothomalo.com/bangladesh/nrhyzy99v0",
@@ -8527,22 +8459,6 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "দুর্যোগে গর্ভকালীন জরুরি সেবা পান না প্রায় ৮০ শতাংশ নারী: গবেষণা",
    "url": "https://www.prothomalo.com/bangladesh/txdg8q7ps2"
-  },
-  "a_5460e8d0950c9e42": {
-   "canonical_url": "https://thedailystar.net/news/world/united-states/news/341-journalists-imprisoned-worldwide-year-4362941",
-   "content_hash": "60cda3653fd8b498",
-   "date_status": "ok",
-   "event_id": "ev_cb63d16453b3",
-   "excerpt": "A total of 341 journalists were behind bars worldwide for their work as of December 2026, more than half of them on charges related to state security, the Committee to Protect Journalists (CPJ) said yesterday.",
-   "extraction": null,
-   "id": "a_5460e8d0950c9e42",
-   "language": "en",
-   "published_at": "2026-12-16T18:00:00+00:00",
-   "retrieved_at": "2026-12-16T22:48:20+00:00",
-   "source_id": "dailystar_world",
-   "source_name": "The Daily Star — World",
-   "title": "341 journalists imprisoned worldwide this year",
-   "url": "https://www.thedailystar.net/news/world/united-states/news/341-journalists-imprisoned-worldwide-year-4362941"
   },
   "a_5465818dcd7d4a92": {
    "canonical_url": "https://thedailystar.net/news/bangladesh/news/powerful-backing-protects-traffickers-4372156",
@@ -10280,22 +10196,6 @@
    "title": "অ্যাকাউন্ট ছাড়া গুগল সার্চ ব্যবহারে বিধিনিষেধ আরোপ করছে গুগল",
    "url": "https://www.prothomalo.com/technology/adiktyzucb"
   },
-  "a_67000dbab5e7cf82": {
-   "canonical_url": "https://news.un.org/feed/view/en/story/2026/12/1169016",
-   "content_hash": "635b0862df4fbec1",
-   "date_status": "ok",
-   "event_id": "ev_4047c36bea99",
-   "excerpt": "As citizens worldwide increasingly turn to protests, advocacy and litigation to address the risks posed by artificial intelligence (AI), tech companies and governments have a duty to listen and respond, UN human rights chief Volker Türk stressed at a forum in Geneva on Wednesday.",
-   "extraction": null,
-   "id": "a_67000dbab5e7cf82",
-   "language": "en",
-   "published_at": "2026-12-16T12:00:00+00:00",
-   "retrieved_at": "2026-12-16T22:48:20+00:00",
-   "source_id": "un_news_all",
-   "source_name": "UN News — All",
-   "title": "UN rights chief urges enforceable global rules as AI agents risk ‘covering their tracks’",
-   "url": "https://news.un.org/feed/view/en/story/2026/12/1169016"
-  },
   "a_670127c9f01d2930": {
    "canonical_url": "https://bbc.com/bengali/articles/cvlyyzew4klyo?at_campaign=rss&at_medium=RSS",
    "content_hash": "fb190a614cb62901",
@@ -10527,6 +10427,22 @@
    "source_name": "BBC News বাংলা",
    "title": "শতভাগ ঝুঁকিমুক্ত না হলে চালু হচ্ছে না ডিজিটাল ব্যাংকিং সেবা: বাংলাদেশ ব্যাংক",
    "url": "https://www.bbc.co.uk/bengali/live/cx5yy3rd48z0t?at_medium=RSS&at_campaign=rss"
+  },
+  "a_69489d1c1cccba0e": {
+   "canonical_url": "https://thedailystar.net/news/world/europe/news/banks-tighten-cyber-defences-amid-wave-year-end-attacks-4374206",
+   "content_hash": "e2c0a92817525234",
+   "date_status": "ok",
+   "event_id": "ev_1606cad77a4a",
+   "excerpt": "Banks in Asia and Europe are tightening cybersecurity after a wave of attacks disrupted financial services during the year-end holidays.",
+   "extraction": null,
+   "id": "a_69489d1c1cccba0e",
+   "language": "en",
+   "published_at": "2026-12-30T18:00:00+00:00",
+   "retrieved_at": "2026-12-30T22:57:59+00:00",
+   "source_id": "dailystar_world",
+   "source_name": "The Daily Star — World",
+   "title": "Banks tighten cyber defences amid wave of year-end attacks",
+   "url": "https://www.thedailystar.net/news/world/europe/news/banks-tighten-cyber-defences-amid-wave-year-end-attacks-4374206"
   },
   "a_69988c0aded1e325": {
    "canonical_url": "https://bbc.co.uk/news/articles/cmkgg8g8e720o?at_campaign=rss&at_medium=RSS",
@@ -13524,22 +13440,6 @@
    "title": "AI-powered hack hits over 50 Chinese payment firms",
    "url": "https://www.thedailystar.net/business/global-economy/news/ai-powered-hack-hits-over-50-chinese-payment-firms-4371461"
   },
-  "a_8717256f36ef9c08": {
-   "canonical_url": "https://thedailystar.net/news/bangladesh/news/overcrowded-prisons-putting-inmates-risk-4362931",
-   "content_hash": "6efeb70b473edf99",
-   "date_status": "ok",
-   "event_id": "ev_5fa8c15ed41e",
-   "excerpt": "Bangladesh authorities are depriving prisoners of adequate healthcare and proper living conditions, putting them at risk of disease and death, said the global rights watchdog Human Rights Watch (HRW) yesterday.",
-   "extraction": null,
-   "id": "a_8717256f36ef9c08",
-   "language": "en",
-   "published_at": "2026-12-16T18:00:00+00:00",
-   "retrieved_at": "2026-12-16T22:48:20+00:00",
-   "source_id": "dailystar_bangladesh",
-   "source_name": "The Daily Star — Bangladesh",
-   "title": "Overcrowded prisons putting inmates at risk",
-   "url": "https://www.thedailystar.net/news/bangladesh/news/overcrowded-prisons-putting-inmates-risk-4362931"
-  },
   "a_872c491c9bec3c00": {
    "canonical_url": "https://prothomalo.com/business/bank/ydc27gwus8",
    "content_hash": "95181818e424b977",
@@ -14227,22 +14127,6 @@
    "source_name": "The Daily Star — Business",
    "title": "India summons Samsung executives over alleged TV tax evasion",
    "url": "https://www.thedailystar.net/business/global-economy/news/india-summons-samsung-executives-over-alleged-tv-tax-evasion-4370391"
-  },
-  "a_8e0f4b483b73a2d1": {
-   "canonical_url": "https://thedailystar.net/news/crime-justice/news/knf-ambush-video-clip-abducted-bgb-man-surfaces-4362921",
-   "content_hash": "3279d4676ba92c60",
-   "date_status": "ok",
-   "event_id": "ev_032de24f5510",
-   "excerpt": "Nearly two weeks after the Kuki-Chin National Front abducted a Border Guard Bangladesh member and two civilian drivers, efforts to secure their release have yet to yield a breakthrough.",
-   "extraction": null,
-   "id": "a_8e0f4b483b73a2d1",
-   "language": "en",
-   "published_at": "2026-12-16T18:00:00+00:00",
-   "retrieved_at": "2026-12-16T22:48:20+00:00",
-   "source_id": "dailystar_bangladesh",
-   "source_name": "The Daily Star — Bangladesh",
-   "title": "KNF Ambush: ‘Video clip’ of abducted BGB man surfaces",
-   "url": "https://www.thedailystar.net/news/crime-justice/news/knf-ambush-video-clip-abducted-bgb-man-surfaces-4362921"
   },
   "a_8e11d68eacaf675b": {
    "canonical_url": "https://prothomalo.com/business/market/wle6itzde8",
@@ -17324,22 +17208,6 @@
    "title": "গ্রাহককেন্দ্রিক ব্যবসায়িক উদ্যোগ ও স্থানীয় বিনিয়োগে জোর দিতে হবে",
    "url": "https://www.prothomalo.com/business/economics/vn3s4ozuf0"
   },
-  "a_ab3066b6ef8b82da": {
-   "canonical_url": "https://news.un.org/feed/view/en/story/2026/12/1169017",
-   "content_hash": "fb8ad12f01e9e8c6",
-   "date_status": "ok",
-   "event_id": "ev_827824ad19d2",
-   "excerpt": "Two Nepalese peacekeepers were killed early on Wednesday when their position in the Golan – a demilitarised zone along the Israel-Syria border – was struck by fire from the Israel Defence Forces, UN Secretary-General António Guterres told journalists attending his final official press conference.",
-   "extraction": null,
-   "id": "a_ab3066b6ef8b82da",
-   "language": "en",
-   "published_at": "2026-12-16T12:00:00+00:00",
-   "retrieved_at": "2026-12-16T22:48:20+00:00",
-   "source_id": "un_news_all",
-   "source_name": "UN News — All",
-   "title": "Two Nepalese peacekeepers killed after Israeli military strikes UN position in the Golan",
-   "url": "https://news.un.org/feed/view/en/story/2026/12/1169017"
-  },
   "a_ab38d4b5aa7891af": {
    "canonical_url": "https://thedailystar.net/business/global-economy/news/nike-faces-uphill-battle-china-regain-appeal-4365671",
    "content_hash": "863cc6bd103e0e0d",
@@ -18743,22 +18611,6 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "জবির প্রাক্তন শিক্ষার্থী রুবাইয়ার চিকিৎসায় এগিয়ে আসুন",
    "url": "https://www.prothomalo.com/bangladesh/xe8lo1yj2t"
-  },
-  "a_ba099ffee68c4c67": {
-   "canonical_url": "https://prothomalo.com/bangladesh/docgm4pps9",
-   "content_hash": "a21fd5addf811f1e",
-   "date_status": "ok",
-   "event_id": "ev_13e24c76ac3f",
-   "excerpt": "বাংলাদেশ থেকে পাঠানো বার্তায়, খনির ভেতরে আটকে থাকা বা নিখোঁজ ব্যক্তিদের দ্রুত উদ্ধার এবং আহতদের দ্রুত সুস্থতা কামনা করা হয়।",
-   "extraction": null,
-   "id": "a_ba099ffee68c4c67",
-   "language": "bn",
-   "published_at": "2026-12-16T21:25:45+00:00",
-   "retrieved_at": "2026-12-16T22:48:20+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "ভারতে খনি বিস্ফোরণে হতাহতে বাংলাদেশের শোক",
-   "url": "https://www.prothomalo.com/bangladesh/docgm4pps9"
   },
   "a_ba266c75314b0896": {
    "canonical_url": "https://thedailystar.net/news/world/united-states/news/trump-says-we-will-find-out-cause-serbia-blast-4369741",
@@ -20300,26 +20152,6 @@
    "title": "Nissan, Toyota in engine tie-up talks",
    "url": "https://www.thedailystar.net/business/global-economy/news/nissan-toyota-engine-tie-talks-4369086"
   },
-  "a_c960619197653afe": {
-   "canonical_url": "https://thedailystar.net/news/bangladesh/news/terminal-3-opens-victory-day-4362911",
-   "content_hash": "8d2ac35fdf43516b",
-   "date_status": "ok",
-   "event_id": "ev_3c07289e006e",
-   "excerpt": "The long wait for the third terminal of Hazrat Shahjalal International Airport ended yesterday as President Mirza Fakhrul Islam Alamgir inaugurated the facility on Victory Day, marking a new chapter in the country’s aviation sector.",
-   "extraction": {
-    "chars": 6979,
-    "reason": "",
-    "status": "ok"
-   },
-   "id": "a_c960619197653afe",
-   "language": "en",
-   "published_at": "2026-12-16T18:00:00+00:00",
-   "retrieved_at": "2026-12-16T22:48:20+00:00",
-   "source_id": "dailystar_bangladesh",
-   "source_name": "The Daily Star — Bangladesh",
-   "title": "Terminal-3 opens on Victory Day",
-   "url": "https://www.thedailystar.net/news/bangladesh/news/terminal-3-opens-victory-day-4362911"
-  },
   "a_c9a8b0f0b1a76889": {
    "canonical_url": "https://bbc.co.uk/news/articles/crn88j3z3w00o?at_campaign=rss&at_medium=RSS",
    "content_hash": "71d714e3d55b22ea",
@@ -20723,22 +20555,6 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "মালদ্বীপের প্রেসিডেন্টের সহযোগীকে ভারতে ঢুকতে বাধা, আবার কি সম্পর্কের অবনতি হচ্ছে",
    "url": "https://www.prothomalo.com/world/india/im66qsumup"
-  },
-  "a_ce172acba712457f": {
-   "canonical_url": "https://thedailystar.net/news/bangladesh/news/hijra-liberation-war-hero-still-awaits-recognition-4362936",
-   "content_hash": "0e5a9ed6949ec038",
-   "date_status": "ok",
-   "event_id": "ev_6138baefedd5",
-   "excerpt": "To his fellow freedom fighters, he is Abdul Halim; to his family, Belal; and to his neighbours in Dhaka today, Master Rony.",
-   "extraction": null,
-   "id": "a_ce172acba712457f",
-   "language": "en",
-   "published_at": "2026-12-16T18:00:00+00:00",
-   "retrieved_at": "2026-12-16T22:48:20+00:00",
-   "source_id": "dailystar_bangladesh",
-   "source_name": "The Daily Star — Bangladesh",
-   "title": "Hijra Liberation War hero still awaits recognition",
-   "url": "https://www.thedailystar.net/news/bangladesh/news/hijra-liberation-war-hero-still-awaits-recognition-4362936"
   },
   "a_ce4573b5139401bb": {
    "canonical_url": "https://prothomalo.com/bangladesh/h26l88ftq9",
@@ -24908,6 +24724,22 @@
    "title": "কালনা সেতুতেই হাসিনার সমর্থকদের ঠেকাতে সর্বোচ্চ প্রস্তুতি",
    "url": "https://www.prothomalo.com/politics/zz7ab7ksjj"
   },
+  "a_f4529c664f1221db": {
+   "canonical_url": "https://prothomalo.com/world/usa/aflnfnr1b8",
+   "content_hash": "9bda1552047d68fc",
+   "date_status": "ok",
+   "event_id": "ev_3e0b479f9d00",
+   "excerpt": "ক্ষমতার বাকি দুই বছরে ডেমোক্র্যাটদের সঙ্গে সমঝোতার চাপ বাড়বে ট্রাম্পের ওপর। একই সঙ্গে রিপাবলিকান শিবিরে শুরু হয়েছে তাঁর রাজনৈতিক উত্তরাধিকার বহন করা নিয়ে নতুন হিসাব-নিকাশ।",
+   "extraction": null,
+   "id": "a_f4529c664f1221db",
+   "language": "bn",
+   "published_at": "2026-12-30T08:23:19+00:00",
+   "retrieved_at": "2026-12-30T22:57:59+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "ইরান যুদ্ধ, এপস্টিন-আতঙ্ক আর নির্বাচনে ভরাডুবিতে ট্রাম্পের স্বপ্নভঙ্গ",
+   "url": "https://www.prothomalo.com/world/usa/aflnfnr1b8"
+  },
   "a_f452df0eac273e8e": {
    "canonical_url": "https://prothomalo.com/business/economics/khaantti-khejurer-gurr-cenaar-upaayy-jaanaal-biesttiaai",
    "content_hash": "7c329c143aff80e0",
@@ -25527,6 +25359,22 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "সাইবার হামলার ঝুঁকি শুধু প্রযুক্তিগত অবকাঠামোতেই সীমাবদ্ধ থাকে না",
    "url": "https://www.prothomalo.com/business/analysis/r8a5ejvxad"
+  },
+  "a_f9f1fe6120c449b9": {
+   "canonical_url": "https://thedailystar.net/news/bangladesh/news/new-year-revelry-takes-toll-dhaka-4374211",
+   "content_hash": "24be06efa42cad06",
+   "date_status": "ok",
+   "event_id": "ev_04798d93042a",
+   "excerpt": "The concentration of fine particulate matter (PM2.5) in Dhaka’s air rose by 35 to 44 percent in the first hour of each of the last four New Year celebrations, while noise levels reached at least 100 decibels, according to research findings unveiled yesterday.",
+   "extraction": null,
+   "id": "a_f9f1fe6120c449b9",
+   "language": "en",
+   "published_at": "2026-12-30T18:00:00+00:00",
+   "retrieved_at": "2026-12-30T22:57:59+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "New Year revelry takes toll on Dhaka",
+   "url": "https://www.thedailystar.net/news/bangladesh/news/new-year-revelry-takes-toll-dhaka-4374211"
   },
   "a_fa1b7159532253a0": {
    "canonical_url": "https://thedailystar.net/news/world/middle-east/news/two-vessels-hit-projectiles-hormuz-4366581",
@@ -26239,13 +26087,13 @@
  },
  "collection": {
   "last": {
-   "at": "2026-12-30T20:40:17+00:00",
-   "new_articles": 44,
-   "prefiltered": 17,
+   "at": "2026-12-30T22:57:59+00:00",
+   "new_articles": 4,
+   "prefiltered": 3,
    "sources_failed": [],
    "sources_ok": 9
   },
-  "last_at": "2026-12-30T20:40:17+00:00"
+  "last_at": "2026-12-30T22:57:59+00:00"
  },
  "created_at": "2026-10-24T11:17:30+00:00",
  "digest": {
@@ -38664,33 +38512,6 @@
    "status": "rejected",
    "updated_at": "2026-12-25T01:16:31+00:00"
   },
-  "ev_032de24f5510": {
-   "analysis": null,
-   "article_ids": [
-    "a_8e0f4b483b73a2d1"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-16T20:21:02+00:00",
-   "event_id": "ev_032de24f5510",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "bangladesh_affairs"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 1.0,
-    "rationale": "An armed abduction and ongoing operation are incident updates, not a policy or institutional development.",
-    "story_type": "crime_accident",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-17T01:16:36+00:00"
-  },
   "ev_0341902fc497": {
    "analysis": null,
    "article_ids": [
@@ -38906,6 +38727,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-22T01:16:00+00:00"
+  },
+  "ev_04798d93042a": {
+   "analysis": null,
+   "article_ids": [
+    "a_f9f1fe6120c449b9"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-30T22:57:59+00:00",
+   "event_id": "ev_04798d93042a",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-30T22:57:59+00:00"
   },
   "ev_04bc85cad62a": {
    "analysis": null,
@@ -42299,33 +42135,6 @@
    "status": "rejected",
    "updated_at": "2026-12-23T01:16:10+00:00"
   },
-  "ev_13e24c76ac3f": {
-   "analysis": null,
-   "article_ids": [
-    "a_ba099ffee68c4c67"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-16T22:48:20+00:00",
-   "event_id": "ev_13e24c76ac3f",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "international_affairs"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 0.0,
-    "rationale": "A condolence message on a foreign mining accident is not a substantive development for BPSC study.",
-    "story_type": "international_event",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-17T01:16:36+00:00"
-  },
   "ev_1412e56e17b4": {
    "analysis": null,
    "article_ids": [
@@ -42547,7 +42356,8 @@
   "ev_1606cad77a4a": {
    "analysis": null,
    "article_ids": [
-    "a_58364339d1d6efa7"
+    "a_58364339d1d6efa7",
+    "a_69489d1c1cccba0e"
    ],
    "attempts": 0,
    "created_at": "2026-12-30T20:40:17+00:00",
@@ -42557,7 +42367,7 @@
    "screening": null,
    "screening_attempts": 0,
    "status": "new",
-   "updated_at": "2026-12-30T20:40:17+00:00"
+   "updated_at": "2026-12-30T22:57:59+00:00"
   },
   "ev_160fc61127f8": {
    "analysis": null,
@@ -49551,33 +49361,6 @@
    "status": "rejected",
    "updated_at": "2026-12-28T01:15:53+00:00"
   },
-  "ev_36ca186cc279": {
-   "analysis": null,
-   "article_ids": [
-    "a_4a1e1abe240ddef5"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-16T22:48:20+00:00",
-   "event_id": "ev_36ca186cc279",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "bangladesh_affairs"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 0.0,
-    "rationale": "This is a memoir-based discussion of 1971, not a new policy or historical recognition.",
-    "story_type": "feature",
-    "topic": "bd_history_heritage"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-17T01:16:36+00:00"
-  },
   "ev_36e7bbc4087c": {
    "analysis": null,
    "article_ids": [
@@ -50697,8 +50480,7 @@
     ]
    },
    "article_ids": [
-    "a_a6be0aa942a6e943",
-    "a_c960619197653afe"
+    "a_a6be0aa942a6e943"
    ],
    "attempts": 1,
    "created_at": "2026-12-16T20:21:02+00:00",
@@ -51002,6 +50784,21 @@
    "status": "rejected",
    "updated_at": "2026-12-23T01:16:10+00:00"
   },
+  "ev_3e0b479f9d00": {
+   "analysis": null,
+   "article_ids": [
+    "a_f4529c664f1221db"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-30T22:57:59+00:00",
+   "event_id": "ev_3e0b479f9d00",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-30T22:57:59+00:00"
+  },
   "ev_3e1d39d23286": {
    "analysis": null,
    "article_ids": [
@@ -51218,34 +51015,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-20T01:16:12+00:00"
-  },
-  "ev_4047c36bea99": {
-   "analysis": null,
-   "article_ids": [
-    "a_67000dbab5e7cf82"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-16T22:48:20+00:00",
-   "event_id": "ev_4047c36bea99",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "science_technology"
-    ],
-    "decision": "reject",
-    "development_kind": "analysis",
-    "exam_focus": "written",
-    "exam_hook": "The UN human rights chief called for enforceable global rules on AI risks.",
-    "forced_reject": "weak maybe (priority 5)",
-    "priority": 5.0,
-    "rationale": "Important AI governance theme, but it is more a call for rules than a concrete decision, so exam value is moderate.",
-    "story_type": "policy_decision",
-    "topic": "sci_tech_ai"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-17T01:16:36+00:00"
   },
   "ev_4084a2d2dbec": {
    "analysis": null,
@@ -55074,6 +54843,21 @@
    "status": "rejected",
    "updated_at": "2026-12-28T01:15:53+00:00"
   },
+  "ev_56c952cf4594": {
+   "analysis": null,
+   "article_ids": [
+    "a_2178e6b4f2c1f032"
+   ],
+   "attempts": 0,
+   "created_at": "2026-12-30T22:57:59+00:00",
+   "event_id": "ev_56c952cf4594",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2026-12-30T22:57:59+00:00"
+  },
   "ev_56d388f1fee2": {
    "analysis": null,
    "article_ids": [
@@ -56640,33 +56424,6 @@
    "status": "rejected",
    "updated_at": "2026-12-25T01:16:31+00:00"
   },
-  "ev_5fa8c15ed41e": {
-   "analysis": null,
-   "article_ids": [
-    "a_8717256f36ef9c08"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-16T22:48:20+00:00",
-   "event_id": "ev_5fa8c15ed41e",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "bangladesh_affairs"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 4.0,
-    "rationale": "A rights group's prison criticism is an advocacy report, but this item lacks a new official decision or policy change.",
-    "story_type": "report_index",
-    "topic": "bd_good_governance"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-17T01:16:36+00:00"
-  },
   "ev_60083309c6b4": {
    "analysis": null,
    "article_ids": [
@@ -56819,33 +56576,6 @@
    "screening_attempts": 1,
    "status": "rejected",
    "updated_at": "2026-12-28T01:15:53+00:00"
-  },
-  "ev_6138baefedd5": {
-   "analysis": null,
-   "article_ids": [
-    "a_ce172acba712457f"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-16T22:48:20+00:00",
-   "event_id": "ev_6138baefedd5",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "bangladesh_affairs"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 1.0,
-    "rationale": "This is a human-interest profile about a Liberation War figure, not a new examinable development.",
-    "story_type": "feature",
-    "topic": "bd_history_heritage"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-17T01:16:36+00:00"
   },
   "ev_617d5c7efd9d": {
    "analysis": null,
@@ -62160,33 +61890,6 @@
    "status": "rejected",
    "updated_at": "2026-12-22T01:16:00+00:00"
   },
-  "ev_827824ad19d2": {
-   "analysis": null,
-   "article_ids": [
-    "a_ab3066b6ef8b82da"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-16T22:48:20+00:00",
-   "event_id": "ev_827824ad19d2",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "international_affairs"
-    ],
-    "decision": "select",
-    "development_kind": "final_outcome",
-    "exam_focus": "both",
-    "exam_hook": "Two Nepalese peacekeepers were killed after Israeli fire struck a UN position in the Golan Heights.",
-    "priority": 6.0,
-    "rationale": "A UN peacekeeper casualty involving a UN position is a substantive international event with durable exam value.",
-    "story_type": "international_event",
-    "topic": "int_un_system"
-   },
-   "screening_attempts": 0,
-   "status": "selected",
-   "updated_at": "2026-12-17T01:16:36+00:00"
-  },
   "ev_82e868c2adb3": {
    "analysis": null,
    "article_ids": [
@@ -62833,33 +62536,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-25T01:16:31+00:00"
-  },
-  "ev_861d47d3c535": {
-   "analysis": null,
-   "article_ids": [
-    "a_4c2376f5f2762503"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-16T22:48:20+00:00",
-   "event_id": "ev_861d47d3c535",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "awards_reports_indices"
-    ],
-    "decision": "select",
-    "development_kind": "official_data",
-    "exam_focus": "both",
-    "exam_hook": "UN preliminary figures say more than 30,000 people were displaced in Port-au-Prince in two weeks amid violence in Haiti.",
-    "priority": 6.0,
-    "rationale": "A quantified UN displacement update is durable and can be asked in prelims or written analysis.",
-    "story_type": "international_event",
-    "topic": "int_global_issues"
-   },
-   "screening_attempts": 0,
-   "status": "selected",
-   "updated_at": "2026-12-17T01:16:36+00:00"
   },
   "ev_86487f9a5737": {
    "analysis": null,
@@ -65484,33 +65160,6 @@
    "screening_attempts": 0,
    "status": "included",
    "updated_at": "2026-12-28T01:15:53+00:00"
-  },
-  "ev_97eeabcbd0fe": {
-   "analysis": null,
-   "article_ids": [
-    "a_4cc2ad887f2bdab5"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-16T22:48:20+00:00",
-   "event_id": "ev_97eeabcbd0fe",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "science_technology"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 0.0,
-    "rationale": "A motivational speech about technology is not a policy decision or official ICT development.",
-    "story_type": "other_low_value",
-    "topic": "bd_ict_digital"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-17T01:16:36+00:00"
   },
   "ev_9840e2637023": {
    "analysis": null,
@@ -68643,110 +68292,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-23T01:16:10+00:00"
-  },
-  "ev_aad39e1ea864": {
-   "analysed_at": "2026-12-17T01:16:36+00:00",
-   "analysis": {
-    "analysed_article_id": "a_32acadc060cbea68",
-    "attributed_claims": [
-     {
-      "attributed_to": "ডোনাল্ড ট্রাম্প, মার্কিন প্রেসিডেন্ট",
-      "claim": "ভলোদিমির জেলেনস্কি শান্তিচুক্তিকে অবজ্ঞা করছেন বলে অভিযোগ করেন ট্রাম্প",
-      "evidence": "\"US President Donald Trump on Tuesday accused Ukraine’s Volodymyr Zelensky of scorning a peace deal\""
-     },
-     {
-      "attributed_to": "সের্গেই লাভরভ, রাশিয়ার পররাষ্ট্রমন্ত্রী",
-      "claim": "কিয়েভে জেলেনস্কির নেতৃত্বে নাজি শাসন চলছে বলে অভিযোগ করেন সের্গেই লাভরভ",
-      "evidence": "\"accused Zelensky of heading a “Nazi regime” in Kyiv.\""
-     }
-    ],
-    "background_context": "জি২০ বিশ্বের প্রধান অর্থনীতিগুলোর একটি মঞ্চ, যেখানে বৈশ্বিক অর্থনীতি, নিরাপত্তা ও ভূরাজনীতি নিয়ে সমন্বিত অবস্থান খোঁজা হয়.",
-    "categories": [
-     "international_affairs",
-     "foreign_policy_geopolitics"
-    ],
-    "criteria": {
-     "factual_density": 7.0,
-     "novelty": 7.0,
-     "significance": 8.0,
-     "syllabus_relevance": 8.0,
-     "written_potential": 8.0
-    },
-    "exam_focus": "both",
-    "headline_bn": "মায়ামি জি২০ সম্মেলনে ইউক্রেন যুদ্ধ নিয়ে বিভক্তি",
-    "institutions": [
-     "জি২০",
-     "হোয়াইট হাউস",
-     "চীনা রাষ্ট্রীয় গণমাধ্যম",
-     "নিউইয়র্ক টাইমস"
-    ],
-    "key_facts": [
-     {
-      "evidence": "\"Ukraine war divides G20 leaders in Miami\" ... \"The G20 summit declaration, meanwhile, contained no mention of the Ukraine war.\"",
-      "fact": "মায়ামির জি২০ সম্মেলনে ইউক্রেন যুদ্ধ নিয়ে বিভক্তি আরও তীব্র হয় এবং সম্মেলনের ঘোষণাপত্রে যুদ্ধের উল্লেখ ছিল না।",
-      "kind": "other",
-      "prelims": true
-     },
-     {
-      "evidence": "\"I believe that Putin wants to make a deal. I don’t believe that Zelensky wants to make a deal.\"",
-      "fact": "যুক্তরাষ্ট্রের প্রেসিডেন্ট ডোনাল্ড ট্রাম্প বলেন, ভলোদিমির জেলেনস্কি শান্তিচুক্তি করতে চান না বলে তিনি বিশ্বাস করেন।",
-      "kind": "name",
-      "prelims": false
-     },
-     {
-      "evidence": "\"who ordered the invasion of Ukraine in 2022\" ... \"a positive, not a negative.\"",
-      "fact": "ভ্লাদিমির পুতিন ২০২২ সালে ইউক্রেনে আক্রমণের নির্দেশ দেন, এবং ট্রাম্প তার সঙ্গে সম্পর্ককে ইতিবাচক বলে বর্ণনা করেন।",
-      "kind": "date",
-      "prelims": false
-     },
-     {
-      "evidence": "\"held their fourth meeting of 2026 and agreed cooperation towards “mutual benefit” in semiconductors, according to Chinese state media.\"",
-      "fact": "চীনের রাষ্ট্রীয় গণমাধ্যম জানায়, ট্রাম্প ও শি জিনপিং ২০২৬ সালে তাদের চতুর্থ বৈঠকে সেমিকন্ডাক্টরে পারস্পরিক সুবিধার জন্য সহযোগিতায় সম্মত হন।",
-      "kind": "number",
-      "prelims": true
-     }
-    ],
-    "likely_question": "জি২০ সম্মেলনে ইউক্রেন যুদ্ধকে কেন্দ্র করে মতপার্থক্যের কারণ ও আন্তর্জাতিক কূটনীতিতে এর প্রভাব বিশ্লেষণ করুন।",
-    "mode": "full",
-    "restated_dropped": 0,
-    "score": 77.0,
-    "static_gk": [],
-    "syllabus_label": "আন্তর্জাতিক চুক্তি, সম্মেলন ও ঘোষণা",
-    "syllabus_topic": "int_treaties_summits",
-    "unsupported_dropped": 1,
-    "what_happened": "মায়ামির জি২০ সম্মেলনে ইউক্রেন যুদ্ধ নিয়ে মতভেদ প্রকাশ্যে আসে। যুক্তরাষ্ট্রের প্রেসিডেন্ট ডোনাল্ড ট্রাম্প ইউক্রেনের ভলোদিমির জেলেনস্কিকে শান্তিচুক্তিতে অনাগ্রহী বলে মন্তব্য করেন এবং রাশিয়ার ভ্লাদিমির পুতিনের সঙ্গে নিজের সম্পর্কের পক্ষে সাফাই দেন। সম্মেলনের ঘোষণাপত্রে ইউক্রেন যুদ্ধের উল্লেখ না থাকায় বিভক্তি আরও স্পষ্ট হয়।",
-    "whats_new": "",
-    "why_it_matters": "এটি আন্তর্জাতিক সম্মেলন ও কূটনৈতিক অবস্থানবিষয়ক অংশের সঙ্গে সরাসরি সম্পর্কিত। জি২০-র মতো মঞ্চে বড় শক্তিগুলোর অবস্থান, যুদ্ধ-সংক্রান্ত ভাষা এবং যৌথ ঘোষণার ভাষা কীভাবে বদলায়, তা বোঝা জরুরি।",
-    "written_points": [
-     "জি২০-এর মতো বহুপাক্ষিক ফোরামে বড় শক্তিগুলোর ভিন্ন অবস্থান যৌথ ঘোষণাকে দুর্বল করতে পারে।",
-     "ইউক্রেন যুদ্ধ নিয়ে ভাষাগত বিভাজন আন্তর্জাতিক কূটনীতিতে যুদ্ধ, শান্তি আলোচনা এবং মিত্রতার সমীকরণকে প্রভাবিত করে।",
-     "বাংলাদেশের জন্য এমন ঘটনাগুলো গুরুত্বপূর্ণ, কারণ বৈশ্বিক নিরাপত্তা ও বাণিজ্য উত্তেজনা সরবরাহব্যবস্থা, প্রযুক্তি এবং আন্তর্জাতিক বাজারে প্রভাব ফেলতে পারে।"
-    ]
-   },
-   "article_ids": [
-    "a_32acadc060cbea68"
-   ],
-   "attempts": 1,
-   "created_at": "2026-12-16T20:21:02+00:00",
-   "event_id": "ev_aad39e1ea864",
-   "included_in": "2026-12-17",
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "foreign_policy_geopolitics"
-    ],
-    "decision": "select",
-    "development_kind": "analysis",
-    "exam_focus": "both",
-    "exam_hook": "The G20 summit in Miami exposed divisions over Ukraine and the peace process among major powers.",
-    "priority": 8.0,
-    "rationale": "A major summit with geopolitical outcomes is exam-relevant and likely to recur in both prelims and written papers.",
-    "story_type": "international_event",
-    "topic": "int_treaties_summits"
-   },
-   "screening_attempts": 0,
-   "status": "included",
-   "updated_at": "2026-12-17T01:16:36+00:00"
   },
   "ev_ab08393cae43": {
    "analysis": null,
@@ -73863,33 +73408,6 @@
    "status": "new",
    "updated_at": "2026-12-26T14:05:16+00:00"
   },
-  "ev_cb63d16453b3": {
-   "analysis": null,
-   "article_ids": [
-    "a_5460e8d0950c9e42"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-16T22:48:20+00:00",
-   "event_id": "ev_cb63d16453b3",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "awards_reports_indices"
-    ],
-    "decision": "select",
-    "development_kind": "official_data",
-    "exam_focus": "both",
-    "exam_hook": "CPJ said 341 journalists were imprisoned worldwide in 2026, with more than half on state-security charges.",
-    "priority": 6.0,
-    "rationale": "This is a global rights report with a clear numerical finding that can support MCQs and analytical questions.",
-    "story_type": "report_index",
-    "topic": "int_global_issues"
-   },
-   "screening_attempts": 0,
-   "status": "selected",
-   "updated_at": "2026-12-17T01:16:36+00:00"
-  },
   "ev_cb9239f32122": {
    "analysis": null,
    "article_ids": [
@@ -75333,33 +74851,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-24T01:16:00+00:00"
-  },
-  "ev_d2cffaa66776": {
-   "analysis": null,
-   "article_ids": [
-    "a_12de5ba227ca628f"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-16T22:48:20+00:00",
-   "event_id": "ev_d2cffaa66776",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "bangladesh_affairs"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 0.0,
-    "rationale": "A national-day celebration recap is routine commemorative coverage rather than an examinable development.",
-    "story_type": "other_low_value",
-    "topic": "bd_history_heritage"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-17T01:16:36+00:00"
   },
   "ev_d2e44346a73f": {
    "analysis": null,
@@ -92721,65 +92212,65 @@
  "source_health": {
   "bbc_bangla": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-30T20:40:17+00:00",
+   "last_attempt": "2026-12-30T22:57:59+00:00",
    "last_item_count": 12,
-   "last_success": "2026-12-30T20:40:17+00:00",
+   "last_success": "2026-12-30T22:57:59+00:00",
    "last_warnings": []
   },
   "bbc_science": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-30T20:40:17+00:00",
+   "last_attempt": "2026-12-30T22:57:59+00:00",
    "last_item_count": 36,
-   "last_success": "2026-12-30T20:40:17+00:00",
+   "last_success": "2026-12-30T22:57:59+00:00",
    "last_warnings": []
   },
   "dailystar_bangladesh": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-30T20:40:17+00:00",
+   "last_attempt": "2026-12-30T22:57:59+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-30T20:40:17+00:00",
+   "last_success": "2026-12-30T22:57:59+00:00",
    "last_warnings": []
   },
   "dailystar_business": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-30T20:40:17+00:00",
+   "last_attempt": "2026-12-30T22:57:59+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-30T20:40:17+00:00",
+   "last_success": "2026-12-30T22:57:59+00:00",
    "last_warnings": []
   },
   "dailystar_environment": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-30T20:40:17+00:00",
+   "last_attempt": "2026-12-30T22:57:59+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-30T20:40:17+00:00",
+   "last_success": "2026-12-30T22:57:59+00:00",
    "last_warnings": []
   },
   "dailystar_world": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-30T20:40:17+00:00",
+   "last_attempt": "2026-12-30T22:57:59+00:00",
    "last_item_count": 10,
-   "last_success": "2026-12-30T20:40:17+00:00",
+   "last_success": "2026-12-30T22:57:59+00:00",
    "last_warnings": []
   },
   "prothomalo": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-30T20:40:17+00:00",
-   "last_item_count": 24,
-   "last_success": "2026-12-30T20:40:17+00:00",
+   "last_attempt": "2026-12-30T22:57:59+00:00",
+   "last_item_count": 6,
+   "last_success": "2026-12-30T22:57:59+00:00",
    "last_warnings": []
   },
   "sciencedaily": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-30T20:40:17+00:00",
+   "last_attempt": "2026-12-30T22:57:59+00:00",
    "last_item_count": 40,
-   "last_success": "2026-12-30T20:40:17+00:00",
+   "last_success": "2026-12-30T22:57:59+00:00",
    "last_warnings": []
   },
   "un_news_all": {
    "consecutive_failures": 0,
-   "last_attempt": "2026-12-30T20:40:17+00:00",
+   "last_attempt": "2026-12-30T22:57:59+00:00",
    "last_item_count": 30,
-   "last_success": "2026-12-30T20:40:17+00:00",
+   "last_success": "2026-12-30T22:57:59+00:00",
    "last_warnings": []
   }
  },
@@ -92787,5 +92278,5 @@
  "telegram": {
   "last_update_id": 894172045
  },
- "updated_at": "2026-12-30T20:40:23+00:00"
+ "updated_at": "2026-12-30T22:58:01+00:00"
 }
