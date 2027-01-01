@@ -1,5 +1,21 @@
 {
  "articles": {
+  "a_0006cfeba1506739": {
+   "canonical_url": "https://bbc.com/bengali/articles/crx22y81e0zeo?at_campaign=rss&at_medium=RSS",
+   "content_hash": "4fa4ecd838c239e3",
+   "date_status": "ok",
+   "event_id": "ev_e042137c8c1e",
+   "excerpt": "বাংলাদেশের ক্ষমতাচ্যুত প্রধানমন্ত্রী শেখ হাসিনা দেশে ফিরতে পারবেন- তার সমর্থকরা এমন আশা করলেও সেটা বাস্তব হয়নি। অন্যদিকে, যৌথ বাহিনীর অভিযান শুরু হওয়ায় নতুন করে চাপে পড়েছেন দেশে থাকা নেতা-কর্মীরা। এমন অবস্থায় কার্যক্রম নিষিদ্ধ আওয়ামী লীগের ভবিষ্যত কী? দলটির নেতা-কর্মীরাই বা কী ভাবছেন?",
+   "extraction": null,
+   "id": "a_0006cfeba1506739",
+   "language": "bn",
+   "published_at": "2027-01-01T09:08:03+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "bbc_bangla",
+   "source_name": "BBC News বাংলা",
+   "title": "আওয়ামী লীগের ভবিষ্যৎ এখন কী?",
+   "url": "https://www.bbc.com/bengali/articles/crx22y81e0zeo?at_medium=RSS&at_campaign=rss"
+  },
   "a_0007463d74b2454a": {
    "canonical_url": "https://thedailystar.net/business/organisation-news/press-releases/news/sheltech-dutch-bangla-bank-launch-co-branded-cards-4371031",
    "content_hash": "4fe85bff3bda35dc",
@@ -100,22 +116,6 @@
    "title": "কাকরাইলে জাতীয় পার্টির কার্যালয়ে ভাঙচুর ও আগুন",
    "url": "https://www.prothomalo.com/politics/kaakraaile-jaatiiyy-paarttir-kaaryaalyye-bhaangcur-o-aagun"
   },
-  "a_00db5058f4d12f68": {
-   "canonical_url": "https://sciencedaily.com/releases/2026/12/261213035423.htm",
-   "content_hash": "299af3244e944e5e",
-   "date_status": "ok",
-   "event_id": "ev_92b6cb53c4ba",
-   "excerpt": "Repeated antibiotic use during childhood and early adulthood has been linked to significantly higher odds of developing IBS by age 24. Scientists suspect that persistent changes to the gut microbiome may help explain this connection, with certain antibiotics showing particularly strong associations.",
-   "extraction": null,
-   "id": "a_00db5058f4d12f68",
-   "language": "en",
-   "published_at": "2026-12-18T00:41:36+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "sciencedaily",
-   "source_name": "ScienceDaily — Top Science",
-   "title": "Antibiotic use from childhood linked to higher odds of IBS in young adulthood",
-   "url": "https://www.sciencedaily.com/releases/2026/12/261213035423.htm"
-  },
   "a_01096f627cff751c": {
    "canonical_url": "https://thedailystar.net/business/column/news/can-ai-help-make-bangladeshi-finance-more-equal-4373076",
    "content_hash": "bb84464004ed85f0",
@@ -215,6 +215,22 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "রাজধানীসহ বিভিন্ন স্থানে তাপমাত্রা বাড়ল, শৈত্যপ্রবাহ এ মাসে আর কি হবে",
    "url": "https://www.prothomalo.com/bangladesh/environment/pkevg0td8a"
+  },
+  "a_023523e5a88e88d9": {
+   "canonical_url": "https://bbc.co.uk/news/articles/cmx22q790zl6o?at_campaign=rss&at_medium=RSS",
+   "content_hash": "4f70cca2c7a115bc",
+   "date_status": "ok",
+   "event_id": "ev_dc399ffa1747",
+   "excerpt": "Local people were left to search for survivors on their own as mobile networks were down and roads blocked.",
+   "extraction": null,
+   "id": "a_023523e5a88e88d9",
+   "language": "en",
+   "published_at": "2027-01-01T17:37:50+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "bbc_science",
+   "source_name": "BBC News — Science & Environment",
+   "title": "Kashmir villagers tell BBC they dug for avalanche survivors for days",
+   "url": "https://www.bbc.co.uk/news/articles/cmx22q790zl6o?at_medium=RSS&at_campaign=rss"
   },
   "a_0248d5175de52e13": {
    "canonical_url": "https://thedailystar.net/business/organisation-news/news/ncc-bank-onetruevalue-partner-expand-green-financing-smes-4370416",
@@ -800,6 +816,22 @@
    "title": "3 tankers ablaze after hitting Hormuz mines",
    "url": "https://www.thedailystar.net/news/world/middle-east/news/3-tankers-ablaze-after-hitting-hormuz-mines-4372206"
   },
+  "a_075704e1d6e49449": {
+   "canonical_url": "https://thedailystar.net/news/world/south-asia/news/let-2027-be-the-year-where-we-can-re-set-new-horizon-bangladesh-india-relations-pm-tarique-modi-4375191",
+   "content_hash": "6ad4fdc7b84b6d37",
+   "date_status": "ok",
+   "event_id": "ev_08dcc9321db1",
+   "excerpt": "Calls for stronger regional ties in separate messages to the leaders of India, Pakistan, Nepal, Bhutan, Sri Lanka and the Maldives",
+   "extraction": null,
+   "id": "a_075704e1d6e49449",
+   "language": "en",
+   "published_at": "2027-01-01T12:18:40+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "dailystar_world",
+   "source_name": "The Daily Star — World",
+   "title": "‘Let 2027 be the year where we can re-set into a new horizon for Bangladesh-India relations’: PM Tarique to Modi",
+   "url": "https://www.thedailystar.net/news/world/south-asia/news/let-2027-be-the-year-where-we-can-re-set-new-horizon-bangladesh-india-relations-pm-tarique-modi-4375191"
+  },
   "a_07783185376e7ff1": {
    "canonical_url": "https://prothomalo.com/world/india/in6s0itc8g",
    "content_hash": "921e1ebd0fdec2fe",
@@ -831,22 +863,6 @@
    "source_name": "The Daily Star — World",
    "title": "Colombia leader orders 40pc cut in bureaucracy",
    "url": "https://www.thedailystar.net/news/world/news/colombia-leader-orders-40pc-cut-bureaucracy-4371251"
-  },
-  "a_0799a2e013bf249d": {
-   "canonical_url": "https://thedailystar.net/news/bangladesh/obituary/news/mohammad-asafuddowlah-passes-away-4363996",
-   "content_hash": "7dc7976514c8e0be",
-   "date_status": "ok",
-   "event_id": "ev_316a886a94b3",
-   "excerpt": "He was a veteran Bangladeshi bureaucrat, lyricist, composer, poet, and the founding editor of the English daily The Bangladesh Today",
-   "extraction": null,
-   "id": "a_0799a2e013bf249d",
-   "language": "en",
-   "published_at": "2026-12-18T11:28:25+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "dailystar_bangladesh",
-   "source_name": "The Daily Star — Bangladesh",
-   "title": "Mohammad Asafuddowlah passes away",
-   "url": "https://www.thedailystar.net/news/bangladesh/obituary/news/mohammad-asafuddowlah-passes-away-4363996"
   },
   "a_07bd5c77c0f701f6": {
    "canonical_url": "https://prothomalo.com/world/europe/whvsqpka9p",
@@ -1500,6 +1516,22 @@
    "title": "প্রথম আলোতে হামলা বর্বরতার প্রতীক, এটা অগ্রহণযোগ্য",
    "url": "https://www.prothomalo.com/bangladesh/6didfbze6b"
   },
+  "a_0dcb724871e25c6d": {
+   "canonical_url": "https://thedailystar.net/news/world/europe/news/britain-becomes-first-europe-enforce-generational-tobacco-sales-ban-4375326",
+   "content_hash": "19546f102e4d3011",
+   "date_status": "ok",
+   "event_id": "ev_82a2b70a7df7",
+   "excerpt": "Law also tightens restrictions on vaping and nicotine products",
+   "extraction": null,
+   "id": "a_0dcb724871e25c6d",
+   "language": "en",
+   "published_at": "2027-01-01T16:06:32+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "dailystar_world",
+   "source_name": "The Daily Star — World",
+   "title": "Britain becomes first in Europe to enforce generational tobacco sales ban",
+   "url": "https://www.thedailystar.net/news/world/europe/news/britain-becomes-first-europe-enforce-generational-tobacco-sales-ban-4375326"
+  },
   "a_0dd2ace71c6b20a4": {
    "canonical_url": "https://prothomalo.com/bangladesh/uifockxpa2",
    "content_hash": "3fec6c4f01705b05",
@@ -1724,22 +1756,6 @@
    "title": "Hasina must get travel document from Bangladesh",
    "url": "https://www.thedailystar.net/news/bangladesh/diplomacy/news/hasina-must-get-travel-document-bangladesh-4367496"
   },
-  "a_10358074a942e6c6": {
-   "canonical_url": "https://prothomalo.com/business/economics/f3lw9zbvxe",
-   "content_hash": "49c47eac493d0ba0",
-   "date_status": "ok",
-   "event_id": "ev_765f10ec1a15",
-   "excerpt": "",
-   "extraction": null,
-   "id": "a_10358074a942e6c6",
-   "language": "bn",
-   "published_at": "2026-12-18T11:24:41+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "প্রবাসী সিআইপির ৮৭ জনের মধ্যে ৫২ জনই চট্টগ্রাম অঞ্চলের, তাঁরা কারা",
-   "url": "https://www.prothomalo.com/business/economics/f3lw9zbvxe"
-  },
   "a_1045ccfd0df887f3": {
    "canonical_url": "https://bbc.com/bengali/articles/cmqxxr55lr1zo?at_campaign=rss&at_medium=RSS",
    "content_hash": "d8d157c50a57abc3",
@@ -1787,6 +1803,22 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "ঢাকায় চলছে অটো এক্সপো, বৈদ্যুতিক গাড়ি ও মোটরসাইকেলে আগ্রহ তরুণদের",
    "url": "https://www.prothomalo.com/technology/automobiles/y3wwq4bgin"
+  },
+  "a_10d301a073b07bfa": {
+   "canonical_url": "https://prothomalo.com/politics/5ibauub39w",
+   "content_hash": "541c480b918f2af7",
+   "date_status": "ok",
+   "event_id": "ev_a49036420ce3",
+   "excerpt": "‘যে ফ্যাসিবাদকে বাংলাদেশের মানুষ বিতাড়িত করেছিল ২০২৪-এর ৫ আগস্ট, সেই ফ্যাসিবাদ আবারও বিভিন্নভাবে মাথাচাড়া দেওয়ার চেষ্টা করছে’, বলেছেন তিনি।",
+   "extraction": null,
+   "id": "a_10d301a073b07bfa",
+   "language": "bn",
+   "published_at": "2027-01-01T13:54:43+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "গণতন্ত্র প্রতিষ্ঠার যুদ্ধ এখনো চলমান রয়েছে: ছাত্রদলের সমাবেশে তারেক রহমান",
+   "url": "https://www.prothomalo.com/politics/5ibauub39w"
   },
   "a_10e7a52f1f052d8e": {
    "canonical_url": "https://prothomalo.com/technology/8i4b6sn3o9",
@@ -2048,22 +2080,6 @@
    "title": "Russia, Ukraine exchange deadly strikes hours before New Year truce",
    "url": "https://www.thedailystar.net/news/world/news/russia-ukraine-exchange-deadly-strikes-hours-new-year-truce-4373701"
   },
-  "a_135eb35988ae9576": {
-   "canonical_url": "https://thedailystar.net/news/world/asia/news/week-after-punchs-death-fans-return-say-their-final-goodbyes-4363946",
-   "content_hash": "94aafe5c78fb4fa5",
-   "date_status": "ok",
-   "event_id": "ev_f185f6915b4b",
-   "excerpt": "Japan's beloved orphaned monkey, who found comfort in an orangutan plushie and won admirers across the world, remembered with flowers, letters",
-   "extraction": null,
-   "id": "a_135eb35988ae9576",
-   "language": "en",
-   "published_at": "2026-12-18T08:24:04+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "dailystar_world",
-   "source_name": "The Daily Star — World",
-   "title": "A week after Punch's death, fans return to say their final goodbyes",
-   "url": "https://www.thedailystar.net/news/world/asia/news/week-after-punchs-death-fans-return-say-their-final-goodbyes-4363946"
-  },
   "a_1365467dd8429bc8": {
    "canonical_url": "https://bondhushava.com/writings/3bzq3hrrjt",
    "content_hash": "64e87bb4071ec304",
@@ -2131,6 +2147,38 @@
    "source_name": "The Daily Star — Business",
    "title": "Workplace deaths fall, injuries climb in 2026",
    "url": "https://www.thedailystar.net/business/economy/news/workplace-deaths-fall-injuries-climb-2026-4373951"
+  },
+  "a_14313b81b06d6242": {
+   "canonical_url": "https://prothomalo.com/politics/8u6uxupfhe",
+   "content_hash": "4a51773b13128d1e",
+   "date_status": "ok",
+   "event_id": "ev_1885a62fa0ea",
+   "excerpt": "সমাবেশ শেষে টিএসসি-সংলগ্ন এলাকায় দুই পক্ষের মধ্যে হঠাৎ সংঘর্ষ বাধে। এ সময় নেতা-কর্মীদের লাঠি ও পাইপ নিয়ে হামলা করতে দেখা যায়।",
+   "extraction": null,
+   "id": "a_14313b81b06d6242",
+   "language": "bn",
+   "published_at": "2027-01-01T14:14:54+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "প্রতিষ্ঠাবার্ষিকীর সমাবেশ শেষে টিএসসি এলাকায় ছাত্রদলের দুই পক্ষের সংঘর্ষ",
+   "url": "https://www.prothomalo.com/politics/8u6uxupfhe"
+  },
+  "a_1448a4f3318b7aff": {
+   "canonical_url": "https://bbc.com/bengali/articles/cqn44gxw1d2ko?at_campaign=rss&at_medium=RSS",
+   "content_hash": "66386c3a92749a5b",
+   "date_status": "ok",
+   "event_id": "ev_0ff3ca7f92e2",
+   "excerpt": "বাংলাদেশে রাজনৈতিক কর্মসূচিতে প্রকাশ্যে আগ্নেয়াস্ত্রের প্রদর্শন কিংবা ব্যবহারের ঘটনা সাধারণ মানুষের মধ্যে উদ্বেগ তৈরি করেছে। আইনশৃঙ্খলা বাহিনীর পক্ষ থেকে বারবার অবৈধ অস্ত্র উদ্ধারে অভিযানের বার্তা দেওয়া হলেও, এত অস্ত্র আসছে কিভাবে, এমন প্রশ্নও তুলেছেন অনেকে?",
+   "extraction": null,
+   "id": "a_1448a4f3318b7aff",
+   "language": "bn",
+   "published_at": "2027-01-01T14:55:41+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "bbc_bangla",
+   "source_name": "BBC News বাংলা",
+   "title": "অবৈধ আগ্নেয়াস্ত্র উদ্ধার কতটা সম্ভব, চ্যালেঞ্জ কোথায়?",
+   "url": "https://www.bbc.com/bengali/articles/cqn44gxw1d2ko?at_medium=RSS&at_campaign=rss"
   },
   "a_147a661980ce1453": {
    "canonical_url": "https://thedailystar.net/business/banking/news/bangladesh-bank-dissolves-padma-bank-board-appoints-administrator-4364121",
@@ -2848,22 +2896,6 @@
    "title": "Hasina now irrelevant, Bangladesh-India ties don’t depend on her: Humaiun Kobir",
    "url": "https://www.thedailystar.net/news/bangladesh/diplomacy/news/hasina-now-irrelevant-bangladesh-india-ties-dont-depend-her-humaiun-kobir-4374551"
   },
-  "a_1b7afdb39d7bf5dd": {
-   "canonical_url": "https://prothomalo.com/world/usa/0bz9z385sy",
-   "content_hash": "530fed6a0f68ce50",
-   "date_status": "ok",
-   "event_id": "ev_dcf3c918e1a0",
-   "excerpt": "বিরল এক ঘটনায় ট্রাম্পের ভেটো বাতিল করেছেন যুক্তরাষ্ট্রের সিনেট ও প্রতিনিধি পরিষদের সদস্যরা। এর মধ্য দিয়ে হোয়াইট হাউসের ক্ষমতায় নিয়ন্ত্রণ প্রতিষ্ঠিত হলো।",
-   "extraction": null,
-   "id": "a_1b7afdb39d7bf5dd",
-   "language": "bn",
-   "published_at": "2026-12-18T10:40:36+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "কংগ্রেসে নিজ দলের আইনপ্রণেতাদের ভোটেও হারলেন ট্রাম্প, সামনে কী ঘটবে",
-   "url": "https://www.prothomalo.com/world/usa/0bz9z385sy"
-  },
   "a_1bb410b0fec4a712": {
    "canonical_url": "https://thedailystar.net/news/world/europe/news/spanish-pm-angers-new-govt-pardoning-disgraced-prosecutor-4366561",
    "content_hash": "9db9ffe0671c906a",
@@ -3199,22 +3231,6 @@
    "source_name": "The Daily Star — Bangladesh",
    "title": "The story of two neglected Garo freedom fighters",
    "url": "https://www.thedailystar.net/news/bangladesh/news/the-story-two-neglected-garo-freedom-fighters-4364381"
-  },
-  "a_1e194e231bafc9b8": {
-   "canonical_url": "https://bbc.com/bengali/articles/cmkgkkkkpnkvo?at_campaign=rss&at_medium=RSS",
-   "content_hash": "b6892a89e1a3f841",
-   "date_status": "ok",
-   "event_id": "ev_6bc259eb9f07",
-   "excerpt": "শরীয়তপুরের জাজিরায় কার্যক্রম নিষিদ্ধ থাকা আওয়ামী লীগের কর্মী-সমর্থকদের সঙ্গে যৌথবাহিনীর সংঘর্ষের ঘটনায় আইনশৃঙ্খলা বাহিনী বাড়তি বলপ্রয়োগের করেছে কিনা এই প্রশ্ন সামনে আসছে। এই ঘটনায় সব মিলিয়ে কতজন হতাহত হয়েছেন, এই প্রশ্নেরও সুনির্দিষ্ট জবাব এখনো মেলেনি।",
-   "extraction": null,
-   "id": "a_1e194e231bafc9b8",
-   "language": "bn",
-   "published_at": "2026-12-18T13:02:53+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "bbc_bangla",
-   "source_name": "BBC News বাংলা",
-   "title": "জাজিরায় আওয়ামী লীগ ও যৌথ বাহিনীর মধ্যে সংঘর্ষে গুলির ব্যবহার নিয়ে প্রশ্ন",
-   "url": "https://www.bbc.com/bengali/articles/cmkgkkkkpnkvo?at_medium=RSS&at_campaign=rss"
   },
   "a_1e45091f24082a86": {
    "canonical_url": "https://bbc.co.uk/news/articles/c8r4gyq79eygo?at_campaign=rss&at_medium=RSS",
@@ -3624,6 +3640,22 @@
    "title": "Israeli PM creates task force to tackle violence",
    "url": "https://www.thedailystar.net/news/world/middle-east/news/israeli-pm-creates-task-force-tackle-violence-4372176"
   },
+  "a_23244a9801bee6ef": {
+   "canonical_url": "https://prothomalo.com/bangladesh/modike-taarek-rhmaaner-uphaar-kuuttnaitik-shissttaacaar-jyysoyyaal",
+   "content_hash": "a767c2c8521ff9f0",
+   "date_status": "ok",
+   "event_id": "ev_690a2605134b",
+   "excerpt": "",
+   "extraction": null,
+   "id": "a_23244a9801bee6ef",
+   "language": "bn",
+   "published_at": "2027-01-01T15:47:50+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "মোদিকে তারেক রহমানের উপহার কূটনৈতিক শিষ্টাচার: জয়সোয়াল",
+   "url": "https://www.prothomalo.com/bangladesh/modike-taarek-rhmaaner-uphaar-kuuttnaitik-shissttaacaar-jyysoyyaal"
+  },
   "a_233c0bb324715520": {
    "canonical_url": "https://prothomalo.com/technology/eu49y7i9jf",
    "content_hash": "baeb6ba07def4efd",
@@ -3856,22 +3888,6 @@
    "title": "Kuakata tourism struggles as Christmas bookings drop",
    "url": "https://www.thedailystar.net/business/industries/tourism/news/kuakata-tourism-struggles-christmas-bookings-drop-4368456"
   },
-  "a_25566b1365fe6716": {
-   "canonical_url": "https://prothomalo.com/politics/3y0emfl6k5",
-   "content_hash": "00dc41d8a976b546",
-   "date_status": "ok",
-   "event_id": "ev_d3dd542d9783",
-   "excerpt": "",
-   "extraction": null,
-   "id": "a_25566b1365fe6716",
-   "language": "bn",
-   "published_at": "2026-12-18T13:18:15+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "হত্যাকাণ্ডের বিচার না হলে সরকারের বিচার করার জন্য জনগণ দাঁড়িয়ে যাবে: শফিকুর রহমান",
-   "url": "https://www.prothomalo.com/politics/3y0emfl6k5"
-  },
   "a_25ae8df8555a20a9": {
    "canonical_url": "https://thedailystar.net/news/world/news/japan-agrees-record-10-billion-us-troop-hosting-payment-4369236",
    "content_hash": "33f4002144823b36",
@@ -4031,6 +4047,22 @@
    "source_name": "BBC News বাংলা",
    "title": "বিশ্বজুড়ে ছবিতে বছরের শেষ ও বৃহত্তম সুপারমুন",
    "url": "https://www.bbc.com/bengali/articles/c95yymkmyvxzo?at_medium=RSS&at_campaign=rss"
+  },
+  "a_2687d4d6d28412ba": {
+   "canonical_url": "https://bbc.com/bengali/articles/cqn00w05yg52o?at_campaign=rss&at_medium=RSS",
+   "content_hash": "3752982746ae657f",
+   "date_status": "ok",
+   "event_id": "ev_7d965189b4ad",
+   "excerpt": "২৬ ও ২৭শে ডিসেম্বরের মধ্যবর্তী রাতে এই দুর্ঘটনা ঘটেছিল। কিন্তু যোগাযোগ ব্যবস্থা বিচ্ছিন্ন হয়ে যাওয়ায় বৃহস্পতিবার এই বিপর্যয়ের খবর সামনে আসে।",
+   "extraction": null,
+   "id": "a_2687d4d6d28412ba",
+   "language": "bn",
+   "published_at": "2027-01-01T07:24:21+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "bbc_bangla",
+   "source_name": "BBC News বাংলা",
+   "title": "ভারত-শাসিত কাশ্মীরে তুষারধসে ৬৫ জনের মৃত্যু, বিপর্যয়ের খবর পেতে কেন এত দেরি?",
+   "url": "https://www.bbc.com/bengali/articles/cqn00w05yg52o?at_medium=RSS&at_campaign=rss"
   },
   "a_26df8ea23f789141": {
    "canonical_url": "https://prothomalo.com/bangladesh/zob2cyvf9j",
@@ -5048,22 +5080,6 @@
    "title": "পারিবারিক ব্যবসায়ও দ্রুত মুনাফায় প্রাধান্য",
    "url": "https://www.prothomalo.com/business/economics/r4hkdddrug"
   },
-  "a_3042086eff7af170": {
-   "canonical_url": "https://prothomalo.com/technology/advice/b1a159k2fk",
-   "content_hash": "cab635c2d11742fa",
-   "date_status": "ok",
-   "event_id": "ev_a035537b9887",
-   "excerpt": "পুরোনো স্মার্টফোন কেনার আগে ভালোভাবে যাচাই করে নেওয়া জরুরি।",
-   "extraction": null,
-   "id": "a_3042086eff7af170",
-   "language": "bn",
-   "published_at": "2026-12-18T11:45:27+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "পুরোনো স্মার্টফোন কেনার আগে যে ১১টি বিষয় যাচাই করতে হবে",
-   "url": "https://www.prothomalo.com/technology/advice/b1a159k2fk"
-  },
   "a_304baf88dfa0b1a9": {
    "canonical_url": "https://thedailystar.net/news/world/europe/news/pope-leo-issues-wake-call-over-ai-global-wars-4369616",
    "content_hash": "090bf09e17f4d578",
@@ -5159,22 +5175,6 @@
    "source_name": "BBC News বাংলা",
    "title": "ড্রোন ব্যবহারের কারণে ইউক্রেনে স্টারলিংক সীমিত করেছিল স্পেসএক্স",
    "url": "https://www.bbc.com/bengali/articles/cmqjj0d1vqrdo?at_medium=RSS&at_campaign=rss"
-  },
-  "a_310c0b8fde95d1aa": {
-   "canonical_url": "https://sciencedaily.com/releases/2026/12/261213004709.htm",
-   "content_hash": "b8d1d6c5c01dc0a1",
-   "date_status": "ok",
-   "event_id": "ev_989033104f6a",
-   "excerpt": "Silphium was one of the ancient world’s most treasured plants, valued by Greeks and Romans for its purported contraceptive properties, medicinal uses, and distinctive flavor. The elusive herb resisted cultivation and eventually disappeared, possibly because of excessive demand, environmental changes, and overgrazing. A giant fennel found in modern-day Turkey bears a remarkable resemblance to the lost plant. Could one of antiquity’s most valuable commodities have survived unnoticed for nearly 2,000 years?",
-   "extraction": null,
-   "id": "a_310c0b8fde95d1aa",
-   "language": "en",
-   "published_at": "2026-12-18T12:08:57+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "sciencedaily",
-   "source_name": "ScienceDaily — Top Science",
-   "title": "Ancient Romans may have loved this mysterious plant into extinction",
-   "url": "https://www.sciencedaily.com/releases/2026/12/261213004709.htm"
   },
   "a_31146f60b9a89fe1": {
    "canonical_url": "https://prothomalo.com/business/market/16frsn7txp",
@@ -5564,22 +5564,6 @@
    "title": "The mummy’s curse may be real, but it’s not supernatural",
    "url": "https://www.sciencedaily.com/releases/2026/12/261215075915.htm"
   },
-  "a_34edbc579243404e": {
-   "canonical_url": "https://bbc.com/bengali/articles/c62e88mky40no?at_campaign=rss&at_medium=RSS",
-   "content_hash": "a977e4a1d3fa6a04",
-   "date_status": "ok",
-   "event_id": "ev_44d1e28b35e8",
-   "excerpt": "প্রথম আলো ও ডেইলি স্টারে হামলা ও আগুন লাগিয়ে দেওয়ার ঘটনায় পত্রিকা দুটির পক্ষ থেকে আলাদা দুটি মামলা দায়ের করা হয়েছিল। পরে হামলার ভিডিও ফুটেজ দেখে বেশ কয়েকজনকে শনাক্ত করে আটকও করেছিল পুলিশ। গণমাধ্যমের খবর অনুযায়ী, যাদের আটক করা হয়েছিল তাদের প্রায় সবাই এখন জামিনে মুক্তি পেয়েছেন।",
-   "extraction": null,
-   "id": "a_34edbc579243404e",
-   "language": "bn",
-   "published_at": "2026-12-18T05:54:25+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "bbc_bangla",
-   "source_name": "BBC News বাংলা",
-   "title": "'বাংলাদেশের গণমাধ্যম বিপজ্জনক পরিস্থিতির মধ্যে আছে'",
-   "url": "https://www.bbc.com/bengali/articles/c62e88mky40no?at_medium=RSS&at_campaign=rss"
-  },
   "a_356f44915d6b3780": {
    "canonical_url": "https://thedailystar.net/news/world/news/us-court-temporarily-blocks-border-wall-opposed-native-americans-4371606",
    "content_hash": "3ee7b5f00142159a",
@@ -5888,6 +5872,22 @@
    "title": "BNP mobilises activists alongside joint forces",
    "url": "https://www.thedailystar.net/news/bangladesh/news/bnp-mobilises-activists-alongside-joint-forces-4369586"
   },
+  "a_3872926c04973bb5": {
+   "canonical_url": "https://prothomalo.com/bangladesh/qb75lzjy8a",
+   "content_hash": "3ac96b89b97f3bd8",
+   "date_status": "ok",
+   "event_id": "ev_7038b87d4662",
+   "excerpt": "",
+   "extraction": null,
+   "id": "a_3872926c04973bb5",
+   "language": "bn",
+   "published_at": "2027-01-01T14:01:23+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "প্রধানমন্ত্রী তারেক রহমানকে নরেন্দ্র মোদির ধন্যবাদ, নববর্ষের শুভেচ্ছা",
+   "url": "https://www.prothomalo.com/bangladesh/qb75lzjy8a"
+  },
   "a_3887ab0d7213aac4": {
    "canonical_url": "https://thedailystar.net/business/economy/news/taka-loses-26-against-dollar-2026-4373941",
    "content_hash": "7a4b9c606ad078f3",
@@ -6035,6 +6035,22 @@
    "source_name": "The Daily Star — World",
    "title": "Trump urges federal probes using Cold War-era law that outlawed Communist Party",
    "url": "https://www.thedailystar.net/news/world/news/trump-urges-federal-probes-using-cold-war-era-law-outlawed-communist-party-4375071"
+  },
+  "a_3a4479a7b1a95f87": {
+   "canonical_url": "https://thedailystar.net/news/environment/weather/news/winter-remain-relatively-mild-despite-multiple-cold-waves-bmd-4375166",
+   "content_hash": "71fc418fab222d8d",
+   "date_status": "ok",
+   "event_id": "ev_add544250727",
+   "excerpt": "January may see 2-3 cold waves; possible Kalbaishakhi storms and mild heatwaves towards end of season",
+   "extraction": null,
+   "id": "a_3a4479a7b1a95f87",
+   "language": "en",
+   "published_at": "2027-01-01T10:34:57+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "dailystar_environment",
+   "source_name": "The Daily Star — Environment",
+   "title": "Winter to remain relatively mild despite multiple cold waves: BMD",
+   "url": "https://www.thedailystar.net/news/environment/weather/news/winter-remain-relatively-mild-despite-multiple-cold-waves-bmd-4375166"
   },
   "a_3ae601da88160fcb": {
    "canonical_url": "https://bbc.co.uk/news/articles/c933gxxexlkpo?at_campaign=rss&at_medium=RSS",
@@ -6416,22 +6432,6 @@
    "title": "আইফোনে সাইবার হামলার আশঙ্কা অ্যাপলের, ব্যবহারকারীদের যা করতে হবে",
    "url": "https://www.prothomalo.com/technology/cyberworld/hmehmqou1r"
   },
-  "a_3eab2b6195849111": {
-   "canonical_url": "https://prothomalo.com/bangladesh/rak0i19lt1",
-   "content_hash": "4366fcbe016ade6e",
-   "date_status": "ok",
-   "event_id": "ev_870e1991fb2c",
-   "excerpt": "গতকাল বৃহস্পতিবার রাতে রাজধানীর মহাখালীর ডিওএইচএস এলাকা থেকে খালেদ শওকত আলীকে গ্রেপ্তার করা হয়। তিনি কার্যক্রম নিষিদ্ধ যুবলীগের সভাপতিমণ্ডলীর সদস্য।",
-   "extraction": null,
-   "id": "a_3eab2b6195849111",
-   "language": "bn",
-   "published_at": "2026-12-18T10:32:03+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "কার্যক্রম নিষিদ্ধ যুবলীগের সভাপতিমণ্ডলীর সদস্য খালেদ শওকত আলী গ্রেপ্তার",
-   "url": "https://www.prothomalo.com/bangladesh/rak0i19lt1"
-  },
   "a_3ec8e8b0afd22547": {
    "canonical_url": "https://prothomalo.com/bangladesh/0vrym206uv",
    "content_hash": "35d130feed781bd9",
@@ -6532,6 +6532,22 @@
    "title": "Tornado hits LA as powerful storm upends California New Year celebrations",
    "url": "https://www.bbc.co.uk/news/articles/cw622g1xkmn2o?at_medium=RSS&at_campaign=rss"
   },
+  "a_404ef283cbde8f34": {
+   "canonical_url": "https://thedailystar.net/news/world/news/iran-denies-sending-weapons-cuba-following-us-claim-4375306",
+   "content_hash": "d47ba3d1058bbe35",
+   "date_status": "ok",
+   "event_id": "ev_2a9d34a7d5e1",
+   "excerpt": "Tehran calls allegations of supplying drones to Cuba ‘absolutely a lie’",
+   "extraction": null,
+   "id": "a_404ef283cbde8f34",
+   "language": "en",
+   "published_at": "2027-01-01T15:47:43+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "dailystar_world",
+   "source_name": "The Daily Star — World",
+   "title": "Iran denies sending weapons to Cuba following US claim",
+   "url": "https://www.thedailystar.net/news/world/news/iran-denies-sending-weapons-cuba-following-us-claim-4375306"
+  },
   "a_4098d0ebeb59bfeb": {
    "canonical_url": "https://bbc.com/bengali/articles/cqx22kze3928o?at_campaign=rss&at_medium=RSS",
    "content_hash": "f3382b888d110574",
@@ -6547,22 +6563,6 @@
    "source_name": "BBC News বাংলা",
    "title": "ক্ষমতাচ্যুত হয়ে শেখ হাসিনার ভারতে যাওয়া থেকে এখন পর্যন্ত যা যা ঘটেছে",
    "url": "https://www.bbc.com/bengali/articles/cqx22kze3928o?at_medium=RSS&at_campaign=rss"
-  },
-  "a_40d37129a7591115": {
-   "canonical_url": "https://bbc.co.uk/news/articles/cje399959w01o?at_campaign=rss&at_medium=RSS",
-   "content_hash": "d741056e6cf2ace9",
-   "date_status": "ok",
-   "event_id": "ev_64c395ddccad",
-   "excerpt": "The volunteers will monitor 10 goats that are being released to manage a park landscape.",
-   "extraction": null,
-   "id": "a_40d37129a7591115",
-   "language": "en",
-   "published_at": "2026-12-18T11:27:07+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "bbc_science",
-   "source_name": "BBC News — Science & Environment",
-   "title": "Volunteer 'goat checkers' wanted in city park",
-   "url": "https://www.bbc.co.uk/news/articles/cje399959w01o?at_medium=RSS&at_campaign=rss"
   },
   "a_411c44c131b8d88c": {
    "canonical_url": "https://thedailystar.net/news/world/middle-east/news/11-palestinians-killed-israeli-forces-gaza-4371276",
@@ -6980,6 +6980,22 @@
    "title": "পাকিস্তানের বিমান হামলায় আফগানিস্তানে ১২ জন নিহত",
    "url": "https://www.prothomalo.com/world/pakistan/pcnkyu24tj"
   },
+  "a_45fd93bc82388c9c": {
+   "canonical_url": "https://bbc.com/bengali/articles/cmlyyv4kqjl2o?at_campaign=rss&at_medium=RSS",
+   "content_hash": "e1be03b38a6c9e67",
+   "date_status": "ok",
+   "event_id": "ev_6c1429615036",
+   "excerpt": "আমাদের মন এবং পরিপাকতন্ত্রের মধ্যে একটি গভীর সংযোগ রয়েছে - তাহলে সঠিক খাবার কি আমাদের মানসিক স্বাস্থ্যের উন্নতি ঘটাতে পারে?",
+   "extraction": null,
+   "id": "a_45fd93bc82388c9c",
+   "language": "bn",
+   "published_at": "2027-01-01T10:20:24+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "bbc_bangla",
+   "source_name": "BBC News বাংলা",
+   "title": "এমন কোনো খাবার আছে যা মেজাজ ভালো রাখতে পারে?",
+   "url": "https://www.bbc.com/bengali/articles/cmlyyv4kqjl2o?at_medium=RSS&at_campaign=rss"
+  },
   "a_463152ec6c3ab85c": {
    "canonical_url": "https://prothomalo.com/bangladesh/8alhtgnhuc",
    "content_hash": "ef7d89f1ac319667",
@@ -7208,22 +7224,6 @@
    "title": "ইসরায়েলি বাধায় উত্তপ্ত বাক্যবিনিময়, ফ্রান্সের মন্ত্রী বললেন ‘গাজায় ঢুকতে না পারলে গাড়ি থেকে নামব না’",
    "url": "https://www.prothomalo.com/world/middle-east/c4t0cmfc4q"
   },
-  "a_481c31ba9b5cfd05": {
-   "canonical_url": "https://prothomalo.com/world/india/imlm02d7sc",
-   "content_hash": "3365e1bc3ca4a8a3",
-   "date_status": "ok",
-   "event_id": "ev_54190e9f496e",
-   "excerpt": "গত মঙ্গলবার ভারত সরকার নিযুক্ত কাশ্মীরের লেফটেন্যান্ট গভর্নর মনোজ সিনহার জারি করা এক আদেশে ওই পাঁচজনকে বিধানসভার সদস্য হিসেবে নিয়োগ দেওয়া হয়।",
-   "extraction": null,
-   "id": "a_481c31ba9b5cfd05",
-   "language": "bn",
-   "published_at": "2026-12-18T11:19:50+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "কাশ্মীরের বিধানসভায় কোন উদ্দেশ্যে অনির্বাচিত ৫ সদস্য নিয়োগ দিচ্ছে বিজেপি সরকার",
-   "url": "https://www.prothomalo.com/world/india/imlm02d7sc"
-  },
   "a_4859a206dec31ccb": {
    "canonical_url": "https://prothomalo.com/bangladesh/xsz6e345oy",
    "content_hash": "b24d4b2074e4be49",
@@ -7255,6 +7255,22 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "ফ্রিল্যান্সিং প্রশিক্ষণে ৪ হাজার ৮০০ আসনে আবেদন ১ লাখ ৩৫ হাজার",
    "url": "https://www.prothomalo.com/technology/freelancing/zai3qtmx5c"
+  },
+  "a_487265ce0fa7d786": {
+   "canonical_url": "https://thedailystar.net/news/bangladesh/diplomacy/news/modi-thanks-pm-tarique-new-year-wishes-hopes-stronger-ties-4375276",
+   "content_hash": "ac9eb958284c993e",
+   "date_status": "ok",
+   "event_id": "ev_8b7599de452e",
+   "excerpt": "Indian PM says he looks forward to advancing shared aspirations for peace, progress and prosperity",
+   "extraction": null,
+   "id": "a_487265ce0fa7d786",
+   "language": "en",
+   "published_at": "2027-01-01T14:28:47+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "dailystar_bangladesh",
+   "source_name": "The Daily Star — Bangladesh",
+   "title": "Modi thanks PM Tarique for New Year wishes, hopes for stronger ties",
+   "url": "https://www.thedailystar.net/news/bangladesh/diplomacy/news/modi-thanks-pm-tarique-new-year-wishes-hopes-stronger-ties-4375276"
   },
   "a_48b29db1020b313f": {
    "canonical_url": "https://prothomalo.com/world/usa/kiubaayy-maarkin-saamrik-baahiniir-sphl-haamlaa",
@@ -7695,6 +7711,22 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "বুদ্ধিতে কি মানুষকে ছাড়িয়ে যাচ্ছে এআই",
    "url": "https://www.prothomalo.com/world/a41dbfvww4"
+  },
+  "a_4e21ecef89a04ae7": {
+   "canonical_url": "https://prothomalo.com/bangladesh/caalu-hlo-ttrener-ttikitt-kaattaar-ntun-niyym",
+   "content_hash": "8a82ebf4c75f968a",
+   "date_status": "ok",
+   "event_id": "ev_73202f4dc969",
+   "excerpt": "",
+   "extraction": null,
+   "id": "a_4e21ecef89a04ae7",
+   "language": "bn",
+   "published_at": "2027-01-01T16:03:52+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "চালু হলো ট্রেনের টিকিট কাটার নতুন নিয়ম",
+   "url": "https://www.prothomalo.com/bangladesh/caalu-hlo-ttrener-ttikitt-kaattaar-ntun-niyym"
   },
   "a_4e2e9cc1a2d7416f": {
    "canonical_url": "https://news.un.org/feed/view/en/story/2026/12/1169094",
@@ -8403,6 +8435,22 @@
    "source_name": "BBC News — Science & Environment",
    "title": "Christmas Eve supermoon set to light up sky",
    "url": "https://www.bbc.co.uk/news/videos/cw62pm50vpl6o?at_medium=RSS&at_campaign=rss"
+  },
+  "a_55395a446e9c3842": {
+   "canonical_url": "https://prothomalo.com/bangladesh/eh1f88dqhp",
+   "content_hash": "63dc66cd585e06e9",
+   "date_status": "ok",
+   "event_id": "ev_1da225a32b14",
+   "excerpt": "ঢাকাবাসী নিষেধাজ্ঞা উপেক্ষা করে নববর্ষ উদ্‌যাপনে ফানুস ও আতশবাজি ব্যবহার করে। শব্দদূষণ ও অগ্নিকাণ্ডের কারণে জরুরি নম্বরে ৬৮৯টি কল আসে।",
+   "extraction": null,
+   "id": "a_55395a446e9c3842",
+   "language": "bn",
+   "published_at": "2027-01-01T14:29:33+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "খ্রিষ্টীয় নববর্ষ উদ্‌যাপনকে কেন্দ্র করে শব্দদূষণ, ৯৯৯–এ ৬৮৯ কল",
+   "url": "https://www.prothomalo.com/bangladesh/eh1f88dqhp"
   },
   "a_558b4058d9f47b45": {
    "canonical_url": "https://bbc.com/bengali/articles/cke898282jp1o?at_campaign=rss&at_medium=RSS",
@@ -9744,6 +9792,22 @@
    "title": "Buses back on roads, shops reopen in Gopalganj",
    "url": "https://www.thedailystar.net/news/bangladesh/news/buses-back-roads-shops-reopen-gopalganj-4369641"
   },
+  "a_62ae541f27902b18": {
+   "canonical_url": "https://prothomalo.com/bangladesh/3pxijhvpgr",
+   "content_hash": "e8082795a3d88ed1",
+   "date_status": "ok",
+   "event_id": "ev_73202f4dc969",
+   "excerpt": "নতুন ব্যবস্থায় স্ট্যান্ডিং টিকিটের ক্ষেত্রেও পরিবর্তন আনা হয়েছে। এখন থেকে স্ট্যান্ডিং টিকিট ইস্যুর সময় নির্দিষ্ট কোচ নম্বর উল্লেখ করতে হবে।",
+   "extraction": null,
+   "id": "a_62ae541f27902b18",
+   "language": "bn",
+   "published_at": "2027-01-01T13:27:35+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "আজ থেকে চালু হলো ট্রেনের টিকিট কাটার নতুন নিয়ম",
+   "url": "https://www.prothomalo.com/bangladesh/3pxijhvpgr"
+  },
   "a_62b415757e79c5ad": {
    "canonical_url": "https://prothomalo.com/politics/8uh51w8gjy",
    "content_hash": "42b48967a63e122a",
@@ -9872,22 +9936,6 @@
    "title": "Vegetable exports eye bigger global markets",
    "url": "https://www.thedailystar.net/business/economy/news/vegetable-exports-eye-bigger-global-markets-4364926"
   },
-  "a_64185501452d3141": {
-   "canonical_url": "https://prothomalo.com/world/middle-east/e8xr20820v",
-   "content_hash": "99a08a9355319b1b",
-   "date_status": "ok",
-   "event_id": "ev_d5b7ed1f218c",
-   "excerpt": "",
-   "extraction": null,
-   "id": "a_64185501452d3141",
-   "language": "bn",
-   "published_at": "2026-12-18T11:57:48+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "গাজাকে ফুটবল মাঠ বানাতে চাওয়া বিতর্কিত নারী হলেন ইসরায়েলের প্রতিরক্ষা মন্ত্রণালয়ের মহাপরিচালক",
-   "url": "https://www.prothomalo.com/world/middle-east/e8xr20820v"
-  },
   "a_644b57768d4857bf": {
    "canonical_url": "https://bbc.co.uk/bengali/live/cmpww2kdqv8zt?at_campaign=rss&at_medium=RSS",
    "content_hash": "9facd0b4af306b68",
@@ -9903,6 +9951,22 @@
    "source_name": "BBC News বাংলা",
    "title": "বেনাপোল দিয়ে দুই দিন আমদানি-রপ্তানি বন্ধ ঘোষণা",
    "url": "https://www.bbc.co.uk/bengali/live/cmpww2kdqv8zt?at_medium=RSS&at_campaign=rss"
+  },
+  "a_644f485e24d2d399": {
+   "canonical_url": "https://thedailystar.net/news/world/middle-east/news/israeli-strikes-gaza-kill-13-including-two-children-4375176",
+   "content_hash": "b5b2889c44b9c1a7",
+   "date_status": "ok",
+   "event_id": "ev_b85e2f3481af",
+   "excerpt": "Israeli military confirms strikes, says it targeted ‘terrorists’",
+   "extraction": null,
+   "id": "a_644f485e24d2d399",
+   "language": "en",
+   "published_at": "2027-01-01T10:59:31+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "dailystar_world",
+   "source_name": "The Daily Star — World",
+   "title": "Israeli strikes in Gaza kill 13 including two children",
+   "url": "https://www.thedailystar.net/news/world/middle-east/news/israeli-strikes-gaza-kill-13-including-two-children-4375176"
   },
   "a_64d7d5a0ae635160": {
    "canonical_url": "https://news.un.org/feed/view/en/story/2026/12/1169036",
@@ -9951,22 +10015,6 @@
    "source_name": "The Daily Star — World",
    "title": "Trump says US hit military targets in Cuba",
    "url": "https://www.thedailystar.net/news/world/news/trump-says-us-hit-military-targets-cuba-4371736"
-  },
-  "a_65f22027325074bd": {
-   "canonical_url": "https://sciencedaily.com/releases/2026/12/261214013835.htm",
-   "content_hash": "c55f6f0a06f91c0d",
-   "date_status": "ok",
-   "event_id": "ev_50318cd09ddb",
-   "excerpt": "One of the most dramatic turning points in the history of life on Earth may have been fueled by something surprisingly ordinary: poop. Scientists propose that the accumulation of animal waste helped drive the Cambrian Explosion around 540 million years ago, when most major animal groups began to emerge.",
-   "extraction": null,
-   "id": "a_65f22027325074bd",
-   "language": "en",
-   "published_at": "2026-12-18T11:32:48+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "sciencedaily",
-   "source_name": "ScienceDaily — Top Science",
-   "title": "How prehistoric poop may have changed life on Earth forever",
-   "url": "https://www.sciencedaily.com/releases/2026/12/261214013835.htm"
   },
   "a_66004f28659fdc43": {
    "canonical_url": "https://prothomalo.com/business/economics/pkhwz0ol5b",
@@ -10740,22 +10788,6 @@
    "title": "SK Hynix to invest $10b in AI, chip industry",
    "url": "https://www.thedailystar.net/business/global-economy/news/sk-hynix-invest-10b-ai-chip-industry-4369081"
   },
-  "a_6c562983fd35ab8b": {
-   "canonical_url": "https://thedailystar.net/business/agriculture/news/jhenaidah-villages-jaggery-survives-way-life-fades-4363911",
-   "content_hash": "c06cb88c0f58873c",
-   "date_status": "ok",
-   "event_id": "ev_30ab950323b0",
-   "excerpt": "A cherished winter tradition is slowly disappearing from rural households even as commercial production continues",
-   "extraction": null,
-   "id": "a_6c562983fd35ab8b",
-   "language": "en",
-   "published_at": "2026-12-18T06:09:09+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "dailystar_business",
-   "source_name": "The Daily Star — Business",
-   "title": "In Jhenaidah villages, jaggery survives but a way of life fades",
-   "url": "https://www.thedailystar.net/business/agriculture/news/jhenaidah-villages-jaggery-survives-way-life-fades-4363911"
-  },
   "a_6c71df99f7791c6b": {
    "canonical_url": "https://thedailystar.net/news/world/news/trump-halts-us-money-transfers-somalia-4374781",
    "content_hash": "e1550eda8cb97275",
@@ -11027,26 +11059,6 @@
    "source_name": "The Daily Star — Business",
    "title": "DSE targets $200 billion market capitalisation by 2031",
    "url": "https://www.thedailystar.net/business/news/dse-targets-200-billion-market-capitalisation-2031-4367121"
-  },
-  "a_6e63e3850d7f4f8f": {
-   "canonical_url": "https://bbc.com/bengali/articles/cr9300zv1g30o?at_campaign=rss&at_medium=RSS",
-   "content_hash": "6cf2a1f61a73a3a4",
-   "date_status": "ok",
-   "event_id": "ev_967615cd793e",
-   "excerpt": "চিনাকুরির তিন নম্বর কয়লাখনিতে বিস্ফোরণের ঘটনায় মৃতের সংখ্যা বেড়ে ৪২ জনে দাঁড়িয়েছে। এদিকে, ভারতের সব কয়লাখনিসহ অন্যান্য খনিতে নিরাপত্তা ব্যবস্থা খতিয়ে দেখার সিদ্ধান্ত নিয়েছে কেন্দ্র সরকার।",
-   "extraction": {
-    "chars": 9321,
-    "reason": "",
-    "status": "ok"
-   },
-   "id": "a_6e63e3850d7f4f8f",
-   "language": "bn",
-   "published_at": "2026-12-18T12:09:58+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "bbc_bangla",
-   "source_name": "BBC News বাংলা",
-   "title": "পশ্চিমবঙ্গে কয়লাখনিতে বেড়েই চলেছে মৃতের সংখ্যা; 'আমি মানি না ছেলে বেঁচে নেই' বললেন কাতর মা",
-   "url": "https://www.bbc.com/bengali/articles/cr9300zv1g30o?at_medium=RSS&at_campaign=rss"
   },
   "a_6e6cdc9b6368b6a5": {
    "canonical_url": "https://thedailystar.net/news/world/news/what-will-happen-epstein-files-after-congress-overrides-trump-veto-4364466",
@@ -11599,6 +11611,22 @@
    "source_name": "The Daily Star — Bangladesh",
    "title": "Former secretary Ahbab Ahmad passes away",
    "url": "https://www.thedailystar.net/news/bangladesh/obituary/news/former-secretary-ahbab-ahmad-passes-away-4372611"
+  },
+  "a_75156a68f2d68c3b": {
+   "canonical_url": "https://thedailystar.net/news/world/news/russia-ukraine-accuse-each-other-thousands-new-year-truce-violations-4375316",
+   "content_hash": "a66cbc694593bf63",
+   "date_status": "ok",
+   "event_id": "ev_1c9a111bdd1a",
+   "excerpt": "Russian strikes disrupt power, water and heating",
+   "extraction": null,
+   "id": "a_75156a68f2d68c3b",
+   "language": "en",
+   "published_at": "2027-01-01T15:57:34+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "dailystar_world",
+   "source_name": "The Daily Star — World",
+   "title": "Russia, Ukraine accuse each other of thousands of New Year truce violations",
+   "url": "https://www.thedailystar.net/news/world/news/russia-ukraine-accuse-each-other-thousands-new-year-truce-violations-4375316"
   },
   "a_75602175f3b08c3c": {
    "canonical_url": "https://prothomalo.com/world/europe/8j60vkcyvs",
@@ -12436,22 +12464,6 @@
    "title": "দুই লাখ টাকা জরিমানার বিষয়টি তদন্ত ও আদায় করা অর্থ ফেরত চেয়ে আবেদন নিষ্পত্তির নির্দেশ",
    "url": "https://www.prothomalo.com/bangladesh/9lanobqjm3"
   },
-  "a_7cc7393d8578f4b2": {
-   "canonical_url": "https://bbc.co.uk/sounds/play/live:bbc_world_service_west_africa?at_campaign=rss&at_medium=RSS",
-   "content_hash": "655c4b034666392b",
-   "date_status": "ok",
-   "event_id": "ev_b3cf2a91db55",
-   "excerpt": "Backstage at the Ig Nobel Prizes where science first makes you laugh, then makes you think",
-   "extraction": null,
-   "id": "a_7cc7393d8578f4b2",
-   "language": "en",
-   "published_at": "2026-12-17T21:00:00+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "bbc_science",
-   "source_name": "BBC News — Science & Environment",
-   "title": "BBC Inside Science",
-   "url": "https://www.bbc.co.uk/sounds/play/live:bbc_world_service_west_africa?at_medium=RSS&at_campaign=rss"
-  },
   "a_7cd7660e2bc6304a": {
    "canonical_url": "https://prothomalo.com/business/industry/v79icefibu",
    "content_hash": "bf5afc12e03f12b5",
@@ -12760,21 +12772,21 @@
    "title": "El Niño-linked heatwave in Bolivia kills 13, president says",
    "url": "https://www.bbc.co.uk/news/articles/c3y0085rxvlko?at_medium=RSS&at_campaign=rss"
   },
-  "a_7fc67aed4f6007d1": {
-   "canonical_url": "https://bbc.co.uk/news/articles/cqdj18kpj8rmo?at_campaign=rss&at_medium=RSS",
-   "content_hash": "278057291a6093df",
+  "a_7fb8e9d37eecc6a5": {
+   "canonical_url": "https://thedailystar.net/business/news/nbr-rolls-out-ai-powered-system-speed-cargo-clearance-4375221",
+   "content_hash": "1cdbefa86bff20c7",
    "date_status": "ok",
-   "event_id": "ev_5f451179f489",
-   "excerpt": "Nurdle clean-up volunteers say they are not being told how decisions are made or how they can help.",
+   "event_id": "ev_6aee94eeccba",
+   "excerpt": "The system uses artificial intelligence, machine learning and automated profiling to identify risky consignments",
    "extraction": null,
-   "id": "a_7fc67aed4f6007d1",
+   "id": "a_7fb8e9d37eecc6a5",
    "language": "en",
-   "published_at": "2026-12-18T06:10:03+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "bbc_science",
-   "source_name": "BBC News — Science & Environment",
-   "title": "Volunteers claim secrecy is slowing nurdle clean up",
-   "url": "https://www.bbc.co.uk/news/articles/cqdj18kpj8rmo?at_medium=RSS&at_campaign=rss"
+   "published_at": "2027-01-01T12:45:41+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "dailystar_business",
+   "source_name": "The Daily Star — Business",
+   "title": "NBR rolls out AI-powered system to speed up cargo clearance",
+   "url": "https://www.thedailystar.net/business/news/nbr-rolls-out-ai-powered-system-speed-cargo-clearance-4375221"
   },
   "a_7fe6cec9eca62ef9": {
    "canonical_url": "https://news.un.org/feed/view/en/story/2026/12/1169091",
@@ -12859,22 +12871,6 @@
    "source_name": "The Daily Star — Business",
    "title": "Foreign firms confirm $670m in investment deals in 2026",
    "url": "https://www.thedailystar.net/business/economy/news/foreign-firms-confirm-670m-investment-deals-2026-4374886"
-  },
-  "a_80c9906a243897d4": {
-   "canonical_url": "https://bbc.co.uk/news/articles/ck053336011zo?at_campaign=rss&at_medium=RSS",
-   "content_hash": "0457f9396b16d4bf",
-   "date_status": "ok",
-   "event_id": "ev_a864907f39a8",
-   "excerpt": "Weather agencies have warned that more rainfall is expected in the country in the coming days.",
-   "extraction": null,
-   "id": "a_80c9906a243897d4",
-   "language": "en",
-   "published_at": "2026-12-18T12:34:50+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "bbc_science",
-   "source_name": "BBC News — Science & Environment",
-   "title": "Eight people die as floods hit Tanzania's main city",
-   "url": "https://www.bbc.co.uk/news/articles/ck053336011zo?at_medium=RSS&at_campaign=rss"
   },
   "a_80cbdc99f0e6e7e2": {
    "canonical_url": "https://prothomalo.com/business/jx4rgau75o",
@@ -13104,6 +13100,22 @@
    "title": "James Webb spots a monster black hole from the dawn of time",
    "url": "https://www.sciencedaily.com/releases/2026/12/261214215237.htm"
   },
+  "a_8369f71c07a1f7a8": {
+   "canonical_url": "https://thedailystar.net/news/world/europe/news/germany-debates-ban-after-fireworks-kill-two-over-new-year-4375171",
+   "content_hash": "e94cf0630c72d0e3",
+   "date_status": "ok",
+   "event_id": "ev_913e2c0ac5ed",
+   "excerpt": "Animal welfare groups renew calls for fireworks ban",
+   "extraction": null,
+   "id": "a_8369f71c07a1f7a8",
+   "language": "en",
+   "published_at": "2027-01-01T10:48:06+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "dailystar_world",
+   "source_name": "The Daily Star — World",
+   "title": "Germany debates ban after fireworks kill two over New Year",
+   "url": "https://www.thedailystar.net/news/world/europe/news/germany-debates-ban-after-fireworks-kill-two-over-new-year-4375171"
+  },
   "a_8374b362db35205e": {
    "canonical_url": "https://thedailystar.net/news/world/news/russian-missiles-target-kyiv-after-christmas-truce-ends-4369771",
    "content_hash": "783f885d46f7fc0b",
@@ -13151,22 +13163,6 @@
    "source_name": "The Daily Star — World",
    "title": "Damascus car bomb attack kills three",
    "url": "https://www.thedailystar.net/news/world/news/damascus-car-bomb-attack-kills-three-4369656"
-  },
-  "a_83a0ab7f3e3b4263": {
-   "canonical_url": "https://bbc.com/bengali/articles/ck0533n7q00qo?at_campaign=rss&at_medium=RSS",
-   "content_hash": "101c8bac70791c31",
-   "date_status": "ok",
-   "event_id": "ev_1330f6b7f4e6",
-   "excerpt": "ইন্দোনেশিয়ার সুম্বা দ্বীপের অনেকেই এক প্রাচীন বিশ্বাস ব্যবস্থার কারণে ভয়াবহ নির্যাতনের শিকার হন, যার ফলে তাদের মধ্যে কিছু মানুষকে ধনীদের সম্পত্তি ছাড়া আর কিছুই মনে করা হয় না।",
-   "extraction": null,
-   "id": "a_83a0ab7f3e3b4263",
-   "language": "bn",
-   "published_at": "2026-12-18T08:16:09+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "bbc_bangla",
-   "source_name": "BBC News বাংলা",
-   "title": "যে দ্বীপে যুগ যুগ ধরে চলছে দাসপ্রথা: 'শৈশবেই আমাকে এক পুরুষের সঙ্গে শুতে বাধ্য করা হয়েছিল'",
-   "url": "https://www.bbc.com/bengali/articles/ck0533n7q00qo?at_medium=RSS&at_campaign=rss"
   },
   "a_83a6ca8a4e2a6958": {
    "canonical_url": "https://thedailystar.net/news/politics/news/44-parties-vow-resist-al-comeback-4372236",
@@ -13751,6 +13747,22 @@
    "source_name": "The Daily Star — Business",
    "title": "Jalalabad Gas posts Tk 371cr net profit in FY26",
    "url": "https://www.thedailystar.net/business/news/jalalabad-gas-posts-tk-371cr-net-profit-fy26-4367956"
+  },
+  "a_89171afda54bda2d": {
+   "canonical_url": "https://prothomalo.com/politics/ttunggipaarraayy-aainshrngkhlaa-baahiniir-sngge-snghrss-niht-1",
+   "content_hash": "eea8a1dac8ed867e",
+   "date_status": "ok",
+   "event_id": "ev_a74d528e55c3",
+   "excerpt": "",
+   "extraction": null,
+   "id": "a_89171afda54bda2d",
+   "language": "bn",
+   "published_at": "2027-01-01T16:04:45+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "টুঙ্গিপাড়ায় আইনশৃঙ্খলা বাহিনীর সঙ্গে সংঘর্ষ, নিহত ১",
+   "url": "https://www.prothomalo.com/politics/ttunggipaarraayy-aainshrngkhlaa-baahiniir-sngge-snghrss-niht-1"
   },
   "a_891e7c17d3e427e4": {
    "canonical_url": "https://prothomalo.com/bangladesh/9kwrm88r5i",
@@ -14516,26 +14528,6 @@
    "title": "Red tape, funding crunch weigh on local family businesses",
    "url": "https://www.thedailystar.net/business/economy/news/red-tape-funding-crunch-weigh-local-family-businesses-4367346"
   },
-  "a_91946f9f87ab8204": {
-   "canonical_url": "https://prothomalo.com/business/economics/fsirgci4p0",
-   "content_hash": "8f4f8834a406983c",
-   "date_status": "ok",
-   "event_id": "ev_101cc85511dc",
-   "excerpt": "",
-   "extraction": {
-    "chars": 1737,
-    "reason": "",
-    "status": "ok"
-   },
-   "id": "a_91946f9f87ab8204",
-   "language": "bn",
-   "published_at": "2026-12-18T12:29:14+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "হাঁস–মুরগি, মাছ ও গবাদিপশুর খামারের আয়ে কর কমল",
-   "url": "https://www.prothomalo.com/business/economics/fsirgci4p0"
-  },
   "a_919831aef9adfa6e": {
    "canonical_url": "https://bbc.com/bengali/articles/cw5yy48m0jdgo?at_campaign=rss&at_medium=RSS",
    "content_hash": "c701673e2fb83c40",
@@ -14928,22 +14920,6 @@
    "title": "বহিরাগত থেকে একজন গর্বিত প্রাক্তন শিক্ষার্থী: ঢাকা বিশ্ববিদ্যালয়ে কাটানো এক বছরের গল্প",
    "url": "https://nagorik.prothomalo.com/ayojon/zfokp20z4c"
   },
-  "a_94a2e473423b93ec": {
-   "canonical_url": "https://sciencedaily.com/releases/2026/12/261215010450.htm",
-   "content_hash": "5e1b0467ae204680",
-   "date_status": "ok",
-   "event_id": "ev_3b5a8376d118",
-   "excerpt": "Microscopic creatures known as tardigrades could survive on Mars for more than 1,000 years if properly shielded from ultraviolet radiation while in a dormant state. Their remarkable resilience, along with their surprising vulnerability to Martian soil, could reveal important clues about the survival of Earth-based life on other planets.",
-   "extraction": null,
-   "id": "a_94a2e473423b93ec",
-   "language": "en",
-   "published_at": "2026-12-18T12:40:54+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "sciencedaily",
-   "source_name": "ScienceDaily — Top Science",
-   "title": "One of earth’s toughest creatures could survive on Mars for over 1,000 years",
-   "url": "https://www.sciencedaily.com/releases/2026/12/261215010450.htm"
-  },
   "a_94fb47de936dbf3d": {
    "canonical_url": "https://thedailystar.net/business/news/wb-okays-378-million-health-digital-projects-bangladesh-4367821",
    "content_hash": "a5f33edfa8a08ecc",
@@ -15059,22 +15035,6 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "রূপপুর পারমাণবিক বিদ্যুৎকেন্দ্রে রুশ কর্মীদের মৃত্যুর পেছনে কী",
    "url": "https://www.prothomalo.com/bangladesh/j5jj3nhrq7"
-  },
-  "a_95dc7d6c4128a0b8": {
-   "canonical_url": "https://prothomalo.com/bangladesh/pktm0jolpv",
-   "content_hash": "fd587b839cf26bf2",
-   "date_status": "ok",
-   "event_id": "ev_959fbb4a3270",
-   "excerpt": "",
-   "extraction": null,
-   "id": "a_95dc7d6c4128a0b8",
-   "language": "bn",
-   "published_at": "2026-12-18T12:07:43+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "‘শেখ হাসিনা ঢুকে গেছে বাংলাদেশে’ বলে দাবি করা ভিডিওগুলো পুরোনো",
-   "url": "https://www.prothomalo.com/bangladesh/pktm0jolpv"
   },
   "a_95f856ef339dd4cf": {
    "canonical_url": "https://sciencedaily.com/releases/2026/12/261230080901.htm",
@@ -15487,6 +15447,22 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "প্লাস্টিক বর্জ্য থেকে তৈরি হবে ইঞ্জিন অয়েলের উপাদান",
    "url": "https://www.bigganchinta.com/others/y2d21caydn"
+  },
+  "a_9915c45bf473bb08": {
+   "canonical_url": "https://prothomalo.com/bangladesh/8kkbj32o41",
+   "content_hash": "f7bf72e2d191b7e2",
+   "date_status": "ok",
+   "event_id": "ev_879b098c9a0b",
+   "excerpt": "ছবি কখনো হাসায়, কখনো কাঁদায়, কখনো ভালো লাগার আবেশ তৈরি করে। ছবি তুলে ধরে মানুষের অসহায়ত্ব, কখনো সমাজের বৈষম্য, অনিয়ম ও সংকটের কথা।",
+   "extraction": null,
+   "id": "a_9915c45bf473bb08",
+   "language": "bn",
+   "published_at": "2027-01-01T02:30:00+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "বিদায়ী বছরে প্রথম আলোর বাছাই করা ১০ ছবি",
+   "url": "https://www.prothomalo.com/bangladesh/8kkbj32o41"
   },
   "a_99163173b0200cc3": {
    "canonical_url": "https://thedailystar.net/news/bangladesh/news/sanctuary-cuts-could-fuel-corruption-sundarbans-tib-4367391",
@@ -15996,22 +15972,6 @@
    "title": "প্রত্যর্পণ অনেক জটিল, হাসিনা স্বেচ্ছায় ফিরতে চান, সেটা অনুসরণ করাই স্বাভাবিক: ভারত",
    "url": "https://www.prothomalo.com/bangladesh/wzae9l02pz"
   },
-  "a_9d50c2cfeb814efd": {
-   "canonical_url": "https://sciencedaily.com/releases/2026/12/261215075921.htm",
-   "content_hash": "9386dd84f8d54c30",
-   "date_status": "ok",
-   "event_id": "ev_e1abe597f0aa",
-   "excerpt": "Warming Arctic waters could intensify competition for food between seals and narwhals as the marine ecosystem undergoes dramatic changes. Narwhals may be particularly vulnerable because their highly specialized diet could make it harder for them to adapt.",
-   "extraction": null,
-   "id": "a_9d50c2cfeb814efd",
-   "language": "en",
-   "published_at": "2026-12-18T02:54:17+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "sciencedaily",
-   "source_name": "ScienceDaily — Top Science",
-   "title": "Scientists discover a hidden threat to the Arctic’s elusive narwhals",
-   "url": "https://www.sciencedaily.com/releases/2026/12/261215075921.htm"
-  },
   "a_9d634e06ea17f921": {
    "canonical_url": "https://thedailystar.net/news/world/south-asia/news/hasina-faced-no-restrictions-india-her-entry-bangladesh-dhaka-mea-spokesperson-4372911",
    "content_hash": "5b319f536764ef5b",
@@ -16027,22 +15987,6 @@
    "source_name": "The Daily Star — World",
    "title": "Hasina faced no restrictions in India, her entry into Bangladesh up to Dhaka: MEA spokesperson",
    "url": "https://www.thedailystar.net/news/world/south-asia/news/hasina-faced-no-restrictions-india-her-entry-bangladesh-dhaka-mea-spokesperson-4372911"
-  },
-  "a_9d72ffacd8536ad7": {
-   "canonical_url": "https://bbc.com/bengali/articles/cv36gg9x643do?at_campaign=rss&at_medium=RSS",
-   "content_hash": "66accbe016af2050",
-   "date_status": "ok",
-   "event_id": "ev_4b8e33bd40b7",
-   "excerpt": "যুক্তরাষ্ট্র শিগগিরই জনসংখ্যা হ্রাসের সম্মুখীন হওয়া অন্য ৬৪টি দেশের তালিকায় যোগ দিতে পারে এবং এর অর্থ হবে যে, বিশ্বজুড়ে প্রতি তিনজনের মধ্যে একজন এমন একটি দেশে বাস করবে যেখানে জনসংখ্যা হ্রাস পাচ্ছে।",
-   "extraction": null,
-   "id": "a_9d72ffacd8536ad7",
-   "language": "bn",
-   "published_at": "2026-12-18T09:56:32+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "bbc_bangla",
-   "source_name": "BBC News বাংলা",
-   "title": "যুক্তরাষ্ট্রে জনসংখ্যা কমে যাওয়ার আশঙ্কা কেন করা হচ্ছে?",
-   "url": "https://www.bbc.com/bengali/articles/cv36gg9x643do?at_medium=RSS&at_campaign=rss"
   },
   "a_9da71b43b9701b96": {
    "canonical_url": "https://thedailystar.net/news/world/news/hezbollah-supporters-suspend-airport-blockade-after-israel-kills-commander-4370851",
@@ -16336,22 +16280,6 @@
    "title": "‘If we love Bangladesh, let’s stop discussing Sheikh Hasina’",
    "url": "https://www.thedailystar.net/news/bangladesh/diplomacy/news/if-we-love-bangladesh-lets-stop-discussing-sheikh-hasina-4368801"
   },
-  "a_a0d2278071904517": {
-   "canonical_url": "https://thedailystar.net/news/world/news/trump-suggests-us-china-trade-truce-will-be-extended-past-january-deadline-4363961",
-   "content_hash": "0f7ed8efa207e054",
-   "date_status": "ok",
-   "event_id": "ev_24d542ac05f8",
-   "excerpt": "Trump had already indicated Washington would seek an extension",
-   "extraction": null,
-   "id": "a_a0d2278071904517",
-   "language": "en",
-   "published_at": "2026-12-18T08:40:07+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "dailystar_world",
-   "source_name": "The Daily Star — World",
-   "title": "Trump suggests US-China trade truce will be extended past January deadline",
-   "url": "https://www.thedailystar.net/news/world/news/trump-suggests-us-china-trade-truce-will-be-extended-past-january-deadline-4363961"
-  },
   "a_a123e9f05ec7f3b3": {
    "canonical_url": "https://thedailystar.net/news/bangladesh/diplomacy/news/we-have-interest-engaging-and-visiting-india-humaiun-kobir-4371086",
    "content_hash": "9edf9f832d41c556",
@@ -16367,6 +16295,22 @@
    "source_name": "The Daily Star — Bangladesh",
    "title": "‘We have an interest in engaging with and visiting India’: Humaiun Kobir",
    "url": "https://www.thedailystar.net/news/bangladesh/diplomacy/news/we-have-interest-engaging-and-visiting-india-humaiun-kobir-4371086"
+  },
+  "a_a1829fccbc32c26d": {
+   "canonical_url": "https://thedailystar.net/news/world/south-asia/news/indian-kashmir-avalanche-toll-31-least-26-missing-4375146",
+   "content_hash": "66952cba9a7568cf",
+   "date_status": "ok",
+   "event_id": "ev_a10816869d73",
+   "excerpt": "The picturesque Himalayan region has been battling its worst winter storm in more than half a century, with heavy snowfall and rain reported across the region since last week",
+   "extraction": null,
+   "id": "a_a1829fccbc32c26d",
+   "language": "en",
+   "published_at": "2027-01-01T09:05:03+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "dailystar_world",
+   "source_name": "The Daily Star — World",
+   "title": "Indian Kashmir avalanche toll at 31, at least 26 missing",
+   "url": "https://www.thedailystar.net/news/world/south-asia/news/indian-kashmir-avalanche-toll-31-least-26-missing-4375146"
   },
   "a_a1a5288f57431d82": {
    "canonical_url": "https://thedailystar.net/business/news/bsec-chief-masud-granted-senior-secretary-status-4368651",
@@ -17312,22 +17256,6 @@
    "title": "Who should compensate the victims?",
    "url": "https://www.thedailystar.net/news/bangladesh/news/who-should-compensate-the-victims-4366646"
   },
-  "a_ab691626d0976668": {
-   "canonical_url": "https://thedailystar.net/news/world/news/eisenkot-says-israel-wont-leave-gaza-foreseeable-future-4364051",
-   "content_hash": "05e79f5a38b7e1db",
-   "date_status": "ok",
-   "event_id": "ev_3c6491a00dd2",
-   "excerpt": "This is a deployment that will last a very long time: Eisenkot",
-   "extraction": null,
-   "id": "a_ab691626d0976668",
-   "language": "en",
-   "published_at": "2026-12-18T13:36:23+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "dailystar_world",
-   "source_name": "The Daily Star — World",
-   "title": "Eisenkot says Israel won't leave Gaza for 'foreseeable future'",
-   "url": "https://www.thedailystar.net/news/world/news/eisenkot-says-israel-wont-leave-gaza-foreseeable-future-4364051"
-  },
   "a_abb3eae4bf99a254": {
    "canonical_url": "https://thedailystar.net/news/bangladesh/diplomacy/news/dhaka-delhi-working-set-stage-pms-india-visit-4366591",
    "content_hash": "b0b603cae4300a85",
@@ -17427,6 +17355,22 @@
    "source_name": "The Daily Star — World",
    "title": "Nepal flood death toll reaches 4,568",
    "url": "https://www.thedailystar.net/news/world/south-asia/news/nepal-flood-death-toll-reaches-4568-4369101"
+  },
+  "a_ac9914ab281d65c4": {
+   "canonical_url": "https://prothomalo.com/bangladesh/gfqjpehycr",
+   "content_hash": "e9732f0f3ebdb0a0",
+   "date_status": "ok",
+   "event_id": "ev_f2d67c9c2ef0",
+   "excerpt": "",
+   "extraction": null,
+   "id": "a_ac9914ab281d65c4",
+   "language": "bn",
+   "published_at": "2027-01-01T16:53:44+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "পুলিশের অভিযানে ৬১০, গোপালগঞ্জ-ফরিদপুরে যৌথ বাহিনীর অভিযানে গ্রেপ্তার ২৯",
+   "url": "https://www.prothomalo.com/bangladesh/gfqjpehycr"
   },
   "a_acbc337cb43b69d8": {
    "canonical_url": "https://prothomalo.com/bangladesh/maashraaphi-o-taanr-baabaa-greptaar",
@@ -17767,22 +17711,6 @@
    "source_name": "The Daily Star — World",
    "title": "Google says hacker stole code of two Gemini AI models in data breach",
    "url": "https://www.thedailystar.net/news/technology/news/google-says-hacker-stole-code-two-gemini-ai-models-data-breach-4373296"
-  },
-  "a_b0cbdc265f87eb18": {
-   "canonical_url": "https://prothomalo.com/bangladesh/esuynrz5v0",
-   "content_hash": "fb42c7075e036add",
-   "date_status": "ok",
-   "event_id": "ev_830b5ff970c0",
-   "excerpt": "সম্পর্ক নিয়ে সাম্প্রতিক এক গবেষণায় এমনই কৌতূহল জাগানো প্রশ্ন সামনে এসেছে। তাতে আবেগের পরিবর্তে দৃশ্যমান আচরণ ও অভ্যাস দিয়ে ভালোবাসার গভীরতা মাপার চেষ্টা করেছেন গবেষকেরা।",
-   "extraction": null,
-   "id": "a_b0cbdc265f87eb18",
-   "language": "bn",
-   "published_at": "2026-12-18T11:08:35+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "আপনার ভালোবাসার সম্পর্ক কতটা গভীর জানা যাবে ১২ অভ্যাসে",
-   "url": "https://www.prothomalo.com/bangladesh/esuynrz5v0"
   },
   "a_b1085b2da46d35df": {
    "canonical_url": "https://bbc.co.uk/news/articles/cmeqqj05qlj4o?at_campaign=rss&at_medium=RSS",
@@ -18872,22 +18800,6 @@
    "title": "Scientists discover a better way to make materials glow in the dark",
    "url": "https://www.sciencedaily.com/releases/2026/12/261218015834.htm"
   },
-  "a_bc41f85204721b14": {
-   "canonical_url": "https://thedailystar.net/news/environment/wildlife/news/two-day-bird-fair-create-awareness-wraps-naogaon-4364031",
-   "content_hash": "734d8a500a777474",
-   "date_status": "ok",
-   "event_id": "ev_8ce0bf6dc8c7",
-   "excerpt": "Children learn about bird species and wildlife conservation",
-   "extraction": null,
-   "id": "a_bc41f85204721b14",
-   "language": "en",
-   "published_at": "2026-12-18T13:16:00+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "dailystar_environment",
-   "source_name": "The Daily Star — Environment",
-   "title": "Two-day bird fair to create awareness wraps up in Naogaon",
-   "url": "https://www.thedailystar.net/news/environment/wildlife/news/two-day-bird-fair-create-awareness-wraps-naogaon-4364031"
-  },
   "a_bcb6c2aa3f802bc5": {
    "canonical_url": "https://prothomalo.com/politics/05223drd1r",
    "content_hash": "f4e079dac09aaa8d",
@@ -19211,22 +19123,6 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "ফার্মগেট মেট্রোরেল স্টেশনের নিচে হবে আধুনিক পার্ক, ফুটসাল কোর্ট, আরও যা যা থাকছে",
    "url": "https://www.prothomalo.com/business/economics/chb6oueitb"
-  },
-  "a_c00e4dec15abb9ef": {
-   "canonical_url": "https://prothomalo.com/technology/advice/o5pfu3yxac",
-   "content_hash": "d350730b5bd34bff",
-   "date_status": "ok",
-   "event_id": "ev_e0e3506a3899",
-   "excerpt": "কৃত্রিম বুদ্ধিমত্তা বা এআই এখন কর্মক্ষেত্রের কাঠামো, কাজের ধরন ও দক্ষতার সংজ্ঞা বদলে দিচ্ছে।",
-   "extraction": null,
-   "id": "a_c00e4dec15abb9ef",
-   "language": "bn",
-   "published_at": "2026-12-18T10:37:53+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "এআইয়ের যুগে চাকরি টিকিয়ে রাখতে যে ৭টি দক্ষতা থাকা প্রয়োজন",
-   "url": "https://www.prothomalo.com/technology/advice/o5pfu3yxac"
   },
   "a_c01489e348d1b93d": {
    "canonical_url": "https://thedailystar.net/news/bangladesh/news/banks-nbfis-ordered-trace-losses-repay-clients-4368131",
@@ -20020,22 +19916,6 @@
    "title": "আওয়ামী লীগের বিক্ষোভ-সহিংসতায় ঢাকার সঙ্গে দক্ষিণের সড়ক যোগাযোগ বন্ধ",
    "url": "https://www.bbc.com/bengali/articles/cqdjjg74z7p3o?at_medium=RSS&at_campaign=rss"
   },
-  "a_c7819c4402377ca0": {
-   "canonical_url": "https://bbc.co.uk/news/articles/cjx2rr0dr4qpo?at_campaign=rss&at_medium=RSS",
-   "content_hash": "da235a420e44a7c3",
-   "date_status": "ok",
-   "event_id": "ev_6647b1667a5c",
-   "excerpt": "Works aim to store water in the landscape, capture carbon and increase vegetation and biodiversity.",
-   "extraction": null,
-   "id": "a_c7819c4402377ca0",
-   "language": "en",
-   "published_at": "2026-12-18T06:15:31+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "bbc_science",
-   "source_name": "BBC News — Science & Environment",
-   "title": "Heath's restoration to 'cut fire and flood risk'",
-   "url": "https://www.bbc.co.uk/news/articles/cjx2rr0dr4qpo?at_medium=RSS&at_campaign=rss"
-  },
   "a_c7d4110f2b7d3ee9": {
    "canonical_url": "https://thedailystar.net/news/world/news/thousands-rally-against-israels-new-govt-sparking-clashes-police-4370676",
    "content_hash": "4b6944b5548014b4",
@@ -20556,6 +20436,22 @@
    "title": "Dhaka, Delhi working to create conducive environment for PM Tarique’s India visit: Shama Obaed",
    "url": "https://www.thedailystar.net/news/bangladesh/diplomacy/news/dhaka-delhi-working-create-conducive-environment-pm-tariques-india-visit-shama-obaed-4366171"
   },
+  "a_cd3a6fd726aca517": {
+   "canonical_url": "https://sciencedaily.com/releases/2026/12/261222040400.htm",
+   "content_hash": "670b37d9e810ba98",
+   "date_status": "ok",
+   "event_id": "ev_6561acf6be83",
+   "excerpt": "Scientists have identified two types of brain cells with altered gene activity in people with depression, revealing disruptions in systems that regulate mood, stress, and inflammation. The breakthrough could open the door to an entirely new approach to treating the disorder.",
+   "extraction": null,
+   "id": "a_cd3a6fd726aca517",
+   "language": "en",
+   "published_at": "2027-01-01T12:53:41+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "sciencedaily",
+   "source_name": "ScienceDaily — Top Science",
+   "title": "For the first time, scientists pinpoint two types of brain cells linked to depression",
+   "url": "https://www.sciencedaily.com/releases/2026/12/261222040400.htm"
+  },
   "a_cd536fb12f2e1af8": {
    "canonical_url": "https://thedailystar.net/news/bangladesh/news/tk-1446cr-s-alam-linked-funds-unfrozen-4368106",
    "content_hash": "e8d572423d4686d0",
@@ -20603,6 +20499,22 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "মালদ্বীপের প্রেসিডেন্টের সহযোগীকে ভারতে ঢুকতে বাধা, আবার কি সম্পর্কের অবনতি হচ্ছে",
    "url": "https://www.prothomalo.com/world/india/im66qsumup"
+  },
+  "a_ce17fa5d9a48ca01": {
+   "canonical_url": "https://prothomalo.com/bangladesh/oql8pl9bgv",
+   "content_hash": "6c474dbbe35b2e14",
+   "date_status": "ok",
+   "event_id": "ev_690a2605134b",
+   "excerpt": "হাসিনার প্রত্যাবর্তনের ব্যর্থ চেষ্টার পর বাংলাদেশে ভারতের ‘অবাঞ্ছিত’ হস্তক্ষেপের নিন্দা ও সমালোচনা করেছে পাকিস্তান। জয়সোয়াল বলেছেন, ওই অভিযোগ ভিত্তিহীন।",
+   "extraction": null,
+   "id": "a_ce17fa5d9a48ca01",
+   "language": "bn",
+   "published_at": "2027-01-01T14:21:59+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "মোদিকে তারেক রহমানের জামদানির কুর্তা পাঠানো কূটনৈতিক শিষ্টাচার: জয়সোয়াল",
+   "url": "https://www.prothomalo.com/bangladesh/oql8pl9bgv"
   },
   "a_ce4573b5139401bb": {
    "canonical_url": "https://prothomalo.com/bangladesh/h26l88ftq9",
@@ -20996,22 +20908,6 @@
    "title": "বছরজুড়ে বিশ্ব ফ্যাশনে দাপট দেখিয়েছে যে ৩ প্রিন্ট",
    "url": "https://www.haal.fashion/fashion/trend/ov9i8kh7va"
   },
-  "a_d0e047c989f08a31": {
-   "canonical_url": "https://sciencedaily.com/releases/2026/12/261213035442.htm",
-   "content_hash": "d84bde58750c9d1e",
-   "date_status": "ok",
-   "event_id": "ev_350b242651c1",
-   "excerpt": "Scientists have developed an AI-powered “speech clock” that reveals surprising clues about biological aging, brain health, and dementia. Analyzing speech from nearly 3,000 people, researchers found that individuals whose voices and speech patterns appeared older than their actual age also showed signs of accelerated aging and poorer cognitive function. Speech even reflected the cumulative effects of lifelong social hardships.",
-   "extraction": null,
-   "id": "a_d0e047c989f08a31",
-   "language": "en",
-   "published_at": "2026-12-18T10:47:39+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "sciencedaily",
-   "source_name": "ScienceDaily — Top Science",
-   "title": "Your voice may reveal how fast your brain and body are aging",
-   "url": "https://www.sciencedaily.com/releases/2026/12/261213035442.htm"
-  },
   "a_d0ecb700b595bf7e": {
    "canonical_url": "https://thedailystar.net/business/news/nbr-may-extend-tax-return-filing-deadline-month-4371881",
    "content_hash": "4271269f8e4e9042",
@@ -21179,22 +21075,6 @@
    "source_name": "The Daily Star — Business",
    "title": "BB extends loan settlement deadline under special exit facility",
    "url": "https://www.thedailystar.net/business/news/bb-extends-loan-settlement-deadline-under-special-exit-facility-4373511"
-  },
-  "a_d32755c4b87d2509": {
-   "canonical_url": "https://sciencedaily.com/releases/2026/12/261215075930.htm",
-   "content_hash": "30cbdb22ca629b20",
-   "date_status": "ok",
-   "event_id": "ev_f3af083fb942",
-   "excerpt": "An endangered Australian frog has been hiding a remarkable optical secret: color-shifting skin that shimmers between blue and green. The discovery may explain how frogs use sophisticated tricks of light to enhance their defenses against predators.",
-   "extraction": null,
-   "id": "a_d32755c4b87d2509",
-   "language": "en",
-   "published_at": "2026-12-18T04:27:59+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "sciencedaily",
-   "source_name": "ScienceDaily — Top Science",
-   "title": "This australian frog has a hidden color-shifting superpower",
-   "url": "https://www.sciencedaily.com/releases/2026/12/261215075930.htm"
   },
   "a_d345295d0a04d449": {
    "canonical_url": "https://prothomalo.com/business/economics/0ytrz1s6wf",
@@ -22468,6 +22348,22 @@
    "title": "NBR may extend return filing deadline by a month",
    "url": "https://www.thedailystar.net/business/economy/news/nbr-may-extend-return-filing-deadline-month-4372271"
   },
+  "a_decf2a0255609915": {
+   "canonical_url": "https://bbc.co.uk/news/articles/c9vgg7l80jjdo?at_campaign=rss&at_medium=RSS",
+   "content_hash": "7d37fb59620fd79b",
+   "date_status": "ok",
+   "event_id": "ev_d4664122b884",
+   "excerpt": "New ice warnings are issued and the Cheltenham New Year's Day meet is cancelled as snow, wind and rain cause disruption.",
+   "extraction": null,
+   "id": "a_decf2a0255609915",
+   "language": "en",
+   "published_at": "2027-01-01T12:47:33+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "bbc_science",
+   "source_name": "BBC News — Science & Environment",
+   "title": "Storm Eric brings snow and ice warnings for parts of UK",
+   "url": "https://www.bbc.co.uk/news/articles/c9vgg7l80jjdo?at_medium=RSS&at_campaign=rss"
+  },
   "a_def3747f15f9f084": {
    "canonical_url": "https://thedailystar.net/news/bangladesh/news/folk-traditions-come-alive-zainul-festival-4373291",
    "content_hash": "71c425c9546d96a3",
@@ -22499,6 +22395,22 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "হোয়াটসঅ্যাপে যুক্ত হচ্ছে কোয়ান্টাম কম্পিউটার–প্রতিরোধী শক্তিশালী নিরাপত্তাব্যবস্থা",
    "url": "https://www.prothomalo.com/technology/s0cqbtb8nw"
+  },
+  "a_df012d2f472e4985": {
+   "canonical_url": "https://prothomalo.com/business/analysis/cnwr3hwlmt",
+   "content_hash": "e9314cd0637837ff",
+   "date_status": "ok",
+   "event_id": "ev_2053d796ef15",
+   "excerpt": "",
+   "extraction": null,
+   "id": "a_df012d2f472e4985",
+   "language": "bn",
+   "published_at": "2027-01-01T14:20:00+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "মূল্যস্ফীতি স্বস্তিদায়ক পর্যায়ে নেমে আসুক",
+   "url": "https://www.prothomalo.com/business/analysis/cnwr3hwlmt"
   },
   "a_df1425d9e88aaf76": {
    "canonical_url": "https://thedailystar.net/business/organisation-news/news/prime-bank-aci-motors-sign-mou-cmsme-auto-lease-financing-4366521",
@@ -23060,6 +22972,22 @@
    "title": "গাজায় ইসরায়েলি হামলায় নিহতের সংখ্যা ৭৫ হাজার ছাড়াল",
    "url": "https://www.prothomalo.com/world/middle-east/fmso6wl7zy"
   },
+  "a_e3b7c0e29d08580c": {
+   "canonical_url": "https://prothomalo.com/business/economics/p5gmod6arb",
+   "content_hash": "dbfea43311129f0d",
+   "date_status": "ok",
+   "event_id": "ev_5ea57f8710c2",
+   "excerpt": "",
+   "extraction": null,
+   "id": "a_e3b7c0e29d08580c",
+   "language": "bn",
+   "published_at": "2027-01-01T14:45:00+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "চট্টগ্রাম বন্দর দিয়ে কনটেইনার পরিবহন বেড়েছে ৩ শতাংশ",
+   "url": "https://www.prothomalo.com/business/economics/p5gmod6arb"
+  },
   "a_e3b8e07062a10230": {
    "canonical_url": "https://bbc.com/bengali/articles/c52ee70791xjo?at_campaign=rss&at_medium=RSS",
    "content_hash": "2a03ad826b9f4790",
@@ -23147,6 +23075,22 @@
    "source_name": "UN News — All",
    "title": "Afghanistan faces deepening humanitarian crisis in 2027",
    "url": "https://news.un.org/feed/view/en/story/2026/12/1169082"
+  },
+  "a_e4060a9d5c08c8c3": {
+   "canonical_url": "https://thedailystar.net/news/world/news/raul-castro-says-cuba-can-overcome-all-obstacles-first-remarks-us-attack-4375131",
+   "content_hash": "345e9334431eb0b2",
+   "date_status": "ok",
+   "event_id": "ev_42f8cc18ae98",
+   "excerpt": "Castro, who stepped down as president in 2018, remains influential on the island his family ruled for nearly six decades",
+   "extraction": null,
+   "id": "a_e4060a9d5c08c8c3",
+   "language": "en",
+   "published_at": "2027-01-01T08:42:56+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "dailystar_world",
+   "source_name": "The Daily Star — World",
+   "title": "Raul Castro says Cuba can 'overcome all obstacles' in first remarks since US attack",
+   "url": "https://www.thedailystar.net/news/world/news/raul-castro-says-cuba-can-overcome-all-obstacles-first-remarks-us-attack-4375131"
   },
   "a_e4390042857d2084": {
    "canonical_url": "https://thedailystar.net/news/bangladesh/news/bridges-nowhere-thanks-poor-planning-4365796",
@@ -23308,25 +23252,21 @@
    "title": "ASM Abdur Rob (1945-2026): A revolutionary at the dawn of Bangladesh",
    "url": "https://www.thedailystar.net/news/news/veteran-politician-asm-abdur-rob-no-more-4368816"
   },
-  "a_e657d1caffbe4573": {
-   "canonical_url": "https://thedailystar.net/business/agriculture/news/33-brands-banned-pesticides-found-use-satkhira-study-4363941",
-   "content_hash": "da4fc380e44759a1",
+  "a_e647dc8648fa8558": {
+   "canonical_url": "https://prothomalo.com/business/analysis/qc2pqbvya2",
+   "content_hash": "2b121d7f995fd9b4",
    "date_status": "ok",
-   "event_id": "ev_d3c35c5d50df",
-   "excerpt": "Researchers also identify potentially hazardous chemicals used in salad vegetable cultivation",
-   "extraction": {
-    "chars": 2771,
-    "reason": "",
-    "status": "ok"
-   },
-   "id": "a_e657d1caffbe4573",
-   "language": "en",
-   "published_at": "2026-12-18T08:08:37+00:00",
-   "retrieved_at": "2026-12-18T13:45:30+00:00",
-   "source_id": "dailystar_business",
-   "source_name": "The Daily Star — Business",
-   "title": "33 brands of banned pesticides found in use in Satkhira: Study",
-   "url": "https://www.thedailystar.net/business/agriculture/news/33-brands-banned-pesticides-found-use-satkhira-study-4363941"
+   "event_id": "ev_9ef7ea00106c",
+   "excerpt": "",
+   "extraction": null,
+   "id": "a_e647dc8648fa8558",
+   "language": "bn",
+   "published_at": "2027-01-01T13:57:14+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "কর্মসংস্থানের সংকট দূর হোক—এটাই চাই",
+   "url": "https://www.prothomalo.com/business/analysis/qc2pqbvya2"
   },
   "a_e65e88e423ad2ef8": {
    "canonical_url": "https://bbc.com/bengali/articles/cm5y1yp5pyeeo?at_campaign=rss&at_medium=RSS",
@@ -24012,6 +23952,22 @@
    "title": "Why winter has lost its bite",
    "url": "https://www.thedailystar.net/news/environment/weather/news/why-winter-has-lost-its-bite-4372976"
   },
+  "a_ed735340828b934b": {
+   "canonical_url": "https://thedailystar.net/business/port-and-shipping/news/ctg-port-sets-records-2026-growth-remains-below-3-4375116",
+   "content_hash": "661a120183bc145f",
+   "date_status": "ok",
+   "event_id": "ev_b5ac3329993b",
+   "excerpt": "Revised tariffs push annual revenue up 38.46% to Tk 7,560 crore",
+   "extraction": null,
+   "id": "a_ed735340828b934b",
+   "language": "en",
+   "published_at": "2027-01-01T07:41:33+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "dailystar_business",
+   "source_name": "The Daily Star — Business",
+   "title": "Ctg port sets records in 2026, but growth remains below 3%",
+   "url": "https://www.thedailystar.net/business/port-and-shipping/news/ctg-port-sets-records-2026-growth-remains-below-3-4375116"
+  },
   "a_ed78423aec17f280": {
    "canonical_url": "https://prothomalo.com/bangladesh/i2tllx6xts",
    "content_hash": "3cbcd8416108c450",
@@ -24632,6 +24588,22 @@
    "title": "Hezbollah steps up anti-govt protests in Lebanon",
    "url": "https://www.thedailystar.net/news/world/news/hezbollah-steps-anti-govt-protests-lebanon-4368286"
   },
+  "a_f2286c3b7f3f162d": {
+   "canonical_url": "https://thedailystar.net/news/world/news/world-welcomes-2027-hopes-and-reflection-4375141",
+   "content_hash": "bbc1c15d44e7542e",
+   "date_status": "ok",
+   "event_id": "ev_b0171ef87cc5",
+   "excerpt": "The world ushered in 2027 with fireworks and parties into the early hours of Friday",
+   "extraction": null,
+   "id": "a_f2286c3b7f3f162d",
+   "language": "en",
+   "published_at": "2027-01-01T08:58:30+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "dailystar_world",
+   "source_name": "The Daily Star — World",
+   "title": "World welcomes 2027 with hopes and reflection",
+   "url": "https://www.thedailystar.net/news/world/news/world-welcomes-2027-hopes-and-reflection-4375141"
+  },
   "a_f22b32d045229b88": {
    "canonical_url": "https://prothomalo.com/bangladesh/iur615yej4",
    "content_hash": "8541506cc2f1c171",
@@ -24991,6 +24963,22 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "৭ জেলায় সহিংসতায় নিহত ১৪",
    "url": "https://www.prothomalo.com/bangladesh/0pfndvojys"
+  },
+  "a_f6494850b4c00199": {
+   "canonical_url": "https://prothomalo.com/politics/hc7i27u1gt",
+   "content_hash": "2a20ac309e2a23cf",
+   "date_status": "ok",
+   "event_id": "ev_cba4388137b4",
+   "excerpt": "",
+   "extraction": null,
+   "id": "a_f6494850b4c00199",
+   "language": "bn",
+   "published_at": "2027-01-01T17:52:09+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "পুলিশ অনুমতি দেয়নি, প্রতিষ্ঠাবার্ষিকীতে কর্মসূচি করতে পারেনি জাতীয় পার্টি",
+   "url": "https://www.prothomalo.com/politics/hc7i27u1gt"
   },
   "a_f66842d201fe9cf6": {
    "canonical_url": "https://prothomalo.com/bangladesh/2isc9isysi",
@@ -25944,6 +25932,22 @@
    "title": "BATEXPO returns in March to celebrate 50 years of RMG industry",
    "url": "https://www.thedailystar.net/business/news/batexpo-returns-march-celebrate-50-years-rmg-industry-4367101"
   },
+  "a_fe57b6bb5bf633ad": {
+   "canonical_url": "https://bbc.co.uk/news/articles/c6pv9ex78xe3o?at_campaign=rss&at_medium=RSS",
+   "content_hash": "a04639088f587c0e",
+   "date_status": "ok",
+   "event_id": "ev_675016bf51e8",
+   "excerpt": "The Nottinghamshire Wildlife Trust says the project is moving forward thanks to crucial funding.",
+   "extraction": null,
+   "id": "a_fe57b6bb5bf633ad",
+   "language": "en",
+   "published_at": "2027-01-01T07:14:50+00:00",
+   "retrieved_at": "2027-01-01T18:07:30+00:00",
+   "source_id": "bbc_science",
+   "source_name": "BBC News — Science & Environment",
+   "title": "Trust hopes to return wild beavers to county in 2027",
+   "url": "https://www.bbc.co.uk/news/articles/c6pv9ex78xe3o?at_medium=RSS&at_campaign=rss"
+  },
   "a_fe69877cbde61f62": {
    "canonical_url": "https://bbc.co.uk/news/articles/cr200g58l81yo?at_campaign=rss&at_medium=RSS",
    "content_hash": "96d21772bb44fcdf",
@@ -26075,13 +26079,13 @@
  },
  "collection": {
   "last": {
-   "at": "2027-01-01T06:40:22+00:00",
-   "new_articles": 17,
-   "prefiltered": 35,
+   "at": "2027-01-01T18:07:30+00:00",
+   "new_articles": 36,
+   "prefiltered": 25,
    "sources_failed": [],
    "sources_ok": 9
   },
-  "last_at": "2027-01-01T06:40:22+00:00"
+  "last_at": "2027-01-01T18:07:30+00:00"
  },
  "created_at": "2026-10-24T11:17:30+00:00",
  "digest": {
@@ -40348,6 +40352,21 @@
    "status": "rejected",
    "updated_at": "2026-12-21T01:16:01+00:00"
   },
+  "ev_08dcc9321db1": {
+   "analysis": null,
+   "article_ids": [
+    "a_075704e1d6e49449"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_08dcc9321db1",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
+  },
   "ev_08ee25a89d80": {
    "analysis": null,
    "article_ids": [
@@ -41724,6 +41743,21 @@
    "status": "analysed",
    "updated_at": "2026-12-26T01:16:00+00:00"
   },
+  "ev_0ff3ca7f92e2": {
+   "analysis": null,
+   "article_ids": [
+    "a_1448a4f3318b7aff"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_0ff3ca7f92e2",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
+  },
   "ev_0ff9e8b457e8": {
    "analysed_at": "2027-01-01T01:16:19+00:00",
    "analysis": {
@@ -41852,103 +41886,6 @@
    "screening_attempts": 0,
    "status": "selected",
    "updated_at": "2026-12-29T01:16:17+00:00"
-  },
-  "ev_101cc85511dc": {
-   "analysed_at": "2026-12-19T01:20:54+00:00",
-   "analysis": {
-    "analysed_article_id": "a_91946f9f87ab8204",
-    "attributed_claims": [],
-    "background_context": "কৃষিভিত্তিক খাতে করছাড় অনেক দেশে উৎপাদন বাড়ানো, বিনিয়োগ উৎসাহিত করা এবং খাদ্য সরবরাহ স্থিতিশীল রাখার নীতির অংশ হিসেবে ব্যবহৃত হয়।",
-    "categories": [
-     "economy",
-     "bangladesh_affairs"
-    ],
-    "criteria": {
-     "factual_density": 7.0,
-     "novelty": 8.0,
-     "significance": 6.0,
-     "syllabus_relevance": 8.0,
-     "written_potential": 6.0
-    },
-    "exam_focus": "prelims",
-    "headline_bn": "কৃষিভিত্তিক খাতে আয়কর কমিয়ে নতুন হার নির্ধারণ করল সরকার",
-    "institutions": [
-     "অভ্যন্তরীণ সম্পদ বিভাগ (আইআরডি)",
-     "আয়কর আইন",
-     "ষষ্ঠ তফসিল"
-    ],
-    "key_facts": [
-     {
-      "evidence": "এখন থেকে হাঁস–মুরগি, মাছ, গবাদিপশু, দুগ্ধ খামারসহ নির্দিষ্ট কয়েকটি খাতের আয়ে ব্যক্তি করদাতাদের সর্বোচ্চ ১৫ শতাংশ ও অন্য করদাতাদের ২০ শতাংশ হারে কর দিতে হবে।",
-      "fact": "হাঁস–মুরগি, মাছ, গবাদিপশু ও দুগ্ধ খামারের আয়ে ব্যক্তি করদাতাদের সর্বোচ্চ ১৫ শতাংশ এবং অন্য করদাতাদের ২০ শতাংশ কর দিতে হবে।",
-      "kind": "number",
-      "prelims": true
-     },
-     {
-      "evidence": "আগে এসব খাতে ব্যক্তি করদাতাদের সর্বোচ্চ ৩০ শতাংশ এবং কোম্পানির ক্ষেত্রে সাড়ে ২৭ শতাংশ পর্যন্ত কর দিতে হতো।",
-      "fact": "আগে এসব খাতে ব্যক্তি করদাতাদের সর্বোচ্চ ৩০ শতাংশ এবং কোম্পানির ক্ষেত্রে সাড়ে ২৭ শতাংশ পর্যন্ত কর দিতে হতো।",
-      "kind": "number",
-      "prelims": true
-     },
-     {
-      "evidence": "গতকাল বৃহস্পতিবার অভ্যন্তরীণ সম্পদ বিভাগ (আইআরডি) এ–সংক্রান্ত প্রজ্ঞাপন জারি করেছে। এতে বলা হয়েছে, নতুন করহার অবিলম্বে কার্যকর হবে।",
-      "fact": "অভ্যন্তরীণ সম্পদ বিভাগ (আইআরডি) এ–সংক্রান্ত প্রজ্ঞাপন জারি করেছে এবং নতুন করহার অবিলম্বে কার্যকর হবে।",
-      "kind": "institution",
-      "prelims": false
-     },
-     {
-      "evidence": "এসব খাত থেকে অর্জিত আয়ের প্রথম তিন লাখ টাকার ওপর কর দিতে হবে ৫ শতাংশ। পরবর্তী পাঁচ লাখ টাকার ওপর করহার ১০ শতাংশ। বাকি আয়ের ওপর কর দিতে হবে ১৫ শতাংশ হারে।",
-      "fact": "কৃষি খাতের আয়ে ব্যক্তি করদাতাদের জন্য প্রথম তিন লাখ টাকার ওপর ৫ শতাংশ, পরবর্তী পাঁচ লাখ টাকার ওপর ১০ শতাংশ এবং বাকি আয়ের ওপর ১৫ শতাংশ করহার নির্ধারণ করা হয়েছে।",
-      "kind": "number",
-      "prelims": true
-     },
-     {
-      "evidence": "ব্যক্তিশ্রেণির বাইরে অন্য করদাতাদের জন্য কৃষি খাতের আয়ে এককভাবে ২০ শতাংশ করহার নির্ধারণ করা হয়েছে।",
-      "fact": "ব্যক্তিশ্রেণির বাইরে অন্য করদাতাদের জন্য কৃষি খাতের আয়ে এককভাবে ২০ শতাংশ করহার নির্ধারণ করা হয়েছে।",
-      "kind": "number",
-      "prelims": false
-     }
-    ],
-    "likely_question": "কৃষিভিত্তিক খাতের আয়ে করহারের পরিবর্তন ব্যাখ্যা করুন এবং বাংলাদেশের কৃষি ও করনীতির প্রেক্ষিতে এর তাৎপর্য মূল্যায়ন করুন।",
-    "mode": "full",
-    "restated_dropped": 0,
-    "score": 70.0,
-    "syllabus_label": "বাজেট, রাজস্ব, এডিপি ও সরকারি ঋণ",
-    "syllabus_topic": "bd_budget_fiscal",
-    "unsupported_dropped": 0,
-    "what_happened": "সরকার হাঁস–মুরগি, মাছ, গবাদিপশু ও দুগ্ধ খামারসহ নির্দিষ্ট কৃষিভিত্তিক খাতের আয়ে করহার কমিয়েছে। অভ্যন্তরীণ সম্পদ বিভাগ (আইআরডি) এ বিষয়ে প্রজ্ঞাপন জারি করে নতুন হার অবিলম্বে কার্যকর করেছে।",
-    "whats_new": "",
-    "why_it_matters": "এটি রাজস্বনীতি [fiscal policy] ও কৃষি-উদ্দীপনা নীতির সঙ্গে সরাসরি সম্পর্কিত। আয়কর, করছাড় [tax concession] এবং খাতভিত্তিক প্রণোদনার ধারণা বোঝার জন্য এটি গুরুত্বপূর্ণ।",
-    "written_points": [
-     "কৃষিভিত্তিক খাতে কম করহার আরোপের ফলে খামার, মৎস্য ও পশুপালন খাতে বিনিয়োগে উৎসাহ তৈরি হতে পারে।",
-     "কৃষি আয়ের ওপর ভিন্ন করহার নির্ধারণ করায় করনীতি ও খাতভিত্তিক প্রণোদনার মধ্যে ভারসাম্য বজায় রাখার প্রশ্ন ওঠে।",
-     "বাংলাদেশে খাদ্য উৎপাদন, প্রাণিজ আমিষ সরবরাহ এবং গ্রামীণ অর্থনীতির ওপর এ ধরনের করনীতির প্রভাব মূল্যায়ন করা যায়।"
-    ]
-   },
-   "article_ids": [
-    "a_91946f9f87ab8204"
-   ],
-   "attempts": 1,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_101cc85511dc",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "economy"
-    ],
-    "decision": "select",
-    "development_kind": "law_passed",
-    "exam_focus": "both",
-    "exam_hook": "Tax has been reduced on income from poultry, fish and livestock farms.",
-    "priority": 6.0,
-    "rationale": "A tax-policy change affecting agriculture and livestock is a substantive, durable development with exam value.",
-    "story_type": "policy_decision",
-    "topic": "bd_agriculture_food"
-   },
-   "screening_attempts": 0,
-   "status": "analysed",
-   "updated_at": "2026-12-19T01:20:54+00:00"
   },
   "ev_10672cc25d10": {
    "analysis": null,
@@ -42568,31 +42505,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-25T01:16:31+00:00"
-  },
-  "ev_1330f6b7f4e6": {
-   "analysis": null,
-   "article_ids": [
-    "a_83a0ab7f3e3b4263"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_1330f6b7f4e6",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "A human-rights feature on slavery-like abuse in a foreign island is not a selected substantive policy event here.",
-    "priority": 1.0,
-    "rationale": "Feature-style human-rights story without a concrete decision or report.",
-    "story_type": "human_interest",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
   },
   "ev_1347ca2078c4": {
    "analysis": null,
@@ -44154,6 +44066,21 @@
    "status": "rejected",
    "updated_at": "2026-12-23T01:16:10+00:00"
   },
+  "ev_1885a62fa0ea": {
+   "analysis": null,
+   "article_ids": [
+    "a_14313b81b06d6242"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_1885a62fa0ea",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
+  },
   "ev_18a29d2b65d5": {
    "analysis": null,
    "article_ids": [
@@ -44633,6 +44560,21 @@
    "status": "rejected",
    "updated_at": "2026-12-23T01:16:10+00:00"
   },
+  "ev_1c9a111bdd1a": {
+   "analysis": null,
+   "article_ids": [
+    "a_75156a68f2d68c3b"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_1c9a111bdd1a",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
+  },
   "ev_1c9e885baee4": {
    "analysis": null,
    "article_ids": [
@@ -44810,6 +44752,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-24T01:16:00+00:00"
+  },
+  "ev_1da225a32b14": {
+   "analysis": null,
+   "article_ids": [
+    "a_55395a446e9c3842"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_1da225a32b14",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
   },
   "ev_1dcb5f52fef0": {
    "analysis": null,
@@ -45933,6 +45890,21 @@
    "status": "new",
    "updated_at": "2026-12-26T18:56:38+00:00"
   },
+  "ev_2053d796ef15": {
+   "analysis": null,
+   "article_ids": [
+    "a_df012d2f472e4985"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_2053d796ef15",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
+  },
   "ev_205773450758": {
    "analysis": null,
    "article_ids": [
@@ -46984,33 +46956,6 @@
    "status": "rejected",
    "updated_at": "2026-12-21T01:16:01+00:00"
   },
-  "ev_24d542ac05f8": {
-   "analysis": null,
-   "article_ids": [
-    "a_a0d2278071904517"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_24d542ac05f8",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "foreign_policy_geopolitics"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "A suggested extension of a trade truce is only speculation unless formally decided.",
-    "priority": 0.0,
-    "rationale": "It is a possible extension, not a concluded policy or agreement.",
-    "story_type": "speculation",
-    "topic": "int_major_powers"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
-  },
   "ev_24e54009c69d": {
    "analysis": null,
    "article_ids": [
@@ -48000,6 +47945,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-25T01:16:31+00:00"
+  },
+  "ev_2a9d34a7d5e1": {
+   "analysis": null,
+   "article_ids": [
+    "a_404ef283cbde8f34"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_2a9d34a7d5e1",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
   },
   "ev_2ad4da8fb24a": {
    "analysis": null,
@@ -49186,33 +49146,6 @@
    "status": "rejected",
    "updated_at": "2026-12-23T01:16:10+00:00"
   },
-  "ev_30ab950323b0": {
-   "analysis": null,
-   "article_ids": [
-    "a_6c562983fd35ab8b"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_30ab950323b0",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "economy"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "A nostalgic piece on jaggery-making is a feature, not a policy or data item.",
-    "priority": 0.0,
-    "rationale": "Cultural/business feature with no durable exam fact.",
-    "story_type": "feature",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
-  },
   "ev_30f3b91964c5": {
    "analysis": null,
    "article_ids": [
@@ -49456,7 +49389,6 @@
   "ev_316a886a94b3": {
    "analysis": null,
    "article_ids": [
-    "a_0799a2e013bf249d",
     "a_95365d6f0ba1e6c5"
    ],
    "attempts": 0,
@@ -49974,33 +49906,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-25T01:16:31+00:00"
-  },
-  "ev_350b242651c1": {
-   "analysis": null,
-   "article_ids": [
-    "a_d0e047c989f08a31"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_350b242651c1",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "science_technology"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "AI-based speech analysis as an aging indicator is still a research feature, not a policy or institutional fact.",
-    "priority": 2.0,
-    "rationale": "Early-stage research with no clear exam-ready policy development.",
-    "story_type": "science_technology",
-    "topic": "sci_tech_ai"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
   },
   "ev_350fde4cec8d": {
    "analysis": null,
@@ -51204,33 +51109,6 @@
    "status": "rejected",
    "updated_at": "2026-12-30T01:16:29+00:00"
   },
-  "ev_3b5a8376d118": {
-   "analysis": null,
-   "article_ids": [
-    "a_94a2e473423b93ec"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_3b5a8376d118",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "science_technology"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 1.0,
-    "rationale": "Interesting but speculative pop-science about tardigrades lacks the durable, exam-focused significance required.",
-    "story_type": "science_technology",
-    "topic": "sci_discovery"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
-  },
   "ev_3b6360fa88e2": {
    "analysis": null,
    "article_ids": [
@@ -51424,7 +51302,6 @@
   "ev_3c6491a00dd2": {
    "analysis": null,
    "article_ids": [
-    "a_ab691626d0976668",
     "a_ef7356c0107f4e55"
    ],
    "attempts": 0,
@@ -52249,6 +52126,21 @@
    "status": "rejected",
    "updated_at": "2027-01-01T01:16:19+00:00"
   },
+  "ev_42f8cc18ae98": {
+   "analysis": null,
+   "article_ids": [
+    "a_e4060a9d5c08c8c3"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_42f8cc18ae98",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
+  },
   "ev_4309f6e75ffe": {
    "analysis": null,
    "article_ids": [
@@ -52697,33 +52589,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-22T01:16:00+00:00"
-  },
-  "ev_44d1e28b35e8": {
-   "analysis": null,
-   "article_ids": [
-    "a_34edbc579243404e"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_44d1e28b35e8",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "constitution_governance"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "A quoted warning about media conditions is commentary rather than a new decision or report.",
-    "priority": 0.0,
-    "rationale": "Editorial-style commentary and reaction, not a substantive new event.",
-    "story_type": "opinion",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
   },
   "ev_450d4efdd6d7": {
    "analysis": null,
@@ -54065,34 +53930,6 @@
    "status": "rejected",
    "updated_at": "2026-12-23T01:16:10+00:00"
   },
-  "ev_4b8e33bd40b7": {
-   "analysis": null,
-   "article_ids": [
-    "a_9d72ffacd8536ad7"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_4b8e33bd40b7",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "foreign_policy_geopolitics"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "written",
-    "exam_hook": "The article says the United States may join a growing group of countries facing population decline, affecting one-third of the world’s people.",
-    "forced_reject": "weak maybe (priority 4)",
-    "priority": 4.0,
-    "rationale": "It contains a global demographic trend, but it is framed as a projection and not a formal report release.",
-    "story_type": "report_index",
-    "topic": "int_global_issues"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
-  },
   "ev_4bb39672141b": {
    "analysis": null,
    "article_ids": [
@@ -54735,33 +54572,6 @@
    "status": "rejected",
    "updated_at": "2026-12-26T01:16:00+00:00"
   },
-  "ev_50318cd09ddb": {
-   "analysis": null,
-   "article_ids": [
-    "a_65f22027325074bd"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_50318cd09ddb",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "science_technology"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "A hypothesis about prehistoric poop and the Cambrian explosion is interesting but too speculative for BPSC study.",
-    "priority": 2.0,
-    "rationale": "Speculative science explanation without a settled durable fact.",
-    "story_type": "science_technology",
-    "topic": "sci_discovery"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
-  },
   "ev_5061d4419b9d": {
    "analysis": null,
    "article_ids": [
@@ -55263,33 +55073,6 @@
    "screening_attempts": 1,
    "status": "rejected",
    "updated_at": "2026-12-28T01:15:53+00:00"
-  },
-  "ev_54190e9f496e": {
-   "analysis": null,
-   "article_ids": [
-    "a_481c31ba9b5cfd05"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_54190e9f496e",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "foreign_policy_geopolitics"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "Appointing unelected members in a regional legislature is foreign domestic trivia for this syllabus set.",
-    "priority": 1.0,
-    "rationale": "Internal politics of another country without major international significance.",
-    "story_type": "foreign_domestic_minor",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
   },
   "ev_543ebb29e8b3": {
    "analysis": null,
@@ -57355,6 +57138,21 @@
    "status": "rejected",
    "updated_at": "2026-12-30T01:16:29+00:00"
   },
+  "ev_5ea57f8710c2": {
+   "analysis": null,
+   "article_ids": [
+    "a_e3b7c0e29d08580c"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_5ea57f8710c2",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
+  },
   "ev_5ebe65345683": {
    "analysis": null,
    "article_ids": [
@@ -57409,33 +57207,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-25T01:16:31+00:00"
-  },
-  "ev_5f451179f489": {
-   "analysis": null,
-   "article_ids": [
-    "a_7fc67aed4f6007d1"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_5f451179f489",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "environment_climate"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "A complaint about secrecy in a cleanup effort is a reaction, not a substantive decision.",
-    "priority": 0.0,
-    "rationale": "Reaction/commentary to an ongoing cleanup, not a new fact.",
-    "story_type": "other_low_value",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
   },
   "ev_5f4fef0db89e": {
    "analysis": null,
@@ -58266,33 +58037,6 @@
    "status": "rejected",
    "updated_at": "2026-12-29T01:16:17+00:00"
   },
-  "ev_64c395ddccad": {
-   "analysis": null,
-   "article_ids": [
-    "a_40d37129a7591115"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_64c395ddccad",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "environment_climate"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "Volunteer recruitment for goat monitoring is a local environment feature, not a substantive policy event.",
-    "priority": 0.0,
-    "rationale": "Local volunteer notice with no national exam value.",
-    "story_type": "other_low_value",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
-  },
   "ev_64edfd1916a8": {
    "analysis": null,
    "article_ids": [
@@ -58373,6 +58117,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-24T01:16:00+00:00"
+  },
+  "ev_6561acf6be83": {
+   "analysis": null,
+   "article_ids": [
+    "a_cd3a6fd726aca517"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_6561acf6be83",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
   },
   "ev_657ad994f252": {
    "analysis": null,
@@ -58571,33 +58330,6 @@
    "status": "rejected",
    "updated_at": "2026-12-28T01:15:53+00:00"
   },
-  "ev_6647b1667a5c": {
-   "analysis": null,
-   "article_ids": [
-    "a_c7819c4402377ca0"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_6647b1667a5c",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "environment_climate"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "Habitat restoration to cut fire and flood risk is a general environment story without a clear new official decision in the candidate text.",
-    "priority": 2.0,
-    "rationale": "Too generic and abroad; no concrete new policy or national exam angle.",
-    "story_type": "policy_decision",
-    "topic": "env_pollution_conservation"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
-  },
   "ev_664b9740d907": {
    "analysis": null,
    "article_ids": [
@@ -58711,6 +58443,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-24T01:16:00+00:00"
+  },
+  "ev_675016bf51e8": {
+   "analysis": null,
+   "article_ids": [
+    "a_fe57b6bb5bf633ad"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_675016bf51e8",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
   },
   "ev_677d461cb389": {
    "analysed_at": "2026-12-23T01:16:10+00:00",
@@ -59002,6 +58749,22 @@
    "status": "rejected",
    "updated_at": "2026-12-20T01:16:12+00:00"
   },
+  "ev_690a2605134b": {
+   "analysis": null,
+   "article_ids": [
+    "a_23244a9801bee6ef",
+    "a_ce17fa5d9a48ca01"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_690a2605134b",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
+  },
   "ev_69151c9f66f8": {
    "analysis": null,
    "article_ids": [
@@ -59280,6 +59043,21 @@
    "status": "rejected",
    "updated_at": "2026-12-30T01:16:29+00:00"
   },
+  "ev_6aee94eeccba": {
+   "analysis": null,
+   "article_ids": [
+    "a_7fb8e9d37eecc6a5"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_6aee94eeccba",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
+  },
   "ev_6b0c70240baa": {
    "analysis": null,
    "article_ids": [
@@ -59444,33 +59222,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-21T01:16:01+00:00"
-  },
-  "ev_6bc259eb9f07": {
-   "analysis": null,
-   "article_ids": [
-    "a_1e194e231bafc9b8"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_6bc259eb9f07",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "constitution_governance"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 1.0,
-    "rationale": "An isolated clash and questions about force use are incident coverage, not a finalized policy or ruling.",
-    "story_type": "crime_accident",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
   },
   "ev_6bd32818901b": {
    "analysis": null,
@@ -59689,6 +59440,21 @@
    "screening_attempts": 0,
    "status": "included",
    "updated_at": "2026-12-23T01:16:10+00:00"
+  },
+  "ev_6c1429615036": {
+   "analysis": null,
+   "article_ids": [
+    "a_45fd93bc82388c9c"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_6c1429615036",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
   },
   "ev_6c1aa8bfaaba": {
    "analysis": null,
@@ -60356,6 +60122,21 @@
    "status": "new",
    "updated_at": "2027-01-01T06:40:22+00:00"
   },
+  "ev_7038b87d4662": {
+   "analysis": null,
+   "article_ids": [
+    "a_3872926c04973bb5"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_7038b87d4662",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
+  },
   "ev_704cfc431149": {
    "analysis": null,
    "article_ids": [
@@ -60817,6 +60598,22 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-20T01:16:12+00:00"
+  },
+  "ev_73202f4dc969": {
+   "analysis": null,
+   "article_ids": [
+    "a_4e21ecef89a04ae7",
+    "a_62ae541f27902b18"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_73202f4dc969",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
   },
   "ev_7367230b17fa": {
    "analysis": null,
@@ -61500,33 +61297,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-28T01:15:53+00:00"
-  },
-  "ev_765f10ec1a15": {
-   "analysis": null,
-   "article_ids": [
-    "a_10358074a942e6c6"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_765f10ec1a15",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "bangladesh_affairs"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "A profile of expatriate CIP awardees is not a policy or data release.",
-    "priority": 0.0,
-    "rationale": "Human-interest/profile item rather than a substantive development.",
-    "story_type": "feature",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
   },
   "ev_768ad1f01acc": {
    "analysis": null,
@@ -62705,6 +62475,21 @@
    "status": "rejected",
    "updated_at": "2026-12-29T01:16:17+00:00"
   },
+  "ev_7d965189b4ad": {
+   "analysis": null,
+   "article_ids": [
+    "a_2687d4d6d28412ba"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_7d965189b4ad",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
+  },
   "ev_7e06bc80aa4b": {
    "analysis": null,
    "article_ids": [
@@ -63420,6 +63205,21 @@
    "status": "rejected",
    "updated_at": "2026-12-22T01:16:00+00:00"
   },
+  "ev_82a2b70a7df7": {
+   "analysis": null,
+   "article_ids": [
+    "a_0dcb724871e25c6d"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_82a2b70a7df7",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
+  },
   "ev_82e868c2adb3": {
    "analysis": null,
    "article_ids": [
@@ -63597,33 +63397,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-31T01:15:47+00:00"
-  },
-  "ev_830b5ff970c0": {
-   "analysis": null,
-   "article_ids": [
-    "a_b0cbdc265f87eb18"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_830b5ff970c0",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "science_technology"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "A relationship-depth feature based on habits is not exam material.",
-    "priority": 0.0,
-    "rationale": "Lifestyle/feature content without a durable public fact.",
-    "story_type": "feature",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
   },
   "ev_8312362cb0bb": {
    "analysis": null,
@@ -64105,33 +63878,6 @@
    "status": "new",
    "updated_at": "2027-01-01T06:40:22+00:00"
   },
-  "ev_870e1991fb2c": {
-   "analysis": null,
-   "article_ids": [
-    "a_3eab2b6195849111"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_870e1991fb2c",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "bangladesh_affairs"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "An arrest of a banned political figure is an individual law-and-order case, not a policy development.",
-    "priority": 0.0,
-    "rationale": "Individual arrest tied to party politics; explicitly excluded.",
-    "story_type": "crime_accident",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
-  },
   "ev_8726ff3fff2b": {
    "analysis": null,
    "article_ids": [
@@ -64269,6 +64015,21 @@
    "screening_attempts": 0,
    "status": "analysed",
    "updated_at": "2026-12-29T01:16:17+00:00"
+  },
+  "ev_879b098c9a0b": {
+   "analysis": null,
+   "article_ids": [
+    "a_9915c45bf473bb08"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_879b098c9a0b",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
   },
   "ev_87f927240398": {
    "analysis": null,
@@ -64747,6 +64508,21 @@
    "status": "rejected",
    "updated_at": "2026-12-29T01:16:17+00:00"
   },
+  "ev_8b7599de452e": {
+   "analysis": null,
+   "article_ids": [
+    "a_487265ce0fa7d786"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_8b7599de452e",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
+  },
   "ev_8be19977897d": {
    "analysis": null,
    "article_ids": [
@@ -64881,33 +64657,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-28T01:15:53+00:00"
-  },
-  "ev_8ce0bf6dc8c7": {
-   "analysis": null,
-   "article_ids": [
-    "a_bc41f85204721b14"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_8ce0bf6dc8c7",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "environment_climate"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 0.0,
-    "rationale": "A bird fair wrap-up is a low-value awareness feature, not a policy or major conservation decision.",
-    "story_type": "feature",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
   },
   "ev_8d40314bc570": {
    "analysis": null,
@@ -65314,6 +65063,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-29T01:16:17+00:00"
+  },
+  "ev_913e2c0ac5ed": {
+   "analysis": null,
+   "article_ids": [
+    "a_8369f71c07a1f7a8"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_913e2c0ac5ed",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
   },
   "ev_916f7d1e78f4": {
    "analysis": null,
@@ -65734,34 +65498,6 @@
    "screening_attempts": 1,
    "status": "rejected",
    "updated_at": "2026-12-28T01:15:53+00:00"
-  },
-  "ev_92b6cb53c4ba": {
-   "analysis": null,
-   "article_ids": [
-    "a_00db5058f4d12f68"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_92b6cb53c4ba",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "science_technology"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "Childhood antibiotic exposure being linked to higher odds of IBS in adulthood is a research finding, not a policy or official decision.",
-    "forced_reject": "weak maybe (priority 4)",
-    "priority": 4.0,
-    "rationale": "A study finding with a durable medical fact exists, but it is a single research result and weaker for BPSC than major official health developments.",
-    "story_type": "science_technology",
-    "topic": "sci_discovery"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
   },
   "ev_92bfc3e10e06": {
    "analysis": null,
@@ -66194,33 +65930,6 @@
    "status": "rejected",
    "updated_at": "2026-12-20T01:16:12+00:00"
   },
-  "ev_959fbb4a3270": {
-   "analysis": null,
-   "article_ids": [
-    "a_95dc7d6c4128a0b8"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_959fbb4a3270",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "bangladesh_affairs"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "Old viral video claims are not a substantive new event.",
-    "priority": 0.0,
-    "rationale": "It is a fact-check on an old video, not a new development with exam value.",
-    "story_type": "other_low_value",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
-  },
   "ev_95a5bfdf7f75": {
    "analysed_at": "2027-01-01T01:16:19+00:00",
    "analysis": {
@@ -66339,33 +66048,6 @@
    "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T14:05:16+00:00"
-  },
-  "ev_967615cd793e": {
-   "analysis": null,
-   "article_ids": [
-    "a_6e63e3850d7f4f8f"
-   ],
-   "attempts": 1,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_967615cd793e",
-   "included_in": null,
-   "last_error": "এটি একটি দুর্ঘটনা-ভিত্তিক স্থানীয়/আঞ্চলিক সংবাদ; খনি নিরাপত্তা বিষয়ে সীমিত নীতিগত প্রসঙ্গ আছে, কিন্তু মূলত উদ্ধার অভিযান ও মৃত্যু-সংখ্যা নিয়ে প্রতিবেদন। BCS সিলেবাসের নির্দিষ্ট, স্থায়ী পরীক্ষাযোগ্য বিষয় হিসেবে এটি যথেষ্ট নয়।",
-   "screening": {
-    "categories": [
-     "environment_climate"
-    ],
-    "decision": "select",
-    "development_kind": "",
-    "exam_focus": "both",
-    "exam_hook": "A coal mine explosion in India killed 42 people and prompted the federal government to review safety in all coal mines.",
-    "priority": 6.0,
-    "rationale": "Major industrial disaster with a policy response; fits disaster management and safety governance.",
-    "story_type": "environment_disaster",
-    "topic": "env_disaster"
-   },
-   "screening_attempts": 0,
-   "status": "analysis_rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
   },
   "ev_9677e4dc83c3": {
    "analysis": null,
@@ -66702,33 +66384,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2027-01-01T01:16:19+00:00"
-  },
-  "ev_989033104f6a": {
-   "analysis": null,
-   "article_ids": [
-    "a_310c0b8fde95d1aa"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_989033104f6a",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "science_technology"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "An ancient plant's possible extinction is a speculative science feature, not a durable exam fact.",
-    "priority": 1.0,
-    "rationale": "Feature-style speculative science with no clear policy or durable public-interest fact.",
-    "story_type": "science_technology",
-    "topic": "sci_discovery"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
   },
   "ev_98aec0b0797d": {
    "analysis": null,
@@ -67768,6 +67423,21 @@
    "status": "included",
    "updated_at": "2026-12-31T23:15:23+00:00"
   },
+  "ev_9ef7ea00106c": {
+   "analysis": null,
+   "article_ids": [
+    "a_e647dc8648fa8558"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_9ef7ea00106c",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
+  },
   "ev_9f17fffc1b6f": {
    "analysis": null,
    "article_ids": [
@@ -68000,33 +67670,6 @@
    "status": "rejected",
    "updated_at": "2026-12-28T01:15:53+00:00"
   },
-  "ev_a035537b9887": {
-   "analysis": null,
-   "article_ids": [
-    "a_3042086eff7af170"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_a035537b9887",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "science_technology"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "Buying advice for old smartphones has no syllabus value.",
-    "priority": 0.0,
-    "rationale": "Consumer tips feature with no new public fact.",
-    "story_type": "feature",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
-  },
   "ev_a06eca6f5232": {
    "analysis": null,
    "article_ids": [
@@ -68162,6 +67805,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-22T01:16:00+00:00"
+  },
+  "ev_a10816869d73": {
+   "analysis": null,
+   "article_ids": [
+    "a_a1829fccbc32c26d"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_a10816869d73",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
   },
   "ev_a1210b9cd27b": {
    "analysis": null,
@@ -68733,6 +68391,21 @@
    "status": "rejected",
    "updated_at": "2026-12-30T01:16:29+00:00"
   },
+  "ev_a49036420ce3": {
+   "analysis": null,
+   "article_ids": [
+    "a_10d301a073b07bfa"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_a49036420ce3",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
+  },
   "ev_a497b00db10c": {
    "analysis": null,
    "article_ids": [
@@ -69257,6 +68930,21 @@
    "status": "selected",
    "updated_at": "2026-12-22T01:16:00+00:00"
   },
+  "ev_a74d528e55c3": {
+   "analysis": null,
+   "article_ids": [
+    "a_89171afda54bda2d"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_a74d528e55c3",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
+  },
   "ev_a7a42974adf2": {
    "analysis": null,
    "article_ids": [
@@ -69337,33 +69025,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-30T01:16:29+00:00"
-  },
-  "ev_a864907f39a8": {
-   "analysis": null,
-   "article_ids": [
-    "a_80c9906a243897d4"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_a864907f39a8",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "environment_climate"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 1.0,
-    "rationale": "A local flood death toll in Tanzania is a disaster incident without broader official policy or major global significance.",
-    "story_type": "environment_disaster",
-    "topic": "env_disaster"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
   },
   "ev_a872406c703b": {
    "analysis": null,
@@ -70539,6 +70200,21 @@
    "status": "rejected",
    "updated_at": "2026-12-26T01:16:00+00:00"
   },
+  "ev_add544250727": {
+   "analysis": null,
+   "article_ids": [
+    "a_3a4479a7b1a95f87"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_add544250727",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
+  },
   "ev_ae17dfbd7099": {
    "analysis": null,
    "article_ids": [
@@ -70826,6 +70502,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-28T01:15:53+00:00"
+  },
+  "ev_b0171ef87cc5": {
+   "analysis": null,
+   "article_ids": [
+    "a_f2286c3b7f3f162d"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_b0171ef87cc5",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
   },
   "ev_b047a0f0e4e3": {
    "analysis": null,
@@ -71439,33 +71130,6 @@
    "status": "rejected",
    "updated_at": "2026-12-30T01:16:29+00:00"
   },
-  "ev_b3cf2a91db55": {
-   "analysis": null,
-   "article_ids": [
-    "a_7cc7393d8578f4b2"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-17T19:11:46+00:00",
-   "event_id": "ev_b3cf2a91db55",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "science_technology"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 0.0,
-    "rationale": "This is an explainer-style science feature with no new durable fact relevant to the syllabus.",
-    "story_type": "feature",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-18T13:45:30+00:00"
-  },
   "ev_b3d7852059bc": {
    "analysis": null,
    "article_ids": [
@@ -71895,6 +71559,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-28T01:15:53+00:00"
+  },
+  "ev_b5ac3329993b": {
+   "analysis": null,
+   "article_ids": [
+    "a_ed735340828b934b"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_b5ac3329993b",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
   },
   "ev_b5ac6f3ec949": {
    "analysis": null,
@@ -72420,6 +72099,21 @@
    "screening_attempts": 0,
    "status": "included",
    "updated_at": "2026-12-29T01:16:17+00:00"
+  },
+  "ev_b85e2f3481af": {
+   "analysis": null,
+   "article_ids": [
+    "a_644f485e24d2d399"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_b85e2f3481af",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
   },
   "ev_b88d003aa6f3": {
    "analysis": null,
@@ -75467,6 +75161,21 @@
    "status": "rejected",
    "updated_at": "2026-12-30T01:16:29+00:00"
   },
+  "ev_cba4388137b4": {
+   "analysis": null,
+   "article_ids": [
+    "a_f6494850b4c00199"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_cba4388137b4",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
+  },
   "ev_cbcc3fc902cf": {
    "analysis": null,
    "article_ids": [
@@ -76990,33 +76699,6 @@
    "status": "rejected",
    "updated_at": "2027-01-01T01:16:19+00:00"
   },
-  "ev_d3c35c5d50df": {
-   "analysis": null,
-   "article_ids": [
-    "a_e657d1caffbe4573"
-   ],
-   "attempts": 1,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_d3c35c5d50df",
-   "included_in": null,
-   "last_error": "Syllabus relevance 6 below 7",
-   "screening": {
-    "categories": [
-     "bangladesh_affairs"
-    ],
-    "decision": "select",
-    "development_kind": "",
-    "exam_focus": "both",
-    "exam_hook": "A study found 33 brands of banned pesticides in use in Satkhira, raising food safety and agricultural regulation concerns.",
-    "priority": 6.0,
-    "rationale": "Durable fact from a study with policy relevance for agriculture and food safety.",
-    "story_type": "report_index",
-    "topic": "bd_agriculture_food"
-   },
-   "screening_attempts": 0,
-   "status": "analysis_rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
-  },
   "ev_d3d4266d196e": {
    "analysis": null,
    "article_ids": [
@@ -77043,33 +76725,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-21T01:16:01+00:00"
-  },
-  "ev_d3dd542d9783": {
-   "analysis": null,
-   "article_ids": [
-    "a_25566b1365fe6716"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_d3dd542d9783",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "constitution_governance"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 0.0,
-    "rationale": "A political leader’s rhetoric is party politics and not a substantive policy decision.",
-    "story_type": "party_politics",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
   },
   "ev_d3fb21376657": {
    "analysis": null,
@@ -77179,6 +76834,21 @@
    "screening_attempts": 1,
    "status": "rejected",
    "updated_at": "2026-12-28T01:15:53+00:00"
+  },
+  "ev_d4664122b884": {
+   "analysis": null,
+   "article_ids": [
+    "a_decf2a0255609915"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_d4664122b884",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
   },
   "ev_d4b0d54eab68": {
    "analysis": null,
@@ -77315,33 +76985,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-21T01:16:01+00:00"
-  },
-  "ev_d5b7ed1f218c": {
-   "analysis": null,
-   "article_ids": [
-    "a_64185501452d3141"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_d5b7ed1f218c",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "foreign_policy_geopolitics"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "A controversial foreign official profile is not an exam-worthy development.",
-    "priority": 0.0,
-    "rationale": "Foreign domestic profile/trivia with no durable policy or treaty fact.",
-    "story_type": "foreign_domestic_minor",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
   },
   "ev_d5f481c359df": {
    "analysis": null,
@@ -78009,6 +77652,21 @@
    "status": "selected",
    "updated_at": "2026-12-22T01:16:00+00:00"
   },
+  "ev_dc399ffa1747": {
+   "analysis": null,
+   "article_ids": [
+    "a_023523e5a88e88d9"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_dc399ffa1747",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
+  },
   "ev_dc483ddbee47": {
    "analysis": null,
    "article_ids": [
@@ -78170,33 +77828,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2027-01-01T01:16:19+00:00"
-  },
-  "ev_dcf3c918e1a0": {
-   "analysis": null,
-   "article_ids": [
-    "a_1b7afdb39d7bf5dd"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_dcf3c918e1a0",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "constitution_governance"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "A veto override in the US Congress is a foreign legislative event but the article lacks a broader durable policy issue for this syllabus set.",
-    "priority": 2.0,
-    "rationale": "Foreign legislative procedure without strong Bangladesh relevance.",
-    "story_type": "law_constitution",
-    "topic": "bd_parliament_law"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
   },
   "ev_dd267864a8f3": {
    "analysis": null,
@@ -78871,6 +78502,21 @@
    "status": "rejected",
    "updated_at": "2026-12-23T01:16:10+00:00"
   },
+  "ev_e042137c8c1e": {
+   "analysis": null,
+   "article_ids": [
+    "a_0006cfeba1506739"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_e042137c8c1e",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
+  },
   "ev_e04e9799f866": {
    "analysis": null,
    "article_ids": [
@@ -79036,33 +78682,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-28T01:15:53+00:00"
-  },
-  "ev_e0e3506a3899": {
-   "analysis": null,
-   "article_ids": [
-    "a_c00e4dec15abb9ef"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_e0e3506a3899",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "science_technology"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "Skills advice for the AI era is a feature, not a new fact.",
-    "priority": 0.0,
-    "rationale": "Advice column/feature with no substantive decision or report.",
-    "story_type": "feature",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
   },
   "ev_e126eb66db69": {
    "analysis": null,
@@ -79288,33 +78907,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2027-01-01T01:16:19+00:00"
-  },
-  "ev_e1abe597f0aa": {
-   "analysis": null,
-   "article_ids": [
-    "a_9d50c2cfeb814efd"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_e1abe597f0aa",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "science_technology"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "Narwhal vulnerability in warming Arctic waters is a research piece, not a substantive policy event.",
-    "priority": 2.0,
-    "rationale": "Scientific analysis article without a durable decision or report release.",
-    "story_type": "science_technology",
-    "topic": "sci_discovery"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
   },
   "ev_e1fae0f11411": {
    "analysed_at": "2026-12-25T01:16:31+00:00",
@@ -81894,33 +81486,6 @@
    "status": "rejected",
    "updated_at": "2026-12-25T01:16:31+00:00"
   },
-  "ev_f185f6915b4b": {
-   "analysis": null,
-   "article_ids": [
-    "a_135eb35988ae9576"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_f185f6915b4b",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "foreign_policy_geopolitics"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "A memorial story about a monkey is not exam-worthy.",
-    "priority": 0.0,
-    "rationale": "Pure human-interest feature with no syllabus relevance.",
-    "story_type": "human_interest",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
-  },
   "ev_f1a3447192c9": {
    "analysis": null,
    "article_ids": [
@@ -82314,6 +81879,21 @@
    "status": "rejected",
    "updated_at": "2026-12-28T01:15:53+00:00"
   },
+  "ev_f2d67c9c2ef0": {
+   "analysis": null,
+   "article_ids": [
+    "a_ac9914ab281d65c4"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T18:07:30+00:00",
+   "event_id": "ev_f2d67c9c2ef0",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T18:07:30+00:00"
+  },
   "ev_f2ed6757acf5": {
    "analysis": null,
    "article_ids": [
@@ -82657,33 +82237,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2027-01-01T01:16:19+00:00"
-  },
-  "ev_f3af083fb942": {
-   "analysis": null,
-   "article_ids": [
-    "a_d32755c4b87d2509"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T13:45:30+00:00",
-   "event_id": "ev_f3af083fb942",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "science_technology"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "A frog’s color-shifting skin is an interesting discovery but not a high-value exam event here.",
-    "priority": 2.0,
-    "rationale": "Low-impact species discovery without broader policy or national significance.",
-    "story_type": "science_technology",
-    "topic": "sci_discovery"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
   },
   "ev_f3c53cea940c": {
    "analysis": null,
@@ -93443,10 +92996,10 @@
   }
  },
  "private": {
-  "active": 18,
+  "active": 19,
   "file": "state.private.enc",
-  "sha256": "6d64bcc8fdef1d1791bd5c2203b037e70b4bec66fa817816f6157c9e9f183732",
-  "subscribers": 20,
+  "sha256": "0a932d4fc27dd58231683fd5fcdeba4f4aca40db2331ae1bc274e4b01a9977a6",
+  "subscribers": 21,
   "v": 1
  },
  "runs": [
@@ -94743,71 +94296,71 @@
  "source_health": {
   "bbc_bangla": {
    "consecutive_failures": 0,
-   "last_attempt": "2027-01-01T06:40:22+00:00",
+   "last_attempt": "2027-01-01T18:07:30+00:00",
    "last_item_count": 13,
-   "last_success": "2027-01-01T06:40:22+00:00",
+   "last_success": "2027-01-01T18:07:30+00:00",
    "last_warnings": []
   },
   "bbc_science": {
    "consecutive_failures": 0,
-   "last_attempt": "2027-01-01T06:40:22+00:00",
+   "last_attempt": "2027-01-01T18:07:30+00:00",
    "last_item_count": 38,
-   "last_success": "2027-01-01T06:40:22+00:00",
+   "last_success": "2027-01-01T18:07:30+00:00",
    "last_warnings": []
   },
   "dailystar_bangladesh": {
    "consecutive_failures": 0,
-   "last_attempt": "2027-01-01T06:40:22+00:00",
+   "last_attempt": "2027-01-01T18:07:30+00:00",
    "last_item_count": 10,
-   "last_success": "2027-01-01T06:40:22+00:00",
+   "last_success": "2027-01-01T18:07:30+00:00",
    "last_warnings": []
   },
   "dailystar_business": {
    "consecutive_failures": 0,
-   "last_attempt": "2027-01-01T06:40:22+00:00",
+   "last_attempt": "2027-01-01T18:07:30+00:00",
    "last_item_count": 10,
-   "last_success": "2027-01-01T06:40:22+00:00",
+   "last_success": "2027-01-01T18:07:30+00:00",
    "last_warnings": []
   },
   "dailystar_environment": {
    "consecutive_failures": 0,
-   "last_attempt": "2027-01-01T06:40:22+00:00",
+   "last_attempt": "2027-01-01T18:07:30+00:00",
    "last_item_count": 10,
-   "last_success": "2027-01-01T06:40:22+00:00",
+   "last_success": "2027-01-01T18:07:30+00:00",
    "last_warnings": []
   },
   "dailystar_world": {
    "consecutive_failures": 0,
-   "last_attempt": "2027-01-01T06:40:22+00:00",
+   "last_attempt": "2027-01-01T18:07:30+00:00",
    "last_item_count": 10,
-   "last_success": "2027-01-01T06:40:22+00:00",
+   "last_success": "2027-01-01T18:07:30+00:00",
    "last_warnings": []
   },
   "prothomalo": {
    "consecutive_failures": 0,
-   "last_attempt": "2027-01-01T06:40:22+00:00",
+   "last_attempt": "2027-01-01T18:07:30+00:00",
    "last_item_count": 40,
-   "last_success": "2027-01-01T06:40:22+00:00",
+   "last_success": "2027-01-01T18:07:30+00:00",
    "last_warnings": []
   },
   "sciencedaily": {
    "consecutive_failures": 0,
-   "last_attempt": "2027-01-01T06:40:22+00:00",
+   "last_attempt": "2027-01-01T18:07:30+00:00",
    "last_item_count": 40,
-   "last_success": "2027-01-01T06:40:22+00:00",
+   "last_success": "2027-01-01T18:07:30+00:00",
    "last_warnings": []
   },
   "un_news_all": {
    "consecutive_failures": 0,
-   "last_attempt": "2027-01-01T06:40:22+00:00",
+   "last_attempt": "2027-01-01T18:07:30+00:00",
    "last_item_count": 30,
-   "last_success": "2027-01-01T06:40:22+00:00",
+   "last_success": "2027-01-01T18:07:30+00:00",
    "last_warnings": []
   }
  },
  "subscribers": {},
  "telegram": {
-  "last_update_id": 894172049
+  "last_update_id": 894172050
  },
- "updated_at": "2027-01-01T06:40:27+00:00"
+ "updated_at": "2027-01-01T18:07:37+00:00"
 }
