@@ -1564,6 +1564,22 @@
    "title": "PM directs ministers, officials to consult foreign ministry before making statements on diplomatic issues",
    "url": "https://www.thedailystar.net/news/bangladesh/diplomacy/news/pm-directs-ministers-officials-consult-foreign-ministry-making-statements-diplomatic-issues-4366371"
   },
+  "a_0e9ebeee3093f0b1": {
+   "canonical_url": "https://bbc.com/bengali/articles/cmlyyvr2zkgyo?at_campaign=rss&at_medium=RSS",
+   "content_hash": "bf1e9179a99da9ed",
+   "date_status": "ok",
+   "event_id": "ev_ec71da4f6e2a",
+   "excerpt": "পাকিস্তানের করাচির ব্যস্ত ও বিখ্যাত এলাকাগুলোর মধ্যে অন্যতম আরাম বাগ। স্থানীয় এক বাগান থেকেই এলাকার এই না নামকরণ। তবে একসময় এই এলাকার নাম ছিল রাম বাগ।",
+   "extraction": null,
+   "id": "a_0e9ebeee3093f0b1",
+   "language": "bn",
+   "published_at": "2027-01-01T01:53:07+00:00",
+   "retrieved_at": "2027-01-01T06:40:22+00:00",
+   "source_id": "bbc_bangla",
+   "source_name": "BBC News বাংলা",
+   "title": "করাচির রাম বাগ যেভাবে হয়ে উঠল আরাম বাগ",
+   "url": "https://www.bbc.com/bengali/articles/cmlyyvr2zkgyo?at_medium=RSS&at_campaign=rss"
+  },
   "a_0ea6aff0801c8ad4": {
    "canonical_url": "https://thedailystar.net/news/world/news/us-aircraft-remain-near-cuba-after-attack-4372931",
    "content_hash": "7ac4984d3cdc7487",
@@ -1915,22 +1931,6 @@
    "source_name": "The Daily Star — Bangladesh",
    "title": "Former US envoy M Osman Siddique recognised in Congress",
    "url": "https://www.thedailystar.net/news/bangladesh/diplomacy/news/former-us-envoy-m-osman-siddique-recognised-congress-4364411"
-  },
-  "a_125761556c678c1c": {
-   "canonical_url": "https://prothomalo.com/bangladesh/iqy2i5h88x",
-   "content_hash": "b6f63a91ae276ea8",
-   "date_status": "ok",
-   "event_id": "ev_d4c1dd6e8611",
-   "excerpt": "এ সময় পিয়াসের লাশ ফ্ল্যাটে পড়ে ছিল। সাজ্জাদ ফ্ল্যাটে মাদক সেবন ও ঘুমানোর পাশাপাশি বাইরে যাওয়া-আসা করতেন। মরদেহ থেকে দুর্গন্ধ ছড়িয়ে পড়লে ব্লিচিং পাউডার ছিটিয়ে তিনি ফ্ল্যাট ছেড়ে পালিয়ে যান।",
-   "extraction": null,
-   "id": "a_125761556c678c1c",
-   "language": "bn",
-   "published_at": "2026-12-18T04:12:02+00:00",
-   "retrieved_at": "2026-12-18T05:51:59+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "সকালেই পড়ুন আলোচিত ৫ খবর",
-   "url": "https://www.prothomalo.com/bangladesh/iqy2i5h88x"
   },
   "a_127d3cda0c42a23d": {
    "canonical_url": "https://thedailystar.net/news/bangladesh/news/most-veggies-selling-above-tk-80-kg-4369626",
@@ -2752,22 +2752,6 @@
    "title": "পত্রিকা: 'হাসিনার ফেরা নিয়ে আ. লীগের দ্বিমুখী কৌশল; প্রথমে আকাশপথ, বিকল্প বেনাপোল'",
    "url": "https://www.bbc.com/bengali/articles/cjp335yn3nnko?at_medium=RSS&at_campaign=rss"
   },
-  "a_1a389b7bf48c5a82": {
-   "canonical_url": "https://prothomalo.com/technology/science/jguf4ct4ma",
-   "content_hash": "0967e5453b583f19",
-   "date_status": "ok",
-   "event_id": "ev_e6503b316c95",
-   "excerpt": "",
-   "extraction": null,
-   "id": "a_1a389b7bf48c5a82",
-   "language": "bn",
-   "published_at": "2026-12-18T05:00:00+00:00",
-   "retrieved_at": "2026-12-18T05:51:59+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "মহাকাশ থেকে পৃথিবীকে দেখতে কেমন লাগে",
-   "url": "https://www.prothomalo.com/technology/science/jguf4ct4ma"
-  },
   "a_1a495c77e9295af8": {
    "canonical_url": "https://prothomalo.com/bangladesh/85iof4t86u",
    "content_hash": "0352e9161de82316",
@@ -2879,22 +2863,6 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "কংগ্রেসে নিজ দলের আইনপ্রণেতাদের ভোটেও হারলেন ট্রাম্প, সামনে কী ঘটবে",
    "url": "https://www.prothomalo.com/world/usa/0bz9z385sy"
-  },
-  "a_1bb33622fab96ee7": {
-   "canonical_url": "https://thedailystar.net/news/world/news/irans-guards-say-four-tankers-exploded-after-hitting-mines-hormuz-4363866",
-   "content_hash": "7dd692152056c11b",
-   "date_status": "ok",
-   "event_id": "ev_774526f1ab69",
-   "excerpt": "Four tankers hit mines and exploded while attempting to navigate the Strait of Hormuz, Iran's Revolutionary Guards said on Thursday, according to the state news agency.",
-   "extraction": null,
-   "id": "a_1bb33622fab96ee7",
-   "language": "en",
-   "published_at": "2026-12-18T04:18:36+00:00",
-   "retrieved_at": "2026-12-18T05:51:59+00:00",
-   "source_id": "dailystar_world",
-   "source_name": "The Daily Star — World",
-   "title": "Iran's Guards say four tankers exploded after hitting mines in Hormuz",
-   "url": "https://www.thedailystar.net/news/world/news/irans-guards-say-four-tankers-exploded-after-hitting-mines-hormuz-4363866"
   },
   "a_1bb410b0fec4a712": {
    "canonical_url": "https://thedailystar.net/news/world/europe/news/spanish-pm-angers-new-govt-pardoning-disgraced-prosecutor-4366561",
@@ -3039,6 +3007,22 @@
    "source_name": "ScienceDaily — Top Science",
    "title": "Velociraptor was hiding three new dinosaur species in plain sight",
    "url": "https://www.sciencedaily.com/releases/2026/12/261219225150.htm"
+  },
+  "a_1ca4d15d4642e0f1": {
+   "canonical_url": "https://thedailystar.net/news/world/news/trump-says-no-attacks-imminent-iran-misbehaving-4375066",
+   "content_hash": "eac205845d90d5b6",
+   "date_status": "ok",
+   "event_id": "ev_40bbdedcf244",
+   "excerpt": "President Donald Trump said late Thursday that Iran has been \"misbehaving\" but renewed US attacks are not imminent",
+   "extraction": null,
+   "id": "a_1ca4d15d4642e0f1",
+   "language": "en",
+   "published_at": "2027-01-01T03:01:56+00:00",
+   "retrieved_at": "2027-01-01T06:40:22+00:00",
+   "source_id": "dailystar_world",
+   "source_name": "The Daily Star — World",
+   "title": "Trump says no attacks imminent but Iran is 'misbehaving'",
+   "url": "https://www.thedailystar.net/news/world/news/trump-says-no-attacks-imminent-iran-misbehaving-4375066"
   },
   "a_1ca92de0a1aff3bf": {
    "canonical_url": "https://thedailystar.net/news/world/south-asia/news/al-jazeera-banned-pakistan-4369636",
@@ -3359,22 +3343,6 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "রাজনৈতিক কর্মকাণ্ড ও সামাজিক যোগাযোগমাধ্যম ব্যবহার নিয়ে কর্মকর্তা-কর্মচারীদের সতর্ক করল নিবন্ধন অধিদপ্তর",
    "url": "https://www.prothomalo.com/bangladesh/afet1k0sa1"
-  },
-  "a_2073d2bf36481c03": {
-   "canonical_url": "https://bbc.co.uk/sounds/play/live:bbc_world_service_south_asia?at_campaign=rss&at_medium=RSS",
-   "content_hash": "655c4b034666392b",
-   "date_status": "ok",
-   "event_id": "ev_b3cf2a91db55",
-   "excerpt": "Backstage at the Ig Nobel Prizes where science first makes you laugh, then makes you think",
-   "extraction": null,
-   "id": "a_2073d2bf36481c03",
-   "language": "en",
-   "published_at": "2026-12-17T21:00:00+00:00",
-   "retrieved_at": "2026-12-18T05:51:59+00:00",
-   "source_id": "bbc_science",
-   "source_name": "BBC News — Science & Environment",
-   "title": "BBC Inside Science",
-   "url": "https://www.bbc.co.uk/sounds/play/live:bbc_world_service_south_asia?at_medium=RSS&at_campaign=rss"
   },
   "a_20935229ab5bee0d": {
    "canonical_url": "https://prothomalo.com/business/world-business/delwhd9iun",
@@ -5352,22 +5320,6 @@
    "title": "We grew old talking reforms, yet little changed",
    "url": "https://www.thedailystar.net/news/bangladesh/news/we-grew-old-talking-reforms-yet-little-changed-4365786"
   },
-  "a_3217b26866a31da1": {
-   "canonical_url": "https://prothomalo.com/world/usa/hj5d2jl4y5",
-   "content_hash": "c1b0ff9acd5999ac",
-   "date_status": "ok",
-   "event_id": "ev_afa1ee206f7f",
-   "excerpt": "ভেটো বাতিলের ঘটনাকে ‘বিস্ময়কর নয়’ বলে মন্তব্য করেছেন ট্রাম্প। তবে তাঁর অ্যাটর্নি জেনারেল টড ব্ল্যাঞ্চ ইঙ্গিত দেন, আইনটি কার্যকর করা ঠেকাতে চ্যালেঞ্জ জানানো হতে পারে।",
-   "extraction": null,
-   "id": "a_3217b26866a31da1",
-   "language": "bn",
-   "published_at": "2026-12-18T03:48:17+00:00",
-   "retrieved_at": "2026-12-18T05:51:59+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "কংগ্রেসে ট্রাম্পের ভেটো নাকচ, এবার এপস্টিন কেলেঙ্কারির আরও নথি প্রকাশের অপেক্ষা",
-   "url": "https://www.prothomalo.com/world/usa/hj5d2jl4y5"
-  },
   "a_322e34fbe69025c5": {
    "canonical_url": "https://thedailystar.net/news/bangladesh/news/extradition-or-no-entry-hasina-4370556",
    "content_hash": "f6f4705a91ce77c4",
@@ -6068,6 +6020,22 @@
    "title": "Escalating violence forces thousands to flee in Sudan",
    "url": "https://news.un.org/feed/view/en/story/2026/12/1169076"
   },
+  "a_3a0ef66bdb9740eb": {
+   "canonical_url": "https://thedailystar.net/news/world/news/trump-urges-federal-probes-using-cold-war-era-law-outlawed-communist-party-4375071",
+   "content_hash": "14eddb5e6154549a",
+   "date_status": "ok",
+   "event_id": "ev_7026a3e67900",
+   "excerpt": "Cold War-era law was signed in 1954 by then-President Eisenhower",
+   "extraction": null,
+   "id": "a_3a0ef66bdb9740eb",
+   "language": "en",
+   "published_at": "2027-01-01T03:58:44+00:00",
+   "retrieved_at": "2027-01-01T06:40:22+00:00",
+   "source_id": "dailystar_world",
+   "source_name": "The Daily Star — World",
+   "title": "Trump urges federal probes using Cold War-era law that outlawed Communist Party",
+   "url": "https://www.thedailystar.net/news/world/news/trump-urges-federal-probes-using-cold-war-era-law-outlawed-communist-party-4375071"
+  },
   "a_3ae601da88160fcb": {
    "canonical_url": "https://bbc.co.uk/news/articles/c933gxxexlkpo?at_campaign=rss&at_medium=RSS",
    "content_hash": "494ef356c9620f58",
@@ -6547,6 +6515,22 @@
    "source_name": "BBC News — Science & Environment",
    "title": "At least 23 killed in second deadly mudslide in Peru",
    "url": "https://www.bbc.co.uk/news/articles/c8755641ylxeo?at_medium=RSS&at_campaign=rss"
+  },
+  "a_4022a61b1b7b9dae": {
+   "canonical_url": "https://bbc.co.uk/news/articles/cw622g1xkmn2o?at_campaign=rss&at_medium=RSS",
+   "content_hash": "93315048e2cd4628",
+   "date_status": "ok",
+   "event_id": "ev_86eefcbcce7d",
+   "excerpt": "Southern California is bracing for continued excessive rainfall, high winds, and potential flooding.",
+   "extraction": null,
+   "id": "a_4022a61b1b7b9dae",
+   "language": "en",
+   "published_at": "2027-01-01T02:52:11+00:00",
+   "retrieved_at": "2027-01-01T06:40:22+00:00",
+   "source_id": "bbc_science",
+   "source_name": "BBC News — Science & Environment",
+   "title": "Tornado hits LA as powerful storm upends California New Year celebrations",
+   "url": "https://www.bbc.co.uk/news/articles/cw622g1xkmn2o?at_medium=RSS&at_campaign=rss"
   },
   "a_4098d0ebeb59bfeb": {
    "canonical_url": "https://bbc.com/bengali/articles/cqx22kze3928o?at_campaign=rss&at_medium=RSS",
@@ -7855,22 +7839,6 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "ফ্ল্যাট কেনায় সাধ ও সাধ্যের হিসাব মেলাচ্ছেন ক্রেতা–বিক্রেতারা",
    "url": "https://www.prothomalo.com/business/industry/uouy61wuht"
-  },
-  "a_4f899f3a26729039": {
-   "canonical_url": "https://prothomalo.com/world/europe/sx7hegc7jc",
-   "content_hash": "f36c227838b4f186",
-   "date_status": "ok",
-   "event_id": "ev_3798313273d8",
-   "excerpt": "দ্বীপটিতে তরুণেরা বিশ্ববিদ্যালয়ের ফি, পেশাগত প্রশিক্ষণ ও বাড়িভাড়া বাবদ বছরে সর্বোচ্চ ৬ হাজার ইউরো পর্যন্ত সহায়তা পাবেন।",
-   "extraction": null,
-   "id": "a_4f899f3a26729039",
-   "language": "bn",
-   "published_at": "2026-12-18T05:13:26+00:00",
-   "retrieved_at": "2026-12-18T05:51:59+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "নৈসর্গিক দ্বীপটি ছেড়ে না গেলে মাসে অর্ধলাখের বেশি ভাতা পাবেন তরুণেরা",
-   "url": "https://www.prothomalo.com/world/europe/sx7hegc7jc"
   },
   "a_4fa4465b01154920": {
    "canonical_url": "https://thedailystar.net/business/global-economy/news/cigarettes-get-more-affordable-despite-price-hikes-4373936",
@@ -9376,6 +9344,22 @@
    "title": "Guterres urges continued UN reform as he presents final UN80 progress report",
    "url": "https://news.un.org/feed/view/en/story/2026/12/1169031"
   },
+  "a_602f01dd9d7a8806": {
+   "canonical_url": "https://prothomalo.com/business/bank/s4li5ne5tj",
+   "content_hash": "77611ca19ed2de8f",
+   "date_status": "ok",
+   "event_id": "ev_740d1693fb08",
+   "excerpt": "আ.লীগ সরকারের সময় প্রভাব খাটিয়ে সরকারি প্রতিষ্ঠান থেকে টাকা এনে টিকিয়ে রাখা হয় ব্যাংকটিকে। বিনিয়োগ ও নীতি ছাড় দিয়েও শেষ রক্ষা হয়নি।",
+   "extraction": null,
+   "id": "a_602f01dd9d7a8806",
+   "language": "bn",
+   "published_at": "2027-01-01T05:02:17+00:00",
+   "retrieved_at": "2027-01-01T06:40:22+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "পদ্মা ব্যাংক যেভাবে ডুবল",
+   "url": "https://www.prothomalo.com/business/bank/s4li5ne5tj"
+  },
   "a_604f1e7d1039cab7": {
    "canonical_url": "https://prothomalo.com/politics/srbdliiyy-baitthk-ddekechen-prdhaanmntrii",
    "content_hash": "1048c910fb10bd22",
@@ -10163,22 +10147,6 @@
    "source_name": "BBC News বাংলা",
    "title": "বছরের আলোচিত ১০টি আন্তর্জাতিক খবর",
    "url": "https://www.bbc.com/bengali/articles/cqvggxzrjg7lo?at_medium=RSS&at_campaign=rss"
-  },
-  "a_67818c7b2c730689": {
-   "canonical_url": "https://bbc.com/bengali/articles/c62kll2dzlppo?at_campaign=rss&at_medium=RSS",
-   "content_hash": "3439ed6a77740fb2",
-   "date_status": "ok",
-   "event_id": "ev_113fad7b1617",
-   "excerpt": "প্রধানমন্ত্রী তারেক রহমানের সম্ভাব্য ভারত সফর নিয়ে আলোচনা; কেএনএফের হামলার ঘটনায় দুই মামলা, জাজিরায় আওয়ামী লীগ-পুলিশের সংঘর্ষ; বেনাপোল চেকপোস্টে বাঙ্কার বসিয়েছে বিজিবি - আজ ঢাকা থেকে প্রকাশিত পত্রিকায় এসব খবর রয়েছে।",
-   "extraction": null,
-   "id": "a_67818c7b2c730689",
-   "language": "bn",
-   "published_at": "2026-12-18T02:51:53+00:00",
-   "retrieved_at": "2026-12-18T05:51:59+00:00",
-   "source_id": "bbc_bangla",
-   "source_name": "BBC News বাংলা",
-   "title": "পত্রিকা: 'বিদেশে কর্মী যাওয়া ৩৪% কমেছে'",
-   "url": "https://www.bbc.com/bengali/articles/c62kll2dzlppo?at_medium=RSS&at_campaign=rss"
   },
   "a_67a0507a516490af": {
    "canonical_url": "https://news.un.org/feed/view/en/story/2026/12/1169070",
@@ -11412,6 +11380,22 @@
    "title": "Is Bangladesh ready for a sovereign bond?",
    "url": "https://www.thedailystar.net/business/column/news/bangladesh-ready-sovereign-bond-4364871"
   },
+  "a_72b00e13b18d6818": {
+   "canonical_url": "https://prothomalo.com/business/analysis/j7a7bx4v6c",
+   "content_hash": "cf8151f91aaf5f35",
+   "date_status": "ok",
+   "event_id": "ev_001af3db13da",
+   "excerpt": "",
+   "extraction": null,
+   "id": "a_72b00e13b18d6818",
+   "language": "bn",
+   "published_at": "2027-01-01T05:00:00+00:00",
+   "retrieved_at": "2027-01-01T06:40:22+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "দুর্বল ব্যাংক বাঁচিয়ে রেখে লাভ নেই",
+   "url": "https://www.prothomalo.com/business/analysis/j7a7bx4v6c"
+  },
   "a_72c4744e9d68ab1d": {
    "canonical_url": "https://prothomalo.com/bangladesh/izdm3wy1vx",
    "content_hash": "e190d54e64c0e1bd",
@@ -12175,6 +12159,22 @@
    "source_name": "The Daily Star — Bangladesh",
    "title": "Swechchhasebak League man dies in jail custody",
    "url": "https://www.thedailystar.net/news/crime-justice/news/swechchhasebak-league-man-dies-jail-custody-4369606"
+  },
+  "a_79d58dcd6a8d5f6b": {
+   "canonical_url": "https://prothomalo.com/business/economics/hcjrelj18a",
+   "content_hash": "697193381594d856",
+   "date_status": "ok",
+   "event_id": "ev_9c336cead32c",
+   "excerpt": "মানব উন্নয়নের গতি বাড়িয়ে জনমিতিক সুবিধাকে বুদ্ধিবৃত্তিক ও উদ্ভাবনী শক্তিতে রূপান্তরের অসাধারণ সুযোগ দিয়েছে এআই। এ প্রতিযোগিতায় পিছিয়ে পড়ার অবকাশ আমাদের নেই।",
+   "extraction": null,
+   "id": "a_79d58dcd6a8d5f6b",
+   "language": "bn",
+   "published_at": "2027-01-01T05:50:09+00:00",
+   "retrieved_at": "2027-01-01T06:40:22+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "মানুষের সম্ভাবনা নিয়ে নতুন ভাবনা",
+   "url": "https://www.prothomalo.com/business/economics/hcjrelj18a"
   },
   "a_79ddf757917d7ed1": {
    "canonical_url": "https://haal.fashion/arrangement/haal-khobor/8o1uw4a7ov",
@@ -13624,6 +13624,22 @@
    "title": "Anthropic saw unsuccessful hacking attempts around same time as Google AI breach, person says",
    "url": "https://www.thedailystar.net/news/world/news/anthropic-saw-unsuccessful-hacking-attempts-around-same-time-google-ai-breach-person-says-4374241"
   },
+  "a_885ea2413767a083": {
+   "canonical_url": "https://bbc.com/bengali/articles/c64gg9nl25g7o?at_campaign=rss&at_medium=RSS",
+   "content_hash": "bd45170a749cb96d",
+   "date_status": "ok",
+   "event_id": "ev_5c8fb9a3ef6c",
+   "excerpt": "কানাডায় তৈরি যানবাহনের ওপর যুক্তরাষ্ট্রের নতুন করে ১০ শতাংশ শুল্ক বৃদ্ধির পর প্রতিবেশী দুই দেশের মধ্যে বাণিজ্যযুদ্ধ আরও তীব্র হওয়ার ইঙ্গিত মিলেছে। এই সিদ্ধান্ত কার্যকর হলে, সমগ্র উত্তর আমেরিকার অটোমোবাইল শিল্পের ব্যাপক ক্ষতি হবে বলেও মনে করা হচ্ছে।",
+   "extraction": null,
+   "id": "a_885ea2413767a083",
+   "language": "bn",
+   "published_at": "2027-01-01T03:37:21+00:00",
+   "retrieved_at": "2027-01-01T06:40:22+00:00",
+   "source_id": "bbc_bangla",
+   "source_name": "BBC News বাংলা",
+   "title": "কানাডার গাড়ির ওপর কেন শুল্ক বাড়ালেন ট্রাম্প?",
+   "url": "https://www.bbc.com/bengali/articles/c64gg9nl25g7o?at_medium=RSS&at_campaign=rss"
+  },
   "a_8867d2a3dc278f55": {
    "canonical_url": "https://bbc.com/bengali/articles/c6077expln3lo?at_campaign=rss&at_medium=RSS",
    "content_hash": "c8a2568c205018c6",
@@ -14152,6 +14168,22 @@
    "title": "দেশের ব্যাংক খাতে বড় সাইবার হামলা",
    "url": "https://www.prothomalo.com/business/bank/desher-byaank-khaate-brr-saaibaar-haamlaa"
   },
+  "a_8d574bb6524bf7ed": {
+   "canonical_url": "https://bbc.co.uk/news/articles/cw0778394981o?at_campaign=rss&at_medium=RSS",
+   "content_hash": "3bbfb61527bce635",
+   "date_status": "ok",
+   "event_id": "ev_af04150e4f90",
+   "excerpt": "The recovery of bodies \"is proving difficult\" because of extreme weather conditions, a minister has said.",
+   "extraction": null,
+   "id": "a_8d574bb6524bf7ed",
+   "language": "en",
+   "published_at": "2027-01-01T01:43:18+00:00",
+   "retrieved_at": "2027-01-01T06:40:22+00:00",
+   "source_id": "bbc_science",
+   "source_name": "BBC News — Science & Environment",
+   "title": "At least 60 dead after avalanche buries Kashmir village",
+   "url": "https://www.bbc.co.uk/news/articles/cw0778394981o?at_medium=RSS&at_campaign=rss"
+  },
   "a_8d62f49fedcf67f2": {
    "canonical_url": "https://thedailystar.net/news/world/india/news/india-mine-blast-flooding-stalls-recovery-missing-miners-4366656",
    "content_hash": "ad7a3051cfc3366c",
@@ -14323,26 +14355,6 @@
    "source_name": "BBC News বাংলা",
    "title": "এপস্টিন ফাইলসে 'বিব্রতকর তথ্য' থাকার অভিযোগ নিয়ে যা বলছেন মেলানিয়া ট্রাম্প",
    "url": "https://www.bbc.com/bengali/articles/c5m2l2lrd7g9o?at_medium=RSS&at_campaign=rss"
-  },
-  "a_8f08ada4943263f2": {
-   "canonical_url": "https://prothomalo.com/business/bank/t3zjfq6k34",
-   "content_hash": "bbd009d6d2f9a486",
-   "date_status": "ok",
-   "event_id": "ev_098ec7d49193",
-   "excerpt": "",
-   "extraction": {
-    "chars": 5054,
-    "reason": "",
-    "status": "ok"
-   },
-   "id": "a_8f08ada4943263f2",
-   "language": "bn",
-   "published_at": "2026-12-18T05:00:00+00:00",
-   "retrieved_at": "2026-12-18T05:51:59+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "পাঁচ বছরের ব্যবধানে প্রবাসী আয়ে প্রবৃদ্ধি ৬৭ শতাংশ",
-   "url": "https://www.prothomalo.com/business/bank/t3zjfq6k34"
   },
   "a_8f15f802537abc31": {
    "canonical_url": "https://thedailystar.net/news/technology/news/singapore-charges-5-people-7-firms-over-illegal-nvidia-chip-transfer-4371621",
@@ -16684,6 +16696,22 @@
    "title": "মঙ্গলের বুকে নতুন বিশ্বরেকর্ড গড়ল কিউরিওসিটি",
    "url": "https://www.bigganchinta.com/space/kygyw46221"
   },
+  "a_a603ffd89067dc55": {
+   "canonical_url": "https://prothomalo.com/technology/science/44aoiuxycl",
+   "content_hash": "fcbab952eb9aa604",
+   "date_status": "ok",
+   "event_id": "ev_cf58ecfe696b",
+   "excerpt": "",
+   "extraction": null,
+   "id": "a_a603ffd89067dc55",
+   "language": "bn",
+   "published_at": "2027-01-01T05:30:00+00:00",
+   "retrieved_at": "2027-01-01T06:40:22+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "বাংলাদেশের আকাশপ্রেমীদের জন্য ২০২৭ সাল হতে যাচ্ছে রোমাঞ্চকর বছর",
+   "url": "https://www.prothomalo.com/technology/science/44aoiuxycl"
+  },
   "a_a6110965148e4cba": {
    "canonical_url": "https://prothomalo.com/bangladesh/mjy7h8mfj4",
    "content_hash": "8bfbc533b2f0f65a",
@@ -18748,26 +18776,6 @@
    "title": "RANCON British Motors plans 10-car trial to assess local MG assembly",
    "url": "https://www.thedailystar.net/business/news/rancon-british-motors-plans-10-car-trial-assess-local-mg-assembly-4372946"
   },
-  "a_bb13da7e52c4539d": {
-   "canonical_url": "https://prothomalo.com/bangladesh/rpbzvx7jnj",
-   "content_hash": "faf9de791f176167",
-   "date_status": "ok",
-   "event_id": "ev_2949c98e4133",
-   "excerpt": "এ বছর ১৫ ডিসেম্বর পর্যন্ত বিদেশে গেছেন ৭ লাখ ৭ হাজার কর্মী। তাঁদের মধ্যে ২৯ শতাংশ দক্ষ।",
-   "extraction": {
-    "chars": 7135,
-    "reason": "",
-    "status": "ok"
-   },
-   "id": "a_bb13da7e52c4539d",
-   "language": "bn",
-   "published_at": "2026-12-18T04:57:10+00:00",
-   "retrieved_at": "2026-12-18T05:51:59+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "দক্ষ কর্মী যাওয়া বেড়েছে, কমেছে কর্মসংস্থান",
-   "url": "https://www.prothomalo.com/bangladesh/rpbzvx7jnj"
-  },
   "a_bb4c87b769a05d65": {
    "canonical_url": "https://nagorik.prothomalo.com/ayojon/u30ggtk4pv",
    "content_hash": "55c93cc763889eb5",
@@ -19304,6 +19312,22 @@
    "title": "ট্রাইব্যুনালে বিচার করে আওয়ামী লীগকে দ্রুত নিষিদ্ধের দাবি হেফাজতের",
    "url": "https://www.prothomalo.com/politics/oypljnezgl"
   },
+  "a_c0e1527973708443": {
+   "canonical_url": "https://prothomalo.com/world/middle-east/0uvuq1bx1l",
+   "content_hash": "c1b5d3e61fd9ae9b",
+   "date_status": "ok",
+   "event_id": "ev_2b6f4917a1b4",
+   "excerpt": "যুদ্ধ বন্ধের আলোচনায় অগ্রগতি না হওয়া এবং হরমুজ প্রণালিতে জাহাজে ইরানের হামলা বেড়ে যাওয়ার প্রেক্ষাপটে গত বুধবার শীর্ষ উপদেষ্টাদের সঙ্গে বৈঠক করেছেন প্রেসিডেন্ট ডোনাল্ড ট্রাম্প।",
+   "extraction": null,
+   "id": "a_c0e1527973708443",
+   "language": "bn",
+   "published_at": "2027-01-01T05:46:08+00:00",
+   "retrieved_at": "2027-01-01T06:40:22+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "ইরানে বড় হামলার কথা ভাবছে যুক্তরাষ্ট্র, ‘অস্ত্র তাক করে প্রস্তুত’ তেহরান",
+   "url": "https://www.prothomalo.com/world/middle-east/0uvuq1bx1l"
+  },
   "a_c0f4fb85029ba25c": {
    "canonical_url": "https://thedailystar.net/business/news/dhaka-international-trade-fair-begins-january-1-4373676",
    "content_hash": "a5b1b11207b35568",
@@ -19575,6 +19599,22 @@
    "source_name": "The Daily Star — World",
    "title": "India watchdog proposes social media curbs, not ban, for children",
    "url": "https://www.thedailystar.net/news/world/india/news/india-watchdog-proposes-social-media-curbs-not-ban-children-4364991"
+  },
+  "a_c375b55f90617d80": {
+   "canonical_url": "https://thedailystar.net/news/world/south-asia/news/pakistan-says-45-militants-23-soldiers-killed-two-separate-clashes-4375081",
+   "content_hash": "fa1385c3eca4a685",
+   "date_status": "ok",
+   "event_id": "ev_578866a0981f",
+   "excerpt": "Pakistan's military said on Thursday that 45 militants were killed in two separate clashes in its southwestern Balochistan province and northwestern Khyber Pakhtunkhwa province",
+   "extraction": null,
+   "id": "a_c375b55f90617d80",
+   "language": "en",
+   "published_at": "2027-01-01T04:37:30+00:00",
+   "retrieved_at": "2027-01-01T06:40:22+00:00",
+   "source_id": "dailystar_world",
+   "source_name": "The Daily Star — World",
+   "title": "Pakistan says 45 militants, 23 soldiers killed in two separate clashes",
+   "url": "https://www.thedailystar.net/news/world/south-asia/news/pakistan-says-45-militants-23-soldiers-killed-two-separate-clashes-4375081"
   },
   "a_c3a4c75dfedbaea7": {
    "canonical_url": "https://sciencedaily.com/releases/2026/12/261221061308.htm",
@@ -20011,26 +20051,6 @@
    "source_name": "The Daily Star — World",
    "title": "Thousands rally against Israel's new govt, sparking clashes with police",
    "url": "https://www.thedailystar.net/news/world/news/thousands-rally-against-israels-new-govt-sparking-clashes-police-4370676"
-  },
-  "a_c801d8a7d87b66f8": {
-   "canonical_url": "https://prothomalo.com/bangladesh/environment/pj8di6ya3d",
-   "content_hash": "c379babda4c606ae",
-   "date_status": "ok",
-   "event_id": "ev_866b621b8f65",
-   "excerpt": "আজ সকাল সাড়ে আটটায় ঢাকার বায়ুমান সূচক (একিউআই) ৩৭২-এ ওঠে, যা ‘বিপজ্জনক’ পর্যায়ের বায়ুদূষণ হিসেবে বিবেচিত।",
-   "extraction": {
-    "chars": 3096,
-    "reason": "",
-    "status": "ok"
-   },
-   "id": "a_c801d8a7d87b66f8",
-   "language": "bn",
-   "published_at": "2026-12-18T03:34:02+00:00",
-   "retrieved_at": "2026-12-18T05:51:59+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "ছুটির দিনে ‘বিপজ্জনক’ বায়ুদূষণের কবলে ঢাকা",
-   "url": "https://www.prothomalo.com/bangladesh/environment/pj8di6ya3d"
   },
   "a_c854f0fc2e8f20c6": {
    "canonical_url": "https://thedailystar.net/news/technology/news/us-congress-passes-chip-export-restrictions-aimed-china-4366916",
@@ -20680,6 +20700,22 @@
    "title": "Christmas supermoon shines in festive skies",
    "url": "https://www.bbc.co.uk/news/articles/cm5yy5k5ld4do?at_medium=RSS&at_campaign=rss"
   },
+  "a_cf2ae62ce32cb82c": {
+   "canonical_url": "https://prothomalo.com/bangladesh/wgcrhnw1s7",
+   "content_hash": "53195716ef519fda",
+   "date_status": "ok",
+   "event_id": "ev_c8f445aae088",
+   "excerpt": "দুই বছরে দেশে ৩২ জনের শরীরে করোনা শনাক্ত হয়েছে। এ পরিস্থিতিতে পরিকল্পনা ছাড়া টিকা আনার বিষয়ে প্রশ্ন উঠেছে।",
+   "extraction": null,
+   "id": "a_cf2ae62ce32cb82c",
+   "language": "bn",
+   "published_at": "2027-01-01T06:23:28+00:00",
+   "retrieved_at": "2027-01-01T06:40:22+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "১৫ লাখ করোনার টিকা নষ্ট হলো",
+   "url": "https://www.prothomalo.com/bangladesh/wgcrhnw1s7"
+  },
   "a_cf58cf3c9c16a95a": {
    "canonical_url": "https://thedailystar.net/business/economy/news/banks-so-far-disbursed-tk-30177cr-stimulus-4373051",
    "content_hash": "06a4d9352c1ba995",
@@ -20719,6 +20755,22 @@
    "source_name": "The Daily Star — Business",
    "title": "Bangladesh Bank to liquidate Padma Bank",
    "url": "https://www.thedailystar.net/business/news/bangladesh-bank-liquidate-padma-bank-4374446"
+  },
+  "a_cfd3fec5e29bd80b": {
+   "canonical_url": "https://bbc.co.uk/news/videos/c64gnjx2v7n4o?at_campaign=rss&at_medium=RSS",
+   "content_hash": "92a5005fc7f2bc95",
+   "date_status": "ok",
+   "event_id": "ev_1de6329648e8",
+   "excerpt": "Meteor shower lights up sky",
+   "extraction": null,
+   "id": "a_cfd3fec5e29bd80b",
+   "language": "en",
+   "published_at": "2027-01-01T06:39:03+00:00",
+   "retrieved_at": "2027-01-01T06:40:22+00:00",
+   "source_id": "bbc_science",
+   "source_name": "BBC News — Science & Environment",
+   "title": "Meteor shower to light up sky",
+   "url": "https://www.bbc.co.uk/news/videos/c64gnjx2v7n4o?at_medium=RSS&at_campaign=rss"
   },
   "a_cff001f7c28b3c5f": {
    "canonical_url": "https://thedailystar.net/news/world/news/ukraine-violates-x-mas-truce-3556-times-4369731",
@@ -21372,22 +21424,6 @@
    "title": "১১০০ লেনদেনের মাধ্যমে এক ব্যাংক থেকে চুরি হলো ৯২ কোটি রুপি",
    "url": "https://www.prothomalo.com/world/india/pbg779o7kt"
   },
-  "a_d4fe3d16edeca504": {
-   "canonical_url": "https://prothomalo.com/bangladesh/prdhaanmntriir-bhaart-sphr-niyye-aalocnaa-clche",
-   "content_hash": "28de7b2c5485c16d",
-   "date_status": "ok",
-   "event_id": "ev_ba4cdd8024ff",
-   "excerpt": "",
-   "extraction": null,
-   "id": "a_d4fe3d16edeca504",
-   "language": "bn",
-   "published_at": "2026-12-18T05:04:42+00:00",
-   "retrieved_at": "2026-12-18T05:51:59+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "‘প্রধানমন্ত্রীর ভারত সফর নিয়ে আলোচনা চলছে’",
-   "url": "https://www.prothomalo.com/bangladesh/prdhaanmntriir-bhaart-sphr-niyye-aalocnaa-clche"
-  },
   "a_d509cd6120e08127": {
    "canonical_url": "https://bbc.co.uk/news/articles/cwdd8dyy6861o?at_campaign=rss&at_medium=RSS",
    "content_hash": "a6b39d1f27c34e62",
@@ -21563,6 +21599,22 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "হিমালয় অঞ্চলে রেকর্ড তুষারপাত ও বৃষ্টি, ৪৮ ঘণ্টায় ১২ জনের মৃত্যু",
    "url": "https://www.prothomalo.com/world/india/ku8nbuf3c2"
+  },
+  "a_d6d55e8ef68ca971": {
+   "canonical_url": "https://prothomalo.com/bangladesh/environment/s0360pkei7",
+   "content_hash": "91ee08de29f1874f",
+   "date_status": "ok",
+   "event_id": "ev_1d7f1e94fd1d",
+   "excerpt": "আবহাওয়াবিদ মো. ওমর ফারুক বলেন, আগামীকাল থেকে উত্তরাঞ্চলে তাপমাত্রা আরও বেড়ে যেতে পারে। তবে দক্ষিণ বা দক্ষিণ-পশ্চিমাঞ্চলে তা কমতে পারে।",
+   "extraction": null,
+   "id": "a_d6d55e8ef68ca971",
+   "language": "bn",
+   "published_at": "2027-01-01T05:37:48+00:00",
+   "retrieved_at": "2027-01-01T06:40:22+00:00",
+   "source_id": "prothomalo",
+   "source_name": "Prothom Alo (প্রথম আলো)",
+   "title": "রাজধানীসহ বিভিন্ন স্থানে বেড়েছে শীত",
+   "url": "https://www.prothomalo.com/bangladesh/environment/s0360pkei7"
   },
   "a_d6fd68433490e101": {
    "canonical_url": "https://bbc.co.uk/bengali/live/cv5y1yy5kk96t?at_campaign=rss&at_medium=RSS",
@@ -21915,22 +21967,6 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "ইপিজেডের শ্রমিকদের জন্য নতুন মজুরি বোর্ড গঠন",
    "url": "https://www.prothomalo.com/business/industry/kj4lys677m"
-  },
-  "a_da27638e0c321073": {
-   "canonical_url": "https://bbc.com/bengali/articles/c61k9ddve2y2o?at_campaign=rss&at_medium=RSS",
-   "content_hash": "fed92b5244e09bb4",
-   "date_status": "ok",
-   "event_id": "ev_dc121f2904e9",
-   "excerpt": "শরিফ ওসমান হাদির মৃত্যুর পর তার প্রতিষ্ঠিত ইনকিলাব মঞ্চ ও কালচারাল সেন্টার নিয়ে তার সহযোগিদের সাথে পরিবারের বিরোধ তৈরির খবর এসেছে। ওদিকে মি. হাদির মৃত্যু পরবর্তী পরিস্থিতিতে বিভিন্ন ইস্যুতে তার পরিবারের মধ্যেও মতবিরোধের খবর সামনে এসেছে। আবার হাদি হত্যার বিচার কতটা এগুলো?",
-   "extraction": null,
-   "id": "a_da27638e0c321073",
-   "language": "bn",
-   "published_at": "2026-12-18T01:54:55+00:00",
-   "retrieved_at": "2026-12-18T05:51:59+00:00",
-   "source_id": "bbc_bangla",
-   "source_name": "BBC News বাংলা",
-   "title": "ওসমান হাদি হত্যার বিচার শুরু হয়নি এক বছরেও",
-   "url": "https://www.bbc.com/bengali/articles/c61k9ddve2y2o?at_medium=RSS&at_campaign=rss"
   },
   "a_da278a7f8e12f14b": {
    "canonical_url": "https://thedailystar.net/news/world/united-states/news/iss-astronauts-undertake-spacewalk-fix-cooling-pump-4371546",
@@ -22383,6 +22419,22 @@
    "source_name": "Prothom Alo (প্রথম আলো)",
    "title": "খালেদা জিয়া নিপীড়ন সয়েও প্রতিহিংসার রাজনীতি করেননি",
    "url": "https://www.prothomalo.com/politics/pwdp7imx3r"
+  },
+  "a_de52c3b8a9febcbe": {
+   "canonical_url": "https://thedailystar.net/news/world/news/meta-pay-texas-150-mn-over-cambridge-analytica-scandal-4375076",
+   "content_hash": "253087161cbb83df",
+   "date_status": "ok",
+   "event_id": "ev_2153295c9437",
+   "excerpt": "Meta on Thursday agreed to pay Texas $150 million to settle claims related to the Cambridge Analytica scandal, according to a court document reviewed by AFP on Thursday",
+   "extraction": null,
+   "id": "a_de52c3b8a9febcbe",
+   "language": "en",
+   "published_at": "2027-01-01T04:17:05+00:00",
+   "retrieved_at": "2027-01-01T06:40:22+00:00",
+   "source_id": "dailystar_world",
+   "source_name": "The Daily Star — World",
+   "title": "Meta to pay Texas $150 mn over Cambridge Analytica scandal",
+   "url": "https://www.thedailystar.net/news/world/news/meta-pay-texas-150-mn-over-cambridge-analytica-scandal-4375076"
   },
   "a_de8f2dad9a8e488f": {
    "canonical_url": "https://prothomalo.com/business/industry/48ib388f3h",
@@ -24008,22 +24060,6 @@
    "title": "নেতানিয়াহু ইসরায়েলে নাশকতার চেষ্টা করছেন, বললেন ট্রাম্প",
    "url": "https://www.prothomalo.com/world/middle-east/zd64wewrj0"
   },
-  "a_edc7febf348785c2": {
-   "canonical_url": "https://prothomalo.com/bangladesh/environment/gztsr1a1nq",
-   "content_hash": "8fe40165813a5a97",
-   "date_status": "ok",
-   "event_id": "ev_d9706f48c82f",
-   "excerpt": "দেশের সর্বনিম্ন তাপমাত্রা রেকর্ড করা হয়েছে সর্ব–উত্তরের জেলা পঞ্চগড়ের তেঁতুলিয়ায়, ৭ দশমিক ৬ ডিগ্রি সেলসিয়াস। গতকাল এখানেই ছিল দেশের সর্বনিম্ন তাপমাত্রা ৮ ডিগ্রি সেলসিয়াস।",
-   "extraction": null,
-   "id": "a_edc7febf348785c2",
-   "language": "bn",
-   "published_at": "2026-12-18T05:06:07+00:00",
-   "retrieved_at": "2026-12-18T05:51:59+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "১২ জেলায় শৈত্যপ্রবাহ, তেঁতুলিয়ায় ৭ দশমিক ৬ ডিগ্রি, রাজশাহীতে ৮ দশমিক ২",
-   "url": "https://www.prothomalo.com/bangladesh/environment/gztsr1a1nq"
-  },
   "a_edd46ace37abd4ba": {
    "canonical_url": "https://prothomalo.com/bangladesh/3pua80zq7h",
    "content_hash": "821c1c1d2440aef0",
@@ -24904,22 +24940,6 @@
    "title": "China's lab-grown diamond boom, fading demand squeeze global industry",
    "url": "https://www.thedailystar.net/business/news/chinas-lab-grown-diamond-boom-fading-demand-squeeze-global-industry-4370166"
   },
-  "a_f62b7e01c5e449f3": {
-   "canonical_url": "https://bbc.com/bengali/articles/ck1l00yv1zd7o?at_campaign=rss&at_medium=RSS",
-   "content_hash": "ef6dab74434c14d7",
-   "date_status": "ok",
-   "event_id": "ev_5155fbefcf00",
-   "excerpt": "ট্রাম্পের ভেটো দেওয়ার একদিনেরও কম সময়ে রিপাবলিকান-নিয়ন্ত্রিত প্রতিনিধি পরিষদ ও সিনেট তার ভেটোটি বাতিল করে দেয়। বিষয়টিকে মার্কিন প্রেসিডেন্টকে তিরস্কারের একটি বিরল ঘটনা হিসেবেই দেখা হচ্ছে।",
-   "extraction": null,
-   "id": "a_f62b7e01c5e449f3",
-   "language": "bn",
-   "published_at": "2026-12-18T03:27:13+00:00",
-   "retrieved_at": "2026-12-18T05:51:59+00:00",
-   "source_id": "bbc_bangla",
-   "source_name": "BBC News বাংলা",
-   "title": "আটকাতে পারলেন না ট্রাম্প, যৌন অপরাধী এপস্টিন সংক্রান্ত আরো নথি প্রকাশে বিল পাস",
-   "url": "https://www.bbc.com/bengali/articles/ck1l00yv1zd7o?at_medium=RSS&at_campaign=rss"
-  },
   "a_f62dca39bc39ceb5": {
    "canonical_url": "https://prothomalo.com/technology/artificial-intelligence/ijj9k678hn",
    "content_hash": "8fe8edf4bb7bdf2b",
@@ -25392,6 +25412,22 @@
    "title": "শেখ হাসিনার দেশে ফেরার চেষ্টায় দিল্লি কী করে, সেদিকেই ঢাকার নজর",
    "url": "https://www.bbc.com/bengali/articles/c6gmmv3zn80do?at_medium=RSS&at_campaign=rss"
   },
+  "a_fa2967bf4b49255c": {
+   "canonical_url": "https://bbc.com/bengali/articles/cm5yy4nx2lngo?at_campaign=rss&at_medium=RSS",
+   "content_hash": "1ab1c01280ad44d9",
+   "date_status": "ok",
+   "event_id": "ev_bb7b486978df",
+   "excerpt": "শুধু একটি দেশের ওপর নির্ভর না করে বিশ্বের অন্যান্য দেশের সঙ্গেও সম্পর্ক বাড়াচ্ছে বাংলাদেশ; গোপালগঞ্জ হয়ে ১১ জেলার যান চলাচল স্বাভাবিক হয়েছে; রাঙ্গামাটিতে অপহরণের প্রায় এক মাস পরও উদ্ধার হয়নি বিজিবি সদস্যসহ অপহৃত তিনজন- ঢাকা থেকে প্রকাশিত আজকের সংবাদপত্রে এসব খবর গুরুত্ব পেয়েছে।",
+   "extraction": null,
+   "id": "a_fa2967bf4b49255c",
+   "language": "bn",
+   "published_at": "2027-01-01T02:55:59+00:00",
+   "retrieved_at": "2027-01-01T06:40:22+00:00",
+   "source_id": "bbc_bangla",
+   "source_name": "BBC News বাংলা",
+   "title": "পত্রিকা: 'দিল্লির সঙ্গে টানাপোড়েনের মাঝে নতুন বন্ধু বাড়াচ্ছে ঢাকা'",
+   "url": "https://www.bbc.com/bengali/articles/cm5yy4nx2lngo?at_medium=RSS&at_campaign=rss"
+  },
   "a_fa34b584e48358a4": {
    "canonical_url": "https://prothomalo.com/politics/6vzd8jpvp1",
    "content_hash": "90e19dac9a43f7b4",
@@ -25828,22 +25864,6 @@
    "title": "দেশের ১৪ ব্যাংকে পর্যবেক্ষক বদল, মধুমতি ব্যাংকে নতুন নিয়োগ",
    "url": "https://www.prothomalo.com/business/bank/v8fflja1op"
   },
-  "a_fd744f2c0e66bdcc": {
-   "canonical_url": "https://haal.fashion/arrangement/event/zoy1isl13f",
-   "content_hash": "e6ead4ab02351f33",
-   "date_status": "ok",
-   "event_id": "ev_e4fcb7a008f7",
-   "excerpt": "প্রথমবারের মতো হাল ফ্যাশন আয়োজিত উদ্যোক্তা মেলায় থাকছে মাইক্রোসাইটভিত্তিক অনলাইন ডিজিটাল মেলা। কীভাবে কেনাকাটা করবেন সেখানে?",
-   "extraction": null,
-   "id": "a_fd744f2c0e66bdcc",
-   "language": "bn",
-   "published_at": "2026-12-18T04:58:41+00:00",
-   "retrieved_at": "2026-12-18T05:51:59+00:00",
-   "source_id": "prothomalo",
-   "source_name": "Prothom Alo (প্রথম আলো)",
-   "title": "উইন্টার ফিয়েস্তায় হাল ফ্যাশনে প্রথমবারের মতো ডিজিটাল মেলা, কীভাবে কেনাকাটা করবেন",
-   "url": "https://www.haal.fashion/arrangement/event/zoy1isl13f"
-  },
   "a_fdaa0cd105bd3ed0": {
    "canonical_url": "https://prothomalo.com/politics/6bxansagoa",
    "content_hash": "4f668e3ec633c852",
@@ -26055,13 +26075,13 @@
  },
  "collection": {
   "last": {
-   "at": "2026-12-31T23:15:23+00:00",
-   "new_articles": 10,
-   "prefiltered": 4,
+   "at": "2027-01-01T06:40:22+00:00",
+   "new_articles": 17,
+   "prefiltered": 35,
    "sources_failed": [],
    "sources_ok": 9
   },
-  "last_at": "2027-01-01T01:16:19+00:00"
+  "last_at": "2027-01-01T06:40:22+00:00"
  },
  "created_at": "2026-10-24T11:17:30+00:00",
  "digest": {
@@ -38208,6 +38228,21 @@
   }
  },
  "events": {
+  "ev_001af3db13da": {
+   "analysis": null,
+   "article_ids": [
+    "a_72b00e13b18d6818"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T06:40:22+00:00",
+   "event_id": "ev_001af3db13da",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T06:40:22+00:00"
+  },
   "ev_00259748fc38": {
    "analysis": null,
    "article_ids": [
@@ -40451,128 +40486,6 @@
    "status": "rejected",
    "updated_at": "2026-12-24T01:16:00+00:00"
   },
-  "ev_098ec7d49193": {
-   "analysed_at": "2026-12-19T01:20:54+00:00",
-   "analysis": {
-    "analysed_article_id": "a_8f08ada4943263f2",
-    "attributed_claims": [
-     {
-      "attributed_to": "আহসান জামান চৌধুরী, ট্রাস্ট ব্যাংকের ব্যবস্থাপনা পরিচালক ও প্রধান নির্বাহী কর্মকর্তা",
-      "claim": "প্রবাসী আয়ের প্রবৃদ্ধির বড় কারণ বৈধ পথে আয় আসা বেড়ে যাওয়া।",
-      "evidence": "তিনি বলেন, প্রবাসী আয়ের এই প্রবৃদ্ধির বড় কারণ বৈধ পথে আয় আসা বেড়ে যাওয়া।"
-     },
-     {
-      "attributed_to": "খন্দকার গোলাম মোয়াজ্জেম, নলেজ হাব ইনস্টিটিউটের সভাপতি",
-      "claim": "বাংলাদেশ এখনো অদক্ষ কর্মী পাঠানোর একই বৃত্তে আটকে আছে এবং শ্রমবাজারের বহুমুখীকরণ ও উচ্চ দক্ষতাসম্পন্ন কর্মী পাঠানো দরকার।",
-      "evidence": "বাংলাদেশ এখনো অদক্ষ কর্মী পাঠানোর একই বৃত্তে আটকে আছে। ... শ্রমবাজারের বহুমুখীকরণ ও উচ্চ দক্ষতাসম্পন্ন কর্মী পাঠানোর পরামর্শ দেন তিনি।"
-     }
-    ],
-    "background_context": "প্রবাসী আয় বাংলাদেশের অর্থনীতির একটি স্থায়ী উৎস। সাধারণত বৈধ ব্যাংকিং চ্যানেল, প্রণোদনা নীতি এবং শ্রমবাজারের গঠন এ প্রবাহকে প্রভাবিত করে।",
-    "categories": [
-     "economy",
-     "bangladesh_affairs"
-    ],
-    "criteria": {
-     "factual_density": 8.0,
-     "novelty": 8.0,
-     "significance": 8.0,
-     "syllabus_relevance": 9.0,
-     "written_potential": 7.0
-    },
-    "exam_focus": "both",
-    "headline_bn": "পাঁচ বছরের ব্যবধানে প্রবাসী আয় বেড়েছে প্রায় ৬৭ শতাংশ",
-    "institutions": [
-     "বাংলাদেশ ব্যাংক",
-     "জাতিসংঘ",
-     "জনশক্তি, কর্মসংস্থান ও প্রশিক্ষণ ব্যুরো",
-     "ট্রাস্ট ব্যাংক",
-     "বাংলাদেশ কৃষি ব্যাংক",
-     "ইসলামী ব্যাংক",
-     "অগ্রণী ব্যাংক",
-     "ব্র্যাক ব্যাংক"
-    ],
-    "key_facts": [
-     {
-      "evidence": "চলতি অর্থবছরের প্রথম পাঁচ মাসে (জুলাই-নভেম্বর) দেশে প্রবাসী আয় এসেছে ১ হাজার ৪৪১ কোটি ডলার।",
-      "fact": "চলতি অর্থবছরের প্রথম পাঁচ মাসে দেশে প্রবাসী আয় এসেছে ১ হাজার ৪৪১ কোটি ডলার।",
-      "kind": "number",
-      "prelims": true
-     },
-     {
-      "evidence": "পাঁচ বছর আগে অর্থবছরের প্রথম পাঁচ মাসে প্রবাসী বাংলাদেশিরা ৮৬১ কোটি ডলার দেশে পাঠিয়েছিলেন।",
-      "fact": "পাঁচ বছর আগে অর্থবছরের প্রথম পাঁচ মাসে প্রবাসী বাংলাদেশিরা ৮৬১ কোটি ডলার দেশে পাঠিয়েছিলেন।",
-      "kind": "number",
-      "prelims": true
-     },
-     {
-      "evidence": "সেই হিসাবে পাঁচ বছরের ব্যবধানে প্রবাসী আয় বেড়েছে প্রায় ৬৭ শতাংশ।",
-      "fact": "পাঁচ বছরের ব্যবধানে প্রবাসী আয় বেড়েছে প্রায় ৬৭ শতাংশ।",
-      "kind": "number",
-      "prelims": true
-     },
-     {
-      "evidence": "আর চলতি অর্থবছরের প্রথম পাঁচ মাসে প্রবাসী আয় এসেছে ১ হাজার ৪৪২ কোটি ডলার, যা গত অর্থবছরের একই সময়ের তুলনায় ১৩৭ কোটি ডলার বেশি।",
-      "fact": "চলতি অর্থবছরের প্রথম পাঁচ মাসে প্রবাসী আয় এসেছে ১ হাজার ৪৪২ কোটি ডলার, যা গত অর্থবছরের একই সময়ের তুলনায় ১৩৭ কোটি ডলার বেশি।",
-      "kind": "number",
-      "prelims": false
-     },
-     {
-      "evidence": "সর্বশেষ নভেম্বরে প্রবাসীরা দেশে পাঠিয়েছেন ২৯৪ কোটি ডলার।",
-      "fact": "সর্বশেষ নভেম্বরে প্রবাসীরা দেশে পাঠিয়েছেন ২৯৪ কোটি ডলার।",
-      "kind": "number",
-      "prelims": false
-     }
-    ],
-    "likely_question": "প্রবাসী আয়ের প্রবৃদ্ধি বাংলাদেশের অর্থনীতি ও বৈদেশিক মুদ্রা ব্যবস্থাপনায় কীভাবে ভূমিকা রাখে? বিশ্লেষণ করুন।",
-    "mode": "full",
-    "restated_dropped": 0,
-    "score": 81.5,
-    "static_gk": [
-     {
-      "answer": "বাংলাদেশ ব্যাংক",
-      "answer_en": "Bangladesh Bank",
-      "kind": "institution",
-      "question": "বাংলাদেশের কেন্দ্রীয় ব্যাংক কোনটি?",
-      "statement": "বাংলাদেশ ব্যাংক দেশের কেন্দ্রীয় ব্যাংক।"
-     }
-    ],
-    "syllabus_label": "সামষ্টিক অর্থনীতি: জিডিপি, মূল্যস্ফীতি, রিজার্ভ, রেমিট্যান্স",
-    "syllabus_topic": "bd_macro_data",
-    "unsupported_dropped": 0,
-    "what_happened": "চলতি অর্থবছরের প্রথম পাঁচ মাসে দেশে প্রবাসী আয় এসেছে ১ হাজার ৪৪১ কোটি ডলার, যা পাঁচ বছর আগে একই সময়ে ছিল ৮৬১ কোটি ডলার। এ হিসাবে পাঁচ বছরের ব্যবধানে প্রবাসী আয় প্রায় ৬৭ শতাংশ বেড়েছে। বাংলাদেশ ব্যাংকের তথ্যভিত্তিক প্রতিবেদনে বলা হয়েছে, চলতি অর্থবছরেও প্রবাসী আয়ের প্রবৃদ্ধি অব্যাহত আছে। নভেম্বরে দেশে ২৯৪ কোটি ডলার এসেছে এবং ডিসেম্বরের প্রথম ১২ দিনে এসেছে ১১৫ কোটি ডলারের বেশি প্রবাসী আয়।",
-    "whats_new": "",
-    "why_it_matters": "এটি সামষ্টিক অর্থনীতি [macro data] ও বৈদেশিক মুদ্রা ব্যবস্থাপনার গুরুত্বপূর্ণ বিষয়। প্রবাসী আয়, রিজার্ভ, আমদানি ব্যয় ও বৈধ চ্যানেলে অর্থপ্রবাহের সম্পর্ক বুঝতে হয়।",
-    "written_points": [
-     "প্রবাসী আয় বৈদেশিক মুদ্রার সরবরাহ বাড়ায়, আমদানি ব্যয় মেটাতে সহায়তা করে এবং রিজার্ভের ওপর চাপ কমায়।",
-     "বৈধ চ্যানেলে অর্থপ্রবাহ বাড়াতে নগদ প্রণোদনা, ফি মওকুফ এবং মোবাইল আর্থিক সেবার ব্যবহার নীতি-উপকরণ হিসেবে কাজ করেছে।",
-     "বাংলাদেশের জন্য শ্রমবাজারের বহুমুখীকরণ এবং দক্ষ কর্মী পাঠানো জরুরি, কারণ মধ্যপ্রাচ্যের ওপর অতিরিক্ত নির্ভরতা ঝুঁকি তৈরি করে।"
-    ]
-   },
-   "article_ids": [
-    "a_8f08ada4943263f2"
-   ],
-   "attempts": 1,
-   "created_at": "2026-12-18T05:51:59+00:00",
-   "event_id": "ev_098ec7d49193",
-   "included_in": "2026-12-19",
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "economy"
-    ],
-    "decision": "select",
-    "development_kind": "",
-    "exam_focus": "both",
-    "exam_hook": "Bangladesh’s remittance growth has risen by 67 percent over five years.",
-    "priority": 7.0,
-    "rationale": "Official-style macroeconomic trend with a durable figure relevant to prelims and written.",
-    "story_type": "economic_data",
-    "topic": "bd_macro_data"
-   },
-   "screening_attempts": 0,
-   "status": "included",
-   "updated_at": "2026-12-19T01:20:54+00:00"
-  },
   "ev_09ac4cb374b8": {
    "analysis": null,
    "article_ids": [
@@ -42286,33 +42199,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-28T01:15:53+00:00"
-  },
-  "ev_113fad7b1617": {
-   "analysis": null,
-   "article_ids": [
-    "a_67818c7b2c730689"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T05:51:59+00:00",
-   "event_id": "ev_113fad7b1617",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "bangladesh_affairs"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 1.0,
-    "rationale": "This is a mixed digest of unrelated political and security items, not a substantive new fact with clear syllabus fit.",
-    "story_type": "other_low_value",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
   },
   "ev_11725b3f246a": {
    "analysis": null,
@@ -44882,6 +44768,21 @@
    "status": "rejected",
    "updated_at": "2026-12-29T01:16:17+00:00"
   },
+  "ev_1d7f1e94fd1d": {
+   "analysis": null,
+   "article_ids": [
+    "a_d6d55e8ef68ca971"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T06:40:22+00:00",
+   "event_id": "ev_1d7f1e94fd1d",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T06:40:22+00:00"
+  },
   "ev_1d91b9929a13": {
    "analysis": null,
    "article_ids": [
@@ -44963,6 +44864,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-29T01:16:17+00:00"
+  },
+  "ev_1de6329648e8": {
+   "analysis": null,
+   "article_ids": [
+    "a_cfd3fec5e29bd80b"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T06:40:22+00:00",
+   "event_id": "ev_1de6329648e8",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T06:40:22+00:00"
   },
   "ev_1dfbbc356ea7": {
    "analysis": null,
@@ -46337,6 +46253,21 @@
    "screening_attempts": 1,
    "status": "new",
    "updated_at": "2026-12-26T05:43:24+00:00"
+  },
+  "ev_2153295c9437": {
+   "analysis": null,
+   "article_ids": [
+    "a_de52c3b8a9febcbe"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T06:40:22+00:00",
+   "event_id": "ev_2153295c9437",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T06:40:22+00:00"
   },
   "ev_21c85d1e1965": {
    "analysis": null,
@@ -47794,134 +47725,6 @@
    "status": "rejected",
    "updated_at": "2026-12-25T01:16:31+00:00"
   },
-  "ev_2949c98e4133": {
-   "analysed_at": "2026-12-19T01:20:54+00:00",
-   "analysis": {
-    "analysed_article_id": "a_bb13da7e52c4539d",
-    "attributed_claims": [
-     {
-      "attributed_to": "মো. নুরুল হক, প্রবাসীকল্যাণ ও বৈদেশিক কর্মসংস্থান প্রতিমন্ত্রী",
-      "claim": "মধ্যপ্রাচ্য যুদ্ধ একটি সংকট তৈরি করেছে এবং দক্ষ কর্মী তৈরিতে জোর দেওয়া হয়েছে।",
-      "evidence": "“মধ্যপ্রাচ্য যুদ্ধ একটি সংকট তৈরি করেছে। ... তাই দক্ষ কর্মী তৈরিতে জোর দেওয়া হয়েছে।”"
-     },
-     {
-      "attributed_to": "আলী হায়দার চৌধুরী, বায়রার সাবেক মহাসচিব",
-      "claim": "পাঁচ বছরে এক কোটি কর্মী বিদেশে পাঠানোর সরকারি লক্ষ্যমাত্রা অর্জন কঠিন হবে।",
-      "evidence": "“পাঁচ বছরে এক কোটি কর্মী পাঠানোর সরকারি লক্ষ্যমাত্রা অর্জন কঠিন হবে।”"
-     }
-    ],
-    "background_context": "বাংলাদেশের বৈদেশিক কর্মসংস্থান দীর্ঘদিন ধরে মধ্যপ্রাচ্যনির্ভর। দক্ষতা, ভাষা, কারিগরি প্রশিক্ষণ এবং শ্রমবাজারের বৈচিত্র্য প্রবাসী আয়ের মান ও স্থায়িত্বের জন্য গুরুত্বপূর্ণ।",
-    "categories": [
-     "economy",
-     "bangladesh_affairs"
-    ],
-    "criteria": {
-     "factual_density": 9.0,
-     "novelty": 8.0,
-     "significance": 7.0,
-     "syllabus_relevance": 9.0,
-     "written_potential": 8.0
-    },
-    "exam_focus": "both",
-    "headline_bn": "দক্ষ কর্মীর হার ২৯ শতাংশে উঠলেও বিদেশে কর্মসংস্থান কমেছে",
-    "institutions": [
-     "বাংলাদেশ জনশক্তি, কর্মসংস্থান ও প্রশিক্ষণ ব্যুরো",
-     "বিএমইটি",
-     "বায়রা",
-     "রামরু",
-     "বাংলাদেশ উন্নয়ন গবেষণা প্রতিষ্ঠান",
-     "বিআইডিএস",
-     "আন্তর্জাতিক শ্রম সংস্থা",
-     "আইএলও"
-    ],
-    "key_facts": [
-     {
-      "evidence": "“এ বছরের ১৫ ডিসেম্বর পর্যন্ত বিদেশে গেছেন ৭ লাখ ৭ হাজার কর্মী। তাঁদের মধ্যে ২৯ শতাংশ দক্ষ।”",
-      "fact": "এ বছরের ১৫ ডিসেম্বর পর্যন্ত বিদেশে যাওয়া ৭ লাখ ৭ হাজার বাংলাদেশি কর্মীর মধ্যে ২৯ শতাংশ দক্ষ ছিল।",
-      "kind": "number",
-      "prelims": false
-     },
-     {
-      "evidence": "“গত অর্থবছরে বিদেশে যাওয়া কর্মীদের মধ্যে দক্ষ ছিলেন ২৫ শতাংশ। এর আগের অর্থবছরে এ হার ছিল ১৮ শতাংশ।”",
-      "fact": "গত অর্থবছরে বিদেশে যাওয়া কর্মীদের মধ্যে দক্ষ ছিলেন ২৫ শতাংশ, আর এর আগের অর্থবছরে এ হার ছিল ১৮ শতাংশ।",
-      "kind": "number",
-      "prelims": true
-     },
-     {
-      "evidence": "“তবে গত বছরের তুলনায় এ বছর বিদেশে কর্মী যাওয়া কমেছে প্রায় ৩ লাখ ৭০ হাজার, যা প্রায় ৩৪ শতাংশ।”",
-      "fact": "গত বছরের তুলনায় এ বছর বিদেশে কর্মী যাওয়া প্রায় ৩ লাখ ৭০ হাজার কমেছে, যা প্রায় ৩৪ শতাংশ।",
-      "kind": "number",
-      "prelims": false
-     },
-     {
-      "evidence": "“বাংলাদেশ থেকে আনুষ্ঠানিকভাবে বিদেশে কর্মী পাঠানো শুরু হয় ১৯৭৬ সালে।”",
-      "fact": "বাংলাদেশ থেকে বিদেশে কর্মসংস্থান ১৯৭৬ সালে আনুষ্ঠানিকভাবে শুরু হয়।",
-      "kind": "date",
-      "prelims": true
-     },
-     {
-      "evidence": "“এ বছর ১২০টি দেশে বাংলাদেশি কর্মী গেলেও মাত্র সাতটি দেশে গেছেন ৬ লাখ ২০ হাজার জন।”",
-      "fact": "এ বছর ১২০টি দেশে বাংলাদেশি কর্মী গেলেও মাত্র সাতটি দেশে গেছেন ৬ লাখ ২০ হাজার জন।",
-      "kind": "number",
-      "prelims": false
-     },
-     {
-      "evidence": "“এ বছরের ১ জানুয়ারি থেকে ১৬ ডিসেম্বর পর্যন্ত বিদেশে যাওয়া কর্মীদের প্রায় ৭০ শতাংশই স্বল্প দক্ষ ও আধা দক্ষ।”",
-      "fact": "এ বছরের ১ জানুয়ারি থেকে ১৬ ডিসেম্বর পর্যন্ত বিদেশে যাওয়া কর্মীদের প্রায় ৭০ শতাংশই স্বল্প দক্ষ ও আধা দক্ষ ছিল।",
-      "kind": "number",
-      "prelims": false
-     }
-    ],
-    "likely_question": "বিদেশগামী বাংলাদেশি কর্মীদের মধ্যে দক্ষ জনশক্তির অংশ বাড়লেও কেন সামগ্রিক বিদেশে কর্মসংস্থান কমছে? এ পরিস্থিতিতে বাংলাদেশের শ্রম অভিবাসননীতিতে কী ধরনের পরিবর্তন প্রয়োজন—বিশ্লেষণ করুন।",
-    "mode": "full",
-    "restated_dropped": 0,
-    "score": 82.5,
-    "static_gk": [
-     {
-      "answer": "১৯৭৬",
-      "answer_en": "1976",
-      "kind": "year",
-      "question": "বাংলাদেশ থেকে বিদেশে কর্মসংস্থান কোন সালে আনুষ্ঠানিকভাবে শুরু হয়?",
-      "statement": "বাংলাদেশ থেকে বিদেশে কর্মসংস্থান আনুষ্ঠানিকভাবে ১৯৭৬ সালে শুরু হয়।"
-     }
-    ],
-    "syllabus_label": "প্রবাসী শ্রম, শ্রম অভিবাসন ও শ্রমনীতি",
-    "syllabus_topic": "bd_migration_labour",
-    "unsupported_dropped": 0,
-    "what_happened": "বিদেশে কাজ নিয়ে যাওয়া বাংলাদেশিদের মধ্যে দক্ষ কর্মীর হার বেড়ে ২৯ শতাংশে পৌঁছেছে, কিন্তু সামগ্রিকভাবে বিদেশে কর্মসংস্থান প্রায় ৩৪ শতাংশ কমেছে। প্রধান কারণ হিসেবে শ্রমবাজারের চাহিদার ধরন বদল, কয়েকটি বড় বাজার বন্ধ থাকা এবং মধ্যপ্রাচ্যের যুদ্ধের প্রভাবের কথা উঠে এসেছে।",
-    "whats_new": "",
-    "why_it_matters": "এটি শ্রম অভিবাসন, বৈদেশিক কর্মসংস্থান ও প্রবাসী আয়ের সঙ্গে সরাসরি যুক্ত। দক্ষতা, শ্রমবাজারের বৈচিত্র্য এবং প্রশিক্ষণ নীতির সম্পর্ক বোঝা বিসিএসের অর্থনীতি ও বাংলাদেশ বিষয়াবলিতে গুরুত্বপূর্ণ।",
-    "written_points": [
-     "মধ্যপ্রাচ্যের শ্রমবাজারে অদক্ষ কর্মীর চাহিদা কমে দক্ষ কর্মীর চাহিদা বেড়েছে; তাই প্রশিক্ষণভিত্তিক শ্রমশক্তি গড়ে তোলা জরুরি।",
-     "শ্রমবাজারের বৈচিত্র্য কম থাকায় বাংলাদেশ এখনো হাতে গোনা কয়েকটি দেশের ওপর নির্ভরশীল; নতুন বাজার খোঁজা ও পুরোনো বাজার ধরে রাখা প্রয়োজন।",
-     "বাংলাদেশে কারিগরি প্রশিক্ষণকেন্দ্র থাকলেও যন্ত্রপাতি ও সক্ষমতার ঘাটতি আছে; শিক্ষা ও প্রশিক্ষণকে শ্রমবাজারের চাহিদার সঙ্গে যুক্ত করা দরকার।"
-    ]
-   },
-   "article_ids": [
-    "a_bb13da7e52c4539d"
-   ],
-   "attempts": 1,
-   "created_at": "2026-12-18T05:51:59+00:00",
-   "event_id": "ev_2949c98e4133",
-   "included_in": "2026-12-19",
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "economy"
-    ],
-    "decision": "select",
-    "development_kind": "",
-    "exam_focus": "both",
-    "exam_hook": "Bangladesh sent 707,000 workers abroad by 15 December, with 29 percent skilled workers.",
-    "priority": 7.0,
-    "rationale": "Clear labour-migration statistics with durable numbers for exam use.",
-    "story_type": "economic_data",
-    "topic": "bd_migration_labour"
-   },
-   "screening_attempts": 0,
-   "status": "included",
-   "updated_at": "2026-12-19T01:20:54+00:00"
-  },
   "ev_29516c23b540": {
    "analysis": null,
    "article_ids": [
@@ -48441,6 +48244,21 @@
    "screening_attempts": 0,
    "status": "included",
    "updated_at": "2026-12-19T01:20:54+00:00"
+  },
+  "ev_2b6f4917a1b4": {
+   "analysis": null,
+   "article_ids": [
+    "a_c0e1527973708443"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T06:40:22+00:00",
+   "event_id": "ev_2b6f4917a1b4",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T06:40:22+00:00"
   },
   "ev_2b84f674b2b3": {
    "analysis": null,
@@ -50711,33 +50529,6 @@
    "status": "rejected",
    "updated_at": "2026-12-25T01:16:31+00:00"
   },
-  "ev_3798313273d8": {
-   "analysis": null,
-   "article_ids": [
-    "a_4f899f3a26729039"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T05:51:59+00:00",
-   "event_id": "ev_3798313273d8",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "foreign_policy_geopolitics"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "An island stipend scheme is a local incentive program, not a major national or international development.",
-    "priority": 1.0,
-    "rationale": "Foreign local-admin style incentive with no exam significance.",
-    "story_type": "policy_decision",
-    "topic": "int_treaties_summits"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
-  },
   "ev_37d57213742b": {
    "analysis": null,
    "article_ids": [
@@ -52120,6 +51911,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-23T01:16:10+00:00"
+  },
+  "ev_40bbdedcf244": {
+   "analysis": null,
+   "article_ids": [
+    "a_1ca4d15d4642e0f1"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T06:40:22+00:00",
+   "event_id": "ev_40bbdedcf244",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T06:40:22+00:00"
   },
   "ev_40c8b455fb85": {
    "analysis": null,
@@ -55050,33 +54856,6 @@
    "status": "rejected",
    "updated_at": "2026-12-23T01:16:10+00:00"
   },
-  "ev_5155fbefcf00": {
-   "analysis": null,
-   "article_ids": [
-    "a_f62b7e01c5e449f3"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T05:51:59+00:00",
-   "event_id": "ev_5155fbefcf00",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "constitution_governance"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "A veto override in the US Congress is not a Bangladesh syllabus priority.",
-    "priority": 1.0,
-    "rationale": "Foreign legislative event without direct syllabus fit.",
-    "story_type": "law_constitution",
-    "topic": "bd_parliament_law"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
-  },
   "ev_5177cb702ce9": {
    "analysis": null,
    "article_ids": [
@@ -56299,6 +56078,21 @@
    "status": "rejected",
    "updated_at": "2026-12-20T01:16:12+00:00"
   },
+  "ev_578866a0981f": {
+   "analysis": null,
+   "article_ids": [
+    "a_c375b55f90617d80"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T06:40:22+00:00",
+   "event_id": "ev_578866a0981f",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T06:40:22+00:00"
+  },
   "ev_57ea18dd6903": {
    "analysis": null,
    "article_ids": [
@@ -56982,6 +56776,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-20T01:16:12+00:00"
+  },
+  "ev_5c8fb9a3ef6c": {
+   "analysis": null,
+   "article_ids": [
+    "a_885ea2413767a083"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T06:40:22+00:00",
+   "event_id": "ev_5c8fb9a3ef6c",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T06:40:22+00:00"
   },
   "ev_5c9d5d41d177": {
    "analysis": null,
@@ -60532,6 +60341,21 @@
    "status": "rejected",
    "updated_at": "2026-12-31T01:15:47+00:00"
   },
+  "ev_7026a3e67900": {
+   "analysis": null,
+   "article_ids": [
+    "a_3a0ef66bdb9740eb"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T06:40:22+00:00",
+   "event_id": "ev_7026a3e67900",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T06:40:22+00:00"
+  },
   "ev_704cfc431149": {
    "analysis": null,
    "article_ids": [
@@ -61129,6 +60953,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-28T01:15:53+00:00"
+  },
+  "ev_740d1693fb08": {
+   "analysis": null,
+   "article_ids": [
+    "a_602f01dd9d7a8806"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T06:40:22+00:00",
+   "event_id": "ev_740d1693fb08",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T06:40:22+00:00"
   },
   "ev_748771568985": {
    "analysis": null,
@@ -61824,33 +61663,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-23T01:16:10+00:00"
-  },
-  "ev_774526f1ab69": {
-   "analysis": null,
-   "article_ids": [
-    "a_1bb33622fab96ee7"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T05:51:59+00:00",
-   "event_id": "ev_774526f1ab69",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "foreign_policy_geopolitics"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "A tanker explosion in the Strait of Hormuz is a single incident without a wider decision or peace-development.",
-    "priority": 1.0,
-    "rationale": "One-off incident in an ongoing regional tension; explicitly low value.",
-    "story_type": "international_event",
-    "topic": "int_conflicts"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
   },
   "ev_775134aff355": {
    "analysis": null,
@@ -64278,118 +64090,20 @@
    "status": "rejected",
    "updated_at": "2026-12-23T01:16:10+00:00"
   },
-  "ev_866b621b8f65": {
-   "analysed_at": "2026-12-19T01:20:54+00:00",
-   "analysis": {
-    "analysed_article_id": "a_c801d8a7d87b66f8",
-    "attributed_claims": [
-     {
-      "attributed_to": "বিশেষজ্ঞরা",
-      "claim": "ঢাকার ছুটির দিনের পরিস্থিতি দেখায়, শুধু যানবাহন চলাচল কমানো বা কিছু শিল্পকারখানা বন্ধ রাখার মাধ্যমে দূষণ নিয়ন্ত্রণ সম্ভব নয়; দূষণের উৎসগুলো চিহ্নিত করে সমন্বিত উদ্যোগ নিতে হবে।",
-      "evidence": "বিশেষজ্ঞরা বলছেন, ছুটির দিনে ঢাকার বায়ুর এমন পরিস্থিতি থেকে বোঝা যায়, শুধু যানবাহন চলাচল কমানো বা কিছু শিল্পকারখানা বন্ধ রাখার মাধ্যমে দূষণ নিয়ন্ত্রণ সম্ভব নয়।"
-     },
-     {
-      "attributed_to": "বিশেষজ্ঞরা",
-      "claim": "এ ধরনের দূষিত বায়ুতে বাইরে থাকলে সুস্থ মানুষেরও শ্বাসকষ্ট, কাশি, চোখ ও গলায় অস্বস্তি হতে পারে; শিশু, বয়স্ক ব্যক্তি, অন্তঃসত্ত্বা নারী এবং হৃদ্‌রোগ ও শ্বাসতন্ত্রের রোগীদের ঝুঁকি বেশি।",
-      "evidence": "বিশেষজ্ঞদের মতে, এ ধরনের দূষিত বায়ুতে বাইরে অবস্থান করলে সুস্থ মানুষেরও শ্বাসকষ্ট, কাশি, চোখ ও গলায় অস্বস্তি হতে পারে। আজকের পরিস্থিতিতে শিশু, বয়স্ক ব্যক্তি, অন্তঃসত্ত্বা নারী এবং হৃদ্‌রোগ ও শ্বাসতন্ত্রের রোগীদের ঝুঁকি বেশি।"
-     }
-    ],
-    "background_context": "বাংলাদেশের বড় শহরগুলোতে শীত মৌসুমে বায়ুদূষণ সাধারণত বাড়ে। নগরায়ণ, নির্মাণকাজ, শিল্প নির্গমন ও ধুলাবালু এর প্রধান কারণগুলোর মধ্যে পড়ে।",
-    "categories": [
-     "environment_climate"
-    ],
-    "criteria": {
-     "factual_density": 8.0,
-     "novelty": 7.0,
-     "significance": 7.0,
-     "syllabus_relevance": 8.0,
-     "written_potential": 7.0
-    },
-    "exam_focus": "both",
-    "headline_bn": "ঢাকায় একিউআই ৩৭২, বায়ু ‘বিপজ্জনক’ পর্যায়ে",
-    "institutions": [
-     "আইকিউএয়ার",
-     "বিশ্ব স্বাস্থ্য সংস্থা (ডব্লিউএইচও)"
-    ],
-    "key_facts": [
-     {
-      "evidence": "আজ সকাল সাড়ে আটটায় ঢাকার বায়ুমান সূচক (একিউআই) ৩৭২-এ ওঠে, যা ‘ঝুঁকিপূর্ণ’ বা ‘বিপজ্জনক’ পর্যায়ের বায়ুদূষণ হিসেবে বিবেচিত।",
-      "fact": "ঢাকার বায়ুমান সূচক (একিউআই) ৩৭২-এ ওঠে এবং তা ‘ঝুঁকিপূর্ণ’ বা ‘বিপজ্জনক’ পর্যায়ের বায়ুদূষণ হিসেবে বিবেচিত হয়।",
-      "kind": "number",
-      "prelims": true
-     },
-     {
-      "evidence": "সুইজারল্যান্ডভিত্তিক বায়ুমান পর্যবেক্ষণকারী প্রতিষ্ঠান আইকিউএয়ারের তথ্য অনুযায়ী, এই সময়ে বিশ্বের দূষিত বায়ুর শহরের তালিকায় ঢাকার অবস্থান দ্বিতীয়।",
-      "fact": "আইকিউএয়ারের তথ্য অনুযায়ী, বিশ্বের দূষিত বায়ুর শহরের তালিকায় ঢাকার অবস্থান দ্বিতীয় ছিল।",
-      "kind": "rank",
-      "prelims": true
-     },
-     {
-      "evidence": "রাজধানীর ১০টি বায়ুমান পর্যবেক্ষণ কেন্দ্রের তথ্যেও দূষণের ভয়াবহ চিত্র পাওয়া গেছে।",
-      "fact": "রাজধানীর ১০টি বায়ুমান পর্যবেক্ষণ কেন্দ্রের সব কটিতেই বায়ুর মান দুর্যোগপূর্ণ পর্যায়ে ছিল।",
-      "kind": "number",
-      "prelims": true
-     },
-     {
-      "evidence": "এর মধ্যে সবচেয়ে বেশি দূষণ শনাক্ত হয়েছে বাড্ডা-গুলশান লেক ড্রাইভ রোড এলাকায়। সেখানকার একিউআই ৫৪০।",
-      "fact": "বাড্ডা-গুলশান লেক ড্রাইভ রোড এলাকায় একিউআই ৫৪০ রেকর্ড করা হয়, যা রাজধানীর মধ্যে সবচেয়ে বেশি দূষণ।",
-      "kind": "number",
-      "prelims": false
-     },
-     {
-      "evidence": "ঢাকার বাতাসে প্রধান দূষক অতি সূক্ষ্ম বস্তুকণা পিএম২.৫। আইকিউএয়ারের তথ্য অনুযায়ী, আজ সকালে ঢাকায় এই কণার ঘনত্ব ছিল প্রতি ঘনমিটারে ২৬১ মাইক্রোগ্রাম।",
-      "fact": "ঢাকার বাতাসে প্রধান দূষক অতি সূক্ষ্ম বস্তুকণা পিএম২.৫, যার ঘনত্ব ছিল প্রতি ঘনমিটারে ২৬১ মাইক্রোগ্রাম।",
-      "kind": "number",
-      "prelims": false
-     },
-     {
-      "evidence": "বিশ্ব স্বাস্থ্য সংস্থার (ডব্লিউএইচও) নির্দেশক অনুযায়ী, বায়ুতে পিএম২.৫-এর বার্ষিক গড় ঘনত্ব প্রতি ঘনমিটারে ৫ মাইক্রোগ্রামের বেশি হওয়া উচিত নয়।",
-      "fact": "বিশ্ব স্বাস্থ্য সংস্থার নির্দেশক অনুযায়ী, পিএম২.৫-এর বার্ষিক গড় ঘনত্ব প্রতি ঘনমিটারে ৫ মাইক্রোগ্রামের বেশি হওয়া উচিত নয়।",
-      "kind": "number",
-      "prelims": false
-     }
-    ],
-    "likely_question": "ঢাকায় বায়ুদূষণের প্রধান কারণ ও নিয়ন্ত্রণে সমন্বিত উদ্যোগের প্রয়োজনীয়তা বিশ্লেষণ করুন।",
-    "mode": "full",
-    "restated_dropped": 0,
-    "score": 75.0,
-    "static_gk": [],
-    "syllabus_label": "পরিবেশ দূষণ, পরিবেশ আইন ও জীববৈচিত্র্য",
-    "syllabus_topic": "env_pollution_conservation",
-    "unsupported_dropped": 0,
-    "what_happened": "শুক্রবার সকালে ঢাকার বায়ুমান সূচক (একিউআই) ৩৭২-এ পৌঁছে ‘ঝুঁকিপূর্ণ’ বা ‘বিপজ্জনক’ পর্যায়ে যায়। আইকিউএয়ারের হিসাবে তখন বিশ্বের দূষিত শহরের তালিকায় ঢাকা দ্বিতীয় অবস্থানে ছিল, আর রাজধানীর ১০টি পর্যবেক্ষণ কেন্দ্রের সব কটিতেই বায়ুর মান বিপজ্জনক পাওয়া যায়।",
-    "whats_new": "",
-    "why_it_matters": "এটি পরিবেশ দূষণ ও বায়ু মান ব্যবস্থাপনা অধ্যায়ের বাস্তব উদাহরণ। বায়ুদূষণের উৎস, সূক্ষ্ম কণিকা পিএম২.৫, এবং জনস্বাস্থ্যের ঝুঁকি—এই তিনটি ধারণা থেকে প্রশ্ন করা যায়।",
-    "written_points": [
-     "ঢাকার বায়ুদূষণ শুধু যান চলাচল নয়, শিল্পকারখানা, ইটভাটা, নির্মাণকাজ ও বর্জ্য পোড়ানোর মতো একাধিক উৎসের সঙ্গে যুক্ত। তাই দূষণ নিয়ন্ত্রণে খণ্ড খণ্ড নয়, সমন্বিত নীতি প্রয়োজন।",
-     "পিএম২.৫-এর মাত্রা WHO নির্দেশকের বহু গুণ বেশি হলে তা সরাসরি জনস্বাস্থ্যের ঝুঁকি বাড়ায়। নগর পরিকল্পনা, শিল্পনিয়ন্ত্রণ ও স্বাস্থ্যসচেতনতা একসঙ্গে বিবেচনা করতে হবে।",
-     "বাংলাদেশের জন্য শীতকালীন বায়ুদূষণ মোকাবিলায় আশপাশের শিল্পাঞ্চল, নির্মাণখাত ও নগর পরিবহন ব্যবস্থায় কার্যকর নিয়ন্ত্রণ জরুরি।"
-    ]
-   },
+  "ev_86eefcbcce7d": {
+   "analysis": null,
    "article_ids": [
-    "a_c801d8a7d87b66f8"
+    "a_4022a61b1b7b9dae"
    ],
-   "attempts": 1,
-   "created_at": "2026-12-18T05:51:59+00:00",
-   "event_id": "ev_866b621b8f65",
-   "included_in": "2026-12-19",
+   "attempts": 0,
+   "created_at": "2027-01-01T06:40:22+00:00",
+   "event_id": "ev_86eefcbcce7d",
+   "included_in": null,
    "last_error": null,
-   "screening": {
-    "categories": [
-     "environment_climate"
-    ],
-    "decision": "select",
-    "development_kind": "",
-    "exam_focus": "both",
-    "exam_hook": "Dhaka’s AQI reached 372, classified as hazardous pollution.",
-    "priority": 6.0,
-    "rationale": "Official air-quality reading with clear public-health and environmental relevance.",
-    "story_type": "environment_disaster",
-    "topic": "env_pollution_conservation"
-   },
+   "screening": null,
    "screening_attempts": 0,
-   "status": "included",
-   "updated_at": "2026-12-19T01:20:54+00:00"
+   "status": "new",
+   "updated_at": "2027-01-01T06:40:22+00:00"
   },
   "ev_870e1991fb2c": {
    "analysis": null,
@@ -67478,6 +67192,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-26T01:16:00+00:00"
+  },
+  "ev_9c336cead32c": {
+   "analysis": null,
+   "article_ids": [
+    "a_79d58dcd6a8d5f6b"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T06:40:22+00:00",
+   "event_id": "ev_9c336cead32c",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T06:40:22+00:00"
   },
   "ev_9c7de230e7fa": {
    "analysis": null,
@@ -71019,7 +70748,8 @@
    },
    "article_ids": [
     "a_9adb230dcd2f4fcb",
-    "a_ea0ae727f0e1dc19"
+    "a_ea0ae727f0e1dc19",
+    "a_8d574bb6524bf7ed"
    ],
    "attempts": 1,
    "created_at": "2026-12-31T17:14:22+00:00",
@@ -71041,7 +70771,7 @@
    },
    "screening_attempts": 0,
    "status": "analysed",
-   "updated_at": "2027-01-01T01:16:19+00:00"
+   "updated_at": "2027-01-01T06:40:22+00:00"
   },
   "ev_af3d08595df6": {
    "analysis": null,
@@ -71096,33 +70826,6 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-28T01:15:53+00:00"
-  },
-  "ev_afa1ee206f7f": {
-   "analysis": null,
-   "article_ids": [
-    "a_3217b26866a31da1"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T05:51:59+00:00",
-   "event_id": "ev_afa1ee206f7f",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "constitution_governance"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "A US congressional veto override over Epstein documents is foreign legislative news with little syllabus value here.",
-    "priority": 1.0,
-    "rationale": "Foreign procedural law news; not a Bangladesh-focused substantive development.",
-    "story_type": "law_constitution",
-    "topic": "bd_parliament_law"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
   },
   "ev_b047a0f0e4e3": {
    "analysis": null,
@@ -71739,7 +71442,6 @@
   "ev_b3cf2a91db55": {
    "analysis": null,
    "article_ids": [
-    "a_2073d2bf36481c03",
     "a_7cc7393d8578f4b2"
    ],
    "attempts": 0,
@@ -73003,33 +72705,6 @@
    "status": "rejected",
    "updated_at": "2026-12-22T01:16:00+00:00"
   },
-  "ev_ba4cdd8024ff": {
-   "analysis": null,
-   "article_ids": [
-    "a_d4fe3d16edeca504"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T05:51:59+00:00",
-   "event_id": "ev_ba4cdd8024ff",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "foreign_policy_geopolitics"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "Talks about a possible prime minister visit are speculation, not a confirmed diplomatic event.",
-    "priority": 0.0,
-    "rationale": "Only discussion of a possible visit; no decision or agreement.",
-    "story_type": "diplomacy",
-    "topic": "fp_bilateral"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
-  },
   "ev_ba75b730b7ee": {
    "analysis": null,
    "article_ids": [
@@ -73247,6 +72922,21 @@
    "screening_attempts": 0,
    "status": "rejected",
    "updated_at": "2026-12-25T01:16:31+00:00"
+  },
+  "ev_bb7b486978df": {
+   "analysis": null,
+   "article_ids": [
+    "a_fa2967bf4b49255c"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T06:40:22+00:00",
+   "event_id": "ev_bb7b486978df",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T06:40:22+00:00"
   },
   "ev_bb83c6bc2650": {
    "analysis": null,
@@ -75295,6 +74985,21 @@
    "status": "analysis_rejected",
    "updated_at": "2026-12-25T01:16:31+00:00"
   },
+  "ev_c8f445aae088": {
+   "analysis": null,
+   "article_ids": [
+    "a_cf2ae62ce32cb82c"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T06:40:22+00:00",
+   "event_id": "ev_c8f445aae088",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T06:40:22+00:00"
+  },
   "ev_c9025b186d64": {
    "analysis": null,
    "article_ids": [
@@ -76394,6 +76099,21 @@
    "status": "selected",
    "updated_at": "2026-12-23T01:16:10+00:00"
   },
+  "ev_cf58ecfe696b": {
+   "analysis": null,
+   "article_ids": [
+    "a_a603ffd89067dc55"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T06:40:22+00:00",
+   "event_id": "ev_cf58ecfe696b",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T06:40:22+00:00"
+  },
   "ev_cf6b2865f5c1": {
    "analysis": null,
    "article_ids": [
@@ -77487,33 +77207,6 @@
    "status": "rejected",
    "updated_at": "2026-12-23T01:16:10+00:00"
   },
-  "ev_d4c1dd6e8611": {
-   "analysis": null,
-   "article_ids": [
-    "a_125761556c678c1c"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-13T05:55:24+00:00",
-   "event_id": "ev_d4c1dd6e8611",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "awards_reports_indices"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 0.0,
-    "rationale": "It is only a teaser for a news roundup, not a substantive event.",
-    "story_type": "other_low_value",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-18T05:51:59+00:00"
-  },
   "ev_d4cad1fd12ea": {
    "analysis": null,
    "article_ids": [
@@ -78085,33 +77778,6 @@
    "status": "rejected",
    "updated_at": "2026-12-20T01:16:12+00:00"
   },
-  "ev_d9706f48c82f": {
-   "analysis": null,
-   "article_ids": [
-    "a_edc7febf348785c2"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T05:51:59+00:00",
-   "event_id": "ev_d9706f48c82f",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "environment_climate"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "A cold-wave weather update is a routine daily situation, not a durable disaster-policy item.",
-    "priority": 0.0,
-    "rationale": "Daily weather bulletin; not a substantive disaster management development.",
-    "story_type": "economic_data",
-    "topic": "env_disaster"
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
-  },
   "ev_d97f71e9475d": {
    "analysis": null,
    "article_ids": [
@@ -78342,33 +78008,6 @@
    "screening_attempts": 0,
    "status": "selected",
    "updated_at": "2026-12-22T01:16:00+00:00"
-  },
-  "ev_dc121f2904e9": {
-   "analysis": null,
-   "article_ids": [
-    "a_da27638e0c321073"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T05:51:59+00:00",
-   "event_id": "ev_dc121f2904e9",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "bangladesh_affairs"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "",
-    "priority": 1.0,
-    "rationale": "This is about an individual murder case and family dispute, which is excluded unless a landmark ruling appears.",
-    "story_type": "court_case_individual",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
   },
   "ev_dc483ddbee47": {
    "analysis": null,
@@ -80413,33 +80052,6 @@
    "status": "analysis_rejected",
    "updated_at": "2026-12-24T01:16:00+00:00"
   },
-  "ev_e4fcb7a008f7": {
-   "analysis": null,
-   "article_ids": [
-    "a_fd744f2c0e66bdcc"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T05:51:59+00:00",
-   "event_id": "ev_e4fcb7a008f7",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "economy"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "An online shopping fair is a commercial feature, not a public policy event.",
-    "priority": 0.0,
-    "rationale": "Retail promotion with no broader policy or data value.",
-    "story_type": "corporate_commercial",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
-  },
   "ev_e58af33867d6": {
    "analysis": null,
    "article_ids": [
@@ -80625,33 +80237,6 @@
    "screening_attempts": 0,
    "status": "included",
    "updated_at": "2026-12-30T01:16:29+00:00"
-  },
-  "ev_e6503b316c95": {
-   "analysis": null,
-   "article_ids": [
-    "a_1a389b7bf48c5a82"
-   ],
-   "attempts": 0,
-   "created_at": "2026-12-18T05:51:59+00:00",
-   "event_id": "ev_e6503b316c95",
-   "included_in": null,
-   "last_error": null,
-   "screening": {
-    "categories": [
-     "science_technology"
-    ],
-    "decision": "reject",
-    "development_kind": "",
-    "exam_focus": "none",
-    "exam_hook": "A photo-style piece on Earth from space is not a substantive space milestone.",
-    "priority": 0.0,
-    "rationale": "Feature content without a new mission fact.",
-    "story_type": "feature",
-    "topic": null
-   },
-   "screening_attempts": 0,
-   "status": "rejected",
-   "updated_at": "2026-12-19T01:20:54+00:00"
   },
   "ev_e66f8c6c1dc3": {
    "analysed_at": "2026-12-25T01:16:31+00:00",
@@ -81600,6 +81185,21 @@
    "screening_attempts": 1,
    "status": "selected",
    "updated_at": "2026-12-28T01:15:53+00:00"
+  },
+  "ev_ec71da4f6e2a": {
+   "analysis": null,
+   "article_ids": [
+    "a_0e9ebeee3093f0b1"
+   ],
+   "attempts": 0,
+   "created_at": "2027-01-01T06:40:22+00:00",
+   "event_id": "ev_ec71da4f6e2a",
+   "included_in": null,
+   "last_error": null,
+   "screening": null,
+   "screening_attempts": 0,
+   "status": "new",
+   "updated_at": "2027-01-01T06:40:22+00:00"
   },
   "ev_ec7ce039eeb0": {
    "analysis": null,
@@ -95143,65 +94743,65 @@
  "source_health": {
   "bbc_bangla": {
    "consecutive_failures": 0,
-   "last_attempt": "2027-01-01T01:16:19+00:00",
-   "last_item_count": 12,
-   "last_success": "2027-01-01T01:16:19+00:00",
+   "last_attempt": "2027-01-01T06:40:22+00:00",
+   "last_item_count": 13,
+   "last_success": "2027-01-01T06:40:22+00:00",
    "last_warnings": []
   },
   "bbc_science": {
    "consecutive_failures": 0,
-   "last_attempt": "2027-01-01T01:16:19+00:00",
-   "last_item_count": 37,
-   "last_success": "2027-01-01T01:16:19+00:00",
+   "last_attempt": "2027-01-01T06:40:22+00:00",
+   "last_item_count": 38,
+   "last_success": "2027-01-01T06:40:22+00:00",
    "last_warnings": []
   },
   "dailystar_bangladesh": {
    "consecutive_failures": 0,
-   "last_attempt": "2027-01-01T01:16:19+00:00",
+   "last_attempt": "2027-01-01T06:40:22+00:00",
    "last_item_count": 10,
-   "last_success": "2027-01-01T01:16:19+00:00",
+   "last_success": "2027-01-01T06:40:22+00:00",
    "last_warnings": []
   },
   "dailystar_business": {
    "consecutive_failures": 0,
-   "last_attempt": "2027-01-01T01:16:19+00:00",
+   "last_attempt": "2027-01-01T06:40:22+00:00",
    "last_item_count": 10,
-   "last_success": "2027-01-01T01:16:19+00:00",
+   "last_success": "2027-01-01T06:40:22+00:00",
    "last_warnings": []
   },
   "dailystar_environment": {
    "consecutive_failures": 0,
-   "last_attempt": "2027-01-01T01:16:19+00:00",
+   "last_attempt": "2027-01-01T06:40:22+00:00",
    "last_item_count": 10,
-   "last_success": "2027-01-01T01:16:19+00:00",
+   "last_success": "2027-01-01T06:40:22+00:00",
    "last_warnings": []
   },
   "dailystar_world": {
    "consecutive_failures": 0,
-   "last_attempt": "2027-01-01T01:16:19+00:00",
+   "last_attempt": "2027-01-01T06:40:22+00:00",
    "last_item_count": 10,
-   "last_success": "2027-01-01T01:16:19+00:00",
+   "last_success": "2027-01-01T06:40:22+00:00",
    "last_warnings": []
   },
   "prothomalo": {
    "consecutive_failures": 0,
-   "last_attempt": "2027-01-01T01:16:19+00:00",
-   "last_item_count": 9,
-   "last_success": "2027-01-01T01:16:19+00:00",
+   "last_attempt": "2027-01-01T06:40:22+00:00",
+   "last_item_count": 40,
+   "last_success": "2027-01-01T06:40:22+00:00",
    "last_warnings": []
   },
   "sciencedaily": {
    "consecutive_failures": 0,
-   "last_attempt": "2027-01-01T01:16:19+00:00",
+   "last_attempt": "2027-01-01T06:40:22+00:00",
    "last_item_count": 40,
-   "last_success": "2027-01-01T01:16:19+00:00",
+   "last_success": "2027-01-01T06:40:22+00:00",
    "last_warnings": []
   },
   "un_news_all": {
    "consecutive_failures": 0,
-   "last_attempt": "2027-01-01T01:16:19+00:00",
+   "last_attempt": "2027-01-01T06:40:22+00:00",
    "last_item_count": 30,
-   "last_success": "2027-01-01T01:16:19+00:00",
+   "last_success": "2027-01-01T06:40:22+00:00",
    "last_warnings": []
   }
  },
@@ -95209,5 +94809,5 @@
  "telegram": {
   "last_update_id": 894172049
  },
- "updated_at": "2027-01-01T02:02:32+00:00"
+ "updated_at": "2027-01-01T06:40:27+00:00"
 }
